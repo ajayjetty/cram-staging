@@ -1,3 +1,4 @@
+import { screenAllowed, useModulesOn } from "./shell/modulesOn";
 import { Toaster } from "@/components/ui/sonner";
 import { oldDealsLink } from "@shared/newDocument";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -60,9 +61,12 @@ import CoMarketingPage from "./pages/CoMarketing";
 import DesignStudioPage from "./pages/DesignStudio";
 import LibraryPage from "./pages/Library";
 import AppointmentsPage from "./pages/Appointments";
-import SupportChat from "./components/SupportChat";
 
 function Router() {
+  // A SCREEN OF A MODULE THAT IS SWITCHED OFF IS NOT REACHABLE BY ITS ADDRESS: it goes to the app instead (modulesOn.ts).
+  const [here] = useLocation();
+  const modulesOn = useModulesOn();
+  if (!screenAllowed(here, modulesOn)) return <Redirect to="/app" />;
   return (
     <Switch>
       {/* Auth */}
@@ -216,17 +220,6 @@ function Router() {
   );
 }
 
-// The support chat (about Cram itself) belongs on the PUBLIC
-// marketing pages, not inside the authenticated app, a paying owner shouldn't see
-// a "learn about Cram, $99/mo" sales bubble on their dashboard. Show it only on
-// the public/marketing + auth routes; hide it everywhere behind login.
-const SUPPORT_CHAT_PATHS = new Set(["/", "/audit", "/pricing", "/signin", "/signup"]);
-function MarketingSupportChat() {
-  const [location] = useLocation();
-  const show = SUPPORT_CHAT_PATHS.has(location) || location.startsWith("/resources");
-  return show ? <SupportChat /> : null;
-}
-
 function App() {
   // Capture a co-marketing invite token from the signup link (?invite=token) so we
   // can link the partnership once this new business finishes onboarding.
@@ -240,7 +233,6 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
-          <MarketingSupportChat />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

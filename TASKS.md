@@ -21,8 +21,8 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [x] **13.** `STATUS.md` at the root, updated after every task. **Proof**: file exists and names the next task.
 - [x] **14.** A test for local file storage: put, read back, signed address, expired address refused, path escape refused, private bucket never public. **Proof**: test passes.
 - [x] **15.** A test that a module switched off answers 404 on its addresses through the real server routes. **Proof**: test passes.
-- [ ] **16.** Walk `MANUAL_TEST.md` at desktop and 375 px width; fix what breaks. **Proof**: every box checked in a browser run, noted in `STATUS.md`.
-- [ ] **17.** Hide or remove the older standalone pages of switched-off modules. **Proof**: their addresses redirect to the app; test on the route list.
+- [x] **16.** Walk `MANUAL_TEST.md` at desktop and 375 px width; fix what breaks. **Proof**: every box checked in a browser run, noted in `STATUS.md`.
+- [x] **17.** Hide or remove the older standalone pages of switched-off modules. **Proof**: their addresses redirect to the app; test on the route list.
 - [ ] **18.** Use cases in the README for startups, enterprises and agencies. **Proof**: three sections, each with a concrete example on demo data.
 - [ ] **19.** Worked example per module in `docs/examples/` (file reading, form filling, inbox, real estate). **Proof**: each example runs on demo data or says which key it needs.
 - [ ] **20.** Draft launch post in the owner's voice in `docs/` (not published). **Proof**: file exists, no em dashes, known issues named.

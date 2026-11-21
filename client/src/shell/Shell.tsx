@@ -118,6 +118,11 @@ export default function Shell() {
     document.body.style.cursor = "";
   }, []);
   const [here, go] = useLocation();
+  // ON A NARROW SCREEN THE MENU IS A SHEET OVER THE PAGE: once a place is picked it gets out of the way. It used to stay
+  // open and cover the screen that was just chosen.
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) setRailOpen(false);
+  }, [here]);
   /**
    * A sentence the owner chose from a chip, on its way into the conversation.
    *

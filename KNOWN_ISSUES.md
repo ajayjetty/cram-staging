@@ -53,7 +53,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 ## The web app
 
 - About 50 older standalone pages are still routed beside the main shell, some at "-old" addresses. They are not maintained.
-- The inbox screen and the front of house starter buttons are hidden while their modules are off. The older standalone pages for those modules (campaigns, reviews, social posts, the phone page) can still be opened by address and are not hidden. Open.
+- The screens of a switched-off module are hidden and their addresses go to the app. The pages themselves are still in the code and have not been maintained.
 - The real estate module is imported by the web client in a few shared places, so the shell assumes it is on.
 - The stand-in model answers four kinds of request only (contacts, buildings, searches, add a contact). Asked for deals or tasks it says so and does nothing.
 - There is no phone app in this repository.
@@ -87,3 +87,5 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - Files could only be kept in a hosted storage service. Local disk is now the default.
 - The app could not run without a model key. A stand-in model now answers a demo. Test: `stand-in-model.test.ts`.
 - 79 tests failed. The failing files are removed and listed in `tests/REMOVED.md`; what ships passes.
+- On a phone, the side menu stayed open over the screen that was just picked. It now closes. Seen fixed in a browser at 375 pixels wide.
+- A sales chat bubble for a hosted service sat on the landing and sign-in pages. Removed.

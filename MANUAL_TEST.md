@@ -69,6 +69,17 @@ If a step does not do what it says, stop and write down the step number and what
 
     The answer is `404` with "The inbox is switched off on this server."
 
+   Then open http://localhost:3000/marketer in the browser while signed in. It goes to the app, because front of house is switched off.
+
+## Part 5b: phone width
+
+Make the browser window about 375 pixels wide (or use the browser's phone view), signed in as `demo@example.com`.
+
+- [ ] The chat fills the screen, with the question box at the bottom and a "This chat" button at the top right.
+- [ ] `show my contacts` gives the chip; pressing it opens the card over the whole screen; the X closes it.
+- [ ] The button at the top left opens the menu. Pressing Customers opens Customers and the menu closes by itself.
+- [ ] The Customers list reads cleanly, one person per row, with no sideways scrolling.
+
 ## Part 6: the automated proofs
 
 23. [ ] Stop the demo with Ctrl-C.

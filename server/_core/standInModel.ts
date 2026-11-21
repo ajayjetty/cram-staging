@@ -34,6 +34,7 @@ const HELP = [
   "- show my buildings",
   "- show my searches",
   "- add a contact Priya Nair, priya@example.com",
+  "",
   "Put your own model key in .env and restart to talk to Cram for real.",
 ].join("\n");
 

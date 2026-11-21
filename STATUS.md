@@ -48,6 +48,8 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
 | Shipped tests and checks | 36 test files pass, 112 build checks pass, typecheck passes |
+| Hand test walked at desktop and at 375 px wide | Browser run on 2026-11-21 on demo data: sign in, three lookups, add a contact, unknown question, side menu, sign out, second account sees only its own |
+| Screens of switched-off modules | Their addresses go to the app (browser run), and `tests/design/module-screens.test.ts` |
 | Research, roadmap, 200 tasks | `docs/STATE-OF-THE-ART.md`, `ROADMAP.md`, `TASKS.md` |
 
 ## Not proven
@@ -60,11 +62,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 16 in `TASKS.md` (walk the hand test at desktop and phone width).
+Task 18 in `TASKS.md` (use cases in the README).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 15 are done.
+The first unticked task in `TASKS.md`. Tasks 1 to 17 are done.
 
 ## Rules for whoever continues
 
