@@ -108,6 +108,6 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 
 ## Found on the way, not yet fixed
 
-- Public procedures of switched-off modules (review pages, the shared inspection report, the website support chat, the invite page, the public audit tool) can still be called through `/api/trpc` with no login. The module switch stops their plain web addresses only. To fix: the module gate must also cover these procedures.
+- Fixed: no-login procedures of switched-off modules could be called through `/api/trpc`. The module switch now answers "not found" for them, alone or inside a batch.
 - A login with no account yet runs as the app's own login, declared, until onboarding makes its account.
 - 33 comments in the code still point at internal planning files by path.

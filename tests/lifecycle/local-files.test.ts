@@ -5,8 +5,8 @@
  * server signed, and not after it expires or with a changed signature; a public bucket's file opens by its address; a
  * private bucket's file never opens by the public address; a path that leaves the storage folder is refused.
  *
- * Modules: with the default settings, the addresses of the inbox, phone answering and front of house answer "not found"
- * before any handler runs, and a core address is let through.
+ * Modules: with the default settings, the addresses of the inbox, phone answering and front of house, and the procedures
+ * a visitor could call with no login, answer "not found" before any handler runs, and a core address is let through.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import express from "express";
@@ -102,6 +102,10 @@ describe("a module that is switched off has no address", () => {
       ["/api/twilio/voice", "Phone answering"], ["/api/twilio/voice/turn", "Phone answering"],
       ["/api/twilio/sms/inbound", "The inbox"], ["/api/email/inbound", "The inbox"], ["/api/sam/12/chat", "The inbox"],
       ["/api/social/webhook", "Front of house"],
+      // The procedures a visitor could call with no login, alone and inside a batch of several.
+      ["/api/trpc/reviewAssist.wall", "Front of house"], ["/api/trpc/auto.publicInspection", "Front of house"],
+      ["/api/trpc/coMarketing.getInvite", "Front of house"], ["/api/trpc/geo.publicAudit", "Front of house"],
+      ["/api/trpc/supportChat.startSession", "The inbox"], ["/api/trpc/auth.me,supportChat.sendMessage", "The inbox"],
     ];
     for (const [path, words] of off) {
       const res = await fetch(`${base}${path}`, { method: "POST" });
@@ -110,6 +114,8 @@ describe("a module that is switched off has no address", () => {
     }
     const core = await fetch(`${base}/api/trpc/dashboard.today`);
     expect(core.status).toBe(200);
+    // A signed-in owner's procedure of the same group is not a public address, and is let through to its own login check.
+    expect((await fetch(`${base}/api/trpc/supportChat.listActiveSessions`)).status).toBe(200);
     // Switched on by the builder's own setting, the same address is let through.
     process.env.CRAM_MODULES = "file-reading,form-filling,real-estate,inbox";
     try { expect((await fetch(`${base}/api/email/inbound`, { method: "POST" })).status).toBe(200); }

@@ -83,7 +83,6 @@ From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 - Some names in the code are from older designs: the email file is named for a provider that is no longer used, and the model client names one vendor throughout.
 - The old labelled-value table `facts` is unread and unwritten.
 
-- **A switched-off module's public procedures can still be called.** The switch stops the plain web addresses of the inbox, phone answering and front of house. Their no-login procedures under `/api/trpc` (review pages, the shared inspection report, the website support chat, the invite page, the public audit tool) are not stopped yet. Open.
 - **Public pages, webhooks and timed jobs are declared as crossing accounts as a group.** A query that forgets its account reads nothing everywhere else. Inside these, it still reads every account. The list is in `server/_core/entryPoints.ts`. Open.
 
 ## Fixed in this release
@@ -113,3 +112,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - The phone line was reported to be able to read confidential documents to callers. The text handed to it leaves out confidential kinds, files not yet named a kind, and files only sent with a message. Test: `callers-never-hear-confidential.test.ts`. (Phone answering is still switched off.)
 - Row deletes in server code were unreviewed. All 15 are now on a reviewed list with reasons, held by `scripts/check-row-deletes.mjs`.
 - A query that named no account read every account's rows. It now reads none and cannot write, by default (`tests/lifecycle/forgotten-scope-sees-nothing.test.ts`).
+- A switched-off module's no-login procedures could still be called under `/api/trpc`. The module switch now stops them too (`tests/lifecycle/local-files.test.ts`).

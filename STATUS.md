@@ -82,7 +82,7 @@ Audited against the quality standard on 2026-11-21: **level 1 is not held yet** 
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the module gate for public procedures, B5 (30 silent failures), J2 and K1, then A2. A4 waits on the owner.
+The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), B5 (30 silent failures), J2 and K1, then A2. A4 waits on the owner.
 
 ## Next
 

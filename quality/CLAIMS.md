@@ -15,7 +15,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | 7 | Nothing is sent to a contact without a typed approval; an automatic reply is never one | `tests/lifecycle/no-send-without-yes.test.ts` | Proven for email and text |
 | 8 | No other file can hand a message to the mail or text provider | The same test, by reading the code | Proven |
 | 9 | A server not marked live sends email only to your own inbox and sends no texts | In `server/sendDoor.ts` | **No test.** README says so |
-| 10 | A module that is off has no public address | `tests/lifecycle/local-files.test.ts` | Proven |
+| 10 | A module that is off has no public address | `tests/lifecycle/local-files.test.ts` (plain web addresses and no-login procedures) | Proven |
 | 11 | A module that is off posts nothing outside | `tests/lifecycle/no-send-without-yes.test.ts` (social, Google profile) | Proven for those two |
 | 12 | Files are kept on your disk by default; a private file needs a signed address that expires | `tests/lifecycle/local-files.test.ts` | Proven |
 | 13 | Every change is logged with before, after, who asked and the sentence, and can be undone | `tests/lifecycle/change-log-and-undo.test.ts` | Proven for a contact, a building, a task |

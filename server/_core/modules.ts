@@ -55,16 +55,37 @@ const PATHS: Array<[string, ModuleName]> = [
 ];
 
 /** The module a request path belongs to, if any. Pure. */
+/**
+ * The procedures a visitor can call with no login, by the module they belong to. A signed-in
+ * owner's procedures are not here: with the module off they have no screen and reach no one.
+ * These would otherwise answer anyone who knows the address.
+ */
+const NO_LOGIN_PROCEDURES: Array<[string, ModuleName]> = [
+  ["reviewassist.", "front-of-house"],
+  ["auto.publicinspection", "front-of-house"],
+  ["auto.decideitem", "front-of-house"],
+  ["comarketing.getinvite", "front-of-house"],
+  ["geo.publicaudit", "front-of-house"],
+  ["supportchat.startsession", "inbox"],
+  ["supportchat.sendmessage", "inbox"],
+  ["supportchat.getmessages", "inbox"],
+  ["supportchat.escalatetohuman", "inbox"],
+];
+
+const TRPC = "/api/trpc/";
+
 export function moduleOfPath(path: string): ModuleName | null {
   const p = (path || "").toLowerCase();
   for (const [prefix, name] of PATHS) if (p === prefix || p.startsWith(`${prefix}/`)) return name;
+  // One request may carry several procedure names, joined by commas: any one of an off module's stops it.
+  if (p.startsWith(TRPC)) {
+    for (const called of decodeURIComponent(p.slice(TRPC.length)).split(",")) { // parse-only: procedure names in an address, split at its commas
+      for (const [prefix, name] of NO_LOGIN_PROCEDURES) if (called.startsWith(prefix) && !moduleOn(name)) return name;
+    }
+  }
   return null;
 }
 
-/**
- * The gate the server puts in front of every route (index.ts): a request to a switched-off module's address is answered
- * "not found" before anything reads it. Typed loosely so this file still imports nothing.
- */
 export function moduleGate(req: { path: string }, res: { status: (code: number) => { json: (body: unknown) => unknown } }, next: () => void): void {
   const owner = moduleOfPath(req.path);
   if (owner && !moduleOn(owner)) { res.status(404).json({ error: `${MODULE_WORDS[owner]} is switched off on this server.` }); return; }
