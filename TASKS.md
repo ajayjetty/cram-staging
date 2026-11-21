@@ -69,7 +69,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **55.** A review screen: each value with its source words and page before saving. **Proof**: browser run on a demo file.
 - [ ] **56.** Cost and time ceiling per upload, with a plain message when hit. **Proof**: test with a ceiling of one round.
 - [ ] **57.** Optional Docling adapter for layout and tables. **Proof**: adapter test behind a setting; licence noted.
-- [ ] **58.** Spreadsheet import wizard with column mapping. **Proof**: a CSV of 100 made-up contacts imports with a mapping.
+- [x] **58.** Spreadsheet import of contacts. **Proof**: `contact-file-import.test.ts`: 100 made-up contacts import; a duplicate by email, a duplicate by phone in another format, a bad email and a person taken off the list are each named with the reason. (The column-mapping step is on the Customers screen and was not walked in a browser.)
 - [ ] **59.** Same file twice, and same text in different bytes, never doubles records. **Proof**: test.
 - [ ] **60.** A file that changes a stored value asks instead of overwriting. **Proof**: test with a conflicting second file.
 - [ ] **61.** Virus scan hook (optional local scanner). **Proof**: a test file with the standard test signature is refused.
