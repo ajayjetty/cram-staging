@@ -1,0 +1,75 @@
+# Known issues
+
+Cram ships with its problems listed. This file is the honest state of version 0.1.0. If you find something that is not here, open an issue.
+
+How to read it: **open** means it is a problem today. **Not re-checked** means it was reported against an earlier version of the code and nobody has confirmed since whether it still happens.
+
+## Read these first
+
+1. **A failed read can look like "nothing there".** Many older places in the code treat a failed database read as an empty result. A failure can then read as "none on file". Newer code reports a failed read as failed. Open.
+2. **A wrong "it is not there" is not caught.** The checks on a reply catch the app claiming it did something it did not do. Nothing catches it claiming something is absent when it is on file. Open.
+3. **The model can still make things up.** Figures, dates and links the turn did not read are cut from a reply by code, but invented wording has been seen in posts, letters and button labels. Check anything before you approve it. Open.
+4. **It is slow and costs money per turn with a real model.** Expect 20 to 130 seconds for an answer and several minutes for a new report layout. A turn has cost about 40 cents on average in past use. Open.
+5. **Records can be mixed up.** Reports on file include a second person with the same name being merged or linked wrongly, a round of terms landing on the wrong deal, and a panel showing another chat's file inside the same account. Not re-checked.
+6. **A stored value can be replaced with no earlier version kept** in some paths: a lease amendment over the original terms, a newer file over an older one. The change log records changes made through the main change tool. Not re-checked.
+
+## Setup and running
+
+- **The Docker path has not been run.** `docker-compose.yml` and `Dockerfile` are written and reviewed, and the same production build was run without Docker. Nobody has yet run `docker compose up` on a machine with Docker. Open.
+- **The built-in database is for demos and tests.** `pnpm demo` uses Postgres compiled to run inside Node. Use a real Postgres for real work.
+- **A new database is built from the schema file, not from the migration files.** The migrations describe an older database's history and cannot build a new one in order. `pnpm run setup` builds from `drizzle/schema.ts`, applies the account wall, and marks the migrations as applied. Views and helper roles that only migrations create are not made: the model-written SQL reader (`query_sql`) is therefore not available on a new install. Open.
+- **Making a PDF needs a browser download.** Run `pnpm run browser:install` once. Without it, every PDF link answers with an error and Word documents still work. Word to PDF also needs a converter service or a local office suite.
+- **Video trim needs your own ffmpeg.** None is installed with Cram.
+- **Fonts load from Google Fonts** at run time. Remove the two link tags in `client/index.html` to stop that.
+- **Search by meaning needs an embeddings key** (`OPENAI_API_KEY`). Without it, search uses words only.
+- **The stand-in model is not a model.** It runs a handful of lookups and adds a contact. Everything else needs your own model key.
+- **No virus scanning** of uploaded files, anywhere.
+
+## Accounts and security
+
+- The wall between accounts is on by default and tested for every table that has an account column. Tables that reach an account only through a parent row are covered by their parent's rule where a rule exists; this has not been audited table by table. Open.
+- Staff logins (role `admin`, or the super admin flag) work across accounts and are not scoped. Do not hand those out.
+- Changing a password does not sign out other sessions. Open.
+- Support tickets were once visible across accounts in an older version. Not re-checked.
+- Who may approve a send is not split by role: any member of an account can. Open.
+- Erase is not complete: deleting a note or an upload does not remove every copy, including text already written into earlier replies. Open.
+
+## Sending and approvals
+
+- Every email and text to a contact needs a typed approval, and this is tested. Posts to social networks, the Google profile and ad platforms belong to the front of house module, which is off; when you switch it on, each is held as a step for your yes, and that path has not been proven end to end. Not re-checked.
+- An automatic reply to an inbound email or a missed call is refused by the send door. The inbox and phone modules still draft such replies; with the modules on, the draft waits for you.
+- One older path sends an email draft in the model's own words instead of the checked document text. It still needs your yes. Open.
+- A standing permission ("always send this kind without asking") can be saved but is never used. Open.
+- A server sends real email only when `JOB_PLACE=production` is set. This is on purpose.
+
+## Records and files
+
+- A new kind of record or a new industry needs code: a contract, a table and a migration.
+- File reading saves into the real estate module's tables only. It lives inside that module's folder. Moving it out is planned.
+- Form filling works for Word forms only. A PDF form cannot be filled.
+- About 100 of the 127 declared tools cannot be reached from the chat. They run from screens, schedules and approvals only.
+- Duplicate contacts by phone format or near-identical names are reported. Not re-checked.
+- Removing a contact takes two writes; if the second fails, their roles on deals are already gone. Open.
+- A season said as a date ("next spring") is stored with its precision, but turning it into a day is unreliable. Open.
+- Long chats lose track of which record is in focus. Open.
+
+## The web app
+
+- About 50 older standalone pages are still routed beside the main shell, some at "-old" addresses. They are not maintained.
+- The inbox screen and the front of house starter buttons are hidden while their modules are off. The older standalone pages for those modules (campaigns, reviews, social posts, the phone page) can still be opened by address and are not hidden. Open.
+- The real estate module is imported by the web client in a few shared places, so the shell assumes it is on.
+- There is no phone app in this repository.
+
+## Tests
+
+- The automated tests cover the record tools, uploads, deals, letters, held sends, the account wall and the send door. They call no model. They do not prove that a real model uses the tools well: only a real run does.
+- Earlier versions had tests that passed while real use failed. Treat a green run as a floor, not as proof.
+- Tests that failed on the cleaned code were removed rather than left red. The list is in `tests/REMOVED.md`.
+- The build checks in `scripts/check-*` are kept from the private history. Only the ones listed in `scripts/checks.txt` are known to pass on this code.
+
+## Leftovers in the code
+
+- Comments describe past bugs by date and by number. The numbers refer to a private tracker and mean nothing here.
+- Some names in the code are from older designs: the email file is named for a provider that is no longer used, and the model client names one vendor throughout.
+- A notification helper for a retired hosting service is still called in a few places. It does nothing unless its two old settings are set.
+- The old labelled-value table `facts` is unread and unwritten.

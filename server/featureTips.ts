@@ -9,6 +9,7 @@
  *
  * No model call. What he has used is read from his own turns' records.
  */
+import { moduleOn } from "./_core/modules";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { chatTraces } from "../drizzle/schema";
 import { getDb } from "./db";
@@ -34,7 +35,8 @@ export const SHARED_STARTS: FlowStart[] = [
 
 /** The starts of this business: its trade's first, then every business's, at most five. Pure. */
 export function startsFor(trade: FlowStart[] | undefined): FlowStart[] {
-  return [...(trade ?? []), ...SHARED_STARTS].slice(0, 5);
+  // The shared starts are all front of house (a campaign, review asks, outreach): offered only while that module is on.
+  return [...(trade ?? []), ...(moduleOn("front-of-house") ? SHARED_STARTS : [])].slice(0, 5);
 }
 
 /** The flows of this business: its trade's first, then every business's. Pure. */

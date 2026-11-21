@@ -1,3 +1,4 @@
+import { useModulesOn } from "./modulesOn";
 import { Fragment, useEffect, useState } from "react";
 /**
  * The rail: threads, and the places that are not chat. Customers is horizontal (every business); Deals only with the real-estate module.
@@ -27,7 +28,7 @@ const PLACES = [
   // Today: what needs a yes, the owner's list, what the crew did. The phone's first tab.
   { href: "/app/today", label: "Today", icon: ListChecks },
   // Customers writing to the business, on its website or by email (New feature 36): every business has one.
-  { href: "/app/chats", label: "Customer chats", icon: MessagesSquare },
+  { href: "/app/chats", label: "Customer chats", icon: MessagesSquare, module: "inbox" },
   { href: "/app/library", label: "Library", icon: Library },
   { href: "/app/knowledge", label: "Knowledge", icon: BookOpen },
   /**
@@ -81,8 +82,11 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
   const [asking, setAsking] = useState("");
   useEffect(() => { const t = setTimeout(() => setAsking(q.trim()), 250); return () => clearTimeout(t); }, [q]);
   const found = trpc.dashboard.searchChats.useQuery({ q: asking }, { enabled: asking.length >= 2, staleTime: 10_000 });
+  const modulesOn = useModulesOn();
   const places = PLACES.filter((p) =>
     (!("vertical" in p) || p.vertical === mod)
+    // A screen of a module that is switched off on this server is not listed.
+    && (!("module" in p) || modulesOn == null || modulesOn.includes(p.module))
     && (!("onlyWhen" in p)
       || (p.onlyWhen === "asked" && (asked.data?.count ?? 0) > 0)
       || (p.onlyWhen === "team" && (people.data?.length ?? 0) > 1)));

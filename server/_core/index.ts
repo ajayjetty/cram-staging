@@ -1,5 +1,5 @@
 import { registerLocalFiles } from "./localFiles";
-import { MODULE_WORDS, moduleOfPath, moduleOn } from "./modules";
+import { MODULE_WORDS, moduleOfPath, moduleOn, modulesOn } from "./modules";
 import "./utcFirst";
 import "dotenv/config";
 import express from "express";
@@ -116,6 +116,8 @@ async function startServer() {
   // browser. Public (no auth): the photos are of public businesses and are already
   // visible on Google Maps, and partner cards render before any session-scoped fetch.
   registerPlacePhotoRoute(app);
+  // Which modules are on, for the web app to hide the screens of the ones that are off. No secret in it.
+  app.get("/api/modules", (_req: Request, res: Response) => { res.json({ on: Array.from(modulesOn()) }); });
   registerLocalFiles(app);
   registerAuthRoutes(app);
   // The health path an uptime check reads, and Railway's deploy webhook (Improvement 41).
