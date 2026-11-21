@@ -197,7 +197,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **162.** Booking a time from a call, held for a yes. **Proof**: test.
 - [ ] **163.** Move front of house into its module folder. **Proof**: import check.
 - [ ] **164.** Campaign from chat, held, sent once. **Proof**: test.
-- [ ] **165.** A campaign whose audience is gone is not held for everyone. **Proof**: test.
+- [x] **165.** A campaign whose audience is gone is not held for everyone. **Proof**: test.
 - [ ] **166.** Review asks and replies, held. **Proof**: test.
 - [ ] **167.** Pages and a simple site from records, with figures bound to records. **Proof**: browser run.
 - [ ] **168.** Social posts by hand-off only until a connector is approved. **Proof**: test.

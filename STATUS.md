@@ -71,7 +71,7 @@ Task 50 in `TASKS.md` (a save step and hand-back shape that work for any record 
 
 The first unticked task in `TASKS.md` that is not on the skip list below.
 
-Done: tasks 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 191.
+Done: tasks 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 165, 191.
 Part done: 35 (undo proven for a contact, a building and a task), 36 (stale write refused, proven for tasks), 39 (145 tests pass; the remaining skipped tests need rewriting one by one), 43 (erase proven for knowledge entries; uploads are kept on purpose and need the owner's decision), 49 (three of thirteen reader files moved into `server/modules/file-reading/`, with a boundary check), 89 (the spend cap is tested; showing a turn's cost is not).
 
 ## Skipped for now, and why
