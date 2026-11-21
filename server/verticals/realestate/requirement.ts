@@ -36,7 +36,7 @@ import { resultLine } from "../../sendResult";
 import { dateAsSaid } from "../../entities/datePrecision";
 import { isIsoDay } from "../../entities/facts";
 import { asPeriod, DATE_PRECISIONS, periodSaid, type DatePrecision } from "../../entities/datePrecision";
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { listArg } from "../../listArg";
 import { isoDay as typedDay } from "./isoDay";
 import { isTownAnywhere, miles, onSide, placeKey, townPoint, type Side } from "./places";

@@ -6,8 +6,8 @@
  * falls back to the old path: inside this job every old upload function throws (guard.ts).
  * Every phase's time goes on the run's row (extraction_runs): text, parser writing, each fix round, fallback, save, checks.
  */
-import { asUploadV2, oldCallsNow, outsideUploadV2 } from "./guard";
-import { fingerprintOf, pagesOf, storePages } from "./pages";
+import { asUploadV2, oldCallsNow, outsideUploadV2 } from "../../../modules/file-reading/guard";
+import { fingerprintOf, pagesOf, storePages } from "../../../modules/file-reading/pages";
 import { bestRound, extract, ExtractionFailed, NoRoundInTime, type PageCall, type SandboxCall } from "./extract";
 import { saveDocument } from "./save";
 import { checkAfterSave, extraKeysOf, patchRun, RUN_REVIEW, RUN_SAVED, startRun } from "./runs";

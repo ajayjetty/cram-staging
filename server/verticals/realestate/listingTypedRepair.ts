@@ -7,7 +7,7 @@
  * values are the typed ones Claude passed, and a town is the US postal table's for the row's ZIP.
  */
 import { getSql } from "../../db";
-import { townOfZip } from "./uploadV2/zipTown";
+import { townOfZip } from "../../modules/file-reading/zipTown";
 import { kindsOfAll, kindsOfSpaceUse } from "./spaceUseTable";
 
 export type TypedRepair = { id: number; address: string; maxContigSf: number | null; divisible: boolean | null; town: string | null };

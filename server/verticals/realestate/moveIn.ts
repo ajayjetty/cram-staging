@@ -20,7 +20,7 @@
  * is a must-have, with the reason in words. One whose availability is not stated is never
  * ruled out: it is flagged, as every other gap is.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 const day = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d));

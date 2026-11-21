@@ -20,7 +20,7 @@ import { parserCache } from "../../../../drizzle/schema";
 import { getDb } from "../../../db";
 import { checkHandBack, LISTINGS_FILE, PAGES_FILE, PARSER_FILE, PROPERTIES_FILE, readReport, REPORT_FILE, SCHEMA_VERSION, storedOf, type HandBack, type PropertyLine, type Round, type SuiteLine } from "./handback";
 import { extractionPrompt, FIX_ROUNDS_MOST, fixMinutesMost, pagePrompt, type ExtraKey } from "./prompt";
-import type { Page } from "./pages";
+import type { Page } from "../../../modules/file-reading/pages";
 
 /** No stream event for this long is a stuck connection (env UPLOAD_STUCK_MS): the one timeout of the read. */
 export const stuckMs = (): number => Number(process.env.UPLOAD_STUCK_MS) || 600_000;

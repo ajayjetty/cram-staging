@@ -35,4 +35,4 @@
 
 ## Where the code is
 
-`server/verticals/realestate/uploadV2/` (the report reader), `server/documents.ts` (text out), `server/entities/units.ts` (units).
+`server/modules/file-reading/` (page splitting and guards, the part that already stands alone), `server/verticals/realestate/uploadV2/` (the rest of the report reader), `server/documents.ts` (text out), `server/entities/units.ts` (units).

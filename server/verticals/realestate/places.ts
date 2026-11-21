@@ -12,7 +12,7 @@
  * postal table, not a list of anyone's towns), then the part of the address after the
  * street. The street itself is never searched for a town name.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import zipcodes from "zipcodes";
 
 const norm = (s: string) =>

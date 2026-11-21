@@ -14,7 +14,7 @@
  *    space another way takes its place in the file after the key.
  * Pure: the save (listingsTable.ts writeReportRows) writes what this returns through the stores.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { splitRow, cellNumber } from "../../../shared/rowCells";
 import { COLUMN_NAMES, columnKindOf, comparedName, ONE_CELL_RANGES, partIsFigure, MARKET_LISTING, type ColumnName } from "./entities/marketListing";
 import { structureOf } from "./requirement";

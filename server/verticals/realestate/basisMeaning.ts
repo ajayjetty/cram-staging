@@ -7,7 +7,7 @@
  * differently lease by lease, so what the tenant pays under them is not known from the name. A basis his business took on
  * (vocabularyWord.ts, lists "lease_basis_said" and "lease_basis") has the meaning Claude or he stated for it, or none.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import type { NewBasis } from "./reportSpaces";
 
 export type BasisMeaning = { taxes: boolean | null; insurance: boolean | null; commonArea: boolean | null; structure: boolean | null };

@@ -10,7 +10,7 @@
  * Kept on one private record per business: a task row of kind "columnMap" (server/taskRecord.ts, a private kind),
  * so it is in no list of tasks (server/routers/tasks.ts notKeptPrivate).
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { backgroundWriteFailed } from "../../notRead";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { tasks } from "../../../drizzle/schema";

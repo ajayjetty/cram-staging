@@ -5,7 +5,7 @@
  * runs whole: pages, fingerprint, the cache, zod, the fallback, the save through the stores, the checks. Test code only.
  */
 import { NOT_STATED } from "../../server/verticals/realestate/uploadV2/handback";
-import type { Page } from "../../server/verticals/realestate/uploadV2/pages";
+import type { Page } from "../../server/modules/file-reading/pages";
 
 type V = { value: unknown; unit?: string | null; basis?: string | null; raw: string; page: number | null; precision?: string | null };
 const none = (): V => ({ value: null, unit: null, basis: null, raw: NOT_STATED, page: null });

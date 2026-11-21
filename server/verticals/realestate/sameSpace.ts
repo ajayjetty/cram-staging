@@ -11,7 +11,7 @@
  * The write updates the listing matched by its id. Listings this file's own earlier reading wrote are left out: two spaces of one file
  * are two spaces. A space two listings match, or a listing two spaces match, is kept apart and listed. Pure.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { identityOf, keyBit } from "./listingRows";
 import { SPACE_MARK } from "./listingsTable";
 

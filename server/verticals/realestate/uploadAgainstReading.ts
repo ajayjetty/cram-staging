@@ -18,7 +18,7 @@
  *   extras     each of his fields the file's columns feed: how many of its listings hold a value, and how many cells were kept
  *              as written for it (told, not a mismatch: a row may not state it).
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { and, eq, isNull } from "drizzle-orm";
 import { inList } from "../../inList";
 import { businessDocuments, entityAttributeDefs, entityAttributeValues, listingCells, properties } from "../../../drizzle/schema";

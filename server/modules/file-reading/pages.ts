@@ -9,8 +9,8 @@
  */
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { sourcePages } from "../../../../drizzle/schema";
-import { getDb } from "../../../db";
+import { sourcePages } from "../../../drizzle/schema";
+import { getDb } from "../../db";
 
 export type Page = { pageNo: number; text: string };
 

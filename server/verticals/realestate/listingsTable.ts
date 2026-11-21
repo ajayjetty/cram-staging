@@ -15,7 +15,7 @@
  * Until migration 0014 is applied the tables do not exist; the tool then says the table is
  * not set up yet instead of failing the turn.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { inList, notInList } from "../../inList";
 import { businessDocuments } from "../../../drizzle/schema";
@@ -553,7 +553,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
    */
   {
     const { propertyKey: buildingKey } = await import("./identity");
-    const { townOfZip } = await import("./uploadV2/zipTown");
+    const { townOfZip } = await import("../../modules/file-reading/zipTown");
     const placeOf = (r: (typeof rows)[number]) => {
 // rule4-ok: the town of its ZIP by the US postal table, the owner's M2 rule, as its listing keeps it (townSource zip)
       const city = (r.fields.town as string | null | undefined) ?? townOfZip(r.fields.zip as string | null | undefined)?.city ?? null;

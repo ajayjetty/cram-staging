@@ -18,7 +18,7 @@ import { matchPerson } from "../../../personMatch";
 import { holderOf, numbersOf } from "../../../contacts";
 import { NOT_STATED, PIPELINE, type Extra, type PropertyLine, type SuiteLine } from "./handback";
 import { chargeToSfMonth, dayOf, rentToSfMonth } from "./normalize";
-import { townOfZip } from "./zipTown";
+import { townOfZip } from "../../../modules/file-reading/zipTown";
 import { kindsOfSpaceUse } from "../spaceUseTable";
 import { isOwnBuilding } from "../identity";
 

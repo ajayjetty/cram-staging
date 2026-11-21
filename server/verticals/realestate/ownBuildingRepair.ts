@@ -14,7 +14,7 @@
 import { sql } from "drizzle-orm";
 import { getDb, getSql } from "../../db";
 import { addressKeyOf, isOwnBuilding, propertyKey } from "./identity";
-import { townOfZip } from "./uploadV2/zipTown";
+import { townOfZip } from "../../modules/file-reading/zipTown";
 
 export type OwnBuildingStep = { id: number; address: string; from: number | null; fromAddress: string | null; streetKey: string } & (
   | { how: "key"; to: number; toAddress: string }

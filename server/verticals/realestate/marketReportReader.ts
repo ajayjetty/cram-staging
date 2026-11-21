@@ -9,7 +9,7 @@
  * spacesOfRead, listingsTable.ts writeReportRows), each value checked by the store's own checks, so his listings table,
  * surveys, rankings and snapshots read them like any export's.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { getBusinessDocumentOf, getBusinessDocumentRows, getDb } from "../../db";
 import { businessDocuments } from "../../../drizzle/schema";
 import { and, eq, isNull } from "drizzle-orm";

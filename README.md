@@ -170,7 +170,8 @@ To test by hand, follow [MANUAL_TEST.md](MANUAL_TEST.md) from start to finish.
 |---|---|
 | `server/` | The server: the chat loop, records, tools, approvals, accounts |
 | `server/entities/`, `server/records/` | Typed records: one contract per kind, the store, queries, the one change tool |
-| `server/verticals/realestate/` | The real estate module, including file reading and form filling today |
+| `server/modules/` | Modules that stand alone. A build check stops them importing an industry folder. File reading has started moving here |
+| `server/verticals/realestate/` | The real estate module, still holding most of file reading and all of form filling |
 | `server/_core/` | Settings, the model client, the stand-in model, module switches, sign-in |
 | `client/` | The web app |
 | `drizzle/` | The database schema and migrations |

@@ -112,3 +112,4 @@ scripts/hand-reads.mjs
 scripts/no-word-code.mjs
 scripts/print-tools.ts
 scripts/check-failed-read-count.mjs
+scripts/check-module-imports.mjs

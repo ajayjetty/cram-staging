@@ -60,7 +60,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 
 ## February 2027: file reading as its own module (49 to 64)
 
-- [ ] **49.** Create `server/modules/file-reading/` and move the report reader into it. **Proof**: typecheck; a check that it imports nothing from an industry folder.
+- [ ] **49.** Create `server/modules/file-reading/` and move the report reader into it. **Proof**: typecheck; a check that it imports nothing from an industry folder. *Progress 2026-11-21: the folder exists with the three files that stand alone (page splitting, the guard, ZIP lookup), and `scripts/check-module-imports.mjs` holds the boundary. The other ten files cannot move yet: the hand-back shape and the prompt name real estate fields. They move once the hand-back shape is passed in by the industry (task 50).*
 - [ ] **50.** A save step that writes to any record kind through its contract. **Proof**: test saving rows as contacts and as a custom kind.
 - [ ] **51.** A recorded-model harness: replay saved model replies in tests, no key. **Proof**: one reader test runs from a recording.
 - [ ] **52.** Three made-up layouts (a price list, a rent roll, a contact sheet) with expected rows. **Proof**: reader test passes on each.

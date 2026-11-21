@@ -2,7 +2,7 @@
  * WHERE A REPORT'S ROWS ARE IN THE REPORT (the PDF market report read, marketReportReader.ts and reportSpaces.ts): one space as
  * the read put it together, and each stored row's place in its report and the evidence of its values.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import type { ListingOfRow } from "./listingRows";
 
 /** One space of a listing as put together: where it is, and its cells by column name (or custom:<key>), as printed. */

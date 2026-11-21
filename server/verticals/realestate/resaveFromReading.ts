@@ -9,7 +9,7 @@
  * kept with their meaning. Dry run by default: the save runs in one transaction that is rolled back, and what it would change
  * is read from its lines on the record of changes before the rollback. Nothing here calls a model.
  */
-import { oldPathCalled } from "./uploadV2/guard";
+import { oldPathCalled } from "../../modules/file-reading/guard";
 import { createHash } from "node:crypto";
 
 /** sha256 of an upload's text as its upload read it. Pure. */

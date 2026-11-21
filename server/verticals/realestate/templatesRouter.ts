@@ -20,7 +20,7 @@ import { MapNotConfirmed, NoBlanksPlaced } from "./generate";
 import { mapPlaceholders, type MappedPlaceholder } from "../../templates/mapping";
 import { TENANCY_FIELD_LABELS, isTenancyTemplateKind } from "./tenancyLetter";
 import { packageForBusiness } from "../../domains/registry";
-import { generateLetter, TENANT_OVERRIDE } from "../../verticals/realestate/generate";
+import { generateLetter, TENANT_OVERRIDE } from "./generate";
 import { extractDocumentText } from "../../documents";
 import { FORMS_PAGE } from "../../../shared/newDocument";
 import { MAX_DOCUMENT_BASE64_CHARS } from "../../../shared/fileSize";
