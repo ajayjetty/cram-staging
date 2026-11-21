@@ -65,11 +65,25 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 36 in `TASKS.md` (two stale edits must not overwrite each other).
+Task 38 in `TASKS.md` (a stage change on a deal keeps every typed column).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 25, 27 to 34, 37 and 46 to 48 are done. Task 35 is part done (undo proven for two kinds of record). Open and skipped for now: task 26 (deploy button: needs a hosting provider account to prove).
+The first unticked task in `TASKS.md` that is not on the skip list below.
+
+Done: tasks 1 to 25, 27 to 34, 37, 46 to 48.
+Part done: 35 (undo proven for a contact and a building), 36 (stale write refused, proven for tasks).
+
+## Skipped for now, and why
+
+| Task | Why it waits |
+|---|---|
+| 26, deploy button | Needs a hosting provider account to prove |
+| 44, screenshots at phone width in `docs/screens/` | The phone-width walk was done in a browser (task 16); saving image files needs a person or a screenshot tool that writes files |
+| 45, long chats keep the record in focus | Needs a real model key |
+| Part 7 of `MANUAL_TEST.md` | Needs a real model key |
+| The real-name sweep | Only the owner holds the word list: `NAME_GUARD_FILE=<list> pnpm run names:check` |
+| The owner's hand test and the final `v0.1.0` tag | The owner's yes |
 
 ## Rules for whoever continues
 
