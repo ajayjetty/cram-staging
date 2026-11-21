@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { contactToAdd, emptyFor, modelMode, standInCalls, standInInvoke } from "../../server/_core/standInModel";
 
 const tool = (name: string, kinds?: string[]) => ({ type: "function" as const, function: { name, description: "", parameters: kinds ? { type: "object", properties: { kind: { type: "string", enum: kinds } } } : { type: "object", properties: {} } } });
-const TOOLS = [tool("query_records", ["contact", "deal", "market_listing", "client_search", "task"]), tool("change_record", ["contact"]), tool("new_client")];
+const TOOLS = [tool("query_records", ["contact", "deal", "property", "client_search", "task"]), tool("change_record", ["contact"]), tool("new_client")];
 const ask = (said: string, extra: unknown[] = []) => standInInvoke({ messages: [{ role: "system", content: "rules" }, { role: "user", content: said }, ...(extra as never[])], tools: TOOLS as never });
 
 describe("the stand-in model", () => {
@@ -28,9 +28,8 @@ describe("the stand-in model", () => {
   it("turns a plain request into the read tool's call", () => {
     const call = (said: string) => { const c = standInCalls(said, { messages: [], tools: TOOLS as never })[0]; return c ? [c.function.name, JSON.parse(c.function.arguments)] : null; };
     expect(call("show my contacts")).toEqual(["query_records", { kind: "contact" }]);
-    expect(call("Show the listings")).toEqual(["query_records", { kind: "market_listing" }]);
+    expect(call("Show my buildings")).toEqual(["query_records", { kind: "property" }]);
     expect(call("show my searches")).toEqual(["query_records", { kind: "client_search" }]);
-    expect(call("what deals do I have")).toEqual(["query_records", { kind: "deal" }]);
     expect(call("write me a poem")).toBeNull();
   });
 

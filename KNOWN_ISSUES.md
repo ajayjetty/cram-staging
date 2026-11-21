@@ -17,7 +17,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 - **The Docker path has not been run.** `docker-compose.yml` and `Dockerfile` are written and reviewed, and the same production build was run without Docker. Nobody has yet run `docker compose up` on a machine with Docker. Open.
 - **The built-in database is for demos and tests.** `pnpm demo` uses Postgres compiled to run inside Node. Use a real Postgres for real work.
-- **A new database is built from the schema file, not from the migration files.** The migrations describe an older database's history and cannot build a new one in order. `pnpm run setup` builds from `drizzle/schema.ts`, applies the account wall, and marks the migrations as applied. Views and helper roles that only migrations create are not made: the model-written SQL reader (`query_sql`) is therefore not available on a new install. Open.
+- **A new database is built from the schema file, not from the migration files.** The migrations describe an older database's history and cannot build a new one in order. `pnpm run setup` builds from `drizzle/schema.ts`, applies the account wall, and marks the migrations as applied. The read-only views are then applied from the migration files in order; a statement that no longer fits the schema is passed over and counted in the setup log. The model-written SQL reader (`query_sql`) has not been tried on a new install. Open.
 - **Making a PDF needs a browser download.** Run `pnpm run browser:install` once. Without it, every PDF link answers with an error and Word documents still work. Word to PDF also needs a converter service or a local office suite.
 - **Video trim needs your own ffmpeg.** None is installed with Cram.
 - **Fonts load from Google Fonts** at run time. Remove the two link tags in `client/index.html` to stop that.
@@ -58,6 +58,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - About 50 older standalone pages are still routed beside the main shell, some at "-old" addresses. They are not maintained.
 - The inbox screen and the front of house starter buttons are hidden while their modules are off. The older standalone pages for those modules (campaigns, reviews, social posts, the phone page) can still be opened by address and are not hidden. Open.
 - The real estate module is imported by the web client in a few shared places, so the shell assumes it is on.
+- The stand-in model answers four kinds of request only (contacts, buildings, searches, add a contact). Asked for deals or tasks it says so and does nothing.
 - There is no phone app in this repository.
 
 ## Tests

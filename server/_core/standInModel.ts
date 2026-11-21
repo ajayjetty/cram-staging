@@ -4,8 +4,8 @@
  * With no key set (or MODEL_MODE=stand-in), every model call is answered here, on this machine, by plain code. It is not
  * a model and does not pretend to be one. It exists so a fresh install can be tried end to end before any key is bought:
  *
- *  - In the chat it understands a small set of plain requests (show the contacts, the deals, the listings, the searches,
- *    the tasks; add a contact) and turns each into the same tool call a real model would make. The tools, the records, the
+ *  - In the chat it understands a small set of plain requests (show the contacts, the buildings, the searches; add a
+ *    contact) and turns each into the same tool call a real model would make. The tools, the records, the
  *    account wall, the approvals and the printed cards are all the real ones. Anything else gets a short line saying what
  *    the stand-in can do.
  *  - Every other model call in the app (a summary, a draft, a job's message) gets an empty, well-formed answer, so nothing
@@ -31,10 +31,8 @@ export const STAND_IN_NOTE = "This answer came from the built-in stand-in, which
 const HELP = [
   "I am the built-in stand-in, so I only understand a few plain requests. Try one of these:",
   "- show my contacts",
-  "- show my deals",
-  "- show the listings",
+  "- show my buildings",
   "- show my searches",
-  "- show my tasks",
   "- add a contact Priya Nair, priya@example.com",
   "Put your own model key in .env and restart to talk to Cram for real.",
 ].join("\n");
@@ -77,16 +75,10 @@ function kindsOffered(params: InvokeParams, tool: string): Set<string> {
 
 /** What a plain request asks to see, as the read tool's kind. Small and literal on purpose. */
 const READS: Array<[RegExp, string[]]> = [
-  [/\b(task|tasks|to-?dos?|reminders?)\b/, ["task"]],
-  [/\b(deal|deals|pipeline)\b/, ["deal"]],
-  [/\b(listing|listings|spaces?|available|vacanc(y|ies))\b/, ["market_listing"]],
-  [/\b(search|searches|requirements?|looking for)\b/, ["client_search"]],
-  [/\b(propert(y|ies)|buildings?)\b/, ["property", "market_listing"]],
-  [/\b(appointments?|tours?|bookings?|calendar)\b/, ["appointment"]],
-  [/\b(documents?|letters?|surveys?)\b/, ["document"]],
-  [/\b(uploads?|files?)\b/, ["upload"]],
-  [/\b(notes?)\b/, ["note"]],
-  [/\b(contacts?|people|person|clients?|customers?|tenants?|brokers?|who)\b/, ["contact"]],
+  [/\b(search|searches|requirements?|looking for)\b/, ["client_search"]], // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  // The spaces for lease are read one building or one search at a time by the real tools, so the stand-in shows the buildings.
+  [/\b(propert(y|ies)|buildings?|listings?|spaces?)\b/, ["property"]], // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  [/\b(contacts?|people|person|clients?|customers?|who)\b/, ["contact"]], // parse-only: the stand-in model reading a plain request; never runs once a model key is set
 ];
 
 /** "add a contact Priya Nair, priya@example.com, 650-555-0142" read into the contact form's fields. Null when it is not that. */
@@ -164,7 +156,9 @@ export function standInInvoke(params: InvokeParams): InvokeResult {
     }
     // The tools have run. What they answered is said as it is: the stand-in adds no fact of its own.
     const last = results[results.length - 1].split("\n{")[0].trim();
-    return say(`${last}\n\n${STAND_IN_NOTE}`);
+    // An answer that is only data for a model (a refusal with its reasons) is not shown raw.
+    const shown = !last || last.startsWith("{") || last.startsWith("[") ? "The tool could not do that as asked." : last;
+    return say(`${shown}\n\n${STAND_IN_NOTE}`);
   }
   const calls = standInCalls(said, params);
   if (calls.length) return say("", calls);

@@ -38,18 +38,18 @@ If a step does not do what it says, stop and write down the step number and what
 
 10. [ ] Type `show my contacts` and press Enter. A chip "9 contacts" appears within a few seconds.
 11. [ ] Click the chip. A card lists nine contacts. Six are people with an `example.com` email and a `650-555-01xx` number. Three are companies (Wrenfield Coffee, Kestrel Robotics, Larch Bakery).
-12. [ ] Type `show the listings`. A chip for 10 listings appears. The card shows ten spaces with size and asking rent.
-13. [ ] Type `show my searches`. Three client searches appear.
+12. [ ] Type `show my buildings`. A chip for 9 buildings appears. The card lists nine addresses in San Carlos, Redwood City and Belmont.
+13. [ ] Type `show my searches`. A chip "3 client searches" appears.
 14. [ ] Type `add a contact Priya Nair, priya@example.com`. A card for Priya Nair appears.
 15. [ ] Type `show my contacts` again. There are now 10, and Priya Nair has her email.
 16. [ ] Type `what should I do next week?`. The reply says it is the built-in stand-in, lists what it understands, and tells you to add your own model key. It does not invent an answer.
 
 ## Part 4: the wall between accounts
 
-17. [ ] Sign out (Settings, or close the tab and open a private window).
+17. [ ] Open Settings in the left list and press "Sign out".
 18. [ ] Sign in as `second@example.com` with the same password.
 19. [ ] Type `show my contacts`. The chip says "1 contact": Wen Ashby. None of the first account's ten contacts are there.
-20. [ ] Open Properties and Clients in the left list. Both are empty.
+20. [ ] Open Properties and Clients in the left list. Both are empty ("No buildings on file yet", "0 clients"). Customers shows Wen Ashby only.
 
 ## Part 5: modules that are off
 

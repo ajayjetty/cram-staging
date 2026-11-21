@@ -6,8 +6,8 @@
  *
  *  1. every table, straight from drizzle/schema.ts (drizzle-kit's own generator);
  *  2. the two search columns the schema file cannot express, and their indexes;
- *  3. the wall between accounts (the role, its grants, the functions and every row rule), read from the migration files
- *     in order;
+ *  3. the wall between accounts (the role, its grants, the functions and every row rule) and the read-only views, read
+ *     from the migration files in order;
  *  4. the record of migrations, marked as applied, so `pnpm db:migrate` later runs only what is new.
  *
  * It needs the `vector` and `pg_trgm` extensions (the compose file's database image has both).
@@ -31,6 +31,12 @@ export function statementsOf(sql: string): string[] {
 }
 /** The statements of a migration that build the wall between accounts. */
 export const WALL = /^(DO \$\$\s*BEGIN\s*CREATE ROLE|GRANT |ALTER DEFAULT PRIVILEGES|CREATE OR REPLACE FUNCTION (current_business_id|tenant_)|ALTER TABLE "[^"]+" (ENABLE|FORCE) ROW LEVEL SECURITY|DROP POLICY|CREATE POLICY)/;
+
+/**
+ * The other things only the migration files make: the schema of read-only views the answers are read from, the views
+ * themselves (the latest wording of each wins, since they are applied in order), helper functions, and who may read what.
+ */
+export const VIEWS = /^(CREATE SCHEMA|CREATE( OR REPLACE)? VIEW|DROP VIEW|ALTER VIEW|COMMENT ON VIEW|CREATE( OR REPLACE)? FUNCTION|REVOKE )/;
 
 export type Run = (sql: string, params?: unknown[]) => Promise<unknown>;
 
@@ -62,12 +68,12 @@ export async function buildFreshDatabase(run: Run, say: (line: string) => void =
   let wall = 0, passedOver = 0;
   for (const e of journal.entries) {
     if (e.tag.startsWith("0037")) continue;
-    for (const s of statementsOf(readFileSync(`drizzle/migrations/${e.tag}.sql`, "utf8")).filter((x) => WALL.test(x))) {
+    for (const s of statementsOf(readFileSync(`drizzle/migrations/${e.tag}.sql`, "utf8")).filter((x) => WALL.test(x) || VIEWS.test(x))) {
       // A wall statement for a table the schema has since renamed or dropped is passed over.
       try { await run(s); wall++; } catch { passedOver++; }
     }
   }
-  say(`account wall statements applied: ${wall} (${passedOver} for tables that no longer exist were passed over)`);
+  say(`account wall and view statements applied: ${wall} (${passedOver} for tables that no longer exist were passed over)`);
 
   await run(`CREATE SCHEMA IF NOT EXISTS drizzle`);
   await run(`CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint)`);

@@ -33,7 +33,7 @@ export async function setup(opts: { demo: boolean }): Promise<void> {
     }
   } finally { await sql.end({ timeout: 5 }); }
   if (!opts.demo) return;
-  if (await demoDataLoaded(url)) { console.log("[setup] the demo data is already loaded (see data/demo-login.txt)"); return; }
+  if (await demoDataLoaded(url)) { console.log("[setup] the demo data is already loaded (the logins are in demo-login.txt in the data folder)"); return; }
   console.log("[setup] loading the made-up demo data");
   sayLogins(await loadDemoData((line) => console.log(`[setup] ${line}`)));
 }
