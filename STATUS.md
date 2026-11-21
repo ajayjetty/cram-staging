@@ -65,13 +65,13 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 42 in `TASKS.md` (who may approve a send, by role).
+Task 43 in `TASKS.md` (erase that reaches every store).
 
 ## Next
 
 The first unticked task in `TASKS.md` that is not on the skip list below.
 
-Done: tasks 1 to 25, 27 to 34, 37, 38, 46 to 48.
+Done: tasks 1 to 25, 27 to 34, 37, 38, 42, 46 to 48.
 Part done: 35 (undo proven for a contact and a building), 36 (stale write refused, proven for tasks), 39 (145 tests pass; the remaining skipped tests need rewriting one by one).
 
 ## Skipped for now, and why

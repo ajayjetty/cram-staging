@@ -25,7 +25,7 @@ You will get an answer within 7 days. A fix or a plan follows as fast as the pro
 
 ## Known weak points
 
-They are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) under "Accounts and security". The main ones: uploads are not virus scanned, erase is not complete, and who may approve a send is not split by role.
+They are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) under "Accounts and security". The main ones: uploads are not virus scanned and erase is not complete. To let only each account's owner approve a send, set `SEND_APPROVERS=owner`.
 
 ## Supported versions
 

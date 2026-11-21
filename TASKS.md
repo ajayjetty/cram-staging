@@ -50,7 +50,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **39.** Rewrite 15 more removed tests against current tools. **Proof**: they pass. *Progress 2026-11-21: the helper now also corrects a listing through the current tool; passing tests are at 145, with 45 still skipped and 44 files removed. The rest need a rewrite one by one.*
 - [ ] **40.** Rewrite 15 more removed tests. **Proof**: they pass.
 - [ ] **41.** Rewrite the remaining removed tests or delete each with a reason. **Proof**: `tests/REMOVED.md` is empty or explains every line.
-- [ ] **42.** Who may approve a send, by role (owner, member). **Proof**: a member's yes is refused when the owner set it so.
+- [x] **42.** Who may approve a send, by role (owner, member). **Proof**: `who-may-approve.test.ts`: with `SEND_APPROVERS=owner` a member's yes is refused and the owner's sends. The setting is for the whole install; a per-account switch is later work.
 - [ ] **43.** Erase that reaches uploads, search index, drafts and earlier replies. **Proof**: test that a planted phrase is gone from every store.
 - [ ] **44.** Phone-width pass on the shell: chat, cards, panels, settings. **Proof**: screenshots at 375 px in `docs/screens/`.
 - [ ] **45.** Long chats keep the record in focus. **Proof**: a 40-message scripted chat still resolves "that deal".

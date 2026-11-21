@@ -92,6 +92,35 @@ export function approvalRefused(a: SendApproval | null | undefined): string | nu
   }
 }
 
+/** Whether only the account's owner may approve a send on this install (SEND_APPROVERS=owner). Unset: any signed-in person of the account. */
+export function onlyOwnerApproves(): boolean {
+  return (process.env.SEND_APPROVERS ?? "").trim().toLowerCase() === "owner";
+}
+
+/**
+ * Why this person's yes does not stand, when only the owner may approve; null when it does. The person is the one who
+ * pressed (the approval's own user), or the signed-in person of the chat turn. A send nobody is there for (a schedule, a
+ * booking's confirmation, an enrolled sequence) was allowed when it was set up and is not asked again here.
+ */
+export async function approverRefused(businessId: number, a: SendApproval): Promise<string | null> {
+  if (!onlyOwnerApproves()) return null;
+  if (a.by !== "pressed" && a.by !== "said" && a.by !== "held_yes") return null;
+  let userId: number | undefined = a.by === "pressed" ? a.userId : undefined;
+  if (userId == null) userId = (await import("./_core/turnPayload")).turnUserId();
+  if (userId == null) return null;
+  try {
+    const { getBusinessById } = await import("./db");
+    const { roleOnAccount } = await import("./people");
+    const biz = await getBusinessById(businessId);
+    if (!biz) return "Nothing was sent: the account could not be read just now.";
+    const role = await roleOnAccount(userId, biz as never);
+    return role === "owner" ? null : "Nothing was sent: on this account only the owner can approve a send. Ask the owner to say yes to it.";
+  } catch (e) {
+    console.error(`[send door] biz=${businessId}: who may approve could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
+    return "Nothing was sent: who may approve a send could not be read just now.";
+  }
+}
+
 const none = (refused?: string, leftOut = 0): DoorResult => ({ ...(refused ? { refused } : {}), sent: 0, failed: 0, leftOut, tries: [] });
 
 /**
@@ -118,6 +147,11 @@ export async function sendToContacts(biz: SendingBiz, opts: {
 }): Promise<DoorResult> {
   const why = approvalRefused(opts.approval);
   if (why) return none(why);
+
+  // WHO MAY SAY YES (SEND_APPROVERS=owner): on an install set that way, only the account's owner approves a send. A member's
+  // press, or a member's sentence in chat, sends nothing and says who can. A failed read of the role sends nothing either.
+  const notTheirs = await approverRefused(biz.id, opts.approval);
+  if (notTheirs) return none(notTheirs);
 
   // WHO IT IS SIGNED AS, ASKED ONCE (L133, the owner's choice 10-23): an email on his own yes goes only once he has seen the name and reply
   // address it goes out under (server/senderCheck.ts, the one rule). A send nobody is there to answer for (an answer to his inbox, a call's

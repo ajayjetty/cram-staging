@@ -29,7 +29,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 - The wall between accounts is on by default and tested for every table that has an account column. Tables that reach an account only through a parent row are covered by their parent's rule where a rule exists; this has not been audited table by table. Open.
 - Staff logins (role `admin`, or the super admin flag) work across accounts and are not scoped. Do not hand those out.
-- Who may approve a send is not split by role: any member of an account can. Open.
+- Who may approve a send is set for the whole install (`SEND_APPROVERS=owner` limits it to each account's owner). There is no per-account switch yet. Open.
 - Erase is not complete: deleting a note or an upload does not remove every copy, including text already written into earlier replies. Open.
 
 ## Sending and approvals
