@@ -90,3 +90,5 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - A sales chat bubble for a hosted service sat on the landing and sign-in pages. Removed.
 - A notification helper still called a retired hosting service. Team notices are now logged, and mailed to `SUPPORT_EMAIL` when email is set up.
 - One phone number written in different formats was reported to make duplicate contacts. A number already on a contact is recognised in other formats and the contact is named. Test: `same-number-other-format.test.ts`.
+- A stage change on a deal was reported to drop typed columns. A deal moved through three stages keeps every other column exactly as it was. Test: `deal-stage-keeps-facts.test.ts`.
+- The record of changes keeps the value before and after each change with the sentence that asked, and undo by a change's number restores it. Tests: `change-log-and-undo.test.ts`, `stale-write-refused.test.ts`.
