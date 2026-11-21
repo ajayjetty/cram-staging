@@ -193,7 +193,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 
 - [ ] **159.** Move phone code into `server/modules/phone-answering/`. **Proof**: import check.
 - [ ] **160.** An inbound call end to end on a provider stub: message taken, summary written. **Proof**: test.
-- [ ] **161.** A caller never hears a confidential document. **Proof**: test.
+- [x] **161.** A caller never hears a confidential document. **Proof**: `callers-never-hear-confidential.test.ts`: of four files, only the ordinary, named one kept in knowledge reaches the phone prompt; a confidential kind, an unnamed file and a file only sent with a message do not.
 - [ ] **162.** Booking a time from a call, held for a yes. **Proof**: test.
 - [ ] **163.** Move front of house into its module folder. **Proof**: import check.
 - [ ] **164.** Campaign from chat, held, sent once. **Proof**: test.

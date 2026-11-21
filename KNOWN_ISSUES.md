@@ -95,3 +95,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - Opt-outs: a person who said no to texts is left out even when a send is approved, whatever format their number is written in, and a failed read of the opt-out list sends nothing. Test: `opt-outs-are-kept.test.ts`.
 - The spend cap stops a turn at the cap. Test: `spend-cap.test.ts`. The standing is read at most once a minute, so an account can go slightly past its cap.
 - A campaign whose audience had been deleted was reported to be held for every customer. Asked to send to an audience that is gone, the app now holds nothing and says there is no such audience. Test: `campaign-audience-gone.test.ts`.
+- The phone line was reported to be able to read confidential documents to callers. The text handed to it leaves out confidential kinds, files not yet named a kind, and files only sent with a message. Test: `callers-never-hear-confidential.test.ts`. (Phone answering is still switched off.)
