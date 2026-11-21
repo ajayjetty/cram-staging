@@ -64,11 +64,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 24 in `TASKS.md` (rename files named for old vendors).
+Task 26 in `TASKS.md` (a deploy button config).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 23 are done.
+The first unticked task in `TASKS.md`. Tasks 1 to 25 are done.
 
 ## Rules for whoever continues
 

@@ -351,7 +351,7 @@ ${s.coverNote ? `<p class="cover">${esc(s.coverNote)}</p>` : ""}
   <div class="sm"><div class="smv">${esc(String(s.summary.spaceCount))}</div><div class="sml">Available Spaces</div></div>
   ${s.summary.sizeRange ? `<div class="sm"><div class="smv">${esc(s.summary.sizeRange)}</div><div class="sml">Space Sizes</div></div>` : ""}
   ${s.summary.rateKinds?.length
-    // Rents of more than one kind: one line for each, never one range over all (Bug 269).
+    // Rents of more than one kind: one line for each, never one range over all.
     ? `<div class="sm">${s.summary.rateKinds.map((k) => `<div class="smv">${esc(k.range)}</div>`).join("")}<div class="sml">Asking Rates, by kind of rent</div></div>`
     : s.summary.rateRange ? `<div class="sm"><div class="smv">${esc(s.summary.rateRange)}</div><div class="sml">Asking Rates</div></div>` : ""}
 </div>

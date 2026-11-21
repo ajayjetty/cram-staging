@@ -23,8 +23,8 @@ Router `reputation` (`server/routers.ts:2360`), `reviewRequests` (`server/router
 - **What it does:** Customer address book (add/import CSV/delete) + per-customer AI-personalized review-request emails linking to the friction-free collect page. Each send = a `review_request` row (sent/failed).
 - **UI entry:** `client/src/pages/ReviewRequests.tsx` (`/review-requests`). Also orchestrator `send_review_requests` → confirmation modal.
 - **tRPC** (`server/routers/reviewRequests.ts`): `listCustomers` (`:31`, **not** `getCustomers`), `addCustomer` (`:37`), `importCustomers` (`:57`), `deleteCustomer` (`:82`), `listRequests` (`:92`), `sendReviewRequest` (`:98`), `markCompleted` (`:230`). `PLATFORM_URLS` (`:19-27`): google/yelp/healthgrades/avvo/zillow/facebook/tripadvisor.
-- **Flow (send):** guard `isSendGridConfigured()` → filter customers with email → `assistUrl = {APP_URL}/review/{biz.id}` → per customer×platform: `invokeLLM` personalized email (fallback template) → `sendEmail` → `insertReviewRequest` sent/failed → feed + activity.
-- **External APIs:** `RESEND_API_KEY`/`RESEND_FROM_EMAIL` (via `sendgrid.ts`); `APP_URL`; LLM.
+- **Flow (send):** guard `isEmailConfigured()` → filter customers with email → `assistUrl = {APP_URL}/review/{biz.id}` → per customer×platform: `invokeLLM` personalized email (fallback template) → `sendEmail` → `insertReviewRequest` sent/failed → feed + activity.
+- **External APIs:** `RESEND_API_KEY`/`RESEND_FROM_EMAIL` (via `mail.ts`); `APP_URL`; LLM.
 - **Gotchas:** Emails route to the **internal assist page** `/review/{bizId}`, not directly to the platform URL. `sendEmail` resolves `{success:false}` rather than throwing. One request row per customer×platform.
 
 ## Review requests, HITL confirmation (orchestrator)

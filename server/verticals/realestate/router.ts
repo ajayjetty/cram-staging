@@ -129,10 +129,10 @@ async function addPartyDoor(
     if (!made?.id) throw new TRPCError({ code: "BAD_REQUEST", message: "Could not save that person." });
     contactId = made.id;
   } else throw new TRPCError({ code: "BAD_REQUEST", message: "Pick someone from your contacts, or type a new person's name." });
-  // One landlord, tenant, buyer or seller per deal (Bug 121): a second is refused, said plainly.
+  // One landlord, tenant, buyer or seller per deal: a second is refused, said plainly.
   try {
     const added = !!(await addParty(businessId, { dealId: deal.id, contactId, role: input.role as never, ...(input.isPrimary != null ? { isPrimary: input.isPrimary } : {}), ...(input.note ? { note: input.note } : {}) }));
-    // A message to this listing's companies still waiting is about the deal before this person (Bug 254).
+    // A message to this listing's companies still waiting is about the deal before this person.
     const also = added ? [await offerRepliesStale(businessId, deal)].filter((x): x is string => !!x) : [];
     return { added, contactId, also };
   } catch (e) {
@@ -193,7 +193,7 @@ export const dealsRouter = router({
       // rounds twice, one hop after another. Now: the party names in a join, document
       // headlines only, rounds once, and everything keyed by the deal id asked for at once.
       // Each query is still scoped by business, so a wrong id finds nothing.
-      // ONE PART UNREADABLE DOES NOT TAKE THE DEAL (the desk, 10-10). The deal itself must be read. Every other
+      // ONE PART UNREADABLE DOES NOT TAKE THE DEAL. The deal itself must be read. Every other
       // part that cannot be read is named in `notRead`, and the panel says so in that part's place: it never
       // shows a deal with no documents, no terms or no people because their read failed, and it never drops the
       // whole deal for one of them either.
@@ -234,7 +234,7 @@ export const dealsRouter = router({
       // ── Documents for this deal ───────────────────────────────────────────────
       // Contracts filed against the deal (addenda, with their private file), plus every
       // document filed on it by id. Never one matched by the deal's title or address words
-      // (the owner's rule 14, 10-16).
+      //.
       const flagged = new Map<number, number>();
       flags.forEach((f) => { if (f.subjectType === "deliverable" && f.subjectId) flagged.set(f.subjectId, (flagged.get(f.subjectId) ?? 0) + 1); });
       const documents = [
@@ -272,7 +272,7 @@ export const dealsRouter = router({
        * 10-12, B, over his 10-05 rule); never a figure read from words by code. Every letter of intent says
        * whether a round with a change in it was recorded after it was drafted: the same rule the conversation uses.
        */
-      // THE FIGURE FIRST (the owner's word, 10-12, B): with a stored figure, each term's value is the figure, and his
+      // THE FIGURE FIRST: with a stored figure, each term's value is the figure, and his
       // words are `more`, a second line, only when they carry more than it (termFigures.ts figureFirst); with none, his
       // words alone. A changed term's "was" is the round before's own figure, when it had one, by the same rule.
       const terms = (t: Record<string, unknown>, figures: TermFigures = {}) => Object.entries(t ?? {}).filter(([, v]) => v != null && String(v).trim() !== "")
@@ -296,18 +296,18 @@ export const dealsRouter = router({
       const behindKnown = !notRead.includes("terms") && !notRead.includes("people"); // parse-only: membership in a typed list, our own keys or ids
       const documentsShown = documents.map((d) => (d.kind === "loi" && behindKnown ? { ...d, behind: behindBy(timeline as never, new Date(d.at as never), parties as never, "printed" in d ? (d.printed as string[]) : []) } : d));
 
-      // Who has it, when more than one person signs in (New feature 83); the page offers to change it.
+      // Who has it, when more than one person signs in; the page offers to change it.
       const holder = await part("holder", (async () => ((await severalPeople(biz.id))
         ? (await dealHolders(biz.id, [deal]))?.get(deal.id) ?? null
         : null))(), null);
-      // A listing: what is in from the owner and what is missing (New feature 68).
+      // A listing: what is in from the owner and what is missing.
       const intake = deal.kind === "listing_lease" || deal.kind === "listing_sale"
         ? await part("intake", import("./listingIntake").then(async (m) => {
             const r = await m.intakeOfDeal(biz.id, deal.id);
             return r ? { id: r.taskId, line: m.intakeLine(r, await m.factsOf(biz as never, r)), closedBy: r.closedBy ?? null, items: r.items.map((x) => ({ name: x.name, have: x.have, on: x.on ?? null, fileName: x.fileName ?? null, note: x.note ?? null })) } : null;
           }), null)
         : null;
-      // What moved between the people on it (New feature 74): sent, owed, come back, and the app's own emails.
+      // What moved between the people on it: sent, owed, come back, and the app's own emails.
       const between = await part("between", (async () => (await import("./exchangeRules")).exchangeForScreen(biz.id, deal.id, safeZone((biz as { timezone?: string | null }).timezone)))(), [] as Awaited<ReturnType<typeof import("./exchangeRules").exchangeForScreen>>);
       // WHETHER A FORM OF THE KIND THIS DEAL'S PAPER NEEDS IS ON FILE (the owner's own test on live, 10-10: with no
       // purchase offer form on file, a buyer deal's panel still offered "Draft the purchase offer with these terms?"
@@ -348,7 +348,7 @@ export const dealsRouter = router({
           } : null,
         };
       })(), null);
-      // THE BUILDING AND EACH PERSON ON THE DEAL WHOLE, AS THE DISPLAY SAYS THEM (rule 1 display, rule 10): read through their
+      // THE BUILDING AND EACH PERSON ON THE DEAL WHOLE, AS THE DISPLAY SAYS THEM: read through their
       // stores with his added fields and links by name; the web and the phone list these lines and pick none.
       const zone = safeZone((biz as { timezone?: string | null }).timezone);
       const propertyShown = property ? await shownOf(biz.id, PROPERTY, property.id, zone) : null;
@@ -402,7 +402,7 @@ export const dealsRouter = router({
         parties: parties.map((p) => ({
           id: p.id, role: p.role, isPrimary: p.isPrimary, contactId: p.contactId,
           name: p.name ?? "Unknown", email: p.email ?? null,
-          // "your client" or "the other side", from where the firm sits (Improvement 7).
+          // "your client" or "the other side", from where the firm sits.
           side: partySide(deal.side, p.role),
           // The company of these people, when the party is one (L146); null for a person.
           companyOf: companies.get(p.contactId) ?? null,
@@ -412,12 +412,12 @@ export const dealsRouter = router({
         // On both sides of this building with another open deal, and whether consent is recorded.
         bothSides: bothSides ? { dealId: bothSides.other.id, title: bothSides.other.title, side: bothSides.other.side, consented: bothSides.consented, line: bothSidesLine(deal.title, deal.side ?? "", bothSides).split("\n\n")[0] } : null,
         timeline: timelineShown,
-        // ROUNDS UNDONE, KEPT AND SAID AS WITHDRAWN (the owner's rule 5, 10-15): in the history only, never live or agreed.
+        // ROUNDS UNDONE, KEPT AND SAID AS WITHDRAWN: in the history only, never live or agreed.
         withdrawn: withdrawnRows.map((w) => ({ id: w.id, version: w.version, authoredBy: w.authoredBy, at: w.createdAt })),
         // The answer to the question that started all of this. Deliberately not "latest":
         // a counter nobody accepted is the latest thing that happened and is precisely
         // not what was agreed.
-        // Named as the chat names it (Bug 301): "last agreed · round 2" was a company's first offer.
+        // Named as the chat names it: "last agreed · round 2" was a company's first offer.
         lastAgreed: agreed ? { version: agreed.version, name: timeline.find((t) => t.version === agreed.version)?.name ?? null, terms: agreed.fullTerms, at: agreed.createdAt, acceptedOn: (agreed as { acceptedOn?: string | null }).acceptedOn ?? null } : null,
         labels: labelsFor(deal.kind),
         documents: documentsShown,
@@ -539,7 +539,7 @@ export const dealsRouter = router({
       return now ? { ...now, also } : now;
     }),
 
-  /** Give the deal to a person who signs in to the account (New feature 83). */
+  /** Give the deal to a person who signs in to the account. */
   assign: protectedProcedure
     .input(z.object({ id: z.number().int().positive(), userId: z.number().int().positive() }))
     .mutation(async ({ ctx, input }) => {
@@ -603,7 +603,7 @@ export const dealsRouter = router({
       if (!biz) throw new TRPCError({ code: "NOT_FOUND" });
       const deal = await getDeal(biz.id, input.id);
       if (!deal) throw new TRPCError({ code: "NOT_FOUND", message: "That deal is gone." });
-      // A signed listing's deal keeps its building while the signing stands; its size alone may be fixed (Bug 299).
+      // A signed listing's deal keeps its building while the signing stands; its size alone may be fixed.
       // rule4-ok: a presence test: any of these given; no value is filled
       if (input.address || input.suite || input.city) {
         // The deal's own signing rule (entities/dealSigning.ts signingHolds), as the deal's op update keeps it.
@@ -618,9 +618,9 @@ export const dealsRouter = router({
         address: input.address || null, suite: onListing ? null : input.suite || null, city: input.city || null, ...oneSizeFix(deal, input.buildingSf, input.suite),
       });
       if (!r.ok) throw new TRPCError({ code: "BAD_REQUEST", message: r.why === "no building" ? "Give the address first; this deal has no building yet." : r.why });
-      // What was waiting for its listing names the building as it was (Bug 254).
+      // What was waiting for its listing names the building as it was.
       const also = [await offerRepliesStale(biz.id, deal)].filter(Boolean);
-      // The town corrected: the deal's name follows, and the others on the building (Bug 307).
+      // The town corrected: the deal's name follows, and the others on the building.
       const { townFollows } = await import("./changeWork");
       const renamed = r.relinkedTo ? [] : await townFollows(biz.id, [deal, ...r.sharedWith], r.before?.city, r.property.city);
       if (renamed.length) also.unshift(`${renamed.join("; ").replace(/\*\*/g, "")}.`); // parse-only: markdown bold markers
@@ -636,7 +636,7 @@ export const dealsRouter = router({
     .input(z.object({
       dealId: z.number(), name: z.string().trim().min(1).max(200), role,
       email: z.string().trim().max(320).optional(), phone: z.string().trim().max(40).optional(),
-      // The main one in the role, only when he chose it on the phone (BUILD-1031 rule 4): absent is not set.
+      // The main one in the role, only when he chose it on the phone: absent is not set.
       isPrimary: z.boolean().optional(),
     }))
     .mutation(async ({ ctx, input }) => {
@@ -660,7 +660,7 @@ export const dealsRouter = router({
     }),
 
   /** Every building with its counts: the Properties and Property Management places. */
-  /** Every client he is finding space for, with where each stands (New feature 89, the Clients tab). Read only. */
+  /** Every client he is finding space for, with where each stands. Read only. */
   clients: protectedProcedure.query(async ({ ctx }) => {
     const biz = await getBusinessByUserId(ctx.user.id);
     if (!biz) throw new TRPCError({ code: "NOT_FOUND" });
@@ -682,7 +682,7 @@ export const dealsRouter = router({
   propertyOverview: protectedProcedure.query(async ({ ctx }) => {
     const biz = await getBusinessByUserId(ctx.user.id);
     if (!biz) return [];
-    // Each building's open prospects (New feature 47), counted from the vacancies on it.
+    // Each building's open prospects, counted from the vacancies on it.
     // The prospects are a part: with them unreadable the buildings still come, as a phone already installed expects
     // (it takes a failed list as no properties), and each row NAMES the part (`notRead`), never a count of none.
     const open = await openVacancies(biz.id, "the Properties list");
@@ -702,9 +702,9 @@ export const dealsRouter = router({
       const [detail, open] = await Promise.all([propertyDetail(biz.id, input.id), openVacancies(biz.id, `building ${input.id}`)]);
       const vacancies = vacanciesForScreen(open.rows, Date.now(), safeZone(biz.timezone || undefined));
       // The building's open vacancies with who is on each (New features 47 and 48). Read only here.
-      // Each tenant's status as it stands TODAY, by date (Bug 175's reader): the panel lists who
+      // Each tenant's status as it stands TODAY, by date: the panel lists who
       // is "current", and a lease written "future" stayed off it after its start day. And each
-      // rent shown one way (Bug 173): the panel printed it as it was typed or imported.
+      // rent shown one way: the panel printed it as it was typed or imported.
       const today = dayIn((await import("../../zone")).zoneOf(biz));
       if (!detail) return detail;
       // What else is on file for the building (the pictures of 10-10: none of it was on the panel): what a tenant
@@ -766,7 +766,7 @@ export const dealsRouter = router({
     }),
 
   /**
-   * The account's own repair approval limit (New feature 50): a quote over it waits for the
+   * The account's own repair approval limit: a quote over it waits for the
    * manager's yes. `own` is null until he sets one; `standard` is what applies meanwhile.
    */
   repairLimit: protectedProcedure.query(async ({ ctx }) => {
@@ -839,7 +839,7 @@ export const dealsRouter = router({
        */
       const status = input.status as string | undefined;
       if (status && ["draft", "sent", "countered", "accepted"].indexOf(status) < 0) throw new TRPCError({ code: "BAD_REQUEST", message: "A round is recorded as a draft, sent, countered or agreed. Nothing was recorded." });
-      // Whose terms these are is his to say (BUILD-1031 rule 4, the desk's ruling 10-30): the screen asks; none is never ours.
+      // Whose terms these are is his to say: the screen asks; none is never ours.
       if (!input.authoredBy) throw new TRPCError({ code: "BAD_REQUEST", message: "Say whose terms these are: yours or theirs. Nothing was recorded." });
       const r = await roundAtDoor(biz.id, deal.id, input.terms as Record<string, string>, input.figures as never, input.authoredBy, input.note ?? undefined, input.saidBy?.trim() || "Recorded on the deal's screen",
         { reopens: true, settle: status === "accepted", ...(status && status !== "accepted" ? { status: status as "draft" | "sent" | "countered" } : {}) });
@@ -860,9 +860,9 @@ export const dealsRouter = router({
       const biz = await getBusinessByUserId(ctx.user.id);
       if (!biz) throw new TRPCError({ code: "NOT_FOUND" });
       /**
-       * AGREEING A ROUND ON A DEAL MARKED LOST REOPENS IT, AND SAYS SO (Bug 306). The Accept
+       * AGREEING A ROUND ON A DEAL MARKED LOST REOPENS IT, AND SAYS SO. The Accept
        * button marked the round agreed and left the deal lost, with "Marked as agreed". Agreed
-       * terms are the plainest word that a deal is alive, as a settled round reads them (Bug 243).
+       * terms are the plainest word that a deal is alive, as a settled round reads them.
        * A deal closed because another company took the suite is refused, as there.
        */
       const dealId = await dealOfVersion(biz.id, input.id);
@@ -875,7 +875,7 @@ export const dealsRouter = router({
         said = shownWords(r.words);
       }
       await setVersionStatus(biz.id, input.id, "accepted");
-      // A message to this listing's companies still waiting is no longer the latest once a round is agreed (Bug 254).
+      // A message to this listing's companies still waiting is no longer the latest once a round is agreed.
       const rec = deal ? await dealRec(biz.id, deal.id) : null;
       const stale = rec ? shownWords(await offerRepliesWithdrawn(biz.id, rec)) : "";
       if (stale) said = [said, stale].filter(Boolean).join(" ");

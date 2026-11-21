@@ -34,8 +34,8 @@ Back to [index](README.md). For the **verified env table**, see [README](README.
 - **Env:** `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL` (env.ts **default** `gemini-2.5-flash`, but `.env` sets **`gpt-4o-mini`**, the live value), `LLM_FALLBACK_*`, `BUILT_IN_FORGE_API_URL/_KEY`, `LLM_THINKING_BUDGET`.
 - **Gotcha:** Per-call `model`/`apiUrl`/`apiKey` override lets one feature (the receptionist, on OpenAI gpt-4o-mini) pin a different model, which disables fallback for that call.
 
-## Email, `server/sendgrid.ts` (**Resend**)
-- File named `sendgrid.ts` and `isSendGridConfigured()` for import stability, but it uses **Resend** REST (logs `[Resend]`). `sendEmail` (`:25`), `personalizeEmail` (`:97`).
+## Email, `server/mail.ts` (**Resend**)
+- File named `mail.ts` and `isEmailConfigured()` for import stability, but it uses **Resend** REST (logs `[Resend]`). `sendEmail` (`:25`), `personalizeEmail` (`:97`).
 - **Env:** `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (env.ts default → `SENDGRID_FROM_EMAIL` → a fallback address). Legacy `SENDGRID_API_KEY`/`SENDGRID_FROM_EMAIL` still referenced. See [marketing.md](marketing.md) for from/reply rules.
 
 ## Environment config, `server/_core/env.ts`

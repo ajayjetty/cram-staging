@@ -187,7 +187,7 @@ export type PickedRequirement =
 
 /**
  * WHICH search a tool is about: Claude's choice, by the searchId it passed (10-16: never by a name
- * or a label). His sentence is never handed here (the owner's rule, 10-05). Anything less is a
+ * or a label). His sentence is never handed here. Anything less is a
  * question: the searches the typed name could mean are shown with their ids, never taken, on a
  * read as on a write (the audit, 10-05). A read with one search on file and no client named reads it.
  */
@@ -195,7 +195,7 @@ export async function pickRequirement(
   businessId: number,
   typedClient: string,
   /**
-   * WHOSE SEARCH A WRITE ACTS ON IS CLAUDE'S CHOICE, BY ID (Improvement 33, group 2). With
+   * WHOSE SEARCH A WRITE ACTS ON IS CLAUDE'S CHOICE, BY ID. With
    * `searchId`, that search (an archived one too: the caller restores it). A write with no id
    * takes nothing: the words said narrow the searches SHOWN, with their ids, and the newest
    * search is never taken because it is newest (Bug 113: a bare "yes" scored the retail
@@ -219,7 +219,7 @@ export async function pickRequirement(
   if (opts.use !== "write" && !String(typedClient ?? "").trim() && !opts.client?.trim() && rows.length === 1) {
     return { found: "one", search: rows[0], named: false, others: [] };
   }
-  // A NAME NARROWS NOTHING (item 2.8): every search is shown with its #id, and resolve_entity finds the one he named.
+  // A NAME NARROWS NOTHING: every search is shown with its #id, and resolve_entity finds the one he named.
   return { found: "several", candidates: rows, question: searchChoices(rows) };
 }
 
@@ -233,17 +233,17 @@ export function readSearchId(v: unknown): number | null {
 }
 export const saidSearchId = (v: unknown): boolean => v != null && String(v).trim() !== "";
 
-/** The client searches to choose from, with their ids, and nothing changed (Improvement 33). */
+/** The client searches to choose from, with their ids, and nothing changed. */
 export function searchChoices(rows: StoredSearch[], lead?: string): string {
   if (!rows.length) return `No client's needs are on file.${needsNote()}`;
-  // The field and the value to send, by name (Bug 129): told only to "pass their id", Claude
+  // The field and the value to send, by name: told only to "pass their id", Claude
   // sent the name again.
   const how = rows.length === 1 ? `call again with searchId: ${rows[0].id}` : "call again with searchId set to the right one's id from this list";
   return [
     (lead ?? (rows.length === 1
       ? "Is it this client? I have not changed anything; pass their id."
       : "Which client is it? I have not changed anything; pass their id.")).replace("pass their id", how),
-    // Every one, each with its id (rule 1: nothing cut; it showed the first 8 and counted the rest).
+    // Every one, each with its id.
     ...rows.map((r) => `- #${r.id} ${nameOfSearch(r)}: ${searchLine(r)}`),
   ].join("\n");
 }
@@ -317,7 +317,7 @@ export type ParsedExport = {
   /**
    * How many rows of the table are listings (each with an address). More than `options` when a
    * building is listed more than once: those rows are on the option's `otherListings`, never dropped
-   * (Bug 130).
+   *.
    */
   rows?: number;
   /** How many lines sit under the heading row in the sheet read; `rows` of these were listings. */
@@ -328,7 +328,7 @@ export type ParsedExport = {
    * as square footage, and sheet B's own header row scored as a listing called "Tenant".
    */
   ignoredSheets?: string[];
-  /** The file quoted its rates per YEAR and they were put per month (Bug 342): said wherever its rates are shown. */
+  /** The file quoted its rates per YEAR and they were put per month: said wherever its rates are shown. */
   perYearConverted?: boolean;
   /** Claude named it a sale export (ColumnMap.sale): sale listings, no rents to score for a lease. */
   sale?: true;
@@ -389,7 +389,7 @@ export type Resolved = {
   /**
    * options with NO services cell at all while the requirement named a structure. Not the
    * same as TBD: file 10 has asking rents and no services column, and "15 listings say TBD
-   * or Negotiable" became "the sheet lists no rent terms" in the reply (Bug 37, Case 4).
+   * or Negotiable" became "the sheet lists no rent terms" in the reply.
    */
   structureMissing: number;
   /**
@@ -428,7 +428,7 @@ export type Resolved = {
   notTowns: string[];
   /** The area as the owner said it, for the reply: "the East Bay", "between San Mateo and Redwood City". */
   areaSaid?: string;
-  /** "Between A and B": the two ends, when both are towns (Bug 62). */
+  /** "Between A and B": the two ends, when both are towns. */
   betweenPair?: [string, string];
   /**
    * How each option's own size band sits against the asked size: 1 the bands overlap,
@@ -449,7 +449,7 @@ function sizeFitOf(a: Record<string, unknown>, low: number, high: number): numbe
 }
 
 /**
- * A BUILDING LISTED MORE THAN ONCE (Bug 130): the listing whose own size fits the ask is the
+ * A BUILDING LISTED MORE THAN ONCE: the listing whose own size fits the ask is the
  * one scored. The first row used to stand whatever it said, so a building with a 2,000 SF
  * space and a 12,000 SF space was "too small" for a client who needs 10,000. The listing
  * chosen carries only what its own row states (its size, rent, structure, broker); the town and
@@ -563,7 +563,7 @@ export function resolveOptions(
   if (locReq?.cities?.length) {
     const said: string[] = [];
     for (const c of locReq.cities) {
-      // A region with one settled meaning is its towns (Bug 61): "the East Bay".
+      // A region with one settled meaning is its towns: "the East Bay".
       const region = regionTowns(c);
       if (region) { out.askedTowns.push(...region); said.push(c); continue; }
       // With no ZIP to say which state the export is in, every name is tried as a town.
@@ -666,7 +666,7 @@ export function resolveOptions(
       // An all-in budget (Claude's typed budgetAllIn) against a rent quoted NNN: the row's own basis
       // as Claude read it, never the requirement's (the realtor's case, 10-06: Industrial Gross rows with
       // no basis on the row took the requirement's NNN). Base rent is not all-in.
-      // WHAT THE TENANT PAYS BESIDE THE RENT IS THE BASIS'S STORED MEANING (item 10, 10-21; basisMeaning.ts), never its word: costs
+      // WHAT THE TENANT PAYS BESIDE THE RENT IS THE BASIS'S STORED MEANING, never its word: costs
       // on top (NNN, Absolute Net when so stated) add the operating costs; a basis whose meaning is not known says so and is not
       // counted as within an all-in budget.
       const pays = basis ? tenantPaysCosts(meanings.get(basis)) : "no";
@@ -699,7 +699,7 @@ export function resolveOptions(
     // is never searched: "757 W San Carlos St" is in San Jose, whatever it is called.
     if (locReq?.cities?.length) {
       const town = out.town.get(o.label);
-      // Between two towns: the towns on the way count as in, the rest are out (Bug 62).
+      // Between two towns: the towns on the way count as in, the rest are out.
       const pair = out.betweenPair;
       const inCorridor = pair && town ? isBetween(town, pair[0], pair[1], exportState ?? "CA") : null;
       const found = !!town && (out.askedTowns.some(c => placeKey(c) === placeKey(town)) || inCorridor === true);
@@ -894,7 +894,7 @@ export function orderKept<T extends { option: ComparableOption; score: number; e
 
 
 /**
- * A MUST-HAVE TOWN RULES OUT A PLACE CLEARLY ELSEWHERE (Bug 34).
+ * A MUST-HAVE TOWN RULES OUT A PLACE CLEARLY ELSEWHERE.
  *
  * The towns were only ever a ranking: "Nothing is removed for it". So a client who said
  * Santa Clara or Sunnyvale, marked "has to have it", heard "Top 5 of 12 that fit" and got
@@ -918,7 +918,7 @@ export function ruleOutOfArea<T extends { option: ComparableOption; excludedBy?:
 }
 
 /**
- * WHAT THE CLIENT DOES NOT WANT IS RULED OUT WHERE THE EXPORT CAN TELL (Improvement 34).
+ * WHAT THE CLIENT DOES NOT WANT IS RULED OUT WHERE THE EXPORT CAN TELL.
  *
  * A pattern once stripped a trailing "not X" off the sentence so a garbled town was not read
  * as a place, and the "not" was then lost. Claude passes it as `exclusions`, kept on the
@@ -1025,7 +1025,7 @@ export function ruleOutByArea<T extends { option: ComparableOption; excludedBy?:
 }
 
 /**
- * A RENT THAT CANNOT BE RIGHT (Improvement 26).
+ * A RENT THAT CANNOT BE RIGHT.
  *
  * Exports carry rents like $0.17 a foot a month for industrial in San Carlos and $0.63 for
  * office in Palo Alto (a yearly figure, or a typo), and they ranked FIRST as the best price and
@@ -1046,12 +1046,12 @@ export function doubtfulRents(options: ComparableOption[]): Map<string, { rent: 
   return out;
 }
 
-/** Why a listing with a doubtful rent is out: said once, by doubtfulLine, never in the ruled-out list (item 76). */
+/** Why a listing with a doubtful rent is out: said once, by doubtfulLine, never in the ruled-out list. */
 export const DOUBTFUL_OUT = "its rent is far below the rest of the file, probably a misread";
 export const isDoubtfulOut = (why: string | undefined): boolean => why === DOUBTFUL_OUT;
 
 /**
- * The doubtful rents he KEEPS (item 76): the listings Claude passed in keepRent, by listing id or
+ * The doubtful rents he KEEPS: the listings Claude passed in keepRent, by listing id or
  * address exactly as listed. Kept, a rent is his to stand by: it is ranked on its figure and goes on
  * a survey. Returns the doubtful map without them. Pure.
  */
@@ -1084,7 +1084,7 @@ function inPlayRanked<T>(rank: (inPlay?: ReadonlySet<string>) => T, rowsOf: (t: 
  * keeps it (withoutKept). The audit checks it need by need instead (`ruleOut` false).
  */
 function scoreWithoutDoubtful(options: ComparableOption[], criteria: Criterion[], doubtful: Map<string, unknown>, ruleOut = true, /** The rows still in play after every rule (inPlayRanked): only they set the ranges. */ inPlay?: ReadonlySet<string>) {
-  // The move-in date (Improvement 27): scored as whether each space is free by it, and a
+  // The move-in date: scored as whether each space is free by it, and a
   // late one ruled out in words when the date is a must-have. Shared by the ranking and
   // the survey, so the two never disagree about a date.
   const mi = moveInOf(criteria as Array<Criterion & { by?: string }>);
@@ -1348,7 +1348,7 @@ export function shortlistAgainstRequirement(
       // Same rule as scoring: a structure difference (gross vs NNN) is a named fact,
       // never an arithmetic exclusion.
       if (rr.excludedBy?.startsWith("rent per square foot") && resolved.structureNotes.has(r.option.label)) {
-        // A late move-in still rules it out (Improvement 27).
+        // A late move-in still rules it out.
         rr.excludedBy = (r as { moveInLate?: string }).moveInLate;
       }
     }
@@ -1360,10 +1360,10 @@ export function shortlistAgainstRequirement(
   const keptRows = orderKept(result.ranked, resolved);
   const kept = keptRows.map(r => r.option);
   // The kept ones whose listing does not state a must-have (scoring's "unverified"): a ranking lists what to check on
-  // them; a survey, which a client reads, does not carry them (the desk's A, 10-12).
+  // them; a survey, which a client reads, does not carry them.
   const unconfirmed = keptRows.filter((r) => (r as { unverified?: string[] }).unverified?.length).map((r) => ({ label: r.option.label, musts: (r as { unverified?: string[] }).unverified! }));
   const excluded = result.ranked.filter(r => (r as { excludedBy?: string }).excludedBy).length;
-  // Ruled out for a doubtful rent alone, said apart from the rest (item 76).
+  // Ruled out for a doubtful rent alone, said apart from the rest.
   const doubted = result.ranked.filter((r) => isDoubtfulOut((r as { excludedBy?: string }).excludedBy)).map((r) => ({ label: r.option.label, rent: doubtful.get(r.option.label)!.rent }));
   return { kept, excluded, doubted, unconfirmed };
 }
@@ -1405,13 +1405,13 @@ export function rowFacts(a: Record<string, unknown>, rentUnit: "year" | "month" 
   const basis = typeof a._basis === "string" ? a._basis.trim() : "";
   if (printed) parts.push(basis && !sameHeading(basis, printed) ? `${printed} (${basis})` : printed);
   else if (basis) parts.push(basis);
-  // When it is free, in the export's own words (Improvement 27).
+  // When it is free, in the export's own words.
   if (typeof a.availability === "string" && a.availability) parts.push(`free ${a.availability}`);
-  // The lease type and the term, as the file writes them (Improvement 101): no word turns a cell into "sublet".
+  // The lease type and the term, as the file writes them: no word turns a cell into "sublet".
   const leaseType = typeof a.leaseType === "string" && a.leaseType.trim() ? a.leaseType.trim() : "";
   if (typeof a.leaseTerm === "string" && a.leaseTerm) parts.push(`${leaseType ? `${leaseType}, ` : ""}term ${a.leaseTerm}`);
   else if (leaseType) parts.push(leaseType);
-  // A building listed more than once (Bug 130): these are one listing's facts, and there are others.
+  // A building listed more than once: these are one listing's facts, and there are others.
   const here = asNum(a.listingsHere);
   // ROWS THAT NAME THEIR OWN SPACE ARE SPACES, NOT LISTINGS (the owner's ranking of a report, 10-09: "one of 2 listings
   // at this address" on a building with one listing and two spaces). By what the rows are; no word is read.
@@ -1457,7 +1457,7 @@ export async function marketExports(businessId: number, opts: ExportsRead = {}):
 export type ExportsRead = { names?: string[]; cells?: boolean };
 
 /**
- * THE STRICT READERS (Bug 164): for a tool that TELLS THE OWNER what is on file. They throw where
+ * THE STRICT READERS: for a tool that TELLS THE OWNER what is on file. They throw where
  * marketExports and latestExport answer "none", so a failed read is said as a fault of ours
  * (couldNotReadExports) and never as "I do not have a market export".
  */
@@ -1518,7 +1518,7 @@ export const COULD_NOT_READ = "I could not read your records just now, so nothin
 
 /**
  * The day an export speaks for: "30 Days" in its Occupancy column counts from when it was
- * pulled, which is when it came in, not from today (Improvement 27).
+ * pulled, which is when it came in, not from today.
  */
 export function exportAsOf(exp: { createdAt?: Date | string | null } | null | undefined): Date {
   const t = exp?.createdAt ? new Date(exp.createdAt).getTime() : NaN;

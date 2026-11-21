@@ -19,7 +19,7 @@ import { expireDueOffers } from "../offers";
 import { claimHeadsUp, claimTaskForProcessing, noteHeadsUpPhones, remindersForHeadsUp, setTaskStatus } from "../taskStore";
 import { writeAppointment } from "../appointmentBook";
 import { publishPost } from "../socialPublisher";
-import { isSendGridConfigured, emailBrandFromBusiness, ownerInbox, supportReplyTo } from "../sendgrid";
+import { isEmailConfigured, emailBrandFromBusiness, ownerInbox, supportReplyTo } from "../mail";
 import { notifyOwner } from "./notification";
 import { runDueScheduledActions } from "../routers";
 import { runWaitingQueuedTurns } from "../queuedTurns";
@@ -160,7 +160,7 @@ async function processDueTaskReminders(): Promise<void> {
       let emailed = false;
       let emailError = "";
       const plan = ringPlan(devices, pushed);
-      if (plan.email && !byChoice && isSendGridConfigured()) {
+      if (plan.email && !byChoice && isEmailConfigured()) {
         const biz = await getBusinessById(task.businessId);
         const owner = biz ? await getUserById(biz.userId) : undefined;
         const to = ownerInbox(biz, owner);
@@ -436,8 +436,8 @@ async function processDailyBriefings(): Promise<void> {
         });
 
         // Email goes to the business email set in Settings, falling back to the owner's
-        // login address when it is empty (ownerInbox, server/sendgrid.ts).
-        if (isSendGridConfigured()) {
+        // login address when it is empty (ownerInbox, server/mail.ts).
+        if (isEmailConfigured()) {
           const owner = await getUserById(biz.userId);
           const to = ownerInbox(biz, owner);
           // One email a day, to the owner, and only when there is something to say; a test

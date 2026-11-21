@@ -56,7 +56,7 @@ export type Showing = {
   appointmentId?: number;
   /** The task holding its confirmation, withdrawn when the showing is cancelled or moved. */
   holdTaskId?: number;
-  /** The day it was cancelled because another prospect leased the vacancy (Bug 235): said if the vacancy opens again. */
+  /** The day it was cancelled because another prospect leased the vacancy: said if the vacancy opens again. */
   releasedOn?: string;
   /** Its row's #id (leasingStore.ts); none on a showing not yet written. */
   rowId?: number;
@@ -185,7 +185,7 @@ export function sayProspect(p: Prospect, tz: string, nowMs: number): string {
 
 /**
  * "Suite 200, 100 Test Way". When the building's row was opened from a listing's address that
- * already names the suite ("100 Test Way, Suite 200"), the suite is said once, not twice (Bug 299).
+ * already names the suite ("100 Test Way, Suite 200"), the suite is said once, not twice.
  */
 export const vacancyLabel = (l: Pick<Leasing, "unit" | "propertyLabel">): string => {
   if (!l.unit) return l.propertyLabel;
@@ -288,7 +288,7 @@ export const madeBySigning = (p: Partial<Pick<Prospect, "bySigning">>): boolean 
   p.bySigning === true;
 
 /**
- * A LISTING'S DEAL WAS SIGNED (Improvement 66): its vacancy is leased to that company. The
+ * A LISTING'S DEAL WAS SIGNED: its vacancy is leased to that company. The
  * company's own prospect on the vacancy is marked signed when it is there (`same` says whether
  * a prospect is that company); otherwise one is added, so the vacancy says who took it. The
  * mark names the deal. A vacancy with a signed prospect is closed (save, above).
@@ -336,7 +336,7 @@ export async function newVacancy(businessId: number, fresh: Leasing): Promise<Op
 }
 
 /**
- * A VACANCY OPENED WITH NOBODY ON IT YET (New feature 73): a unit that has been turned goes on
+ * A VACANCY OPENED WITH NOBODY ON IT YET: a unit that has been turned goes on
  * the market before anyone enquires. The one already open for that unit is that vacancy, not a
  * second one (the same unit match adding a prospect uses). Null when it could not be read or
  * written; nothing is half-made.
@@ -358,7 +358,7 @@ export async function openVacancy(businessId: number, p: { id: number; address: 
   return { taskId: task.taskId, recordId: task.recordId, label: vacancyLabel(fresh), fresh: true };
 }
 
-/** The business's own time zone. The chat hands a tool only the id and the name (the review, 10-01). */
+/** The business's own time zone. The chat hands a tool only the id and the name. */
 async function zoneOf(biz: Biz): Promise<string> {
   const tz = biz.timezone ?? ((await getBusinessById(biz.id)) as { timezone?: string | null } | null)?.timezone;
   return safeZone(tz);
@@ -417,7 +417,7 @@ export async function follow(businessId: number, sh: Showing): Promise<void> {
 }
 
 /**
- * A HELD CONFIRMATION DOES NOT OUTLIVE ITS SHOWING (Bug 183). A showing was booked and its
+ * A HELD CONFIRMATION DOES NOT OUTLIVE ITS SHOWING. A showing was booked and its
  * confirmation text waited for his yes; the prospect did not show and was marked lost; the
  * confirmation still waited, and "send it" would have texted a lost prospect that a missed
  * showing is confirmed. Only a cancelled showing withdrew it. Now: a showing that was
@@ -499,12 +499,12 @@ const isNoticeFor = (l: OpenLeasing, prospectId?: number) => (t: HeldRow): boole
 const heldOn = (businessId: number, l: OpenLeasing): Promise<HeldRow[]> => heldForProspects(businessId, Array.from(prospectRows(l)));
 
 /**
- * A PROSPECT WHO SIGNS IS NOT TOLD THE SPACE IS GONE (Bug 336). When another prospect signed
+ * A PROSPECT WHO SIGNS IS NOT TOLD THE SPACE IS GONE. When another prospect signed
  * first, a "no longer available" was held for this one; now that this one has signed, it is
  * withdrawn, kept with why, and the line for the reply says so. "" when none was waiting.
  */
 export async function withdrawOwnNoLonger(businessId: number, l: OpenLeasing, p: Prospect): Promise<string> {
-  // NOT SOFTENED (the desk, 10-10). A failed read came back as none waiting: the "no longer available" held for the
+  // NOT SOFTENED. A failed read came back as none waiting: the "no longer available" held for the
   // very person who had just SIGNED stayed waiting for his yes, and nothing was said. It is thrown now, and the
   // caller says what could not be read (ownNotRead). And "withdrawn" is said only for a write that landed.
   const waiting = (await heldOn(businessId, l)).filter((t) => t.status === "pending" && isNoticeFor(l, p.id)(t));
@@ -518,13 +518,13 @@ export async function withdrawOwnNoLonger(businessId: number, l: OpenLeasing, p:
   ].filter(Boolean).join(" ");
 }
 
-/** Said when what is waiting for the person who signed could not be read (the desk, 10-10). */
+/** Said when what is waiting for the person who signed could not be read. */
 export const ownNotRead = (businessId: number, l: OpenLeasing, p: Prospect) => (e: unknown): string => {
   console.error(`[leasing] biz=${businessId}: what is waiting for the one who signed could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
   return `What is waiting for your yes to ${p.name} could not be read just now, so nothing of it was withdrawn: a message telling them ${vacancyLabel(l)} is no longer available may still be waiting, and it is no longer true.`;
 };
 
-/** What a LISTING DEAL's signing tells the release of the others on its vacancy (Bug 259). All optional: a vacancy signed by its own prospect passes none. */
+/** What a LISTING DEAL's signing tells the release of the others on its vacancy. All optional: a vacancy signed by its own prospect passes none. */
 export type ByDeal = {
   /** "sold" on a sale listing: the message does not say "leased". */
   how?: "leased" | "sold";
@@ -558,7 +558,7 @@ export async function releaseOthers(biz: Biz, l: OpenLeasing, signed: Prospect, 
   const why = `${vacancyLabel(l)} was ${how} to ${signed.name} on ${sayDay(today)}.`;
   // Another person of the company that signed is not told the space is gone: their company has it (the sixth read).
   for (const other of l.prospects.filter((x) => x.id !== signed.id && isOpen(x) && !by.withSigner?.(x))) {
-    // One prospect's trouble does not leave the others unsaid (the review, 10-01): what was done is still reported and saved.
+    // One prospect's trouble does not leave the others unsaid: what was done is still reported and saved.
     try {
       const coming = other.showings.filter((sh) => sh.status === "booked" && Date.parse(sh.at) > nowMs);
       for (const sh of coming) { sh.status = "cancelled"; sh.releasedOn = today; await follow(biz.id, sh); }
@@ -566,7 +566,7 @@ export async function releaseOthers(biz: Biz, l: OpenLeasing, signed: Prospect, 
       // Anything else still waiting for his yes to this prospect about this vacancy (a reminder
       // he drafted, a follow-up) is about a suite that is gone: withdrawn, kept, marked with why.
       //
-      // WHAT IS WAITING, READ ONCE AND NOT SOFTENED (the desk, 10-10). Softened, a failed read came back as none
+      // WHAT IS WAITING, READ ONCE AND NOT SOFTENED. Softened, a failed read came back as none
       // waiting: a reminder or follow-up about the suite stayed waiting, now untrue, and a second "no longer
       // available" was held beside one already there. Unreadable, nothing of theirs is withdrawn, NO new message
       // is held for them, and their line says so. And a withdraw is counted only when its write landed.
@@ -631,7 +631,7 @@ export async function releaseOthers(biz: Biz, l: OpenLeasing, signed: Prospect, 
 }
 
 /**
- * THE VACANCY IS OPEN AGAIN (the review of Bug 235, 10-01). A signing corrected ("she is back
+ * THE VACANCY IS OPEN AGAIN. A signing corrected ("she is back
  * to negotiating") reopened the vacancy and said only "stage: negotiating". The "no longer
  * available" messages still waited for his yes, now untrue, and the showings cancelled when it
  * was leased stayed cancelled with nothing said. Now: those messages still waiting are
@@ -692,7 +692,7 @@ export async function reopenOthers(biz: Biz, l: OpenLeasing, unsigned: Prospect,
 }
 
 /**
- * THE SAME WHEN A LISTING DEAL'S SIGNING CLOSED THE VACANCY (Bug 259). A deal closed as won
+ * THE SAME WHEN A LISTING DEAL'S SIGNING CLOSED THE VACANCY. A deal closed as won
  * leased the vacancy (leaseVacancyTo) and left the other prospects on it with their booked
  * showings and their confirmations waiting for his yes: Bug 235 through the deal's door. The
  * prospect that deal marked signed is the signer; the rest are released as above, and the
@@ -728,7 +728,7 @@ export async function reopenOthersOn(biz: Biz, l: OpenLeasing, dealId: number, t
  * up an old one by its name.
  */
 /**
- * Whether a prospect's held "no longer available" may still go (Bug 299): null when it may, else
+ * Whether a prospect's held "no longer available" may still go: null when it may, else
  * why not, for the reply. The vacancy is still let (someone on it signed), and the prospect is
  * still on it and is not the one who signed. Read at the moment of sending (heldSend.ts).
  */

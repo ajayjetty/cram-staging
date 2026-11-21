@@ -51,7 +51,7 @@ async function partnerProfile(bizId: number): Promise<string> {
   try {
     // Another account's size, as a count and an average only: read outside the wall, on purpose.
     const [custs, reviews] = await outsideScope(() => Promise.all([getCustomersByBusinessId(bizId), getReviewsByBusinessId(bizId)]));
-    // Reviews given no stars are left out of the average and its count (rule 3).
+    // Reviews given no stars are left out of the average and its count.
     const stars = averageStars(reviews);
     const avg = stars == null ? null : stars.toFixed(1);
     return `~${custs.length} customers${avg ? `, ${avg}★ (${starred(reviews).length} reviews)` : ""}`;
@@ -206,7 +206,7 @@ async function syncSendSchedule(businessId: number, campaignId: number, title: s
     const future = !!launch && launch.getTime() > Date.now();
 
     if (!future) {
-      // No usable launch date → make sure no stale timer is left armed: taken off the list, kept (rule 5). Nothing was
+      // No usable launch date → make sure no stale timer is left armed: taken off the list, kept. Nothing was
       // sent, so it is no Done line.
       if (existing && existing.status === "pending") await removeTask(businessId, existing.id);
       return null;
@@ -534,7 +534,7 @@ IMPORTANT: ${biz.name} is primarily a ${accountVertical}, but this request is sp
   // Skipped entirely when we're just topping up an existing run, the categories don't
   // change, so re-asking the model would be a second bill for the same answer.
   // A failed call throws its own error, and a reply with no categories says so; an empty list
-  // is never handed back as "no partners" (the owner, 10-05).
+  // is never handed back as "no partners".
   let cats: Array<{ category: string; query: string; whyFit: string; suggestedOffer: string }> = resume?.cats ?? [];
   if (!resume) {
     const resp = await invokeLLM({
@@ -703,7 +703,7 @@ export async function draftOutreachToBusiness(
   return { partnerName, partnershipId: (partnership as any)?.id ?? null, hasEmail: !!partnerEmail, phone };
 }
 
-// ── The engine as plain functions (New feature 20) ────────────────────────────────
+// ── The engine as plain functions ────────────────────────────────
 //
 // Each of these was the body of a procedure below. They are plain functions now so the
 // chat's tools (server/partnerWork.ts) run the very same code as the Co-Marketing page:
@@ -718,7 +718,7 @@ export async function partnershipFor(biz: any, id: number) {
 /**
  * Add a partner and draft the pitch to them: the duplicate check, the phone and website
  * from Google, the email from their own site, the drafted pitch. What `addPartnerAndDraft`
- * did, and what the chat's track_partners runs (New feature 20). Nothing is sent.
+ * did, and what the chat's track_partners runs. Nothing is sent.
  */
 export async function addPartnerAndDraftFor(
   biz: any,
@@ -883,7 +883,7 @@ export async function sendPartnerPitchFor(biz: any, id: number, approval: import
     });
     if (r.refused) throw new TRPCError({ code: "PRECONDITION_FAILED", message: r.refused });
     const t = r.tries[0];
-    // A send held by the duplicate check says why in its own words (Bug 169): it may have gone, so "send it yourself" could be a second copy.
+    // A send held by the duplicate check says why in its own words: it may have gone, so "send it yourself" could be a second copy.
     if (!r.sent) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: t?.skipped && t.error ? t.error : "That email didn't go through. Try again, or copy the pitch and send it yourself." });
     await updatePartnership(id, {
       proposalSentAt: new Date(), status: "proposed", initiatedBy: biz.id,
@@ -992,7 +992,7 @@ export async function confirmPartnershipFor(biz: any, id: number): Promise<{ ok:
  * End a partnership from either side: what `endPartnership` did. The offer the
  * receptionist quotes is archived and a not-yet-sent joint email is stood down, so nothing
  * false outlives it; the other side is told if they ever saw it. change_record's decline
- * on a partner runs this too (New feature 20).
+ * on a partner runs this too.
  */
 /**
  * Stand joint offers down: the offer archived so the receptionist, social and email stop
@@ -1012,7 +1012,7 @@ export async function standDownJointCampaigns(camps: any[]): Promise<number> {
       await reworkUnsentCampaign(c.businessId, c.sentCampaignId, { status: "draft" });
       const tasks = await getTasksByBusiness(c.businessId);
       const t = tasks.find((tk) => tk.scheduledCampaignId === c.sentCampaignId);
-      // Its timer stood down: taken off the list, kept (rule 5); nothing was sent, so it is no Done line.
+      // Its timer stood down: taken off the list, kept; nothing was sent, so it is no Done line.
       if (t && t.status === "pending") await removeTask(c.businessId, t.id);
     }
     n++;
@@ -1034,7 +1034,7 @@ export async function offerPartnerStanding(businessId: number, camp: { partnerBu
 }
 
 /**
- * WHY A JOINT OFFER MUST NOT GO, or null (the review of 09-30). Asked where a send is made or
+ * WHY A JOINT OFFER MUST NOT GO, or null. Asked where a send is made or
  * armed, and again by the scheduler at the moment it would send: standing an offer down is
  * several writes, any of which can fail quietly, and the old page's buttons never ran the
  * chat's checks. An offer stood down, or one whose partnership was declined, is not sent.
@@ -1051,7 +1051,7 @@ export async function jointOfferBlocked(businessId: number, camp: { status?: str
  * offer that must not go? A joint send stood down is a draft again, so one no longer marked
  * scheduled is not sent either. Any other campaign is not ours to judge: null.
  *
- * A READ THAT FAILS HERE IS THROWN, NEVER TAKEN AS "NOT A JOINT OFFER" (the desk, 10-10). Both reads were
+ * A READ THAT FAILS HERE IS THROWN, NEVER TAKEN AS "NOT A JOINT OFFER". Both reads were
  * softened: with the joint offers unreadable this answered null, as for a campaign that is no joint offer,
  * and with the partnerships unreadable a declined partner read as not declined; either way the scheduled send
  * went out. The scheduler stops the send when this throws (scheduledSendStopped, below).
@@ -1062,7 +1062,7 @@ export async function jointSendBlocked(businessId: number, campaign: { id: numbe
   return (await jointOfferBlocked(businessId, camp)) ?? (campaign.status !== "scheduled" ? "it was taken off the schedule" : null);
 }
 
-/** What he reads when an offer sent or armed by hand could not be checked against the partnership (the desk, 10-10). */
+/** What he reads when an offer sent or armed by hand could not be checked against the partnership. */
 export const PARTNERSHIP_NOT_READ = "whether your partnership still stands could not be read just now";
 
 /** What he reads when that check could not be made at the moment of sending. */
@@ -1093,8 +1093,8 @@ export async function endPartnershipFor(biz: any, id: number): Promise<{ ok: tru
   // Tear down both sides' joint campaigns' downstream effects. A partner NOT on Cram has
   // only his side, matched by the partner's name as the Partners shelf matches it: before,
   // only on-platform partners were stood down, so a declined off-platform partner's scheduled
-  // offer still went out (New feature 20, the review of 09-30).
-  // THE OTHER BUSINESS, whichever side ends it (the review of 09-30). The row is the
+  // offer still went out.
+  // THE OTHER BUSINESS, whichever side ends it. The row is the
   // initiator's: read from the partner's side, `partnerBusinessId` is the partner itself, so
   // the lookup asked for the offers "between B and B", found none, and the initiator's
   // scheduled email still went out; the "ended" line went to the ender, never to the other.
@@ -1129,7 +1129,7 @@ export function inviteLinkOf(token: string): string {
 }
 
 /**
- * The invite link for a partner we cannot email (New feature 20): the one on file, or a new
+ * The invite link for a partner we cannot email: the one on file, or a new
  * one saved on the partnership. Nothing is sent: the owner passes it on himself.
  */
 export async function inviteLinkFor(biz: any, id: number): Promise<string | null> {
@@ -1143,7 +1143,7 @@ export async function inviteLinkFor(biz: any, id: number): Promise<string | null
 /**
  * Draft a joint campaign and, for a confirmed on-platform partner, mirror it into their
  * account in their own voice: what `generateJointCampaign` did. `fixedOffer` locks the
- * terms (New feature 20: the exchange in the owner's own words); `launchAt` carries the
+ * terms; `launchAt` carries the
  * agreed date. Nothing is sent to anyone's customers.
  */
 export async function generateJointCampaignFor(
@@ -1213,8 +1213,8 @@ export async function prepareOfferForCustomers(biz: any, campaignId: number): Pr
 }> {
   const camp = (await getCoMarketingCampaignsForBusiness(biz.id)).find((c) => c.id === campaignId);
   if (!camp) throw new TRPCError({ code: "NOT_FOUND" });
-  // The old page's Send button comes here without the chat's checks (the review of 09-30).
-  // A CHECK THAT COULD NOT BE MADE STOPS THIS SEND TOO (the desk, 10-10): with the partnerships unreadable a
+  // The old page's Send button comes here without the chat's checks.
+  // A CHECK THAT COULD NOT BE MADE STOPS THIS SEND TOO: with the partnerships unreadable a
   // declined partner read as not declined, and the offer went to his customers.
   let blocked: string | null;
   try { blocked = await jointOfferBlocked(biz.id, camp); }
@@ -1478,7 +1478,7 @@ export const coMarketingRouter = router({
     }))
     .mutation(async ({ ctx, input }) => {
       const biz = await requireBiz(ctx.user.id);
-      // The body is addPartnerAndDraftFor above, shared with the chat's track_partners (New feature 20).
+      // The body is addPartnerAndDraftFor above, shared with the chat's track_partners.
       return addPartnerAndDraftFor(biz, input);
     }),
 
@@ -1501,7 +1501,7 @@ export const coMarketingRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const biz = await requireBiz(ctx.user.id);
-      // The body is sendPartnerPitchFor above, shared with the chat's send_partner_pitch (New feature 20).
+      // The body is sendPartnerPitchFor above, shared with the chat's send_partner_pitch.
       return sendPartnerPitchFor(biz, input.id, { by: "pressed", userId: ctx.user.id });
     }),
 
@@ -1564,7 +1564,7 @@ export const coMarketingRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const biz = await requireBiz(ctx.user.id);
-      // The body is confirmPartnershipFor above, shared with the chat's record_partner_deal (New feature 20).
+      // The body is confirmPartnershipFor above, shared with the chat's record_partner_deal.
       return confirmPartnershipFor(biz, input.id);
     }),
 
@@ -1577,7 +1577,7 @@ export const coMarketingRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const biz = await requireBiz(ctx.user.id);
-      // The body is endPartnershipFor above, shared with change_record's decline on a partner (New feature 20).
+      // The body is endPartnershipFor above, shared with change_record's decline on a partner.
       return endPartnershipFor(biz, input.id);
     }),
 
@@ -1602,7 +1602,7 @@ export const coMarketingRouter = router({
       const biz = await getBusinessByUserId(ctx.user.id);
       if (!biz) return { ok: false, reason: "no_business" as const };
       // The invitation is the INVITER'S row until it is claimed: it names no partner yet, so
-      // inside the claimer's own scope the database would not show it (Improvement 36). The
+      // inside the claimer's own scope the database would not show it. The
       // secret link is what entitles the claimer to it; it is read and claimed outside the wall.
       const p = await outsideScope(() => getPartnershipByInviteToken(input.token));
       if (!p) return { ok: false, reason: "not_found" as const };
@@ -1719,7 +1719,7 @@ ${biz.name}, via Cram`;
     }))
     .mutation(async ({ ctx, input }) => {
       const biz = await requireBiz(ctx.user.id);
-      // The body is generateJointCampaignFor above, shared with the chat's record_partner_deal (New feature 20).
+      // The body is generateJointCampaignFor above, shared with the chat's record_partner_deal.
       return generateJointCampaignFor(biz, input);
     }),
 
@@ -1837,7 +1837,7 @@ ${biz.name}, via Cram`;
     .input(z.object({ campaignId: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const biz = await requireBiz(ctx.user.id);
-      // The body is prepareOfferForCustomers above, shared with the chat's share_partner_offer (New feature 20).
+      // The body is prepareOfferForCustomers above, shared with the chat's share_partner_offer.
       return prepareOfferForCustomers(biz, input.campaignId);
     }),
 });

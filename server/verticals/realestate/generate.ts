@@ -40,7 +40,7 @@ export type LetterContext = {
   $clientName?: string;
   /** Our client's company, as given on the deal's lead (the tester's #3617, 10-13: "Client Company" had no field to go on). */
   $clientCompany?: string;
-  /** On a listing: the tenant or buyer across the table, for a blank whose own words name that side (Bug 179). */
+  /** On a listing: the tenant or buyer across the table, for a blank whose own words name that side. */
   $otherPartyName?: string;
   $propertyAddress?: string;
   /** The street alone (with the deal's unit), for a form with its own blank for the city (Flow 5, 10-15). */
@@ -63,7 +63,7 @@ export type LetterContext = {
   $today?: string;
   /** "Dear ---": the other side of the deal, whoever that is for the side we are on. */
   $recipientName?: string;
-  /** The addressee's company: the listing's leasing company when the letter goes to the listing broker on file (plan 11-03, item 2.5; DECISIONS 1u). */ $recipientCompany?: string;
+  /** The addressee's company: the listing's leasing company when the letter goes to the listing broker on file. */ $recipientCompany?: string;
   /** The person signing: the account's own name. */
   $agentName?: string;
   /** "– of –": "Sam Tarrow of Tarrow Realty". */
@@ -73,9 +73,9 @@ export type LetterContext = {
   $agentAddress?: string;
   $agentPhone?: string;
   $agentEmail?: string;
-  /** "(if applicable other Agency)": the listing broker's own firm, read from the listing (Improvement 53). */
+  /** "(if applicable other Agency)": the listing broker's own firm, read from the listing. */
   $otherAgency?: string;
-  /** The other side's broker on the deal (its co_broker party), by name, with their firm when the listing states it (the owner 10-24). */
+  /** The other side's broker on the deal (its co_broker party), by name, with their firm when the listing states it. */
   $otherBroker?: string;
   /** On a listing: its asking as typed on the deal, figure first ("$2.60/SF/mo NNN"), or his words for it (D13). */
   $asking?: string;
@@ -217,7 +217,7 @@ export function mapAsItPrints(map: NonNullable<GeneratedLetter["mapToConfirm"]>,
     const headLine = fromRecords(p.field) && p.everyPlace === false ? head.find((l) => l.indexOf(p.token) >= 0) : undefined;
     const where = headLine ? letterheadPartOf(filledBuffer, p.token) : null;
     const headerSaid = headLine ? `the ${(p.name || p.label || p.token).toLowerCase()} in the page ${where ?? "header"}` : undefined;
-    // A place his records hold nothing for on this letter, said plainly (the owner 10-25): it prints as a line to fill in, never a bracket.
+    // A place his records hold nothing for on this letter, said plainly: it prints as a line to fill in, never a bracket.
     const notOnFile = !v && !!p.field && p.field !== OPTIONAL_BLANK;
     return { ...m, ...(prints ? { prints } : {}), ...(headerSaid ? { headerNotFilled: headerSaid } : {}), ...(notOnFile ? { notOnFile: true } : {}) };
   });
@@ -282,7 +282,7 @@ export const placeLetterBlanksFirst = (forms: Array<{ id: number; name: string }
     forms.map((f) => ({ job: "link_form_blanks", ids: { templateId: f.id } })));
 
 /**
- * THE FIRM OF THE BROKER ON THE DEAL, FROM THE BUILDING'S OWN LISTINGS (Improvement 53).
+ * THE FIRM OF THE BROKER ON THE DEAL, FROM THE BUILDING'S OWN LISTINGS.
  *
  * His lease letter's commissions line ends "and (if applicable other Agency)": the other
  * side's firm. A deal started from a listing carries the listing broker as a person; the firm
@@ -334,7 +334,7 @@ export async function otherAgencyOf(businessId: number, address: string | null |
 }
 
 /**
- * WHERE AN OVERRIDE NAMED FOR THE TENANT GOES (Bug 179's reader).
+ * WHERE AN OVERRIDE NAMED FOR THE TENANT GOES.
  *
  * A lease made from an application names the APPLICANT, who is the tenant. On a tenant's deal
  * the tenant is our client; on a listing our client is the landlord and the tenant is the
@@ -445,7 +445,7 @@ export function buildValues(
 
     // A blank Claude said to leave as written ("(if applicable Guarantor)"): not filled, not a gap.
     if (p.field === OPTIONAL_BLANK) continue;
-    // THE OTHER SIDE'S FIRM, WHEN THE LISTING STATES IT (Improvement 53), on the blank Claude
+    // THE OTHER SIDE'S FIRM, WHEN THE LISTING STATES IT, on the blank Claude
     // placed on it. With no firm on file it is left exactly as written, and is not a gap.
     if (p.field === "$otherAgency") {
       const agency = (context.$otherAgency ?? "").trim();
@@ -485,13 +485,13 @@ export function buildValues(
     const raw = fromFile
       ? (context as Record<string, string | undefined>)[p.field]
       : terms[p.field];
-    // The value as it was passed (the owner, 10-05: no pattern code reshapes it); Claude passes a
+    // The value as it was passed; Claude passes a
     // letter's values as its lines should read, without the template's own words around the blank.
     // His words' case, as recorded: no step changes it (the test lane 10-05: a capital put on the
     // first letter of a row's value printed his "nnn" as "Nnn" on the Operating Expenses line).
     // THE NUMBER ALONE WHERE THE FORM PRINTS THE UNIT OR BASIS ITSELF (MappedPlaceholder.as, read by Claude once per form).
     const typed = !fromFile && p.as === "number" ? figures[p.field] : undefined;
-    // IN THE UNIT THE FORM PRINTS (the desk, 10-13, #19): a term typed in months on a form that prints "years" goes in as
+    // IN THE UNIT THE FORM PRINTS: a term typed in months on a form that prints "years" goes in as
     // years when it comes out whole (60 months: 5); when it does not (30 months), it goes in as typed and that is said.
     const inYears = !!typed && p.unit === "years" && typed.unit === "months";
     const whole = inYears && Number.isInteger(typed!.value / 12);
@@ -551,7 +551,7 @@ export function linesWithOwnFigures(formText: string, placed: ReadonlyArray<{ to
 export const markedAsBlank = (token: string): boolean => /^\s*(\[[^\]]*\]|<+[^<>]*>+|\{+[^{}]*\}+|\([^()]*\))\s*$/.test(token);
 
 export type GeneratedLetter = FillResult & {
-  /** Agreed terms with no line of their own, put under the template's "Other" (Bug 42). */
+  /** Agreed terms with no line of their own, put under the template's "Other". */
   placedInOther?: string[];
   /** Filled blanks with the template's words around them, as each line reads. */
   aroundBlanks?: string[];
@@ -569,7 +569,7 @@ export type GeneratedLetter = FillResult & {
   inMoreWords?: Array<{ field: string; recorded: string; printed: string }>;
   /** Those terms, written on his yes (addTerms) in an "Additional terms" line after the last term. */
   addedTerms?: string[];
-  /** The other side's firm written on the commissions line, and where it was read from (Improvement 53). */
+  /** The other side's firm written on the commissions line, and where it was read from. */
   otherAgency?: { firm: string; broker: string; address: string };
   /**
    * Which optional blocks went in, which did not, and which could not be decided.
@@ -771,7 +771,7 @@ export async function generateLetter(
     /** THIS letter's side for the form's "our client" blanks ($clientName): that party's name, typed by Claude from the deal. The form is not changed. */ clientSide?: "landlord" | "tenant";
     /** A draft label printed first on this letter ("Internal draft"), typed on the call. */ draftLabel?: string;
     /** HIS OWN LINES AFTER THE TERMS (fill_letter additionalTerms, the desk's ruling 11-02): each as he said it, on the "Additional terms" line. */ additionalTerms?: string[];
-    /* 2.5 commit 1 (DECISIONS 1aa): no blank map, no map yes and no line of Claude's is passed on a fill: every form's blanks and its map
+    /* 2.5 commit 1: no blank map, no map yes and no line of Claude's is passed on a fill: every form's blanks and its map
        are his, kept on the form by link_form_blanks, and every line prints from what is on file. */ },
   template: { fileKey: string; fileName: string; placeholders: MappedPlaceholder[] },
 ): Promise<GeneratedLetter> {
@@ -834,14 +834,14 @@ export async function generateLetter(
   const signer = (signerId != null ? await getUserById(Number(signerId)) : null)?.name
     ?? undefined;
 
-  // ON A LISTING THE CLIENT IS THE LANDLORD OR THE SELLER (Bug 179). The "client" is whoever we
+  // ON A LISTING THE CLIENT IS THE LANDLORD OR THE SELLER. The "client" is whoever we
   // act for, and that depends on the side we are on. This took the tenant on every side: a
   // letter on a listing read "Dear Bright Fixture Dental, On behalf of our client, Bright
   // Fixture Dental", naming the other side as our client. Tenant rep and buyer rep are as
   // they were.
   const forOwner = isOwnerSide(deal);
   const saleDeal = deal.kind === "listing_sale" || deal.kind === "buyer_rep";
-  // THE CLIENT IS WHOEVER HOLDS THE CLIENT'S ROLE ON THIS DEAL, AND NO ONE ELSE (the desk, 10-09). It fell from
+  // THE CLIENT IS WHOEVER HOLDS THE CLIENT'S ROLE ON THIS DEAL, AND NO ONE ELSE. It fell from
   // one role to the next (a buyer's deal with no buyer took the landlord as "our client"): a guess. Two holders
   // of the role are co-buyers or co-tenants and print as "A and B", as before. None: nothing is written, and
   // Claude is told the role and who IS on the deal (noClient), to ask him.
@@ -864,7 +864,7 @@ export async function generateLetter(
     const all = contacts as Array<{ id: number; name: string }>;
     const ties = await tiesOf(businessId, parties.map((p) => p.contactId));
     // The other side's party by the one rule (documentRecords.ts onePartyIn: its one primary, else its only one), and its one tied person;
-    // several of either are no one's guess (the desk 11-02): the letter is addressed as with none.
+    // several of either are no one's guess: the letter is addressed as with none.
     const { onePartyIn } = await import("./documentRecords");
     for (const role of across) {
       const one = onePartyIn(parties.filter((p) => p.role === role).map((p) => ({ contactId: p.contactId, isPrimary: (p as { isPrimary?: boolean | null }).isPrimary })));
@@ -907,15 +907,15 @@ export async function generateLetter(
     $agentPhone: String(biz.phone ?? "").trim() || undefined,
     $agentEmail: String(biz.email ?? "").trim() || undefined,
     // The other side's firm, on a tenant's or a buyer's deal that carries the listing broker:
-    // from the building's own listings (Improvement 53). On a listing of ours the other
+    // from the building's own listings. On a listing of ours the other
     // agency is the tenant's broker's, which no record states: left as the form writes it.
     $otherAgency: forOwner ? undefined : await otherAgencyOf(businessId, property?.address, nameOf("co_broker"), (property as { city?: string | null } | null)?.city),
   };
-  // THE OTHER SIDE'S BROKER BY NAME (the owner 10-24: the commissions line names both brokers): the deal's co_broker party only, of their
+  // THE OTHER SIDE'S BROKER BY NAME: the deal's co_broker party only, of their
   // firm when the building's listings state it. NONE ON THE DEAL: the Brokers line stays the form's blank (the owner's LOI ruling 10-30; it
   // was filled from the listing broker on file, the 10-26 order, now withdrawn for this line).
   // THE LISTING BROKER ON FILE stays the letter's addressee (To and Dear) on a tenant's or buyer's deal opened on a listing with no principal
-  // or co-broker on it (the owner's 10-27 decision: in tenant rep the letter goes to the listing broker).
+  // or co-broker on it.
   const onListing = !forOwner && !nameOf("co_broker") && (deal as { marketListingId?: number | null }).marketListingId
     ? (((await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, Number((deal as { marketListingId?: number }).marketListingId)).catch(() => null))?.facts ?? {}) as { contact?: string | null; leasingCompany?: string | null })
     : null;
@@ -926,8 +926,8 @@ export async function generateLetter(
   // THE LETTER IS TO THE OTHER SIDE, AND ITS BROKER STANDS IN FOR IT (L172, the owner's LOI retest 10-26): with no landlord or seller on the
   // deal and no co-broker party, the listing broker on file is who it is addressed to (recipientFor's own order: principal, then broker).
   if (!context.$recipientName && !forOwner && listingBroker) context.$recipientName = listingBroker;
-  // THE ADDRESSEE'S COMPANY (plan 11-03, item 2.5; DECISIONS 1u): when the letter goes to the listing broker on file, the listing's own typed
-  // leasing company; otherwise none, and its blank prints as a line. The Brokers line ($otherAgency) is unchanged (the owner's ruling 10-30).
+  // THE ADDRESSEE'S COMPANY: when the letter goes to the listing broker on file, the listing's own typed
+  // leasing company; otherwise none, and its blank prints as a line. The Brokers line ($otherAgency) is unchanged.
   if (listingBroker && context.$recipientName === listingBroker) context.$recipientCompany = String(onListing?.leasingCompany ?? "").trim() || undefined;
 
   // THE SIDE OF "OUR CLIENT" IS PER LETTER (the realtor's #3750, 10-15: the side asked of his form was kept on the form for
@@ -978,7 +978,7 @@ export async function generateLetter(
   // A LISTING'S OWN FACTS FILL THE TERMS THEY ARE (entity contracts, 10-17; entities/listing.ts termKeys): on a listing
   // those terms are refused as rounds and kept as the listing's typed facts, so its letter reads them from there: the
   // premises from its suite and space size, rent commencement from its available-from day, the listing's first and
-  // last day from its agreement days. A term recorded on a round before stays the letter's (rule 5).
+  // last day from its agreement days. A term recorded on a round before stays the letter's.
   // The terms this letter composes from facts, each with the field that prints each fact (termsPrintedByParts).
   const termParts: Record<string, Record<string, string | undefined>> = {};
   if (deal.kind === "listing_lease" || deal.kind === "listing_sale") {
@@ -997,7 +997,7 @@ export async function generateLetter(
   }
   // A REP DEAL'S PREMISES FROM ITS OWN RECORDS (L130, the owner 10-23: the client's LOI left the premises blank with suite 100A and 3,050 SF on
   // file): its suite, and its size: the deal's own, else its space's listing's one size (the listing it is on, by the signing's rule,
-  // spaceGone.ts listingOfDealSpace; a range is no one size). A term on a round stays the letter's (rule 5).
+  // spaceGone.ts listingOfDealSpace; a range is no one size). A term on a round stays the letter's.
   if (!terms.premises && (deal.kind === "tenant_rep" || deal.kind === "buyer_rep")) {
     const suite = suiteSaid(String(deal.suite ?? "")); // "Suite 100A" with a deal or without one (the no-deal letter read "100A")
     const size = await repDealSizeSf(businessId, deal);
@@ -1033,7 +1033,7 @@ export async function generateLetter(
     const token = String(p.token ?? "").trim();
     return p.field && ACCOUNT_OWN_FIELDS.includes(p.field) && token ? letterheadLines.filter((l) => l.includes(token)) : []; // parse-only: his form's own token found in its letterhead text
   })));
-  // THE MAP HE CONFIRMED, ONCE PER FORM (the owner, 10-23, D4): read from its typed stamp. A map Claude changes in this fill (blanks
+  // THE MAP HE CONFIRMED, ONCE PER FORM: read from its typed stamp. A map Claude changes in this fill (blanks
   // given that place something) is his to see again. Unconfirmed, a real draft stops here, before anything is kept, with the map for
   // Claude to show him; his yes is mapConfirmed true, which keeps the map and stamps it. Confirmed, no place is looked for again.
   // With it, the kind the form is filed as: a blank placed now goes only on a field its deal can save (letterBlankFieldsFor).
@@ -1048,7 +1048,7 @@ export async function generateLetter(
   const blankMap: GeneratedLetter["blankMap"] = onForm.blankMap;
   // HIS YES TO THE MAP IS THE FORM'S OWN STAMP (link_form_blanks confirmed, formLinks.ts), read here; a fill never confirms one.
   const mapConfirmed = !!confirmRow?.at;
-  // NO MAP IS SHOWN, KEPT OR CONFIRMED WITH A PLACE THAT IS NOT ONE BLANK (the owner's order BUILD-1030, F1; mapping.ts blankMapProblems): a
+  // NO MAP IS SHOWN, KEPT OR CONFIRMED WITH A PLACE THAT IS NOT ONE BLANK: a
   // map changing in this call, or waiting for his yes, is checked by the form's marks first, and Claude is told what to place again.
   // A map he confirmed before stands as stored (its repair is listed for his yes) and is not checked on every letter.
   const mapProblems = !confirmRow?.at ? blankMapProblems(placeholders, templateText) : [];
@@ -1237,7 +1237,7 @@ export async function generateLetter(
     ...(headerLeft.length ? { headerLeft } : {}),
     // A date blank asked for a day or a month (0182), by its token: its line in the reply points at the date on file.
     ...(Object.keys(dateAsks).length ? { dateAsks } : {}),
-    // His form's letterhead holds a picture (a logo): no draft changes it, and that is said (the owner's LOI test 10-26).
+    // His form's letterhead holds a picture (a logo): no draft changes it, and that is said.
     ...(letterheadHasPicture(bytes) ? { letterheadPicture: true } : {}),
     ...filled,
     clauses,
@@ -1254,7 +1254,7 @@ export async function generateLetter(
     ...(signingPlaces.length ? { forSigning: signingPlaces.map((p) => p.name || p.label || p.token) } : {}),
     ...(blankMap ? { blankMap } : {}),
     // The map for him to confirm (D4), on a look (dry run) at a form whose map he has not confirmed; none once he has.
-    // A line printed as on file because Claude's wording left out a figure is flagged on its place in the map (the owner 10-25).
+    // A line printed as on file because Claude's wording left out a figure is flagged on its place in the map.
     ...(mapToConfirm ? { mapToConfirm: mapAsItPrints(mapToConfirm, placeholdersShown, values, filled.buffer), mapProposal: placeholdersShown } : {}),
     placedInOther,
     notOnLetter: notOnLetter.filter((l) => !addedTerms.includes(l)), // parse-only: a list of our own term lines
@@ -1297,7 +1297,7 @@ export function termsPrintedByParts(
 }
 
 /**
- * AN AGREED TERM WITH NO LINE IN THE FIRM'S TEMPLATE STILL REACHES THE LETTER (Bug 42).
+ * AN AGREED TERM WITH NO LINE IN THE FIRM'S TEMPLATE STILL REACHES THE LETTER.
  *
  * Two months free rent was on the agreed round, the realtor's template has no free rent
  * line, and the letter went out without it, with nothing on the "Still blank" list to say
@@ -1309,7 +1309,7 @@ export function homeForEveryTerm(
   placeholders: Array<{ field: string | null }>,
   terms: Terms,
   sale: boolean,
-  /** Term keys Claude marked as already filled by a blank on the form (the desk, 10-15): kept off the added lines. Typed; no label is compared. */
+  /** Term keys Claude marked as already filled by a blank on the form: kept off the added lines. Typed; no label is compared. */
   onForm: readonly string[] = [],
   /** The terms he added fields for on the round (G3.12), each a line under its own label, figures first: no form has a blank for them. */
   added: readonly string[] = [],
@@ -1684,7 +1684,7 @@ async function searchUseOfDeal(businessId: number, dealId: number): Promise<stri
 }
 
 /**
- * FILL A LETTER FROM ITS FORM'S CONFIRMED MAP AND THE RECORDS, BY CODE ALONE (the owner's order BUILD-1030, F2): no model, no lines,
+ * FILL A LETTER FROM ITS FORM'S CONFIRMED MAP AND THE RECORDS, BY CODE ALONE: no model, no lines,
  * no overrides, no blanks of Claude's. Every value comes from the deal, its round, its listing, its people and his account, by the
  * fields his confirmed map places; what no record holds stays blank. A form whose map he has not confirmed is refused (the map is his).
  */

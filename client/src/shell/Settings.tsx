@@ -246,7 +246,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const setMember = (i: number, patch: Partial<TeamMember>) =>
     set("team", form.team.map((m, j) => (j === i ? { ...m, ...patch } : m)));
-  // People who sign in (New feature 83): only a role that may manage them sees the section.
+  // People who sign in: only a role that may manage them sees the section.
   const me = trpc.people.me.useQuery(undefined, { staleTime: 60_000, retry: false });
   const canManagePeople = !!me.data?.allowed.includes("people.manage"); // parse-only: a typed permission code
 
@@ -577,7 +577,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
 /* ── people ─────────────────────────────────────────────────────────── */
 
 /**
- * People who sign in to this account (New feature 83). The owner adds a person by name and
+ * People who sign in to this account. The owner adds a person by name and
  * email; the sign-up link appears here to copy and send yourself (the app sends nothing). It
  * works once, for 7 days. Remove ends that person's sign-in at once; what they did stays, and
  * their open deals and client searches come back to you.
@@ -685,7 +685,7 @@ function PeopleSection() {
 /* ── repairs ─────────────────────────────────────────────────────────── */
 
 /**
- * The repair approval limit (New feature 50): a vendor's quote over this figure waits for the
+ * The repair approval limit: a vendor's quote over this figure waits for the
  * owner's yes. Empty is the standard, or no limit when there is none (every quote waits). Saved by itself: it is not one of the business's own
  * fields, so it does not ride on the page's Save bar.
  */
@@ -755,7 +755,7 @@ function MemorySection() {
     },
     onError: (e) => toast.error(e.message),
   });
-  // Forget erases for good, as the Knowledge screen's delete does (the owner's decision, 10-22): asked once, then gone.
+  // Forget erases for good, as the Knowledge screen's delete does: asked once, then gone.
   const [confirming, setConfirming] = useState<number | null>(null);
   const forget = trpc.notes.forget.useMutation({
     onSuccess: (r) => { setConfirming(null); done(); toast.success(`Deleted for good.${r.alreadyOut?.length ? ` Already out before you deleted it: ${r.alreadyOut.map((x) => `${x.what} on ${x.when}`).join("; ")}.` : ""}`); },

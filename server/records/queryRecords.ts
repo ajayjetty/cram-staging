@@ -13,7 +13,7 @@
  * - An added field is compared in the value column its type keeps (valueNumber, valueDate, valueBool, valueEnum, valueText), from
  *   its definition, never its name; a unit that differs from the field's own is refused, never converted.
  * - ANY condition that does not fit (an unknown field, an op that does not fit the type, a value that does not parse, a unit that
- *   differs) turns the WHOLE query back, each reason named: no query runs partly filtered (the owner's correction 1).
+ *   differs) turns the WHOLE query back, each reason named: no query runs partly filtered.
  * - For each field filtered or sorted on, how many records state no value is said (unknown is never dropped unseen); includeUnknown
  *   returns them as their own group. Pages, with the total and whether there is more: no row is cut.
  * - The account comes from the session only; every read runs in one READ ONLY transaction behind the tenant wall (readInWall).
@@ -243,7 +243,7 @@ function typed(t: Terminal, v: unknown, path: string): { ok: unknown } | { why: 
   if (t.type === "boolean") return typeof v === "boolean" ? { ok: v } : { why: `"${path}" takes true or false; ${JSON.stringify(v)} is not one` };
   if (t.type === "enum") {
     if (typeof v !== "string") return { why: `"${path}" takes one of its choices; ${JSON.stringify(v)} is not one` };
-    // An open list's word his business took on is one of its words too (item 10): any word is searched for, a word none holds finds none.
+    // An open list's word his business took on is one of its words too: any word is searched for, a word none holds finds none.
     // parse-only: membership in a typed list of ids, keys or enum values
     if (t.choices?.length && !t.open && !t.choices.includes(v)) return { why: `"${path}" takes one of ${t.choices.join(", ")}; "${v}" is not one of them`, outside: true };
     return { ok: v };
@@ -262,7 +262,7 @@ const valueOf = (t: Terminal): SQL => {
 };
 
 /**
- * WHETHER A CONDITION'S OP FITS A FIELD THAT NAMES THE RECORD (item 2.8, one resolver): a field in its contract's identity list takes no
+ * WHETHER A CONDITION'S OP FITS A FIELD THAT NAMES THE RECORD: a field in its contract's identity list takes no
  * `contains`, so a name is never searched by its words; resolve_entity compares it whole. Every other op, and every other field, fits as
  * FITS says. Pure.
  */
@@ -405,7 +405,7 @@ const addedValue = (type: string, v: Record<string, unknown>, col: string): unkn
 const rowsOfResult = (r: unknown): Array<Record<string, unknown>> => (Array.isArray(r) ? r : ((r as { rows?: unknown[] })?.rows ?? [])) as Array<Record<string, unknown>>;
 
 /**
- * ONE PAGE OF A KIND OVER SEVERAL CONTRACTS (the desk 10-28): each part is its contract's first offset + limit rows in the kind's order, each
+ * ONE PAGE OF A KIND OVER SEVERAL CONTRACTS: each part is its contract's first offset + limit rows in the kind's order, each
  * row with its order values (_keys); all of them in that one order (each value compared as the database ordered it, nulls last, then the
  * newest #id), cut once at the offset. Every row of the list comes on exactly one page. Pure.
  */
@@ -469,7 +469,7 @@ export async function execQueryRecordsTyped(businessId: number, args: QueryArgsT
       if (!was) { merged.set(k, { ...g }); continue; }
       const both = [was.value, g.value].filter((x): x is number => x != null);
       const value = !both.length ? null : m === "min" ? Math.min(...both) : m === "max" ? Math.max(...both)
-        // An average over the groups that hold one: a group with no value is unknown, never 0 (BUILD-1031 rule 4).
+        // An average over the groups that hold one: a group with no value is unknown, never 0.
         : m === "avg" ? (() => { const known = [was, g].filter((x) => x.value != null); const n = known.reduce((a, x) => a + x.records, 0); return n ? known.reduce((a, x) => a + (x.value as number) * x.records, 0) / n : null; })() : both.reduce((a, b) => a + b, 0);
       merged.set(k, { group: g.group, value, records: was.records + g.records });
     }
@@ -615,7 +615,7 @@ async function readOne(ctx: Ctx, c: EntityContract, kind: RecordKind, args: Quer
   // WHAT THE KIND LEAVES OUT UNTIL ASKED (RecordKind.hiddenUnlessAsked, typed): closed and lost deals, withdrawn campaigns. Left
   // out unless includeClosed, a condition on a field in `unless`, or records asked by id; how many is said with the answer.
   const h = kind.hiddenUnlessAsked;
-  // Counting by one of those fields (count of deals GROUP BY stage) asks for every value of it, the closed ones too (the desk's L29).
+  // Counting by one of those fields (count of deals GROUP BY stage) asks for every value of it, the closed ones too.
   const askedFor = [...(args.where ?? []), ...(args.anyOf ?? []).flat()].some((w) => h?.unless.indexOf(String(w?.field ?? "").split(".")[0]) !== -1)
     || (!!agg?.groupBy && h?.unless.indexOf(String(agg.groupBy).split(".")[0]) !== -1);
   // A kind whose rule is for counts only (countsOnly, roles-1027) leaves nothing out of a list.

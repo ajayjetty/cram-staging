@@ -1,5 +1,5 @@
 /**
- * READ A LEASE AND KEEP ITS TERMS (New feature 72).
+ * READ A LEASE AND KEEP ITS TERMS.
  *
  * The model reads the lease with the file reader it already has (the whole file), then calls
  * `lease_terms` with typed fields, each carrying the lease's own words it came from. Code keeps
@@ -12,15 +12,15 @@
  *                   the lease says otherwise, both are shown and nothing is overwritten
  *   dates on Today  a reminder for each coming date at the start of its window: an option's
  *                   notice date 90 days before, a rent step 30, the lease end 180, an insurance
- *                   renewal 30 (the owner's picks, 10-02)
+ *                   renewal 30
  *   read again      the same lease saved again adds to the kept terms or corrects one; it never
- *                   removes one (Bug 349)
+ *                   removes one
  *   an amendment    its terms go on top, each marked as from it; a term it changes is shown both
  *                   ways, the newest in force
  *   the read        with no terms passed, the kept terms with their quoted words: "who fixes the
  *                   roof at 640 Harbor Way" is answered from the lease itself
  *   said, no file   terms he states himself, with no lease file named, are checked against his own
- *                   sentence the same way and kept with the same reminders (Bug 367)
+ *                   sentence the same way and kept with the same reminders
  */
 import { namedExactly } from "../../resolver";
 import { and, eq, isNotNull, isNull, notInArray, or } from "drizzle-orm";
@@ -56,14 +56,14 @@ export type RentFigures = { amount: number; per: "month" | "year"; yearlyRisePct
 
 /** `source`: "amendment" when an amendment stated it; absent for the lease itself. */
 /**
- * `origin`: where the term came from, as a fact of the read that kept it (the owner's #58, 10-12): "upload" when it was read
+ * `origin`: where the term came from, as a fact of the read that kept it: "upload" when it was read
  * from an uploaded file, "chat" when he stated it in chat (terms agreed by phone before signing). Whether it is signed is
  * `signed`, never this. Never
  * guessed from the words; a term kept before this was stored has neither, and no mark is shown for it.
  */
 /** `scanned`: read by Claude off a scanned page, with no stored text to hold its words (SCAN_CHECK). */
 /**
- * `signed`: SIGNED AS CLAUDE PASSED IT (the desk, 10-15, on the realtor's #3759): lease_terms' typed `signed`, true only when
+ * `signed`: SIGNED AS CLAUDE PASSED IT: lease_terms' typed `signed`, true only when
  * the document or he says it is signed. Absent is not signed. A file coming with the call says nothing about it.
  */
 /** `readOn`: the day a term read from a file was read (YYYY-MM-DD in his zone), kept on the term from 10-15; older terms have none. */
@@ -74,7 +74,7 @@ export type RentFigures = { amount: number; per: "month" | "year"; yearlyRisePct
  */
 export type Quoted = { value: string; quote: string; page?: number; source?: "lease" | "amendment"; origin?: "upload" | "chat"; scanned?: true; signed?: true; readOn?: string; verified?: boolean };
 
-/** Every term of a read, marked by where it came from (the owner's #58). Pure. */
+/** Every term of a read, marked by where it came from. Pure. */
 export function markFrom(t: LeaseTerms, origin: "upload" | "chat", scanned = false, signed = false, /** The day of this read, kept on a term read from a file. */ on = ""): LeaseTerms {
   const mark = <T extends Quoted>(x: T): T => ({ ...x, origin, ...(scanned ? { scanned: true as const } : {}), ...(signed ? { signed: true as const } : {}), ...(origin === "upload" && on ? { readOn: on } : {}),
     verified: signed && origin === "upload" && x.page != null });
@@ -85,7 +85,7 @@ export function markFrom(t: LeaseTerms, origin: "upload" | "chat", scanned = fal
 }
 
 /**
- * A TENANCY NO FILE WAS EVER READ INTO HOLDS ONLY WHAT HE SAID (the desk, 10-12, after stable-33): terms kept from chat
+ * A TENANCY NO FILE WAS EVER READ INTO HOLDS ONLY WHAT HE SAID: terms kept from chat
  * before #58 carry no origin, so they read with no mark. Where the tenancy's own row has no lease document, nothing
  * signed is behind any of them, and each unmarked term reads as agreed, not signed yet. Where a document is on the row,
  * chat and the upload cannot be told apart for an old term, and it stays unmarked. A term's own origin is never changed. Pure.
@@ -145,7 +145,7 @@ function keepReplaced(base: LeaseTerms, out: LeaseTerms, on: string): LeaseTerms
 type Kept = LeaseRecord;
 
 /** How a term's signed state is said: signed as passed; else where it came from, never signed for having a file. Pure. */
-// A term read from a file says that fact and its day when the day is kept (Quoted.readOn), no claim of signed or not (the desk, 10-15).
+// A term read from a file says that fact and its day when the day is kept (Quoted.readOn), no claim of signed or not.
 export const signedSaid = (x: Quoted): string => (x.signed ? ", signed" : x.origin === "chat" ? ", agreed, not signed yet" : x.origin === "upload" ? `, read from the lease file${x.readOn ? ` on ${leaseDaySaid(x.readOn)}` : ""}` : "")
   // Verified or not, as typed when it was kept (Quoted.verified); a term kept before the mark says neither.
   + (x.verified === true ? `, verified (signed file, page ${x.page})` : x.verified === false ? ", unverified" : "");
@@ -188,12 +188,12 @@ const arr = (v: unknown): Array<Record<string, unknown>> => (Array.isArray(v) ? 
 const sayDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 /**
- * Nothing kept and no reason to give (Bug 346): Claude is told the form each term takes, in a paragraph
+ * Nothing kept and no reason to give: Claude is told the form each term takes, in a paragraph
  * the owner never sees (chatRouter.ts forTheOwner), so the next call carries them.
  */
 const SHAPE_FOR_CLAUDE = (unread: string[]) => `\n\n[For you, not the owner: ${unread.length ? `${unread.join(", ")} came in a form I could not read. ` : ""}Pass each term the lease states as {"value":"<the value as written: a date, a figure>","quote":"<the lease's exact words that state it>"}, rentSteps and options and repairs as lists of those (a rent step with "from", an option with "kind" and "noticeDays", a repair with "item" and "who", the premises with "sf" when written). Then call lease_terms again with the same uploadId.]`;
 
-/** Terms he said with no file (Bug 367): the reply speaks of what he said, not of a lease read. */
+/** Terms he said with no file: the reply speaks of what he said, not of a lease read. */
 const NOTHING_SAID = "Nothing was recorded: no lease file was named, and no term came with words you said.\n\n[For you, not the owner: if the terms are in a lease file, call lease_terms again with its uploadId. If he said them, pass each with his exact words as its quote.]";
 const heard = (lines: string[]) => lines.map((l) => l.replace(/: not recorded from the lease yet$/, ": not said")); // parse-only: our own fixed line ending
 
@@ -214,7 +214,7 @@ const flagged = (v: unknown) => v === true || (typeof v === "string" && ["true",
  */
 export function checkQuoted(input: Record<string, unknown> | string | null | undefined, _lease: string, label: string, /** A term the lease's words state whole (a rent step, an option): its words stand as its value when no value came (Flow 4 row 3). */ wordsAreValue = false): { kept: Quoted | null; why?: string; unread?: boolean } {
   if (!input) return { kept: null };
-  // READ AS CLAUDE SENDS IT (Bug 346): a term with the lease's words under another name ("words",
+  // READ AS CLAUDE SENDS IT: a term with the lease's words under another name ("words",
   // "text") is read; a term whose value cannot be told (words alone, another form) was taken as no
   // term at all, with no reason. It is never guessed: a sentence is not a start day. It is named,
   // and Claude is told the form (SHAPE_FOR_CLAUDE).
@@ -228,7 +228,7 @@ export function checkQuoted(input: Record<string, unknown> | string | null | und
   if (!value) return { kept: null, unread: Object.keys(raw).length > 0 };
   if (!quote) return { kept: null, why: `${label}: no words from the lease were given for it` };
   const page = Number(raw.page);
-  // WHAT HE TOLD IT IS KEPT WHOLE (the owner's order from the limits audit, 10-13): each term and its quote from the lease, whole.
+  // WHAT HE TOLD IT IS KEPT WHOLE: each term and its quote from the lease, whole.
   return { kept: { value, quote, ...(Number.isInteger(page) && page > 0 ? { page } : {}) } };
 }
 
@@ -400,7 +400,7 @@ export function replacesNote(base: LeaseTerms, amend: LeaseTerms): string {
 }
 
 /**
- * The same lease read again (Bug 349): what this read states is added to the kept terms, or
+ * The same lease read again: what this read states is added to the kept terms, or
  * corrects the same term; a kept term this read leaves out stays. A second save once replaced the
  * first, so a call that only added a missed repair wiped the dates, rent, option and deposit. A
  * term an amendment put on top is never taken back by a read of the lease under it. Pure.
@@ -491,14 +491,14 @@ export function sayTerms(t: LeaseTerms, /** Terms sent this time and not kept (F
   // A TERM NOT RECORDED IS NOT SAID TO BE ABSENT FROM THE LEASE (the test lane on #3544, 10-12: a lease stating a deposit
   // of $18,480 read "Deposit: not in the lease" because the deposit was not passed that time). Said as not recorded yet.
   const missing = (k: keyof LeaseTerms) => (notKept.includes(k) ? "sent, not kept (below)" : "not recorded from the lease yet"); // parse-only: membership in a typed list, our own keys or ids
-  // WHERE IT CAME FROM, ON EVERY LINE (the owner's #58), AND SIGNED ONLY WHEN PASSED SO (signedSaid): "signed" for a term passed
+  // WHERE IT CAME FROM, ON EVERY LINE, AND SIGNED ONLY WHEN PASSED SO (signedSaid): "signed" for a term passed
   // with signed: true; "agreed, not signed yet" for one he stated in chat; "read from the lease file" (on its day, when kept)
   // for one read from an upload; nothing for one kept before this was stored.
   const q = (x: Quoted) => ` ("${x.quote}"${x.page ? `, page ${x.page}` : ""}${x.source === "amendment" ? ", from the amendment" : ""})${signedSaid(x)}${x.scanned ? `, ${SCAN_CHECK}` : ""}`;
   const lines: string[] = [];
   // A term the call does not carry: said as not recorded, or, for a proposal (statedOnly), not said at all.
   const absent = (line: string): string[] => (statedOnly ? [] : [line]);
-  // A DAY READ FROM THE LEASE AND KEPT IN THE DATE'S OWN FORM IS SAID IN WORDS (the desk, 10-10): these lines are also
+  // A DAY READ FROM THE LEASE AND KEPT IN THE DATE'S OWN FORM IS SAID IN WORDS: these lines are also
   // what stands under a building on the web and on the phone, printed as they arrive. His lease's own words stay as kept.
   lines.push(...(t.start ? [`- Start: ${leaseDaySaid(t.start.value)}${q(t.start)}`] : absent(`- Start: ${missing("start")}`)));
   lines.push(...(t.end ? [`- End: ${leaseDaySaid(t.end.value)}${q(t.end)}`] : absent(`- End: ${missing("end")}`)));
@@ -566,7 +566,7 @@ async function tenancyFor(biz: Biz, args: Record<string, unknown>, recording = f
   return { ok: false, say: ["Which tenant? Nothing was recorded; pass its tenancyId:", ...lines].join("\n") };
 }
 
-/** Whose lease it is: a tenant in a building he manages, or a client he represented on a deal (New feature 67). */
+/** Whose lease it is: a tenant in a building he manages, or a client he represented on a deal. */
 type LeaseOwner = { key: { tenancyId: number } | { dealId: number }; name: string };
 
 /**
@@ -586,7 +586,7 @@ export function showsAt(showFrom: string, now = new Date()): Date {
 /**
  * The reply's line for the reminders put on Today: each date, and the day it first shows. Pure.
  *
- * A DATE THAT COULD NOT BE PUT ON TODAY IS NAMED (the desk, 10-10). The reminders were softened: when they could
+ * A DATE THAT COULD NOT BE PUT ON TODAY IS NAMED. The reminders were softened: when they could
  * not be written the reply said "No coming date in it to put on Today", of a lease with an end and a notice day,
  * and he believed its dates were on Today. `missed` are the coming dates that are not on Today; with any, the
  * line never says there is no coming date, and Claude is told what puts them on. `unsure`: the failure came
@@ -753,7 +753,7 @@ const termsSent = (args: Record<string, unknown>) => TERM_KEYS.some((k) => args[
 
 /**
  * The lease file Claude named, with its text, or what to say instead. With no file named, the terms
- * he said himself are checked against his own sentence (Bug 367): id null, nothing from a file.
+ * he said himself are checked against his own sentence: id null, nothing from a file.
  */
 async function leaseFile(biz: Biz, uploadId: number | null, said = ""): Promise<{ doc: { id: number | null; fileName: string; text: string; scanned?: boolean } } | { say: string }> {
   if (uploadId == null) return said.trim() ? { doc: { id: null, fileName: "what you said", text: said } } : { say: "Which file is the lease? Nothing was recorded; pass its uploadId." };
@@ -771,7 +771,7 @@ async function leaseFile(biz: Biz, uploadId: number | null, said = ""): Promise<
 }
 
 /**
- * A CLIENT'S LEASE (New feature 67): a tenant or landlord he represented on a deal, not a tenant
+ * A CLIENT'S LEASE: a tenant or landlord he represented on a deal, not a tenant
  * in a building he manages. The same reader and the same checks; kept inside the client's
  * follow-up (followUp.ts), made for it when there is none, with no check-ins until he asks.
  */
@@ -844,7 +844,7 @@ async function clientLease(biz: Biz, args: LeaseTermsArgs, said: string): Promis
  * names; this only says which are named as leases and unread, and how one is read. "" when there are none.
  */
 export async function unreadLeaseFilesNote(businessId: number, tenancyId: number, tenantName: string): Promise<string> {
-  // A READ THAT FAILS HERE IS THROWN (the desk, 10-10): the caller says it was not read. The read is the tenancy's own (entities/tenancyReads.ts).
+  // A READ THAT FAILS HERE IS THROWN: the caller says it was not read. The read is the tenancy's own (entities/tenancyReads.ts).
   const unread = await (await import("./entities/tenancyReads")).unreadLeaseFiles(businessId);
   if (!unread.length) return "";
   return forClaude(`${unread.length === 1 ? "a file named as a lease is" : "files named as a lease are"} on file and not yet read into any tenancy: ${unread.map((f) => `#${f.id} ${JSON.stringify(f.fileName)}`).join(", ")}. `
@@ -852,7 +852,7 @@ export async function unreadLeaseFilesNote(businessId: number, tenancyId: number
 }
 
 export async function execLeaseTerms(biz: Biz, args: LeaseTermsArgs, said = ""): Promise<string> {
-  // A client he represented, not a tenant of his: kept on the client's follow-up (New feature 67).
+  // A client he represented, not a tenant of his: kept on the client's follow-up.
   if (idOf(args.dealId) != null && idOf(args.tenancyId) == null) return clientLease(biz, args, said);
   // Terms in the call are a recording; none is a read of what is kept.
   const sent = termsSent(args);
@@ -983,7 +983,7 @@ export async function execLeaseTerms(biz: Biz, args: LeaseTermsArgs, said = ""):
   // said no documents were filed under it, with its tenant's lease and amendment read). A file already
   // filed under another building is left where he put it.
   //
-  // A FILING THAT FAILS IS SAID (the desk, 10-10). Softened, a failed look at where the file is left it unfiled
+  // A FILING THAT FAILS IS SAID. Softened, a failed look at where the file is left it unfiled
   // without a word, and a failed write was answered "is filed under" all the same.
   let filed = "";
   if (doc.id != null) {
@@ -1033,7 +1033,7 @@ export async function remindersBack(biz: number, touched: TouchedReminder[]): Pr
   const back: string[] = [];
   for (const r of touched) {
     if (r.how === "made") {
-      // Kept, taken off his list, with the note of why (rule 5: never deleted).
+      // Kept, taken off his list, with the note of why.
       const done = await inOneTransaction(biz, async () => {
         if (!(await writeTask(biz, r.id, { outcomeStatus: "replaced", outcomeDetail: "Closed when the lease change that made it was undone", outcomeAt: new Date() }, { op: "replaced" }))) return false;
         return removeTask(biz, r.id);

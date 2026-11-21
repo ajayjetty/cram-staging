@@ -20,7 +20,7 @@
  *
  * The shadow compare (a model decision logged beside the regex one, CHAT_ROUTER_SHADOW)
  * existed to prove the model could route what the word lists routed. It did; the word
- * lists are gone (Improvement 34), and so is the shadow.
+ * lists are gone, and so is the shadow.
  *
  * ISOLATION. This is shared code, so it imports nothing from server/verticals/** (not
  * even the types, the module object is received structurally). The Brain snapshot is
@@ -163,11 +163,11 @@ export type ChatTurn = { role: "user" | "assistant"; content: string };
  * snapshot exactly as in the product.
  */
 export type BrainState = {
-  /** `id` and `people` so a write can name its deal by id (Improvement 33); the floor reply shows neither. */
+  /** `id` and `people` so a write can name its deal by id; the floor reply shows neither. */
   openDeals: Array<{ id?: number; title: string; stage: string; people?: string }>;
   exportName: string | null;
   /**
-   * EVERY export on file, newest first (New feature 37). With only the newest named, Claude
+   * EVERY export on file, newest first. With only the newest named, Claude
    * told the realtor his search read one export at a time and that it had no list of his
    * reports, with six on file.
    */
@@ -189,10 +189,10 @@ export type BrainState = {
    * says what matters when it is relevant.
    */
   appFacts?: string[];
-  /** Whether the business has a pinned profile yet (Improvement 120): the turn is asked to write the first. */
+  /** Whether the business has a pinned profile yet: the turn is asked to write the first. */
   hasProfile?: boolean;
   /**
-   * Documents held for his review before they can go (Bug 364): "release the held survey for
+   * Documents held for his review before they can go: "release the held survey for
    * Larkspur Tooling" was answered "there is no held survey" while one was held, because nothing he
    * had on file of that kind reached the model. Newest first, by #id.
    */
@@ -279,7 +279,7 @@ export async function readBrainState(businessId: number): Promise<BrainState> {
   };
 }
 
-/** The exports on file as one line: every name when there are several (New feature 37). */
+/** The exports on file as one line: every name when there are several. */
 function exportsLine(state: Pick<BrainState, "exportName" | "exportNames">, none: string): string {
   const names = state.exportNames ?? [];
   if (names.length > 1) return `Market exports on file (${names.length}, newest first; each can be searched, several or all together): ${names.join("; ")}`;
@@ -295,7 +295,7 @@ export function renderBrainSnapshot(state: BrainState): string {
       : "Open deals: none",
     missed.has(BRAIN_PART.exports) ? `Market exports on file: ${NOT_READ_THIS_TURN}` : exportsLine(state, "Market export on file: none"),
     `Open repair requests: ${missed.has(BRAIN_PART.repairs) ? NOT_READ_THIS_TURN : state.repairCount}`,
-    // Only when there are any: a document held stays held until his word releases it (Bug 364).
+    // Only when there are any: a document held stays held until his word releases it.
     ...(missed.has(BRAIN_PART.held) ? [`Documents held for his review: ${NOT_READ_THIS_TURN}`]
       : state.heldDocs?.length ? [`Documents held for his review before they can go (released only by his word, by #id): ${state.heldDocs.map((d) => `#${d.id} ${d.title}`).join("; ")}`] : []),
     ...(missed.has(BRAIN_PART.plan) ? [`The plan in force: ${NOT_READ_THIS_TURN}`] : []),
@@ -347,7 +347,7 @@ export function renderBrainSnapshot(state: BrainState): string {
 /**
  * 2,500 characters and twelve notes was a SMALL-MODEL number, 5,000 after it (MEMORY_IN_PROMPT) still cut the memory
  * mid-fact, and then only the newest 30 facts were shown (the newest 8 in 1,200 characters beside a profile). Every
- * fact is in view whole now (the owner's rule 1, 10-19). The size is measured: past MEMORY_WARN_CHARS the log warns,
+ * fact is in view whole now. The size is measured: past MEMORY_WARN_CHARS the log warns,
  * nothing is cut.
  */
 const MEMORY_WARN_CHARS = 40_000;
@@ -369,7 +369,7 @@ async function readPlan(businessId: number): Promise<BrainState["plan"]> {
     id: number; title?: string; status?: string; strategyId?: number;
   }>).filter((i) => i.strategyId === sid);
   return {
-    // Whole: the goal, every open move and each title (the owner's rule 1, 10-19; they were cut at 300, 12 and 160).
+    // Whole: the goal, every open move and each title.
     goal: String((strategy as { summary?: string }).summary ?? ""),
     moves: items
       .filter((i) => (i.status ?? "open") !== "done")
@@ -436,7 +436,7 @@ export async function readMemory(businessId: number, profile?: string | null): P
   if (b?.name) {
     const hours = (b.openingHours ?? []).join("; ");
     parts.push([
-      // Each kind on file under its own name, never one in place of the other (BUILD-1031 rule 4).
+      // Each kind on file under its own name, never one in place of the other.
       `The business: ${b.name}${[b.vertical, b.industry !== "other" ? b.industry : ""].filter(Boolean).map((k) => `, ${k}`).join("")}.`,
       b.address ? `Address: ${b.address}.` : "",
       b.phone ? `Phone: ${b.phone}.` : "",
@@ -460,14 +460,14 @@ export async function readMemory(businessId: number, profile?: string | null): P
     .filter((r) => !(r.subjectKey ?? "").startsWith(requirementKey))
     .sort((a, b) => (stamp(b.updatedAt) || stamp(b.createdAt) || b.id)
       - (stamp(a.updatedAt) || stamp(a.createdAt) || a.id))
-    // HIS USE OF EACH, WITH IT (the owner's knowledge feed, 10-22): a private or sensitive one is never in anything that goes out.
+    // HIS USE OF EACH, WITH IT: a private or sensitive one is never in anything that goes out.
     .map((r) => `${r.subjectLabel ? `- ${r.subjectLabel}: ${r.body}` : `- ${r.body}`}${useMark(r as Record<string, unknown>)}`);
   /**
-   * TWO TIERS (Improvement 120). With a pinned profile: the profile, then the newest few facts,
+   * TWO TIERS. With a pinned profile: the profile, then the newest few facts,
    * and the rest are recalled by meaning when asked. Before the first profile: as before.
    */
   if (profile) {
-    // Every fact whole beside the profile, newest first (rule 1, 10-19: it was the newest NEWEST_FACTS in NEWEST_MAX characters).
+    // Every fact whole beside the profile, newest first.
     const withProfile = [
       parts[0],
       `Pinned profile:\n${profile}`,
@@ -478,7 +478,7 @@ export async function readMemory(businessId: number, profile?: string | null): P
   }
   if (facts.length) parts.push(facts.join("\n"));
   if (learned) parts.push(learned);
-  // The knowledge base once (Cost 5, step 3). The business line already carries its first
+  // The knowledge base once. The business line already carries its first
   // 300 characters; the rest follows here, never the whole thing a second time.
   if (kb) {
     // parse-only: whitespace and character cleanup for display
@@ -500,7 +500,7 @@ function useMark(r: Record<string, unknown>): string {
   return r.kind ? " (internal: never sent or published unless he approves it)" : "";
 }
 
-/** The memory block's size, measured and warned past MEMORY_WARN_CHARS (rule 1: warned, never cut). */
+/** The memory block's size, measured and warned past MEMORY_WARN_CHARS. */
 function warnMemorySize(businessId: number, block: string, factCount: number): void {
   if (block.length > MEMORY_WARN_CHARS) console.warn(`[Memory] biz=${businessId} the memory block is ${block.length.toLocaleString("en-US")} characters (${factCount} facts), over ${MEMORY_WARN_CHARS.toLocaleString("en-US")}; every fact kept whole`);
 }
@@ -516,11 +516,11 @@ export async function readOpenDeals(businessId: number): Promise<BrainState["ope
     .from(deals)
     // In play: not won, lost or ended (the one stage, L29, shared/dealStage.ts), not archived (its own mark, or "withdrawn" before 0119).
     .where(and(eq(deals.businessId, businessId), dealOpenWhere()))
-    // Every open deal (the owner's rule 1, 10-19): it was the newest eight, the rest unsaid.
+    // Every open deal: it was the newest eight, the rest unsaid.
     .orderBy(desc(deals.updatedAt));
   if (!rows.length) return [];
-  // Who is on each, by role (the main ones, and those whose main one is not set (rule 4): never one said not to be), in one read:
-  // two deals on one building are told apart by who is on them, never by the address (Bug 121).
+  // Who is on each, by role (the main ones, and those whose main one is not set: never one said not to be), in one read:
+  // two deals on one building are told apart by who is on them, never by the address.
   const people = await db
     .select({ dealId: dealParties.dealId, role: dealParties.role, name: customers.name })
     .from(dealParties)
@@ -587,10 +587,10 @@ export type TurnHistory = {
 };
 
 /**
- * THE WHOLE CONVERSATION, WORD FOR WORD, UNTIL IT IS TOO LONG (the owner, 10-19). Every message goes in, newest first,
+ * THE WHOLE CONVERSATION, WORD FOR WORD, UNTIL IT IS TOO LONG. Every message goes in, newest first,
  * while the total stays within `maxTokens` (historyWholeTokens); a message is never cut in half, so the first one that
  * does not fit and every one older than it are left to the running summary. The newest message always goes, whole,
- * whatever its size (rule 1). Pure.
+ * whatever its size. Pure.
  */
 export function keptWhole(turns: ChatTurn[], maxTokens: number): TurnHistory {
   let tokens = 0;
@@ -615,7 +615,7 @@ export async function historyFor(businessId: number, currentMessage: string): Pr
    * revisited when the model changed underneath them.
    */
   // Unread, it throws (the turn stops and says so): never a conversation with nothing before it.
-  // Every message of the conversation (the owner, 10-19): what goes word for word is measured below, not counted.
+  // Every message of the conversation: what goes word for word is measured below, not counted.
   const rows = (await getChatHistory(businessId, null)) as Array<{
     role?: string; content?: string; metadata?: { files?: unknown } | null;
   }>;
@@ -629,7 +629,7 @@ export async function historyFor(businessId: number, currentMessage: string): Pr
     // (its blanks, its rate, its link) was already half gone when the next sentence said
     // "make it 5 years". The owner, 2026-09-25: stop cutting. A safety cap far above any
     // real reply stays, so one pasted document cannot crowd out the rest.
-    // Whole since 10-19 (the owner's rule 1): the 8,000-character cut is gone; a long one is only warned of.
+    // Whole since 10-19: the 8,000-character cut is gone; a long one is only warned of.
     .map((r) => {
       if (r.content.length > 8000) console.warn(`[ChatRouter] biz=${businessId} a past message of ${r.content.length.toLocaleString("en-US")} characters is read whole`);
       return { role: r.role, content: r.content };
@@ -661,7 +661,7 @@ export async function historyFor(businessId: number, currentMessage: string): Pr
 // WHAT STAYS IN CODE, because the design doc says none of it may move into a model:
 //   • the registry gate, a tool name the module never declared is refused HERE, before
 //     the door, and reported back to the model as a failed call.
-//   • no figure guard (the owner, 10-05): Claude writes the value, the tool says it back,
+//   • no figure guard: Claude writes the value, the tool says it back,
 //     he can undo it, and anything outbound waits for his yes.
 //   • the approval bands, cardText and the next-step rule, behind the module's single
 //     execute door, which is the only way this loop can run anything.
@@ -831,16 +831,16 @@ export const HANDOFF = "hand_to_operator";
  */
 export async function buildFocusBlock(businessId: number, module: ModuleLike | null | undefined, said: string, open?: OpenThing | null,
   /** The record of the Next button he pressed to send this message, when it was one (nextSteps.ts pressedStep). */ pressed?: { type: string; id: number } | null): Promise<string | null> {
-  // NOT "the last thing made" (the desk's decision, 10-10, his to reverse): it was the newest post or page of the
+  // NOT "the last thing made": it was the newest post or page of the
   // last three hours anywhere on the account, handed over under "then they mean this", so "post it" in one chat
   // meant a post made in another. Nothing is taken from the latest across the account; when he points at a post
   // or a page without naming it and nothing here says which, Claude asks.
   const [onRight, own, shown] = await Promise.all([
-    // What is open on the right comes first: it is what he is looking at (Improvement 4), read from its record this message.
+    // What is open on the right comes first: it is what he is looking at, read from its record this message.
     // Unread, the block throws and the turn says the focus could not be read (runToolLoop), never that he is on nothing.
     openFact(businessId, open),
     module?.focus ? module.focus(businessId, open, pressed) : Promise.resolve([] as unknown[]),
-    // THE LAST LIST SHOWN (item 2.8): the one thing carried between messages, kept with the conversation (shownListRows), as data.
+    // THE LAST LIST SHOWN: the one thing carried between messages, kept with the conversation (shownListRows), as data.
     (async () => (await import("./resolver")).lastListShown(businessId, kindsFor(module as never), await (await import("./zone")).zoneOfId(businessId)))(),
   ]);
   const facts: unknown[] = [...(onRight ? [onRight] : []), ...own, ...(shown ? [{ lastListShown: shown }] : [])];
@@ -868,7 +868,7 @@ async function reportRouterFailure(businessId: number, bizName: string, why: str
     subject: `[Outage] the chat model failed for ${bizName}`,
     text: `The tool-calling model failed on a turn for ${bizName} (business ${businessId}), so the turn stopped and said the error.\n\nReason: ${why}\n\nOne email per business per hour. Read the turns with: pnpm chat:trace ${businessId}`,
   }).catch((e) => backgroundWriteFailed("the outage email to our team", e));
-  // Our phones too, and the key's balance read at once (Bug 124): "we have been told" is true.
+  // Our phones too, and the key's balance read at once: "we have been told" is true.
   await tellTeamOfOutage(businessId, bizName, why).catch((e) => backgroundWriteFailed("the outage alert to our team", e));
 }
 
@@ -1002,7 +1002,7 @@ export function toolSpecsFor(module: ModuleLike): Tool[] {
   if (kinds.some((k) => k.entities?.length)) specs.push(queryRecordsSpec(kinds) as unknown as Tool);
   // THE REAL WORK (step 4): every capability this business has, horizontal and its own trade's, never another trade's; each
   // tool's form made from its one declaration (server/capabilities/define.ts), and its description and its fields' GENERATED from
-  // the registry (item 2.11, router/describe.ts): its declaration, a ref's kind, a contract fact by its key. Nothing handwritten.
+  // the registry: its declaration, a ref's kind, a contract fact by its key. Nothing handwritten.
   specs.push(...capabilitySpecsFor(module));
   // NO HAND-BACK. The model used to be offered a way to pass a turn to the old keyword
   // pipeline. The owner, 2026-09-25, after an evening on that pipeline: remove the
@@ -1015,9 +1015,9 @@ export function toolSpecsFor(module: ModuleLike): Tool[] {
  * THE REUSE OF THE FIXED PART. The list is the same every turn, so the core, the whole list and the rules with the index each
  * carry a mark: three marks, all FIVE MINUTES (the owner's yes, 10-21: in pass 1 the hour's writes were 193,248 tokens, $1.55,
  * 16% of the run, against $0.33 for the five minutes'; a write for five minutes is 1.25x the input price, for the hour 2x).
- * Weighed before (Cost 11, 10-01, 14 days of both accounts' turn times): with returns after 5 to 60 minutes the hour cost less,
+ * Weighed before: with returns after 5 to 60 minutes the hour cost less,
  * $11.17 against $13.13, because such a return stores the fixed part again. Changed on his word; the trade is said in the commit.
- * THE HOUR AGAIN FOR THE FIXED PART ONLY (the owner, 10-25: "1-hour cache: A, tools-and-rules only"): the tools' head and the rules
+ * THE HOUR AGAIN FOR THE FIXED PART ONLY: the tools' head and the rules
  * with the index are kept an hour (reuse.ts fixedPartMark; CHAT_FIXED_CACHE_TTL=5m switches back); the turn's own mark (markTurn)
  * stays five minutes. The hour's marks come first in the request, as the provider requires.
  */
@@ -1029,7 +1029,7 @@ export function turnToolSpecs(module: ModuleLike): Tool[] {
 }
 
 /**
- * THE TOOLS A TURN MAY BE OFFERED (plan 11-03, batch A, item 2.2): every registered tool, as registered, and the file sandbox; each
+ * THE TOOLS A TURN MAY BE OFFERED: every registered tool, as registered, and the file sandbox; each
  * chat turn offers the flat list of them (router/jobs.ts flatToolNames). A headless turn names its own (onlyTools). Pure.
  */
 export function requestTools(module: ModuleLike, opts: { onlyTools?: string[] } = {}): Tool[] {
@@ -1069,7 +1069,7 @@ function strictWanted(): boolean {
  * NOTHING about whether the value is real. A schema-valid deal reference can be
  * completely invented. Every id a handler resolves is looked up under THIS businessId
  * before any write, which is what stops a well-formed reference to somebody else's record;
- * every value is said back to him, and he can undo it (the owner, 10-05).
+ * every value is said back to him, and he can undo it.
  * Strict mode removes a class of parse failure. It removes no class of falsehood.
  *
  * Not every schema can be strict: OpenAI's strict mode forbids open-ended maps, and
@@ -1103,7 +1103,7 @@ export function toolShape(schema: unknown): { parameters: Record<string, unknown
  */
 /**
  * How long an answer is, by what was asked: model guidance, the same every turn (in the stored prompt). A target per kind of question;
- * every needed fact stays in; more than was asked is offered, never cut (the owner 10-26). No code limits or cuts a reply.
+ * every needed fact stays in; more than was asked is offered, never cut. No code limits or cuts a reply.
  */
 export const ANSWER_LENGTH = [
   `HOW LONG YOUR ANSWER IS, by what they asked (you judge which kind it is):`,
@@ -1204,7 +1204,7 @@ export function markCatalogue(messages: Message[], catalogue: string, mark: { ty
 }
 
 /**
- * The last "user" message marked for five minutes' reuse (Cost 5, step 1): his sentence, or, when the files he sent follow
+ * The last "user" message marked for five minutes' reuse: his sentence, or, when the files he sent follow
  * it, the last of those (the whole text of each file sent with the message, the sandbox note). A message in parts carries
  * the mark on its last text part, so everything up to there (his words and every file's whole text) is stored by the
  * turn's first call and read from the store by every later round (#3873, 10-19: a 158-page PDF's text was not under a
@@ -1266,7 +1266,7 @@ export function buildLoopMessages(opts: {
   noteRules?: string | null;
   /** A standing sentence (READ_AGAIN): the same every turn, so before the catalog's hour mark. */
   standing?: string | null;
-  /** A long conversation's summary and its ask, after his words with the rest that changes each turn (Improvement 31; moved 10-19). */
+  /** A long conversation's summary and its ask, after his words with the rest that changes each turn. */
   earlier?: string | null;
   /** Facts for the note's next steps (server/nextSteps.ts), in the part that changes each turn. */
   nextFacts?: string | null;
@@ -1286,7 +1286,7 @@ export function buildLoopMessages(opts: {
     ...(opts.standing ? [{ role: "system" as const, content: opts.standing }] : []),
     ...(opts.catalogue ? [{ role: "system" as const, content: opts.catalogue }] : []),
     { role: "system", content: `The business you run: ${opts.bizName}.` },
-    // THE CONVERSATION RIGHT AFTER WHAT IS FIXED (the owner's yes, 10-19): it only grows, so with nothing that changes
+    // THE CONVERSATION RIGHT AFTER WHAT IS FIXED: it only grows, so with nothing that changes
     // each turn ahead of it, last turn's stored prompt is this turn's start. Its last message is marked for five
     // minutes' reuse, so the next turn reads everything up to here from the store.
     ...opts.recentTurns.map((t, i, all): Message => (i === all.length - 1 && t.content
@@ -1296,7 +1296,7 @@ export function buildLoopMessages(opts: {
     opts.images?.length
       ? { role: "user", content: [{ type: "text" as const, text: opts.message }, ...opts.images] }
       : { role: "user", content: opts.message },
-    // WHAT CHANGES EACH TURN, AFTER HIS WORDS (the owner's yes, 10-19): the same blocks as before, only moved. A system
+    // WHAT CHANGES EACH TURN, AFTER HIS WORDS: the same blocks as before, only moved. A system
     // run right after a user message stays in place (claudeClient.ts toClaudeRequest), so none of it joins the system
     // text ahead of the conversation, where it made every turn's conversation new to the store. The loop keeps this run
     // last, after the files and notes it adds beside his words (runToolLoopInner, perTurn).
@@ -1326,7 +1326,7 @@ function stateBlock(opts: { brainSnapshot: string; state?: BrainState; moduleLin
   // A part that could not be read is said in its place, never given as none, empty or 0 (G8).
   const missed = new Set(opts.state?.unread ?? []);
   const or = <T,>(part: string, v: T): T | string => (missed.has(part) ? NOT_READ_THIS_TURN : v);
-  // IDS AND NAMES ONLY (BUILD-1031 rule 7, the owner 10-30): what a name or a pointer resolves to, never a record's facts (a deal's stage
+  // IDS AND NAMES ONLY: what a name or a pointer resolves to, never a record's facts (a deal's stage
   // and people, a client's needs, what he told before, the plan, what the app did, a count). Claude reads the record in the turn.
   const body = opts.state
     ? JSON.stringify({
@@ -1336,7 +1336,7 @@ function stateBlock(opts: { brainSnapshot: string; state?: BrainState; moduleLin
         // Every one, when there are several: each is searchable, alone or together.
         marketExportsOnFile: (opts.state.exportNames?.length ?? 0) > 1 ? opts.state.exportNames : undefined, // rule4-ok: a count of names to show several, not a record's value
         documentsHeldForHisReview: missed.has(BRAIN_PART.held) ? NOT_READ_THIS_TURN : undefined,
-        // Item 2.13 (desk 1dm): the markers a record fact is written with, each rendered by code, as data (nameMarkers.ts MARKER_FORMS).
+        // Item 2.13: the markers a record fact is written with, each rendered by code, as data (nameMarkers.ts MARKER_FORMS).
         recordFactMarkers: MARKER_FORMS,
       })
     : JSON.stringify({ summary: opts.brainSnapshot });
@@ -1351,7 +1351,7 @@ function stateBlock(opts: { brainSnapshot: string; state?: BrainState; moduleLin
     // there always is: built every turn and never sent. "What does Ridgeline need" then
     // went to find_partners, because from the model's side Ridgeline was not on file.
     ...(opts.state && opts.moduleLines?.length ? ["", ...opts.moduleLines] : []),
-    // Keeping the pinned profile current, asked of the turn's own note (Improvement 120).
+    // Keeping the pinned profile current, asked of the turn's own note.
     // A profile that could not be read is not "none yet": the ask is left out this turn rather than asking for a first one.
     ...(opts.state && opts.noteRules && !missed.has(BRAIN_PART.profile) ? ["", profileAsk(!!opts.state.hasProfile)] : []),
   ].join("\n");
@@ -1430,7 +1430,7 @@ export function checkArgs(
   opts: { refuseUnknown: boolean; label?: string } = { refuseUnknown: true },
 ): ArgCheck {
   const label = opts.label ?? "tool";
-  // GOOD FIELDS STILL SAVE (the owner, DECISIONS 1fv item 7, 1fx): a field the form does not have, or one it may go without whose value does not
+  // GOOD FIELDS STILL SAVE: a field the form does not have, or one it may go without whose value does not
   // fit, is left out and named back with why (notTaken, said to Claude with the tool's answer); the rest runs. A field the form needs whose
   // value is missing or does not fit refuses the call, each field at fault named. Nothing that does not fit the form reaches a save.
   const left: Array<{ field: string; value: string; why: string }> = [];
@@ -1463,7 +1463,7 @@ export function checkArgs(
       const notTaken = [...left, ...notTakenBy(listsSentAsText(schema as never, given), parsed.data as Record<string, unknown>)];
       return { args: parsed.data as Record<string, unknown>, ok: true, ...(notTaken.length ? { notTaken } : {}) };
     }
-    // SAID TO CLAUDE, AND THE TOOL DOES NOT RUN (the review of 09-30): `why` names each field and what it may be; the
+    // SAID TO CLAUDE, AND THE TOOL DOES NOT RUN: `why` names each field and what it may be; the
     // loop hands it back as the tool's result, and Claude calls again with the field put right.
     const issues = issuesOf(parsed).map((i) => ({ path: i.path, message: i.message }));
     const why = [...issues.slice(0, 3).map((i) => `${i.path || "(root)"}: ${i.message}`), ...left.map((l) => `${l.field}: ${l.why}`)].join("; ");
@@ -1476,7 +1476,7 @@ export function checkArgs(
 
 /** A capability at the chat loop's door: checked against its one form (unknown fields refused, each fault named to Claude). */
 /**
- * THE LOOP'S OWN TOOLS' FORMS (plan 11-03, batch A; DECISIONS 1be): every tool a request can carry is checked against its own declared form
+ * THE LOOP'S OWN TOOLS' FORMS: every tool a request can carry is checked against its own declared form
  * before it runs, these as every capability is. change_record and query_records are checked by their own doors (change.ts validatePatch,
  * queryTool.ts), with the record's contract.
  */
@@ -1531,7 +1531,7 @@ export const HANDOFF_FILED = "Added to the owner's list";
 
 
 /**
- * THE OWNER-FACING PROSE IS CLAUDE'S (the owner, 10-05: no stand-in written by code). Nothing written
+ * THE OWNER-FACING PROSE IS CLAUDE'S. Nothing written
  * is said as that; there is no code-written summary in its place and no check that swaps the words.
  */
 export function composeReply(
@@ -1560,9 +1560,9 @@ export type LoopStep = {
   at?: number;
   /** True when the module runs this one as a job; the text is then the acknowledgment. */
   async?: boolean;
-  /** A change waiting for the owner's yes: its question stands word for word (Improvement 34). */
+  /** A change waiting for the owner's yes: its question stands word for word. */
   held?: boolean;
-  /** The held change is on a card in this turn (records/change.ts): the card shows it, so its words are not put under the answer again (the desk on screen-pass #7, 10-13). */
+  /** The held change is on a card in this turn (records/change.ts): the card shows it, so its words are not put under the answer again. */
   onCard?: boolean;
   dropped?: string[];
   /**
@@ -1575,13 +1575,13 @@ export type LoopStep = {
   read?: boolean;
   /** Nothing ran: a gate refused it, and the text says why. */
   refused?: boolean;
-  /** Held before it ran and saved as this waiting item (Bug 350): it finishes nothing until his yes. */
+  /** Held before it ran and saved as this waiting item: it finishes nothing until his yes. */
   waiting?: number;
   ms: number;
 };
 
 /**
- * THE STEPS THAT DID SOMETHING, for crediting a goal step or a task (the review of 09-30). Every
+ * THE STEPS THAT DID SOMETHING, for crediting a goal step or a task. Every
  * step was credited: "Do it" on a task whose turn only listed his contacts marked the task
  * done, and a refused call or a hand-off to his own list completed a goal step. A lookup, a
  * refusal, a note to memory and a hand-off finish nothing.
@@ -1599,9 +1599,9 @@ export function stepsThatDidWork(steps: LoopStep[]): LoopStep[] {
  */
 export type ToolRunner = (call: {
   tool: string; args: Record<string, unknown>;
-  /** The sentence the call answers, when it is not this turn's: a saved step's own (New feature 32). */
+  /** The sentence the call answers, when it is not this turn's: a saved step's own. */
   said?: string;
-  /** The waiting item this runs (New feature 32): a send that stops at its recipients carries it to the picker. */
+  /** The waiting item this runs: a send that stops at its recipients carries it to the picker. */
   heldTaskId?: number;
 }) => Promise<{
   text: string; async?: boolean;
@@ -1611,9 +1611,9 @@ export type ToolRunner = (call: {
   pending?: boolean;
   /** What it stopped at: a send's recipients, or a page to publish. */
   pendingKind?: string;
-  /** A change waits for the owner's yes; the text ends with the question (Improvement 34). */
+  /** A change waits for the owner's yes; the text ends with the question. */
   held?: boolean;
-  /** The held change is on a card in this turn (records/change.ts): the card shows it, so its words are not put under the answer again (the desk on screen-pass #7, 10-13). */
+  /** The held change is on a card in this turn (records/change.ts): the card shows it, so its words are not put under the answer again. */
   onCard?: boolean;
 }>;
 
@@ -1723,7 +1723,7 @@ export type Witness = {
   /** A document rewritten in place, and the listings table written (Flow 1 bridge, 10-05: a report's save that adds to its earlier rows). */
   documentChars: number;
   listings: string;
-  /** A document's own name, kind and building, over all of them: a file named or filed moves it (Bug 439). */
+  /** A document's own name, kind and building, over all of them: a file named or filed moves it. */
   documentNames: string;
   /** A contact's name, email, phone or ties changed in place (the realtor's #3744: a company tied to a contact read as NOTHING MOVED). */
   contactsMark?: string;
@@ -1798,7 +1798,7 @@ async function readAllDeals(businessId: number): Promise<Array<{ title: string; 
 const MAX_CALLS = Number.POSITIVE_INFINITY;
 /**
  * A TURN IS LIMITED BY TIME AND COST, NOT BY A COUNT OF ROUNDS (Improvement 119; the last count
- * removed by Improvement 137, row 6). It was three rounds and two of work (Improvement 10): "score
+ * removed by Improvement 137, row 6). It was three rounds and two of work: "score
  * them, draft the letter and email it to the broker" needs four or five and ended "I could not
  * finish this". Claude keeps going while the turn has room: a new round starts only when it and the
  * answer after it still fit in the turn's time, and only while what the turn's calls cost is under
@@ -1808,7 +1808,7 @@ const MAX_CALLS = Number.POSITIVE_INFINITY;
  *   CHAT_TURN_USD       what the turn's model calls may cost, 0.75 by default
  */
 const MAX_ROUNDS = Number.POSITIVE_INFINITY;
-/** A model call that has not answered in this long is hung, and only then is it stopped (the owner's hung-call guard). */
+/** A model call that has not answered in this long is hung, and only then is it stopped. */
 const HUNG_CALL_MS = 5 * 60 * 1000;
 export function turnBudget(): { ms: number; usd: number } {
   const secs = Number((process.env.CHAT_TURN_SECONDS ?? "").trim());
@@ -1836,7 +1836,7 @@ export function resultsSize(messages: Message[], meta: Map<Message, unknown>): n
 }
 
 /**
- * OPEN_FILES NEVER OPENS A FILE A READ UNDER WAY IS READING (the owner's go 10-23, L108): of the files asked for, the ones whose typed
+ * OPEN_FILES NEVER OPENS A FILE A READ UNDER WAY IS READING: of the files asked for, the ones whose typed
  * state from the trade's beingRead is being_read are not opened, and said so; the rule for what answers instead is the trade's own
  * note (marketReportReader.ts whileBeingRead), given beside it. Pure.
  */
@@ -1873,12 +1873,12 @@ export function preRoundLine(businessId: number, steps: Array<[string, number]>,
   return `[ChatRouter] biz=${businessId} before round 1: ${steps.map(([s, ms]) => `${s}=${ms}ms`).join(" ") || "no step"} total=${totalMs}ms`;
 }
 
-/** The rounds on one line, for the trace (Improvement 10): each model call, the answer, the tools. */
+/** The rounds on one line, for the trace: each model call, the answer, the tools. */
 export function roundsLine(t: { read: number; model: number[]; answer?: number; tools: number[]; calls?: CallStats[] }): string {
   const s = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
   const calls = t.model.length + (t.answer != null ? 1 : 0);
   const n = (x: number) => x.toLocaleString("en-US");
-  // Each call's own numbers when they were kept (the desk, 10-14): thinking, first word, what came from the store.
+  // Each call's own numbers when they were kept: thinking, first word, what came from the store.
   const said = (i: number, label: string) => {
     const c = t.calls?.[i];
     return c ? `${label} (thinking=${n(c.thinkingChars)} chars, first word=${c.firstWordMs != null ? s(c.firstWordMs) : "not streamed"}, in=${n(c.inTokens)}, from the store=${n(c.fromStore)}, out=${n(c.outTokens)})` : label;
@@ -1887,7 +1887,7 @@ export function roundsLine(t: { read: number; model: number[]; answer?: number; 
     + `tools ${s(t.tools.reduce((a, b) => a + b, 0))}; read ${s(t.read)}`;
 }
 
-/** Why a model reply had no words (Bug 89): its finish, any tool asked for, how much it reasoned. */
+/** Why a model reply had no words: its finish, any tool asked for, how much it reasoned. */
 export function whyEmpty(r: { choices?: Array<{ finish_reason?: string | null; message?: unknown }>; usage?: { completion_tokens?: number } }): string {
   const m = r.choices?.[0]?.message as { tool_calls?: unknown[]; reasoning?: string; reasoning_chars?: number } | undefined;
   return `finish=${r.choices?.[0]?.finish_reason ?? "?"}, tool calls=${m?.tool_calls?.length ?? 0}, `
@@ -1899,7 +1899,7 @@ export const HELD_NOT_READ = "What is waiting for his yes could not be read just
 
 /**
  * Past this length a tool's answer is still read whole, and its length is written to the log (the owner's rule,
- * 10-13: caps warn, never cut). It cut every tool's answer until 10-13 (Bug 109's history below). Our own constant,
+ * 10-13: caps warn, never cut). It cut every tool's answer until 10-13. Our own constant,
  * not one of the owner's two size limits. 12,000 until 10-10: 14,000 so the files search's default eight passages are read
  * whole with their lines and the note under them (the desk; at most about 500 more tokens, and only for an answer
  * that long). It is the cut for EVERY tool's answer, not the search alone.
@@ -1925,7 +1925,7 @@ export function forTheModel(text: string, cap = TOOL_TEXT_CAP): string {
   return t;
 }
 
-/** The answer round's token cap (Bug 89): the answer, after the model's reasoning, must fit. */
+/** The answer round's token cap: the answer, after the model's reasoning, must fit. */
 /**
  * Room for the answer. It was 1,600, and #2588 (the test lane, 09-30) used exactly that: a
  * re-ranking with what changed, after the model's own reasoning. A cap is only a limit.
@@ -1957,7 +1957,7 @@ export const CONTINUE_STEP = { label: "Continue", say: CONTINUE_SAY, why: "the a
 export const answerWasCut = (text: string, cut: boolean): boolean => cut && !text.includes("<note>");
 /**
  * An answer the cap cut, with its stop reason under it. ONE place, for every way the loop ends on
- * Claude's own words (Bug 322): an answer with no tool run this turn was stored cut mid-sentence
+ * Claude's own words: an answer with no tool run this turn was stored cut mid-sentence
  * with nothing under it ("as the contact. The").
  *
  * A cut that fell inside the note left the answer above it whole, so nothing is said. A cut in
@@ -1982,16 +1982,16 @@ export function withCutNotice(text: string, cut: boolean, cap: number): string {
  * (the issues from a pest report, the due-diligence list) were stopped at 2,400 with
  * "(Stopped: the answer reached its 2,400-token limit.)". The same room as the answer round now.
  */
-// NO NUMBER OF OURS CUTS AN ANSWER (the owner's standing rule, 10-13): the model's own output maximum, 128K tokens for every
+// NO NUMBER OF OURS CUTS AN ANSWER: the model's own output maximum, 128K tokens for every
 // current Claude model (the models overview). A reply that reaches it still ends with the Continue notice.
 export const MODEL_MAX_OUTPUT = CLAUDE_MAX_OUTPUT;
 export const DECIDE_CAP = MODEL_MAX_OUTPUT;
 /** A round once his files are in the sandbox: the same room. */
 export const SANDBOX_CAP = MODEL_MAX_OUTPUT;
-/** The model took in all it can hold at once (its context window): said plainly, never as an outage (the owner, 10-13). */
+/** The model took in all it can hold at once (its context window): said plainly, never as an outage. */
 export const CONTEXT_FULL = "This turn took in more than the AI can hold at once, so it stopped here.";
 
-/** The answer round's last message (Bugs 89 and 102): the tools are done, the answer is due. */
+/** The answer round's last message: the tools are done, the answer is due. */
 /** After a round that wrote nothing, with the turn's time and money still there: the fact, for Claude. */
 export const CARRY_ON =
   "[For you, not the owner: your last round wrote nothing and called no tool. Tools can still run in this turn: "
@@ -2029,9 +2029,9 @@ export function routerModel(): string | undefined {
  * without a single signature changing.
  */
 export type TraceNotes = {
-  /** What the turn's model calls cost, every one made inside it (Improvement 123). */
+  /** What the turn's model calls cost, every one made inside it. */
   cost?: { micros: number; calls: number };
-  /** The conversation this turn sent word for word, in messages and estimated tokens, and the oldest left to the running summary (the owner, 10-19). */
+  /** The conversation this turn sent word for word, in messages and estimated tokens, and the oldest left to the running summary. */
   history?: { messages: number; tokens: number; left: number; leftTokens: number; summary: boolean };
   /** Every tool the model called this turn, in order, including the loop's own. */
   used?: string[];
@@ -2048,7 +2048,7 @@ export type TraceNotes = {
   shortlist?: string[];
   resolved?: Array<{ kind: string; id: number; label: string }>;
   verdicts?: Array<{ check: string; result: "pass" | "retry" | "fail"; why?: string }>;
-  /** Where the seconds went (Improvement 10), written to the trace as the rounds verdict. */
+  /** Where the seconds went, written to the trace as the rounds verdict. */
   timing?: { read: number; model: number[]; answer?: number; tools: number[]; calls?: CallStats[] };
   /** The tools this turn could be offered, by size as sent (Phase 4): read by discoveryOf. */
   offered?: { upFrontChars: number; chars: Record<string, number> };
@@ -2172,7 +2172,7 @@ export async function keepOnContact(businessId: number, contactId: number | null
 }
 
 /**
- * THE DATA VENDORS NEVER NAMED TO THE OWNER, AS A CHECK OF OUR OWN ANSWER (the owner's rule, #3873 10-19). The instruction in
+ * THE DATA VENDORS NEVER NAMED TO THE OWNER, AS A CHECK OF OUR OWN ANSWER. The instruction in
  * buildLoopSystem is the rule; this backs it for the names set in UNSAID_SOURCE_NAMES (comma separated; unset, nothing is
  * checked). It reads only the reply we wrote, never his words or a file, and decides nothing about what anything means: each
  * configured name found in our reply is said as "the report", and which ones is written on the turn's trace. Pure.
@@ -2205,7 +2205,7 @@ export async function runToolLoop(given: Parameters<typeof runToolLoopInner>[0])
   const input = given;
   const notes: TraceNotes = {};
   /**
-   * THE TURN AS AN OPENTELEMETRY SPAN, AND WHAT IT COST (Improvement 123, server/_core/otel.ts).
+   * THE TURN AS AN OPENTELEMETRY SPAN, AND WHAT IT COST.
    * Every model call made inside the turn, by the loop or by a tool, is added to its tally, so
    * the cost on the trace is the turn's own, not the calls in a time window after it.
    */
@@ -2248,7 +2248,7 @@ export async function runToolLoop(given: Parameters<typeof runToolLoopInner>[0])
     (notes.verdicts ??= []).push({ check: "history", result: "pass", why: `${h.messages} message${h.messages === 1 ? "" : "s"} sent word for word, about ${h.tokens.toLocaleString("en-US")} tokens${h.left ? `; the oldest ${h.left} (about ${h.leftTokens.toLocaleString("en-US")} tokens) covered by the running summary` : h.summary ? "; the running summary sent beside them" : ""}` });
   }
   if (notes.timing?.calls?.length) {
-    // WHAT THE TURN'S MODEL CALLS READ FROM THE STORE AND WHAT WAS NEW (the owner's yes, 10-19), so the saving shows.
+    // WHAT THE TURN'S MODEL CALLS READ FROM THE STORE AND WHAT WAS NEW, so the saving shows.
     const c = notes.timing.calls;
     const all = c.reduce((a, x) => a + (x.inTokens ?? 0), 0);
     const read = c.reduce((a, x) => a + (x.fromStore ?? 0), 0);
@@ -2265,7 +2265,7 @@ export async function runToolLoop(given: Parameters<typeof runToolLoopInner>[0])
     const historyWords = notes.history ? `, with about ${notes.history.tokens.toLocaleString("en-US")} tokens of conversation sent` : "";
     (notes.verdicts ??= []).push({ check: "cost", result: over ? "fail" : "pass", why: `$${usd.toFixed(4)} over ${notes.cost.calls} model call${notes.cost.calls === 1 ? "" : "s"} in this turn${historyWords}${over ? `, past the $${mark.toFixed(2)} mark; warned, not stopped` : ""}` });
     console.log(`[ChatRouter] biz=${input.biz.id} turn cost: $${usd.toFixed(4)} over ${notes.cost.calls} call(s)${historyWords}`);
-    // ONE TURN PAST ITS COST MARK (CHAT_TURN_USD) IS WARNED, NEVER STOPPED (rule 1; the owner, 10-19): logged, and our team
+    // ONE TURN PAST ITS COST MARK (CHAT_TURN_USD) IS WARNED, NEVER STOPPED: logged, and our team
     // told through the same path as the spend alarms (modelCredit.ts tellTeam), at most once an hour per account.
     if (over) {
       console.warn(`[ChatRouter] biz=${input.biz.id} turn cost $${usd.toFixed(2)} passed the $${mark.toFixed(2)} mark${historyWords}; warned, not stopped`);
@@ -2285,7 +2285,7 @@ async function runToolLoopInner(input: {
   run: ToolRunner;
   timeoutMs?: number;
   /**
-   * The uploads sent with his words (Improvement 134): on Claude they are in the turn's sandbox from
+   * The uploads sent with his words: on Claude they are in the turn's sandbox from
    * the first round, together, and the turn's calls are bounded by its own time and money only.
    */
   filesSent?: number[];
@@ -2305,12 +2305,12 @@ async function runToolLoopInner(input: {
    */
   unanswered?: { note: string; ids: number[] } | null;
   /**
-   * A live step for the screen while the turn works without a tool of ours (Improvement 134): the
+   * A live step for the screen while the turn works without a tool of ours: the
    * files going into the sandbox, Claude running code over them. Returns what marks it done.
    */
   onProgress?: (label: string) => (() => void);
   /**
-   * HAS HE PRESSED STOP (Bug 403, a tester, 10-07: "stop button doesn't work"). Stop only refused the next
+   * HAS HE PRESSED STOP. Stop only refused the next
    * tool, so an answer already being written still came. Asked while a model call is in flight and before
    * each one: once true, the call is given up, none of its answer is written, no further call is made, and
    * the turn ends saying it stopped and what had already run (stoppedReply).
@@ -2320,10 +2320,10 @@ async function runToolLoopInner(input: {
   maxRounds?: number;
   /** A turn with no history behind it: the routing eval's dry runs, one sentence each. */
   freshThread?: boolean;
-  /** What is open on the right as he types (Improvement 4): "it" means this first. */
+  /** What is open on the right as he types: "it" means this first. */
   open?: OpenThing | null;
   /**
-   * The goal step this turn is for, when it is one (New feature 32): a step held for the
+   * The goal step this turn is for, when it is one: a step held for the
    * owner's yes is saved with it, so running it later completes that step and no other.
    */
   heldFor?: { missionId: number; moveId: number } | null;
@@ -2344,7 +2344,7 @@ async function runToolLoopInner(input: {
    */
   weighOnly?: (req: { messages: unknown[]; tools: unknown[] }) => void;
   /**
-   * WORD BY WORD (Improvement 3): the answer so far, as it is written, for the screen. Only with
+   * WORD BY WORD: the answer so far, as it is written, for the screen. Only with
    * one layer on (the answer is Claude's own); never the note; "" when a reply turns to a tool.
    */
   onDraft?: (text: string) => void;
@@ -2373,11 +2373,11 @@ async function runToolLoopInner(input: {
   /**
    * HOW LONG ONE CALL MAY TAKE (Improvement 134, the owner's live test of 10-04: three files, and the
    * call was cut at thirty seconds as an outage; every call since Improvement 137, row 6). A call has
-   * no cap of its own, only what is left of the turn's time (Improvement 119), never under thirty
+   * no cap of its own, only what is left of the turn's time, never under thirty
    * seconds. The turn's money budget still decides whether another round runs.
    */
   // Every call, not only a file turn's (row 6): what is left of the turn's time, never under thirty seconds.
-  // THE HUNG-CALL GUARD (the owner's word, 10-15): a model call is stopped only after 5 minutes. A long read is real work (the
+  // THE HUNG-CALL GUARD: a model call is stopped only after 5 minutes. A long read is real work (the
   // realtor's #3743 call ran 98.7s), so the wait is never the turn's 120s line.
   const callWait = () => Math.max(timeoutMs, HUNG_CALL_MS);
   const maxCalls = input.maxCalls ?? MAX_CALLS;
@@ -2432,9 +2432,9 @@ async function runToolLoopInner(input: {
     return { kind: "defer", failed: true, ms: Date.now() - t0, reason: `brain read failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 160) };
   }
 
-  // ONE LAYER (server/oneLayer.ts) is the only path (Improvement 121): no side-model reads the
+  // ONE LAYER (server/oneLayer.ts) is the only path: no side-model reads the
   // sentence first, Claude answers in its own words with a note checked in code.
-  /** Waiting items saved in this loop: never answered by a yes in the same turn (New feature 32). */
+  /** Waiting items saved in this loop: never answered by a yes in the same turn. */
   const heldThisTurn = new Set<number>();
   // NO REGEX DECIDING (server/noRegex.ts): no code pattern forces, blocks or chains a tool.
 
@@ -2457,7 +2457,7 @@ async function runToolLoopInner(input: {
     const { searchFieldEnum } = await import("./verticals/realestate/capabilities/searchTools");
     specs = withFieldEnum(specs, "save_search", ["namedNeeds", "field"], await timed("searchFields", searchFieldEnum(input.biz.id)));
   }
-  // THE TOOLS, ONE FLAT LIST (the owner, DECISIONS 1fv, 1fx; router/jobs.ts): every round offers the core jobs, the same list byte for
+  // THE TOOLS, ONE FLAT LIST: every round offers the core jobs, the same list byte for
   // byte. A headless turn naming its own tools (onlyTools) sends those.
   const flat = !input.onlyTools;
   const available = new Set(specs.map((sp) => sp.function.name));
@@ -2483,7 +2483,7 @@ async function runToolLoopInner(input: {
   // that". The capability was declared, reachable, and then turned away at the door.
   /** The names a call may use: those offered. */
   const names = specs.map((sp) => sp.function.name);
-  // THE SCHEMA SHEET FOR query_sql, in the fixed part (the owner, 10-22): there from the first call of every turn that can be offered it.
+  // THE SCHEMA SHEET FOR query_sql, in the fixed part: there from the first call of every turn that can be offered it.
   const catalogue = !input.onlyTools && availableNames.has(QUERY_SQL) ? schemaSheetText(input.module as never) : null;
   {
     // What each tool weighs as sent, for the turn's discovery record (discoveryOf).
@@ -2506,9 +2506,9 @@ async function runToolLoopInner(input: {
     if (n && focusBlock) (n as { focus?: string }).focus = focusBlock.slice(0, 1500);
   }
   /**
-   * A LONG CONVERSATION'S SUMMARY (Improvement 31): past 20 messages, the summary on file goes
+   * A LONG CONVERSATION'S SUMMARY: past 20 messages, the summary on file goes
    * just before them and the note is asked to bring it up to date. A short one is unchanged.
-   * Since 10-19 (the owner) every message is sent word for word (historyFor) and the summary only
+   * Since 10-19 every message is sent word for word (historyFor) and the summary only
    * stands for the oldest once the conversation passes CHAT_HISTORY_WHOLE_TOKENS.
    */
   // A summary on file (a long conversation's, or one carried into a new chat, New feature 44)
@@ -2523,7 +2523,7 @@ async function runToolLoopInner(input: {
     ? `EARLIER IN THIS CONVERSATION: the summary of what came before ${NOT_READ_THIS_TURN}. Never say nothing was discussed before; ask him when it matters.`
     : long ? earlierBlock(onFile, { shown: turns.length, left: history.left }) : null;
   {
-    // HOW MUCH CONVERSATION THIS TURN SENT (the owner, 10-19: the whole conversation, and its cost watched), on the trace.
+    // HOW MUCH CONVERSATION THIS TURN SENT, on the trace.
     const n = traceNotes.getStore();
     if (n) n.history = { messages: turns.length, tokens: history.tokens, left: history.left, leftTokens: history.leftTokens, summary: !!earlier };
     console.log(`[ChatRouter] biz=${input.biz.id} history: ${turns.length} message(s) word for word, about ${history.tokens.toLocaleString("en-US")} tokens${history.left ? `; the oldest ${history.left} (about ${history.leftTokens.toLocaleString("en-US")} tokens) past the ${historyWholeTokens().toLocaleString("en-US")}-token mark are covered by the running summary` : ""}`);
@@ -2544,7 +2544,7 @@ async function runToolLoopInner(input: {
     nextFacts: null,
     now: nowForClaude(input.tz),
   });
-  // WHAT CHANGES EACH TURN GOES LAST (the owner's yes, 10-19): the trailing system run is held here and put back after
+  // WHAT CHANGES EACH TURN GOES LAST: the trailing system run is held here and put back after
   // the files and notes added beside his words below, so it follows a user message and stays in place (claudeClient.ts).
   let perTurnFrom = built.length;
   while (perTurnFrom > 0 && built[perTurnFrom - 1].role === "system") perTurnFrom--;
@@ -2569,7 +2569,7 @@ async function runToolLoopInner(input: {
   };
   /** How much file text this turn has given whole (files sent with the message, files read): what more fits beside it is measured from this. */
   let textGiven = 0;
-  // WHAT THIS TURN READ (Improvement 117): one note per lookup that ran, from the steps themselves;
+  // WHAT THIS TURN READ: one note per lookup that ran, from the steps themselves;
   // kept on the trace, and on a held send, the outside text that shaped it.
   const readNotes: ReadNote[] = [];
   /** A read_file call's file name by its call id: sent to Claude as a passage it can cite. */
@@ -2593,7 +2593,7 @@ async function runToolLoopInner(input: {
    * it is the answer or a note before a step, so none of it is passed on: the place the reply is written stays
    * empty for the whole turn, and the answer shows when the turn gives it. The working lines carry the wait.
    */
-  // ITEM 2.13 (desk 1dm): with CHAT_STREAM on or off, nothing Claude writes reaches the screen before the reply gate: each draft sent
+  // ITEM 2.13: with CHAT_STREAM on or off, nothing Claude writes reaches the screen before the reply gate: each draft sent
   // passes the same gate as the answer (replyFacts.ts gateFacts on what this message read so far), so a fact it did not read never shows.
   const draftOut = (t: string): void => { input.onDraft?.(t ? gateFacts(t, backingOf(read, input.message)).answer : ""); };
   const streamTo = (): { onCodeRun?: () => void } => {
@@ -2607,7 +2607,7 @@ async function runToolLoopInner(input: {
    */
   /** What the turn read and what was open beside the chat, for the trace only. */
   const readSaid = (): string => [readList(readNotes), input.open ? `open: ${input.open.type} ${String(input.open.label ?? "").slice(0, 80)}` : ""].filter(Boolean).join("; ").slice(0, 300);
-  // The sentences the judgment check left out this turn (item 2.13): named under the answer after the fact gate, beside its own line, so
+  // The sentences the judgment check left out this turn: named under the answer after the fact gate, beside its own line, so
   // the gate never reads the count in that line as a figure of Claude's (the 6:02 case, n-213-link on 41b4a3772).
   let sentencesLeft = 0;
   const finishOneLayer = async (text: string, /** The answer itself was stopped at its cap (answerWasCut). */ wasCut = false): Promise<LoopOutcome> => {
@@ -2625,7 +2625,7 @@ async function runToolLoopInner(input: {
     // named under the answer, never the value.
     const facts = await import("./replyFacts");
     // A link in his records' own form (a document's, a published page's, the website draft's) is backed whatever turn showed it, and
-    // written by code from its record (IMPACT-2.13 v4, desk 1eq): a real link is never dropped.
+    // written by code from its record: a real link is never dropped.
     const owned = await markers.ownLinks(input.biz.id, noteRead.answer);
     const gated = facts.gateFacts(owned.text, facts.backingOf(read, input.message, owned.links));
     const rendered = await markers.renderMarkers(input.biz.id, gated.answer, markers.recordsNamed(steps as never), markers.countsRead(steps as never));
@@ -2636,7 +2636,7 @@ async function runToolLoopInner(input: {
     const answer = rendered.text;
     const note = noteRead.note;
     // Every live check writes its verdict on the trace, so a week of turns shows which ones
-    // ever fire (Improvement 13): the one-layer checks logged to the console only.
+    // ever fire: the one-layer checks logged to the console only.
     noteVerdict("noteMissing", note ? "pass" : "retry");
     if (!note) console.log(`[OneLayer] biz=${input.biz.id} the answer came without a note`);
     // The card under the answer shows the records the answer is about, in its order; the rest one tap away (queryTool.ts showAnswered).
@@ -2644,7 +2644,7 @@ async function runToolLoopInner(input: {
     // What he can do with the work this turn started once it lands, kept on the answer for the panel's WHILE YOU WAIT.
     if (note?.ahead?.length && !input.dryRun) collectTurnPayload("ahead", note.ahead);
     /**
-     * THE NEXT STEPS UNDER THE REPLY (Improvement 46). Claude proposed them in its note; each is
+     * THE NEXT STEPS UNDER THE REPLY. Claude proposed them in its note; each is
      * kept only when it can run (a tool this account has, not what was just done, no record
      * called by its number), at most three. They go under the reply as a card with a button
      * each, are written to the activity log as shown, and what was dropped is on the trace.
@@ -2684,7 +2684,7 @@ async function runToolLoopInner(input: {
       // CONTINUE ONLY AFTER AN ANSWER THE CAP STOPPED (R1 P1 10, the owner 11-04: "Next: Continue" under a whole answer): by the model's own stop
       // reason (wasCut), never offered under a whole one.
       const shown = await withRecordReasons(input.biz.id, checked.kept.filter((s) => s.action !== "continue" || wasCut).slice(0, BUTTONS_ON_A_CARD));
-      // ON THE TRACE, BY TURN (the desk, 10-10): how many steps were not shown for naming no record, and how many for
+      // ON THE TRACE, BY TURN: how many steps were not shown for naming no record, and how many for
       // naming another, so real turns show how often the live model leaves the record out.
       const hidden = hiddenCount(checked.dropped);
       noteVerdict("nextSteps", "pass",
@@ -2700,14 +2700,14 @@ async function runToolLoopInner(input: {
         noteVerdict("continueOffered", "pass", "the answer was cut at its cap; Continue is offered under it");
       }
     }
-    // A "cannot" is logged under Asked for (New feature 8): a real write. Once only: the feature request door's op ask
+    // A "cannot" is logged under Asked for: a real write. Once only: the feature request door's op ask
     // already logged it when it ran. Code adds no line under the answer about it (Flow 1 bridge,
     // 10-05: Claude's reply is what he reads).
-    // A TOOL OF OURS THAT FAILED IS OUR FAULT, NEVER A FEATURE REQUEST (Bug 347): "the lease terms did
+    // A TOOL OF OURS THAT FAILED IS OUR FAULT, NEVER A FEATURE REQUEST: "the lease terms did
     // not save" was logged under Asked for. Only a failure of ours counts (Flow 6 row 1, 10-05): a
     // turn whose writes all ran and whose note names a thing no tool does ("there is no import for a
     // contacts file") was reported as our fault because a write ran, and never reached Asked for.
-    // A tool of ours ran and moved nothing anywhere this turn: what it was asked to do did not get done (Bug 347).
+    // A tool of ours ran and moved nothing anywhere this turn: what it was asked to do did not get done.
     const triedNothingMoved = steps.some((st) => (st as { wrote?: boolean }).wrote === false) && !steps.some((st) => (st as { wrote?: boolean }).wrote === true);
     const cannotGoes = cannotGoesTo({ cannot: !!note?.cannot, ownTrouble, toolFailed: !!toolFailed || triedNothingMoved, dryRun: !!input.dryRun, featureAsked: steps.some((st) => st.tool === "change_record" && (st.args as { kind?: unknown } | undefined)?.kind === "feature_request") });
     if (cannotGoes === "ours" && note?.cannot) {
@@ -2719,11 +2719,11 @@ async function runToolLoopInner(input: {
         .catch((e) => { console.warn(`[asked] log failed: ${(e as Error)?.message}`); return null; });
       if (row) noteVerdict("askedFor", "pass", `logged under Asked for: ${note.cannot.slice(0, 120)}`);
     }
-    // The running summary, kept for the next turn of a long conversation (Improvement 31).
+    // The running summary, kept for the next turn of a long conversation.
     if (long && note?.summary && !input.dryRun) {
       await saveSummary(input.biz.id, note.summary, note.summaryMentions ?? []).catch((e) => console.warn(`[summary] save failed: ${(e as Error)?.message}`));
     }
-    // The pinned profile, rewritten by this turn's own note when something lasting changed (Improvement 120).
+    // The pinned profile, rewritten by this turn's own note when something lasting changed.
     if (note?.profile && !input.dryRun) {
       const ok = await saveProfile(input.biz.id, note.profile).catch((e) => { console.warn(`[profile] save failed: ${(e as Error)?.message}`); return false; });
       noteVerdict("profile", ok ? "pass" : "fail", ok ? `the pinned profile was rewritten (${note.profile.length} characters${note.profile.length > PROFILE_MAX_CHARS ? `, over ${PROFILE_MAX_CHARS}, kept whole` : ""})` : "the pinned profile could not be saved");
@@ -2732,7 +2732,7 @@ async function runToolLoopInner(input: {
     const notKept: string[] = [];
     if (note?.keep.length && !input.dryRun) {
       // What Claude's note keeps is kept as it wrote it (no words of his are matched against it, 10-05).
-      // WHAT HE TOLD IT IS KEPT WHOLE (the owner's order from the limits audit, 10-13): every fact the note keeps, not the first three.
+      // WHAT HE TOLD IT IS KEPT WHOLE: every fact the note keeps, not the first three.
       // Filed on the record whose kind and id the note passed; with none, a note about the business, its `about`
       // kept as his words only and never matched to a record (g6-notes). An id that is not on file is not kept on it.
       for (const k of note.keep) {
@@ -2769,9 +2769,9 @@ async function runToolLoopInner(input: {
       }
     }
     if (steps.length) {
-      // No code compares Claude's note with what ran (the owner, 10-05): its answer is what he reads.
+      // No code compares Claude's note with what ran: its answer is what he reads.
       const c = checkWorkedAnswer({ answer, steps });
-      // What the turn read and what was open are on the trace, never under his answer (the owner, 10-05).
+      // What the turn read and what was open are on the trace, never under his answer.
       if (readNotes.length || input.open) noteVerdict("read", "pass", readSaid());
       console.log(`[OneLayer] biz=${input.biz.id} answer; did=${note?.did.join(",") || "-"} cannot=${note?.cannot ? "yes" : "no"} keep=${note?.keep.length ?? 0}`);
       // Only a note, no words: the tools' text is not put in its place; the answer was not written (failedReply).
@@ -2782,7 +2782,7 @@ async function runToolLoopInner(input: {
       noteVerdict("noAnswerWritten", "pass");
       // Claude's answer as written; beside it only a held send's text and the work's link lines, our markers taken out of those.
       const under = c.under.map(forTheOwner).filter((u) => u.trim());
-      // THE ANSWER'S SHAPE, FROM THE TOOLS THAT RAN (the owner's yes, 11-05; rule 4: never the question's words). A strategy step (its
+      // THE ANSWER'S SHAPE, FROM THE TOOLS THAT RAN. A strategy step (its
       // capability's typed `answers`) keeps Claude's short written answer. Any other turn that put records on his screen answers in the
       // note's one typed line, and every list it printed moves into the card, once (turnPayload.ts printedIntoCards; nothing cut).
       const strategy = new Set(capabilitiesFor(input.module as never).filter((cap) => cap.answers === "strategy").map((cap) => cap.name));
@@ -2795,14 +2795,14 @@ async function runToolLoopInner(input: {
       }
       return { kind: "worked", steps, rounds, ms: Date.now() - t0, tokens, reply: [c.answer, ...under, ...notKept].join("\n\n"), composed: { source: "model", ms: 0 } };
     }
-    // Claude's answer, as written: no code compares its note with what ran (the owner, 10-05).
+    // Claude's answer, as written: no code compares its note with what ran.
     if (readNotes.length || input.open) noteVerdict("read", "pass", readSaid());
     console.log(`[OneLayer] biz=${input.biz.id} spoke; cannot=${note?.cannot ? "yes" : "no"} keep=${note?.keep.length ?? 0}`);
     return { kind: "spoke", draft: [answer, ...notKept].join("\n\n"), state, turns, read, rounds, ms: Date.now() - t0, tokens };
   };
   /**
    * The messages as they are sent: the index marked for the hour's reuse, and the owner's
-   * sentence for five minutes (Cost 5, step 1). A tool turn makes two calls, and the second
+   * sentence for five minutes. A tool turn makes two calls, and the second
    * sent the whole state, history and sentence again at full price (~4,500 tokens on the
    * brokerage, 09-28): with the mark it reuses everything the first call sent. Four marks at
    * most (the provider's limit): the core tools' end, the tool list's end (llm.ts), the index,
@@ -2812,7 +2812,7 @@ async function runToolLoopInner(input: {
   /**
    * After a tool round, Claude writes the answer from the results, offered no further tool.
    *
-   * TOLD SO, IN THE SAME CALL (Bugs 89 and 102, the realtor 09-29). The rounds ran out while
+   * TOLD SO, IN THE SAME CALL. The rounds ran out while
    * Claude still meant to search three more towns; asked to answer with tools shut, it wrote
    * nothing, five times, and the turn timed out into the tools' raw list, with his direct
    * question ("did you evaluate all 261 or only the 12?") unanswered. The last message now
@@ -2826,7 +2826,7 @@ async function runToolLoopInner(input: {
       const r = await withTimeout(unlessStopped(invokeLLM({
         purpose: "answer", signal: stop.signal,
         messages: toSend([...messages, { role: "system", content: ANSWER_NOW } as Message]),
-        // Room for the answer itself (Bug 89, #2510): ten listings with their figures and
+        // Room for the answer itself: ten listings with their figures and
         // reasons, after the model's own reasoning, did not fit in 800. A cap is only a limit.
         // The same list as the turn's rounds (1fv item 4: it caches), with no tool to call.
         tools: flat ? flatTools() : specs, toolChoice: "none", maxTokens: ANSWER_CAP,
@@ -2852,7 +2852,7 @@ async function runToolLoopInner(input: {
         const checked = (judgmentGate(text, false) as { text: string }).text;
         return finishOneLayer(withCutNotice(checked, cut, ANSWER_CAP), answerWasCut(checked, cut));
       }
-      // WHY it wrote nothing, on the line (Bug 89): cut off at the cap, a tool asked for in a
+      // WHY it wrote nothing, on the line: cut off at the cap, a tool asked for in a
       // round that offers none, or reasoning with no words after it.
       console.log(`[OneLayer] biz=${input.biz.id} the answer round wrote nothing (${whyEmpty(r)}); said as not finished`);
       noteVerdict("answerNotWritten", "fail", `the answer round wrote nothing (${whyEmpty(r)})`);
@@ -2901,7 +2901,7 @@ async function runToolLoopInner(input: {
     console.log(`[ChatRouter] biz=${input.biz.id} turn budget: ${where} cut by the turn's own time after ${secs}s (${cut}); not an outage`);
     return { kind: "worked", steps, reply: outOfTimeReply(secs, steps, reading?.names ?? [], true), rounds, ms: Date.now() - t0, tokens };
   };
-  /** Every call already run this turn, by key, with its round (Improvement 10). */
+  /** Every call already run this turn, by key, with its round. */
   const ranThisTurn = new Map<string, number>();
   /** Calls whose tool stopped to ask for a corrected call (turnPayload.ts runCall): never counted as run. */
   const stoppedCalls = new Set<string>();
@@ -2918,21 +2918,21 @@ async function runToolLoopInner(input: {
     console.error(`[ChatRouter] biz=${input.biz.id} the records could not be counted: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
     return `not counted ${Date.now()} ${Math.random()}`;
   });
-  /** What the turn's model calls have cost so far (Improvement 119). */
+  /** What the turn's model calls have cost so far. */
   let spent = 0;
-  // Time and money are warned, never a reason to end the work (the owner's rule 1; the desk, 10-15): there is always room.
+  // Time and money are warned, never a reason to end the work: there is always room.
   const room = () => true;
-  /** Each warning once a turn: its time or money passed, its results long (the owner's rule: warned, never stopped). */
+  /** Each warning once a turn: its time or money passed, its results long. */
   let budgetWarned = false;
   let timeWarned = false;
   let sizeWarned = false;
-  /** Each tool result's round and call, so old ones can be cleared in a long turn (Improvement 119). */
+  /** Each tool result's round and call, so old ones can be cleared in a long turn. */
   const resultMeta = new Map<Message, { round: number; key: string; name: string }>();
   /**
    * Something of OURS went wrong this turn: a tool asked for an id, or a call was refused (cut
    * off, an unbacked figure, a form refusal). When Claude then says it could not do it, that is
    * our failure, not a feature the owner asked for: it is reported to us and never put on their
-   * Asked for (Bug 129).
+   * Asked for.
    */
   let ownTrouble = false;
   /**
@@ -2951,7 +2951,7 @@ async function runToolLoopInner(input: {
   const read: string[] = [];
 
   /**
-   * EVERY FILE HE SENT, IN ONE SANDBOX FROM THE START (Improvement 134, the owner's spec of 10-05).
+   * EVERY FILE HE SENT, IN ONE SANDBOX FROM THE START.
    * Python reads and cross-filters them together; Claude need not ask to open them first.
    */
   /** The files another turn still handles: not opened or read in this one (filesInHand). */
@@ -3075,7 +3075,7 @@ async function runToolLoopInner(input: {
     }
   }
 
-  // The messages just before this one that got no answer (Bug 435): a fact for Claude, beside his message.
+  // The messages just before this one that got no answer: a fact for Claude, beside his message.
   if (input.unanswered?.note.trim()) {
     messages.push({ role: "user", content: [{ type: "text", text: input.unanswered.note.trim() }] } as Message);
     noteVerdict(UNANSWERED_RAISED, "pass", JSON.stringify(input.unanswered.ids));
@@ -3086,7 +3086,7 @@ async function runToolLoopInner(input: {
   console.log(preRoundLine(input.biz.id, beforeRound, Date.now() - t0));
   /** Whether a round that wrote nothing after tools has already been told the turn goes on (CARRY_ON). */
   let carriedOn = false;
-  // A FAILURE ONLY FROM THIS TURN'S TOOL RESULTS (the owner, 10-23): an answer whose note declares a failure no step of the turn supports is
+  // A FAILURE ONLY FROM THIS TURN'S TOOL RESULTS: an answer whose note declares a failure no step of the turn supports is
   // asked for again once, from the results (oneLayer.ts failuresNotInResults; typed marks, no word of it read).
   let failureRechecked = false;
   const failureRecheck = (prose: string): boolean => {
@@ -3101,10 +3101,10 @@ async function runToolLoopInner(input: {
     return true;
   };
   /**
-   * A JUDGMENT IN THE ANSWER IS ONE A TOOL RESULT GAVE (the owner's general rule, 10-31; the desk's yes on the mechanism): the answer's
+   * A JUDGMENT IN THE ANSWER IS ONE A TOOL RESULT GAVE: the answer's
    * judgment words against the turn's typed labels (judgmentCheck.ts). Rejected once, Claude writes it again from the results (one round,
-   * its cost on the trace); rejected again, or with no room, the sentences rejected are left out alone and named (item 2.13), Claude's note
-   * kept. Every rejection is on the trace (verdict "judgment check"); his screen says only what it is (rule 9).
+   * its cost on the trace); rejected again, or with no room, the sentences rejected are left out alone and named, Claude's note
+   * kept. Every rejection is on the trace (verdict "judgment check"); his screen says only what it is.
    */
   let judgmentRechecked = false; let spentBeforeRewrite = 0;
   // EVERY REPLY SHOWN PASSES IT (FIX4 item A): in the loop, a rejected reply is written again once; where no round is left (the answer
@@ -3134,7 +3134,7 @@ async function runToolLoopInner(input: {
     return { text: [left.text, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
   };
   while (rounds < maxRounds) {
-    // The turn's time and money (Improvement 119): the first round always runs.
+    // The turn's time and money: the first round always runs.
     // ITS TIME NEVER STOPS A WORKING TURN EITHER (the desk, 10-15, from the realtor's #3744: at 62s the turn went straight to
     // its answer with his follow-ups, needs and notes not done). Past CHAT_TURN_SECONDS it is recorded and warned once, and the
     // turn goes on; the only stop is a call that hangs (each call's own wait, below).
@@ -3173,7 +3173,7 @@ async function runToolLoopInner(input: {
         unlessStopped(invokeLLM({ purpose: "decide", signal: stop.signal,
           // No marks on the messages (step 2 rolled back 09-27): on a brokerage the tool list
           // changes per sentence (the swap into the 128), so a mark after it set up reuse that
-          // was never read, at 1.25x to 2x the price. Comes back with a stable list (Cost 1).
+          // was never read, at 1.25x to 2x the price. Comes back with a stable list.
           messages: toSend(messages),
           tools: roundTools.tools, toolChoice: "auto", maxTokens: sandboxOpen ? SANDBOX_CAP : DECIDE_CAP,
           ...streamTo(),
@@ -3191,7 +3191,7 @@ async function runToolLoopInner(input: {
       // Our own turn's time cut it: not a failure of the AI call (outOfTime).
       if (e instanceof TurnTimeUp) return outOfTime(`the model call of round ${rounds}`, e.message);
       const why = e instanceof Error ? e.message : String(e);
-      // THE CONTEXT WINDOW FULL IS SAID AS THAT, with what finished (the owner, 10-13): not an outage, not the provider's
+      // THE CONTEXT WINDOW FULL IS SAID AS THAT, with what finished: not an outage, not the provider's
       // words. Known by the provider's own fixed phrase for it, never by anything he wrote.
       // parse-only: the API's own error message for an over-long prompt
       if (/prompt is too long/i.test(why)) {
@@ -3245,7 +3245,7 @@ async function runToolLoopInner(input: {
         // round told Claude "No more tools can run in this turn", so it wrote "I've stopped ... nothing
         // was connected" with no budget cut on the trace). Once per turn, Claude is told, as the fact it
         // is, that tools can still run, and the turn goes on; a second empty round, or no room, is
-        // answered as before (Bug 89, the first turn of a new client, #2444).
+        // answered as before.
         if (!carriedOn && room()) {
           carriedOn = true;
           console.log(`[OneLayer] biz=${input.biz.id} round ${rounds} wrote nothing after tools (${whyEmpty(result)}); the turn has room, so it goes on`);
@@ -3259,7 +3259,7 @@ async function runToolLoopInner(input: {
       // An answer with no tool run this turn: the note says what it did and could not do, checked
       // in code (finishOneLayer). No judge reads it and nothing forces a tool (Improvements 34 and
       // 121: the two judges and the forced re-read were the old path's, removed). Cut by the cap,
-      // it says so (Bug 322).
+      // it says so.
       const cut = result.choices?.[0]?.finish_reason === "length";
       if (cut) noteVerdict("answerCut", "fail", `the answer hit the ${DECIDE_CAP}-token cap`);
       const gated = judgmentGate(prose);
@@ -3267,7 +3267,7 @@ async function runToolLoopInner(input: {
       return finishOneLayer(withCutNotice(gated.text, cut, DECIDE_CAP), answerWasCut(gated.text, cut));
     }
 
-    // Claude's own blocks ride with the turn it wrote (Improvement 14, claudeClient.ts): its
+    // Claude's own blocks ride with the turn it wrote: its
     // reasoning goes back unchanged on the next round. Absent on the old path, so nothing changes there.
     const carried = (msg as { claude?: unknown } | undefined)?.claude;
     messages.push({ role: "assistant", content: prose, tool_calls: calls, ...(carried ? { claude: carried } : {}) } as Message);
@@ -3314,7 +3314,7 @@ async function runToolLoopInner(input: {
     const unwatched = new Set(capabilitiesFor(input.module as never).filter((c) => c.unwatched).map((c) => c.name));
 
     /**
-     * The steps held in the last turn, answered (New feature 32): a yes runs each exactly as saved,
+     * The steps held in the last turn, answered: a yes runs each exactly as saved,
      * through the same runner as any tool here; a no sets it aside. Used by answer_changes and by
      * a capability that releases a held message (its approval "releases"), so both answer a held step the same way.
      */
@@ -3338,7 +3338,7 @@ async function runToolLoopInner(input: {
           texts.push(said);
           continue;
         }
-        // MADE FROM AN EVENT THAT NO LONGER STANDS (the owner, 10-24): re-checked before it runs; withdrawn (marked), the reason said.
+        // MADE FROM AN EVENT THAT NO LONGER STANDS: re-checked before it runs; withdrawn (marked), the reason said.
         const stale = await (await import("./heldSteps")).withdrawIfStale(input.biz.id, w.id);
         if (stale) { steps.push({ tool: ANSWER_CHANGES, args: { answer }, text: stale, ms: 0 }); texts.push(stale); continue; }
         // Claimed first: a tap on Approve at the same moment, or an earlier answer, cannot
@@ -3348,10 +3348,10 @@ async function runToolLoopInner(input: {
         let out: Awaited<ReturnType<ToolRunner>>;
         try {
           // Run against the sentence it was held on, not "yes": a tool reads its audience and
-          // its figures from what the owner asked for. A step held with no sentence runs with none (BUILD-1031 rule 4), never "yes".
+          // its figures from what the owner asked for. A step held with no sentence runs with none, never "yes".
           out = await input.run({ tool: w.step.tool, args: w.step.args, said: w.step.said ?? "", heldTaskId: w.id });
         } catch (e: unknown) {
-          // The direct error, whole, on the trace too (the owner, 10-05), the database's own reason first.
+          // The direct error, whole, on the trace too, the database's own reason first.
           const why = toolErrorText(e);
           noteVerdict("toolError", "fail", `${w.step.tool}: ${why}`);
           toolFailed ??= { tool: w.step.tool, why };
@@ -3452,7 +3452,7 @@ async function runToolLoopInner(input: {
       if (name === RESOLVE) readNotes.push({ what: "your records" });
       { const n = traceNotes.getStore(); if (n && name) (n.used ??= []).push(name); }
       const began = Date.now();
-      // The loop's own reads (a file read, a record found) are live steps too, with what they read (Improvement 132).
+      // The loop's own reads (a file read, a record found) are live steps too, with what they read.
       let readDone: (() => void) | undefined;
       if (OWN_READS.has(name) && input.onProgress) {
         let a: Record<string, unknown> | undefined;
@@ -3461,7 +3461,7 @@ async function runToolLoopInner(input: {
       }
       // NOTHING RAN, TYPED (cost-1028, the realtor's 10-27 turn 4: client search #1740's needs view says "Its last ranking could not be
       // read just now", the repeat check read those words as "did not run", and the same read ran three times): the places below that
-      // answer "nothing ran" pass notRun; the repeat check reads that mark, never the answer's words (rule 4).
+      // answer "nothing ran" pass notRun; the repeat check reads that mark, never the answer's words.
       const say = (content: string, notRun = false) => {
         if (notRun) notRunCalls.add(String(call.id ?? ""));
         readDone?.();
@@ -3500,7 +3500,7 @@ async function runToolLoopInner(input: {
        * ANSWERING A CHANGE (server/noRegex.ts): yes, no, or undo the change just made. Replaces the
        * word lists that answered them before the model; the change is still made by the same code.
        */
-      // THE LOOP'S OWN TOOLS CHECKED AGAINST THEIR FORMS FIRST (DECISIONS 1be): a call that does not fit does not run; what is wrong is data.
+      // THE LOOP'S OWN TOOLS CHECKED AGAINST THEIR FORMS FIRST: a call that does not fit does not run; what is wrong is data.
       if (LOOP_FORMS[name]) {
         let raw0: Record<string, unknown> = {};
         try { raw0 = JSON.parse(call.function?.arguments ?? "{}") as Record<string, unknown>; } catch { raw0 = {}; }
@@ -3542,7 +3542,7 @@ async function runToolLoopInner(input: {
           console.error(`[ChatRouter] biz=${input.biz.id} the changes waiting for his answer could not be read, so this answer ran nothing: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
           return say(HELD_NOT_READ, true);
         }
-        // The steps held in the last turn (New feature 32): a yes runs each exactly as saved,
+        // The steps held in the last turn: a yes runs each exactly as saved,
         // through the same runner as any tool here; a no sets it aside.
         // Never one held in this same turn: its yes has to be a later message.
         // WHAT WAITS COULD NOT BE READ: NOTHING RUNS (the build lane's sweep of 10-10, its seventh). A failed read was
@@ -3554,7 +3554,7 @@ async function runToolLoopInner(input: {
           return say(HELD_NOT_READ, true);
         }
         /**
-         * A YES ANSWERS ONLY WHAT IT NAMES (the owner's number one, 10-10; the test lane's sweep, row B1). Every
+         * A YES ANSWERS ONLY WHAT IT NAMES. Every
          * change and every action held in the last turn went on any yes, so "yes, send the one to Maren" also sent
          * the email held for another client. Now the numbers decide, and they are Claude's reading of his words,
          * never ours: a named change or action is answered and nothing else is; the rest stays held and is named.
@@ -3656,7 +3656,7 @@ async function runToolLoopInner(input: {
           if (named == null) return say(`There is no ${aboutKind} #${aboutId} on file. NOTHING was queued and nobody was told. Find the record first (its id is in a tool's result), or ask which they mean.`);
           concerns = named;
         } else if (about) {
-          // A NAME DOES NOT PICK A RECORD (item 2.8): the record he means is found by resolve_entity, by its #id; nothing is queued.
+          // A NAME DOES NOT PICK A RECORD: the record he means is found by resolve_entity, by its #id; nothing is queued.
           return say(resultForModel(toolResult({ answer: "", data: { refused: "name_not_record", about, queued: false, find: RESOLVE } })), true);
         }
         /**
@@ -3672,12 +3672,12 @@ async function runToolLoopInner(input: {
           return say("Filed (dry run). Add nothing.");
         }
         // The record's own name leads, so whoever picks this up reads it before the prose.
-        // The title column holds 240 characters; a longer one is kept whole in the summary under it (rule 1, 10-19).
+        // The title column holds 240 characters; a longer one is kept whole in the summary under it.
         const fullTitle = concerns ? `${concerns}: ${what}` : what;
         const handoffTitle = fullTitle.slice(0, 240);
         // ONCE PER JOB (bug 24). A follow-up turn re-filed what the turn before had
         // already handed on; the same job still open, by its exact title, is said, not
-        // re-filed. No word overlap decides it (Improvement 34).
+        // re-filed. No word overlap decides it.
         // The same job already open, unread: nothing is filed (never a second one on a guess).
         let already: Awaited<ReturnType<typeof openSameHandoff>>;
         try { already = await openSameHandoff(input.biz.id, handoffTitle); }
@@ -3689,7 +3689,7 @@ async function runToolLoopInner(input: {
           console.log(`[ChatRouter] biz=${input.biz.id} handoff already open (#${already.id}): ${what.slice(0, 80)}`);
           steps.push({
             tool: HANDOFF, args: { what, ...(concerns ? { about: concerns } : {}) },
-            // On the owner's own list, never "with the team": nobody on our side sees it (Bug 85).
+            // On the owner's own list, never "with the team": nobody on our side sees it.
             text: `Already on your list: "${already.title}", under To read on Today. Nothing new was filed and nothing has been sent to anyone.`,
             ms: 0,
           });
@@ -3795,7 +3795,7 @@ async function runToolLoopInner(input: {
           // so a wrong replacement is visible rather than silent.
           let gone: NoteLike[] = [];
           // Claude names the fact this corrects, code archives it; no second model decides it and
-          // no word list decides it is a correction (Improvement 34).
+          // no word list decides it is a correction.
           let replacedUnread = false;
           if (replaces) gone = await archiveNamed(input.biz.id, row.id, replaces, input.module?.ownsNote, fact).catch((e: unknown) => {
             replacedUnread = true;
@@ -3880,7 +3880,7 @@ async function runToolLoopInner(input: {
           const reading = await input.module?.beingRead?.(input.biz.id, [fileId]).catch((e) => optionalRead("whether this file is read in the background", e));
           return [reading?.note ?? "", storedFile ? `${storedFile.note} ${RECORDS_AND_TEXT}` : ""].filter(Boolean).join(" ") || null;
         }, textGiven);
-        // A file opened is his own upload: outside text, kept with its passage (Improvement 117).
+        // A file opened is his own upload: outside text, kept with its passage.
         const opened = fileOpened(read);
         if (opened) { textGiven += read.length; readNotes.push({ what: `the file ${opened.name}`, outside: { from: `the file ${opened.name}`, passage: opened.passage } }); }
         if (opened && call.id) citeTitle.set(call.id, opened.name);
@@ -3923,10 +3923,10 @@ async function runToolLoopInner(input: {
         const live = rows.filter((r) => !isMemoryOwnRow(r) && (r.body ?? "").trim()
           && !(owns && r.subjectLabel && owns(subjectKeyOf(r.subjectLabel))));
         /**
-         * BY MEANING (Improvement 120): the notes' index (server/retrieval), so "how does she like to be reached"
+         * BY MEANING: the notes' index (server/retrieval), so "how does she like to be reached"
          * finds "prefers a call after four". Beside it, every note filed under exactly the subject Claude passed
          * (whole, exactly as stored: resolver.ts namedExactly, item 2.8). No word of `about` is matched against a note's label or body here
-         * (rule 14): the index finds by meaning, and with nothing named every note goes back.
+         *: the index finds by meaning, and with nothing named every note goes back.
          */
         const subject = about ?? "";
         // How the search by meaning went is logged, never scripted into the reply (BUILD-1031 rule 3: the model was told to
@@ -3979,7 +3979,7 @@ async function runToolLoopInner(input: {
       }
 
       if (name === RESOLVE) {
-        // ONE RESOLVER (item 2.8): the typed reference Claude passes, resolved by server/resolver.ts alone; the result is data.
+        // ONE RESOLVER: the typed reference Claude passes, resolved by server/resolver.ts alone; the result is data.
         // Read as the form Claude was sent (claudeBrain.ts unNullable): a field it leaves out is null, as checkArgs reads every call (argNulls.ts).
         const parsed = RESOLVE_FORM.safeParse(nullsAsTheFormTakes(RESOLVE_FORM, (() => { try { return JSON.parse(call.function?.arguments ?? "{}"); } catch { return null; } })()));
         if (!parsed.success) return say(resultForModel(toolResult({ answer: "", data: { refused: "form", tool: name, why: parsed.error.issues.map((i) => `${i.path.join(".") || "the call"}: ${i.message}`).join("; "), ...formAgain(name) } })), true);
@@ -4018,7 +4018,7 @@ async function runToolLoopInner(input: {
         const parsed = call.function?.arguments ? JSON.parse(call.function.arguments) : {};
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) raw = parsed as Record<string, unknown>;
       } catch {
-        // A CALL WHOSE ARGUMENTS ARRIVED CUT OFF DOES NOT RUN (Bugs 127 and 128). It used to
+        // A CALL WHOSE ARGUMENTS ARRIVED CUT OFF DOES NOT RUN. It used to
         // run with none, "because the module's own reader takes everything out of the owner's
         // sentence anyway": that stopped being true when the tools took Claude's typed
         // arguments, and an empty call then asked the owner which client, with their answer
@@ -4029,7 +4029,7 @@ async function runToolLoopInner(input: {
         return say(`Your call to ${name} arrived with its arguments cut off, so nothing ran. Send it again with all its arguments; keep any other text short.`, true);
       }
       const checked = validateArgs(input.module, name, raw);
-      // ARGUMENTS THE TOOL'S OWN FORM REFUSES DO NOT RUN IT WITH NONE (Bug 129's class). It used
+      // ARGUMENTS THE TOOL'S OWN FORM REFUSES DO NOT RUN IT WITH NONE. It used
       // to run empty, "so its own reader takes everything out of the owner's sentence": the
       // tools take Claude's typed arguments now, and an empty call asks what was already said.
       // Claude is told the exact field at fault and sends it again.
@@ -4087,7 +4087,7 @@ async function runToolLoopInner(input: {
           // A record number is Claude's, never his to read on a waiting item (the h2e round, 10-04).
           .filter(([k]) => k !== "id" && !k.endsWith("Id") && !k.endsWith("Ids"))
           .filter(([, v]) => v !== null && v !== undefined && String(v).trim())
-          // Whole: what he approves is what runs (the owner's rule 1, 10-13).
+          // Whole: what he approves is what runs.
           .map(([k, v]) => `${k}: ${String(v)}`)
           .join("; ");
         // WHAT IT IS IN PLAIN WORDS, NOT ITS ARGUMENTS (the test lane's night run on stable-38, 10-12: a held review
@@ -4096,32 +4096,32 @@ async function runToolLoopInner(input: {
         const plainHeld = heldGoes({ tool: name, args: checked.args, shown: "", said: input.message });
         // parse-only: our own PLAIN_UNKNOWN marker
         const argsOrWords = plainHeld && !plainHeld.startsWith(PLAIN_UNKNOWN) ? plainHeld.replace(/\.$/, "") : argsShown;
-        // What it would do, read from the records (New feature 20): who a send reaches and
+        // What it would do, read from the records: who a send reaches and
         // how many, beside the arguments. Read only; nothing runs before the yes.
         // The arguments as they will be SAVED (holdArgsFor): what the yes runs is what is shown.
         const heldArgs = input.dryRun ? checked.args : await holdArgsFor(name, input.biz.id, checked.args, input.message);
-        // Nothing it could do: not held, and why is said (Bug 382, holdNotes.ts).
+        // Nothing it could do: not held, and why is said.
         const checks = input.dryRun ? { refused: null, failed: false } : await holdRefusalFor(name, input.biz.id, heldArgs, input.message);
         const cannot = checks.refused;
         if (cannot) {
           console.log(`[ChatRouter] biz=${input.biz.id} ${name} not held: it could only be refused`);
-          // Refused, so Claude says it, once: not also written under his answer (item 31).
+          // Refused, so Claude says it, once: not also written under his answer.
           steps.push({ tool: name, args: heldArgs, text: cannot, refused: true, ms: 0 });
           return say(`${cannot}\n\n[For you, not the owner: nothing is held and nothing ran. Do not offer this send again until what it needs is on file.]`);
         }
         const note = input.dryRun ? "" : await holdNoteFor(name, input.biz.id, heldArgs, input.message);
         // A note that is the whole of it (an email: who, the subject, every word) stands alone.
         // What this turn read from outside his records (his upload, the web) is said on the card,
-        // with the passage, so he sees what shaped what he is asked to approve (Improvement 117).
+        // with the passage, so he sees what shaped what he is asked to approve.
         const shaped = outsideShaped(readNotes);
         // Held by the records: what he is shown is the app's own question, never the call's arguments.
-        // A check that could not run is said with what he approves (the desk's ruling 10-30): held, never quietly.
+        // A check that could not run is said with what he approves: held, never quietly.
         const shown = [heldNow ? heldNow.asks
           : [note && holdNoteIsWhole(name) ? note : [argsOrWords, note].filter(Boolean).join(". "), shaped].filter(Boolean).join("\n\n"),
           checks.failed ? HOLD_CHECK_FAILED : ""].filter(Boolean).join("\n\n");
         console.log(`[ChatRouter] biz=${input.biz.id} ${heldNow ? "held by the records" : "band 3 held"}: ${name}`);
         // On the trace too: a held call writes no step, so the turn read as "spoke" and
-        // nobody could see the tool had been called and stopped (Bug 53).
+        // nobody could see the tool had been called and stopped.
         noteVerdict("band 3 hold", "fail", `${name} was called and held, not run`);
         if (BANDS[name]?.sentenceIsTheYes) {
           return say(
@@ -4147,7 +4147,7 @@ async function runToolLoopInner(input: {
             + `otherwise ask them. Do not claim it has happened.`,
           );
         }
-        // WAITING FOR YOU (New feature 32): the exact step is saved, so the owner's yes runs
+        // WAITING FOR YOU: the exact step is saved, so the owner's yes runs
         // it rather than starting over, and a later message does not throw it away.
         if (!input.dryRun) await input.beforeHold?.().catch((e) => backgroundWriteFailed("the turn's start before a held step", e));
         // Held outside the owner's own conversation (the autopilot, a Do it press), it waits for a
@@ -4160,7 +4160,7 @@ async function runToolLoopInner(input: {
         if (saved) console.log(`[ChatRouter] biz=${input.biz.id} held ${name} saved as waiting item #${saved}`);
         // What its saving settles: an earlier hold of the same ask that this one replaces (holdNotes.ts).
         const settled = saved ? await holdSavedFor(name, input.biz.id, heldArgs, saved) : "";
-        // A CLAIM THAT SOMETHING WAITS COMES FROM THE WAITING ITEM (Bug 350). The held call is a
+        // A CLAIM THAT SOMETHING WAITS COMES FROM THE WAITING ITEM. The held call is a
         // step of the turn, its line made from what was saved, so the reply carries it word for
         // word and the trace shows the tool. Not saved, nothing waits, and Claude is told so. The line
         // is one short plain line (Flow 2, 10-06: the tool's own note ran on under it): what the step
@@ -4198,7 +4198,7 @@ async function runToolLoopInner(input: {
           return result;
         });
       } catch (e: unknown) {
-        // The direct error, whole, to Claude and on the trace (the owner, 10-05), the database's own reason first.
+        // The direct error, whole, to Claude and on the trace, the database's own reason first.
         const why = toolErrorText(e);
         noteVerdict("toolError", "fail", `${name}: ${why}`);
         toolFailed ??= { tool: name, why };
@@ -4233,7 +4233,7 @@ async function runToolLoopInner(input: {
       // which knows only the trade's own held drafts, and the outreach stayed held. Claude chose a
       // yes; code runs what was saved, exactly as answer_changes does.
       //
-      // IT RUNS ONE, NEVER ALL (the owner's number one, 10-10; the test lane's sweep, row B1). Every step held in
+      // IT RUNS ONE, NEVER ALL. Every step held in
       // the last turn ran on ANY send of the trade's that was not refused: "send the dispatch" for one building
       // also sent the email held for another client. The trade's send sends the record it names and nothing else.
       // The round of 10-04 is kept exactly: when the trade had nothing of its own to send (its answer is empty)
@@ -4261,7 +4261,7 @@ async function runToolLoopInner(input: {
           out = { ...out, text: [out.text, rest].filter((t) => t.trim()).join("\n\n") };
         }
       }
-      // A lookup that ran is noted for the trace (Improvement 117); the web's text is outside text.
+      // A lookup that ran is noted for the trace; the web's text is outside text.
       if (!out.refused && readOnly.has(name)) readNotes.push({ what: readOf(name, checked.args, Object.fromEntries(capReads)) });
       if (!out.refused && name === "web_research") readNotes.push({ what: "the web", outside: { from: "the web", passage: passageOf(forTheOwner(out.text)) } });
 
@@ -4281,7 +4281,7 @@ async function runToolLoopInner(input: {
 
       // The RESULT goes back to the model, which is the half that makes this a loop and
       // not a classifier: the next call is chosen knowing what the last one produced.
-      // Whole, up to a generous cap, and a cut is SAID (Bug 109): at 2,000 characters the
+      // Whole, up to a generous cap, and a cut is SAID: at 2,000 characters the
       // model saw the inventory of ten exports stop mid-list and told the owner "the full
       // answer was cut off before this part", about the duplicates he had asked for.
       // A call refused (its own refusal, nothing written) did not run: asked again, it runs again.
@@ -4305,7 +4305,7 @@ async function runToolLoopInner(input: {
      * pieces of work and must stay two.
      */
     const asked = new Set<string>();
-    // The same call in a LATER round of this turn is not run again either (Improvement 10):
+    // The same call in a LATER round of this turn is not run again either:
     // live, a search already on screen was run a second and third time, a round each.
     let repeats = 0;
     let nowRecords: string | null = null;
@@ -4351,7 +4351,7 @@ async function runToolLoopInner(input: {
     }));
     const parallel = toRun.filter((c) => readOnly.has(c.function?.name ?? ""));
     const sequential = toRun.filter((c) => !readOnly.has(c.function?.name ?? ""));
-    // What Claude said it is about to do was the live line here (Improvement 132). It is no longer shown (the
+    // What Claude said it is about to do was the live line here. It is no longer shown (the
     // owner, 10-09): those are the model's own words and they said HOW ("I'll query the listings table"); each
     // tool's own plain line is on screen while it runs (stepLabels.ts). Nothing the model is told changed.
     // EACH CALL RUNS WITH ITS OWN MARK OF WHAT IT LEFT UNDONE (_core/notDone.ts, bug lane A3 10-28): set by the code that knew it (a part
@@ -4386,7 +4386,7 @@ async function runToolLoopInner(input: {
       filesToAttach = [];
       sandboxOpen = true;
     }
-    // A long turn: old results make way, and a call cleared may be run again (Improvement 119).
+    // A long turn: old results make way, and a call cleared may be run again.
     // NO RESULT IS CLEARED (the owner's standing rule, 10-13, from the realtor's #3640: parts 1 to 4 of a lease were cleared
     // and it answered from the rest). A long turn is recorded and warned once; everything it read stays in view.
     if (!sizeWarned && resultsSize(messages, resultMeta) > CLEAR_RESULTS_AT) {
@@ -4399,20 +4399,20 @@ async function runToolLoopInner(input: {
       if (asked.has(key) && !ranThisTurn.has(key) && !stoppedCalls.has(String(call.id ?? "")) && !notRunCalls.has(String(call.id ?? ""))) ranThisTurn.set(key, rounds);
     }
     if (calls.length) recordsAfter.set(rounds, await recordsNow());
-    // A ROUND OF NOTHING BUT REPEATS DOES NOT END THE TURN (the owner's yes, 10-21, trace 3972): each got its earlier result back,
+    // A ROUND OF NOTHING BUT REPEATS DOES NOT END THE TURN: each got its earlier result back,
     // whole, above; Claude goes on from it. Said in the log and on the trace; the turn's time and money still stop it.
     if (calls.length && repeats === calls.length) {
       noteVerdict("rounds", "retry", `round ${rounds} only repeated calls already run: their results given back, the turn goes on`);
       console.log(`[ChatRouter] biz=${input.biz.id} round ${rounds} only repeated earlier calls; their results given back, going on`);
     }
 
-    // No count of work rounds (Improvement 119): Claude decides whether to keep going, chaining
-    // or answering (Improvement 34: no pattern or side reading decides it), and the turn's time
+    // No count of work rounds: Claude decides whether to keep going, chaining
+    // or answering, and the turn's time
     // and money stop it at the top of the next round.
     if (steps.length >= maxCalls) return answerRound();
   }
   if (steps.length) return answerRound();
-  // ROUNDS SPENT READING HIS FILES ARE NOT A TURN THAT FAILED (Bug 264, its read of 10-01). Listing
+  // ROUNDS SPENT READING HIS FILES ARE NOT A TURN THAT FAILED. Listing
   // the files, opening them and reading on into a long one is three rounds with no step in them,
   // and the turn ended "I did not manage to do that" with everything it had read thrown away.
   // What was read is on the messages: the answer round writes the answer from it.
@@ -4465,9 +4465,9 @@ export function failedReply(what: string, why: string, steps: LoopStep[] = []): 
 
 /** What landed before a turn stopped: the writes and jobs by tool, and each change held for his yes as it was held. Pure. */
 function whatLanded(steps: LoopStep[]): { ran: string[]; held: string[] } {
-  // From each step's own typed facts (held, wrote, async), never from a tool's wording (the desk, 10-07).
+  // From each step's own typed facts (held, wrote, async), never from a tool's wording.
   const held = Array.from(new Set(steps.filter((st) => st.held).map((st) => forTheOwner((st.text ?? "").trim())).filter(Boolean)));
-  // EVERY STEP IN HIS WORDS, NEVER A TOOL'S NAME (the owner, 10-09: "his words, not ours"): the plain line the step was
+  // EVERY STEP IN HIS WORDS, NEVER A TOOL'S NAME: the plain line the step was
   // shown under while it ran, with what it worked on from its own typed arguments ("adding the customer: Dana Ruiz";
   // stepLabels.ts). A step the trade has closer words for is said in them (a file filed, by the name it was filed
   // under: Bug 439). The same step twice is said once.
@@ -4508,7 +4508,7 @@ export function outOfTimeReply(secs: number, steps: LoopStep[] = [], stillReadin
  * the read-back counts rows and cannot see a record amended in place.
  */
 /**
- * A TOOL'S WORDS TO CLAUDE NEVER REACH THE OWNER (Bug 341). A tool may end with a paragraph
+ * A TOOL'S WORDS TO CLAUDE NEVER REACH THE OWNER. A tool may end with a paragraph
  * that opens "[For you, not the owner:" (our own mark): it goes to Claude whole, and is taken
  * out of every reply he reads. Before, "Open its own deal (the deal's open op, with the listing's
  * #id and the company: ...)" was shown to him as part of the answer. Pure.
@@ -4543,7 +4543,7 @@ export function tasteNote(review: boolean, out: { text: string; async?: boolean;
 const OWN_READS = new Set<string>([READ_FILE, RESOLVE, RECALL, OPEN_FILES]);
 
 export function forTheOwner(text: string): string {
-  // OUR OWN RECORD NUMBERS ARE CLAUDE'S, NEVER HIS (Bug 348): "(repair id 486)" was shown twice in
+  // OUR OWN RECORD NUMBERS ARE CLAUDE'S, NEVER HIS: "(repair id 486)" was shown twice in
   // one reply. Only our own fixed markers, the tools' own wording, are taken out of what he reads.
   const plain = text.replace(OWN_ID_MARK, "").replace(OWN_ARG_ID, "").replace(OWN_KIND_NUMBER_ALONE, "").replace(OWN_KIND_NUMBER, "$1");
   // parse-only: our own result line (capabilities/result.ts resultForModel), the model's data, never his screen (fix round 4, item 8)
@@ -4574,7 +4574,7 @@ const OWN_KIND_NUMBER_ALONE = new RegExp(`\\s?\\((?:${OWN_RECORD_KINDS.slice().s
 const OWN_ARG_ID = /\s?\(\b[a-z][A-Za-z]*Id: #?\d+\)|\s?\b[a-z][A-Za-z]*Id: #?\d+\.?/g;
 
 /**
- * A call given this long, then given up on. With `stop`, giving up also STOPS it (Cost 7): the
+ * A call given this long, then given up on. With `stop`, giving up also STOPS it: the
  * model client starts no further attempt and closes the request in flight, instead of retrying
  * in the background and being billed for replies nobody reads.
  */

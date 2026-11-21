@@ -1,17 +1,17 @@
 /**
  * FIELDS HE ADDS, TYPED (G3.12, 10-17; ENTITY-CONTRACT-DESIGN.md 2.5). A fact he states that no contract has yet (a
  * listing's roll-up doors before anyone made them a column) is kept as a typed custom field, never as a note or a line
- * of words (rule 14: value, unit and basis each typed):
+ * of words:
  *  - a field is defined once per business and kind of record (entityAttributeDefs): its type, its unit, its choices;
  *  - a value is one row per record (entityAttributeValues), in the column of its type; a new value is a new row, the one
- *    before marked not current and pointed at it (rule 5: never written over);
+ *    before marked not current and pointed at it;
  *  - every registered contract takes them through its store (store.ts: `custom` on create and update, `custom` on every
  *    read) and its generated search (defineEntity.ts: one `custom` filter on every search shape, customFilter.ts, run by
  *    store.ts searchWhere in the same query), so no contract declares them;
  *  - every reader shows them through one helper (customLinesOf, customSentence), figures first.
  *
  * This file is the only one that writes the two tables, and only the store calls its writes (retiredLegacy.test.ts). The
- * lines on the record of changes are the store's. Nothing here reads his words (rule 4): the model passes the typed value.
+ * lines on the record of changes are the store's. Nothing here reads his words: the model passes the typed value.
  */
 import { resultLine } from "../sendResult";
 import { z } from "zod";
@@ -72,7 +72,7 @@ export const FIELD_DEF_FORM = z.object({
   // parse-only: a form field's machine name, camelCase letters and digits
   key: z.string().regex(/^[a-z][a-zA-Z0-9]{1,39}$/, { message: "a name in camelCase, letters and digits" })
     .describe("The field's name in a form, camelCase (rollUpDoors)."),
-  // Kept whole (rule 1; 0080): no length is set on his name for it.
+  // Kept whole: no length is set on his name for it.
   label: z.string().trim().min(2).describe("What he calls it, in his plain words (roll-up doors)."),
   type: z.enum(CUSTOM_TYPES).describe("integer: a whole count; number: a figure; money: a dollar figure; date: a day; boolean: yes or no; enum: one of a fixed list; text: words only when the fact is no figure, day, choice or yes/no."),
   // A FIGURE'S OWN UNIT (the owner, 10-20: power in megawatts, demand in kW, an STC rating, air changes per hour, gallons, gpm per
@@ -125,7 +125,7 @@ export async function insertDef(tx: Db, businessId: number, entity: string, inpu
   return { def: defOf(row), created: true };
 }
 
-/** A field taken off (its undo, or his ask): marked, never deleted; its values stay on file (rule 5). */
+/** A field taken off (its undo, or his ask): marked, never deleted; its values stay on file. */
 export async function retireDef(tx: Db, businessId: number, id: number): Promise<boolean> {
   const done = await tx.update(D).set({ retiredAt: new Date() }).where(and(eq(D.businessId, businessId), eq(D.id, id), isNull(D.retiredAt))).returning({ id: D.id });
   return done.length > 0;
@@ -157,7 +157,7 @@ export function valueSchemaOf(def: Pick<DefShape, "type" | "choices">): z.ZodTyp
     case "number": return z.number({ message: "a figure" });
     case "money": return z.object({
       value: z.number({ message: "a dollar figure" }).min(0),
-      // A basis his field did not list yet is taken and kept as one of its choices (item 10; keepChoices).
+      // A basis his field did not list yet is taken and kept as one of its choices.
       ...(def.choices ? { basis: z.string().trim().min(1).max(64).optional() } : {}),
     }, { message: "a dollar figure, as {value}" }).strict();
     // A DAY OR A MONTH AS HE SAID IT (FIX3, the owner 10-31: every date the model can pass takes a month): a day YYYY-MM-DD, a month
@@ -257,7 +257,7 @@ export function checkCustom(defs: CustomDef[], recordLabel: string, custom: unkn
   const unknown: string[] = [];
   for (const [key, raw] of Object.entries(custom as Record<string, unknown>)) {
     if (raw === undefined) continue;
-    // WRITING NEVER CLEARS (rule 2): a null takes a value off only when the write names the field to take off.
+    // WRITING NEVER CLEARS: a null takes a value off only when the write names the field to take off.
     if (raw === null && !clears?.has(key)) continue;
     const def = byKey.get(key);
     if (!def) { unknown.push(key); continue; }
@@ -367,7 +367,7 @@ export function addedValueOf(key: string, raw: unknown,
  * said. Nothing is ever kept as words in place of a type. Pure (the fields are given).
  */
 export function routeAdded(defs: CustomDef[], recordLabel: string, entries: Record<string, AddedValue>): { define: FieldDefInput[]; values: Record<string, unknown>;
-  /** EACH ONE THAT COULD NOT BE TAKEN (rule 3): its name, why, and the form it takes; every other is taken. */ notTaken: Array<{ key: string; why: string; form: string }> } {
+  /** EACH ONE THAT COULD NOT BE TAKEN: its name, why, and the form it takes; every other is taken. */ notTaken: Array<{ key: string; why: string; form: string }> } {
   const byKey = new Map(defs.map((d) => [d.key, d]));
   const define: FieldDefInput[] = [];
   const values: Record<string, unknown> = {};
@@ -404,7 +404,7 @@ export type CustomChange = { def: CustomDef; beforeId: number | null; before: Cu
 /**
  * THE VALUES WRITTEN (store.ts only), in the caller's transaction, each under its row lock: a value equal to the one on
  * file changes nothing; a new value is a new row, the one before marked not current and pointed at it; a value taken off
- * marks the one on file not current. Never an update of a value, never a delete (rule 5).
+ * marks the one on file not current. Never an update of a value, never a delete.
  */
 export async function writeValues(tx: Db, businessId: number, entity: string, recordId: number, values: PreparedValue[]): Promise<CustomChange[]> {
   const out: CustomChange[] = [];
@@ -488,7 +488,7 @@ export async function writeValuesMany(tx: Db, businessId: number, entity: string
 }
 
 /**
- * A CHOICE HIS FIELD DID NOT HAVE, KEPT ON IT (item 10, 10-21): each value of a choice field (or a money field's basis) that is
+ * A CHOICE HIS FIELD DID NOT HAVE, KEPT ON IT: each value of a choice field (or a money field's basis) that is
  * none of the field's choices is added to them, in the write's own transaction, and kept as a word of the field's list
  * ("field:<entity>.<key>") with where it was first used and who; from then on it is one of the field's choices. Exact as
  * written.
@@ -658,7 +658,7 @@ export function customSentence(lines: string[] | undefined): string {
 // ── Said ────────────────────────────────────────────────────────────────────────
 
 
-/** One value said, figures first (rule 9): "4", "$2.10/SF/mo NNN", "Mar 1, 2031", "yes". Pure. */
+/** One value said, figures first: "4", "$2.10/SF/mo NNN", "Mar 1, 2031", "yes". Pure. */
 export function valueSaid(r: Pick<CustomRead, "type" | "unit" | "value">): string {
   const v = r.value;
   if (r.type === "money" && v && typeof v === "object") {

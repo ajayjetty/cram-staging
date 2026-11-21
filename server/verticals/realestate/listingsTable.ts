@@ -38,18 +38,18 @@ import { refreshClientPages, type NewUpload } from "./clientPageRefresh";
 import { backgroundWriteFailed } from "../../notRead";
 
 /**
- * A LISTING'S WHOLE READING (the owner's lifecycle rule 1, 10-20): the listing contract's own type of it (marketListing.ts
+ * A LISTING'S WHOLE READING: the listing contract's own type of it (marketListing.ts
  * ListingFieldsTyped), every part typed by the fact that declares it; never a list of parts here.
  */
 export type ListingFields = ListingFieldsTyped;
 
 /**
  * The reading that writes the table. 2: a building listed more than once keeps every listing
- * (Bug 130). A file whose rows were written by an older reading is read again, once.
+ *. A file whose rows were written by an older reading is read again, once.
  */
 // 3 (10-01): the same street address in another town is its own building now, so every file
 // is read once more and a row that had been joined to another town's building is put right.
-// 4 (Improvement 101): the Term column is kept, so every file is read once more.
+// 4: the Term column is kept, so every file is read once more.
 // 8 (the realtor's three reports, 10-06): two spaces at one address are two listings (spaceKey), so
 // every file is read once more and a building's spaces that had been one listing are put apart.
 // 9 (10-07): the $0.50 rent floor is gone and a space no longer takes another space's rent, so every
@@ -132,7 +132,7 @@ const keepOnly = (custom: CustomValues, keys: Set<string>): CustomValues => Obje
  * listing (made, or written over its own reading of the file, put back if it had been taken off); the listing set from
  * its newest reading on file, with every file it is in, made or written, put back if taken off, keeping his own marks on
  * it (set aside, its point on the map), and the fields of his it holds when this file's reading is its newest; the reading
- * tied to its listing by id. ONE BAD CELL NEVER SINKS ITS ROW (the owner, 10-19): before the write, each value of a field of his is
+ * tied to its listing by id. ONE BAD CELL NEVER SINKS ITS ROW: before the write, each value of a field of his is
  * checked by the store's own check against the field on file (customFields.ts checkValue); one it would refuse is kept on the
  * row as written, not understood, and listed (cellsNotRead), and the row is written with every other value. A row the store
  * still refuses leaves nothing of itself, and is named with the store's own words (notWritten, rowsNotWritten): every other row
@@ -146,7 +146,7 @@ export type RowsWritten = { written: number;
   notWritten: string[];
   /** Each row not written, typed: its listing (address), its key, and the store's words. */ rowsNotWritten: Array<{ listing: string; key: string; why: string; where?: string }>;
   /** Each cell kept as written, not understood, because it could not be read as a value (the read's, and the write's own check). */ cellsNotRead: CellNotRead[];
-  /** Each value the file gives that differs from the one on file: kept as on file, the difference on the record of changes (rule 2). */ differs: ValueDiffers[];
+  /** Each value the file gives that differs from the one on file: kept as on file, the difference on the record of changes. */ differs: ValueDiffers[];
   /** Each row's key as given, and the key of the listing on file it was written to (its identity found it). */ keyOf: Map<string, string>;
   /** Each space with no suite label kept as its own listing because it may be one on file (L67): its key and the ones it may be. */
   mayBeSame: Array<{ key: string; address: string; candidates: number[]; why: string }>;
@@ -165,26 +165,26 @@ export class FileNotSaved extends Error {
   }
 }
 
-/** A value a file gives that differs from the listing's value on file (rule 2): its listing, the fact by its label, both values as said. */
+/** A value a file gives that differs from the listing's value on file: its listing, the fact by its label, both values as said. */
 export type ValueDiffers = { listing: string; label: string; onFile: string; inFile: string; file: string };
 
 /**
  * WHERE A LISTING'S READING COMES FROM (0081; the owner, 10-21: "listing belongs to listing, not a document"): one of his files, or
  * what he said in chat (change_record, under its change set). A chat reading is his word: the values it states are written over
- * what is on file, each change on its line; a file's are written only where the listing has none, a difference noted (rule 2).
+ * what is on file, each change on its line; a file's are written only where the listing has none, a difference noted.
  */
 export type ListingSource = { kind: "file"; id: number; fileName: string;
   /**
-   * THE NEWER DOCUMENT WINS (the owner's decision, 10-22; the upload pipeline): on a listing on file, what its readings give (the
+   * THE NEWER DOCUMENT WINS: on a listing on file, what its readings give (the
    * newest by the document's own day, else its upload time) is written over what is on file, so an older document saved later
    * changes nothing and only adds its reading; a value he stated in chat or edited by hand always stays, a difference noted.
-   * Without it a file's values are written only where the listing has none (rule 2), as every other writer of a file.
+   * Without it a file's values are written only where the listing has none, as every other writer of a file.
    */
   newerWins?: boolean;
   /**
-   * A SAVE AGAIN OF THIS FILE FROM ITS KEPT READING (item 11, resaveFromReading.ts): this file's own reading is written over with
+   * A SAVE AGAIN OF THIS FILE FROM ITS KEPT READING: this file's own reading is written over with
    * what the save gives now, and a listing's value that is still what this file's earlier reading gave it (no other file and
-   * nothing he said in chat holds it) is written over too; a value he or another file put there stays (rule 2), its difference noted.
+   * nothing he said in chat holds it) is written over too; a value he or another file put there stays, its difference noted.
    */
   again?: boolean;
   /** What kind of file it is (0187), from what Claude named it: a report, or a listing broker's own flyer. Kept on each reading. */
@@ -376,7 +376,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
       if (!("why" in ok)) continue;
       const asWritten = r.written?.[k] ?? (typeof v === "object" ? String(v.value) : String(v));
       const label = def?.label ?? k;
-      // Not understood: no value given for it (rule 2), the cell kept as written below.
+      // Not understood: no value given for it, the cell kept as written below.
       delete custom[k];
       notTyped.push([label, asWritten]);
       notUnderstood.push({ field: k, label, asWritten });
@@ -387,7 +387,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
   });
   const fileSaid = (source.kind === "file" ? `import of ${source.fileName}` : source.said).slice(0, 2000);
   /**
-   * WHERE EACH VALUE CAME FROM, ON ITS ROW'S RECORD OF CHANGES (the owner's order, W8's request 10-20): a row's evidence (`source`:
+   * WHERE EACH VALUE CAME FROM, ON ITS ROW'S RECORD OF CHANGES: a row's evidence (`source`:
    * a report's page and each value's cell ids, a sheet's row and each value's heading) is put beside the file's name in the
    * `said` of every write of that row. Set per row below; the file's name alone for what no row states.
    */
@@ -409,7 +409,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
   const onFile = await onFileAt(businessId, rows, Array.from(mine.keys()));
   const { byKey, listingOf, sameListing, mayBeSame, resolve } = matcherOf(onFile.live, mine, onFile.listings, fileId != null ? String(fileId) : "chat");
   const newerWins = source.kind === "file" && source.newerWins === true && !again;
-  // HIS VALUES ON EACH LISTING (the owner, 10-22): what he stated in chat (a reading of source chat) and what he edited by hand
+  // HIS VALUES ON EACH LISTING: what he stated in chat (a reading of source chat) and what he edited by hand
   // (any applied change of the listing on the record of changes that is no file's import and no noted difference), by field.
   const handEdited = newerWins ? await handEditedFields(businessId, "market_listing", onFile.listings.map((l) => l.id)) : new Map<number, Set<string>>();
   const hisFieldsOf = (key: string, id: number): Set<string> => {
@@ -420,7 +420,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
   /** Each row's key as given, and the key of the listing it was written to. */
   const keyOf = new Map<string, string>();
 
-  /** Each value a file gives that differs from the one on file, kept as on file (rule 2): for the finish. */
+  /** Each value a file gives that differs from the one on file, kept as on file: for the finish. */
   const differs: ValueDiffers[] = [];
   /**
    * THE LISTING OF A KEY, AS IT WILL BE (settle's rule, in memory): set from its newest reading on file (this file's among them),
@@ -440,7 +440,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
     const readings = byKey.get(key) ?? [];
     const had = listingOf.get(key);
     if (!readings.length) return had && !had.removedAt ? { kind: "kept", had } : { kind: "none" };
-    // HIS RANKING OF SOURCES (plan item c, the owner 10-24): the newer day wins; on the same day a listing broker's own flyer outranks a
+    // HIS RANKING OF SOURCES: the newer day wins; on the same day a listing broker's own flyer outranks a
     // report (a flyer is newer than a report of an older day already); then the upload, then the reading. What he said in chat is his
     // word over every file (his values, below). The losing reading is kept on the listing's history.
     const rank = (r: MarketRow) => (r.sourceKind === "broker_flyer" ? 1 : 0);
@@ -477,7 +477,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
     const fileReadings = sorted.filter((r) => r.documentId != null && r.fileName != null);
     const newestFile = fileReadings[fileReadings.length - 1];
     // THE FILES' OTHER FACTS BY KEY (0096, the upload pipeline's extras): each key as the first reading that states it gives it, a
-    // key of a later reading added; on a listing on file, its own value of a key stays (rule 2), below.
+    // key of a later reading added; on a listing on file, its own value of a key stays, below.
     // With newerWins each key as the newest reading that states it gives it.
     const extras: Record<string, unknown> = {};
     for (const r of newerWins ? [...sorted].reverse() : sorted) for (const [k, v] of Object.entries(((r.fields as { extras?: Record<string, unknown> | null }).extras) ?? {})) if (!(k in extras)) extras[k] = v;
@@ -497,10 +497,10 @@ export async function writeListingRows(businessId: number, source: ListingSource
     const pid = typeof propertyId === "number" && ownBuildingOf(propertyId, fields.address, fields.zip) ? propertyId : null;
     const building = pid != null ? { propertyId: pid } : {};
     if (!had) return { kind: "create", input: { propertyKey: key, ...withoutNulls(facts), ...building, ...(own ? { custom: own } : {}) }, fields, facts, propertyId: pid, columns: sources };
-    // WRITING NEVER CLEARS, AND A FILE NEVER WRITES OVER A VALUE ON FILE (rule 2, the owner's lifecycle rule 10-20): what the
+    // WRITING NEVER CLEARS, AND A FILE NEVER WRITES OVER A VALUE ON FILE: what the
     // files state (LISTING_READ_VALUES, and the fields of his this row holds) is written only where the listing has none, a
     // value that differs kept as on file and its difference logged; what the import keeps of its own is written.
-    // WHAT HE SAID IN CHAT IS HIS WORD (the owner, 10-21: "listing can be updated"): the values he stated on this call are written,
+    // WHAT HE SAID IN CHAT IS HIS WORD: the values he stated on this call are written,
     // each change on its line with what it was; the rest of the listing as a file's (filled where none).
     // THE NEWER DOCUMENT WINS (ListingSource.newerWins): the readings' values written over the listing's, his values kept (each
     // difference noted by the fill, below).
@@ -613,7 +613,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
     const row: MarketRow = { id: String(was?.id ?? 0), historyId: was?.id ?? Number.MAX_SAFE_INTEGER, documentId: fileId, fileName, source: source.kind, observedAt, fields: { ...r.fields, ...saidFrom } as ListingFields, propertyKey: r.key, listingId: null, sourceKind: kindOfFile };
     const before = byKey.get(r.key);
     byKey.set(r.key, [...(before ?? []).filter((x) => !(fileId != null && x.documentId === fileId && x.propertyKey === r.key)), row]);
-    // A chat save's lines go under its own change key (the call's), so what it changed is read from the rows it wrote (the desk 11-02).
+    // A chat save's lines go under its own change key (the call's), so what it changed is read from the rows it wrote.
     plans.push({ r0, r, key: r.key, was, reading, row, said, changeKey: source.kind === "chat" ? source.changeKey : changeKeyFor(null), before });
   }
 
@@ -637,7 +637,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
   // any of whose writes would be refused refuses the whole file, every such row named with the store's words; nothing is written.
   const listingPlans = new Map<string, ListingPlan>();
   /**
-   * ON A SAVE AGAIN, THE LISTING'S VALUES THAT ARE STILL THIS FILE'S (item 11): each value the listing holds that equals what this
+   * ON A SAVE AGAIN, THE LISTING'S VALUES THAT ARE STILL THIS FILE'S: each value the listing holds that equals what this
    * file's earlier reading gave it, and that no chat reading of his on the listing states. Compared as typed values (a day as its
    * day, a figure to six places), never as words.
    */
@@ -675,7 +675,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
     mark(fresh, first(await LISTING_SNAPSHOT_STORE.createMany(businessId, fresh.map((p) => snapshotCreate(p, null)), { op: "import", matchBy: ["propertyKey"], check: true })));
     mark(again, first(await LISTING_SNAPSHOT_STORE.fillMany(businessId, again.map((p) => ({ id: p.was!.id, input: snapshotFill(p) })), { op: "import", check: true })));
     mark(again, first(await LISTING_SNAPSHOT_STORE.updateMany(businessId, again.map((p) => ({ id: p.was!.id, patch: snapshotOwn(p, null) })), { domain: true, op: "import", check: true })));
-    // A suite the store refuses is left out and named (plan 11-02, step 5): every other row of the file is written.
+    // A suite the store refuses is left out and named: every other row of the file is written.
     for (const [p, w] of Array.from(why)) {
       rowsNotWritten.push({ listing: p.r.fields.address, key: p.r0.key, why: w, ...(p.r.where ? { where: p.r.where } : {}) });
       notWritten.push(`${p.r.fields.address} in ${whatSaid} (${w})`);
@@ -684,7 +684,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
     if (why.size) planAll();
   }
 
-  // 3. THE WRITES, IN ONE TRANSACTION THAT COMMITS ONCE, A FEW STATEMENTS PER TABLE (the owner's order, 10-20): the listings (put
+  // 3. THE WRITES, IN ONE TRANSACTION THAT COMMITS ONCE, A FEW STATEMENTS PER TABLE: the listings (put
   // back, made, filled, their own facts), their cells, the readings (put back, made, filled, their own facts and their listing),
   // their cells. Each row's lines on the record of changes are under its own change key, as one change set per row was.
   await inOneTransaction(businessId, async () => {
@@ -745,7 +745,7 @@ export async function writeListingRows(businessId: number, source: ListingSource
     }
 
     // 4. A READING THIS FILE NO LONGER GIVES (read again with its spaces apart, or a row a report's read no longer keeps) is marked
-    // taken off, never deleted. THE LISTING STAYS (the owner, 10-21: "listing belongs to listing, not a document"): it is never
+    // taken off, never deleted. THE LISTING STAYS: it is never
     // taken off because no file holds it. That this file no longer lists it is kept on it as a typed fact (notInFileId and
     // notInFileAt), which Claude reads; a listing other readings still hold is written from them, as before.
     const gone = fileId != null ? Array.from(mine).filter(([key, p]) => !seen.has(key) && !p.bookkeeping.removedAt) : [];
@@ -810,7 +810,7 @@ export function writeReportRows(businessId: number, file: { id: number; fileName
   /** The building of each row, properties.id, in the rows' order (one listing per row): the building Claude named for it; or the
    * work that puts the buildings on file and gives them, run inside the save's one transaction (all or nothing). */ propertyIdsOf?: Array<number | null> | (() => Promise<Array<number | null>>),
   /** Match each space to his listing on file that is the same space, by typed comparisons (sameSpace.ts): a report's read does. */ matchOnFile = false,
-  /** A save again from the file's kept reading (item 11; ListingSource.again). */ again = false): Promise<RowsWritten & {
+  /** A save again from the file's kept reading. */ again = false): Promise<RowsWritten & {
     /** Each space kept as its own listing though a listing of his is at its address, and why (sameSpace.ts). */ keptApart: string[];
     /** How many spaces were written to one of his listings on file by sameSpace.ts. */ matchedOnFile: number;
     /** Rows put together with cells but no address, their cells as written: no listing is kept without one. */ noAddress: string[];
@@ -831,7 +831,7 @@ export function writeReportRows(businessId: number, file: { id: number; fileName
       const observedAt = exportAsOf(file);
       const read = listingsOfFile(table, observedAt, columns, READER, await (await import("./zone")).zoneOf(businessId));
       settle?.(read.listings);
-      // THE SAME SPACE AS ONE OF HIS ON FILE, BY CODE, BEFORE THE ONE WRITE (the owner, 10-20; sameSpace.ts): the same address, ZIP
+      // THE SAME SPACE AS ONE OF HIS ON FILE, BY CODE, BEFORE THE ONE WRITE: the same address, ZIP
       // and suite, or one side with no suite and the same size and rent. Each space matched is written to that listing by its id.
       let listingIds: Array<number | null> = read.listings.map(() => null);
       const keptApart: string[] = [];
@@ -861,7 +861,7 @@ export function writeReportRows(businessId: number, file: { id: number; fileName
       return { out, read, fields, keptApart, listingIds, observedAt };
     });
     const { out, read, fields, keptApart, listingIds, observedAt } = saved;
-    // A report new to his listings is news for the client pages, as any new export is (New feature 38). Never throws. Once committed.
+    // A report new to his listings is news for the client pages, as any new export is. Never throws. Once committed.
     const news = async () => {
       if (!seenBefore && read.listings.length) await refreshClientPages(businessId, [{
         documentId: file.id, fileName: file.fileName, observedAt,
@@ -1080,7 +1080,7 @@ async function filesSentNow(businessId: number, uploadIds: number[]): Promise<st
 }
 
 /**
- * THE VALUES A FILE GIVES THAT DIFFER FROM THOSE ON FILE, SAID (rule 2): each listing, the fact by its label, the value on file
+ * THE VALUES A FILE GIVES THAT DIFFER FROM THOSE ON FILE, SAID: each listing, the fact by its label, the value on file
  * kept and the file's; "" for none. Every one is said: none is cut. Pure.
  */
 export function differsSaid(all: ValueDiffers[]): string {

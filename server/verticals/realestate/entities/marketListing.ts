@@ -3,7 +3,7 @@
  * row per listing), what each file said of each listing (`listingHistory`, one row per file and listing: the listing's
  * history), and the signed leases and closed sales of his comps files (`comps`).
  *
- * ONE DEFINITION OF EACH FIELD (the owner's lifecycle rule 1, 10-20): every part of a listing's reading is declared once, as a
+ * ONE DEFINITION OF EACH FIELD: every part of a listing's reading is declared once, as a
  * fact, in readingFacts below, for both tables (a listing, and each file's reading of it: the same names, labels, units and
  * lines; a column's own type and length decide integer or figure and the longest text). Everything else is made from it:
  * the names a file's column may be given (COLUMN_NAMES: the facts a file states), the reading's type (ListingFieldsTyped),
@@ -12,7 +12,7 @@
  * fields (customFields.ts) need no line here at all. A name that is neither is refused out loud, never dropped.
  *
  * The import (listingsTable.ts writeReportRows -> writeFileRows, compsStore.ts) writes through these stores only, one change set per row; a row
- * a later read no longer has is MARKED (removedAt), never deleted (rule 5). Every reader reads the typed rows through the
+ * a later read no longer has is MARKED (removedAt), never deleted. Every reader reads the typed rows through the
  * stores; nothing reads a file's text for its listings again.
  */
 import { z } from "zod";
@@ -47,7 +47,7 @@ const REPORT_PLACE = { page: "reportPage", listing: "reportListing", place: "rep
 export type ReportPlace = Partial<Record<keyof typeof REPORT_PLACE, string | null>>;
 
 /**
- * EVERY PART OF A LISTING'S READING, DECLARED ONCE, FOR EITHER TABLE (the owner's lifecycle rule 1). `stated`: what a file's
+ * EVERY PART OF A LISTING'S READING, DECLARED ONCE, FOR EITHER TABLE. `stated`: what a file's
  * column states (each one a column name: COLUMN_NAMES); `perMonth` and `asRead`: what the import works out from them (the
  * rents per SF per month, the unit the file quoted, what a word was said to mean, the largest contiguous size); `kept`: the
  * import's own (which reading wrote it, where in a report it stands); `marks`: his own marks and the files it is in, never
@@ -267,8 +267,8 @@ const SHAPED = new Set<string>(["meantYes", "meantNo", "setAsideAt", ...Object.v
 const LISTING_HIDDEN: Record<string, string> = Object.fromEntries(
   ["rentMin", "rentMax", ...Object.keys(ON_LISTING.asRead), ...Object.keys(ON_LISTING.kept), ...Object.keys(ON_LISTING.marks)].map((k) => [k, FROM_FILE]));
 /**
- * HIS OWN MARKS ON A LISTING, NO PART OF ANY FILE'S READING (Improvement 47; records.ts set_aside): its point on the map and
- * his setting it aside. The import never writes them, so a new file never moves them (rule 2).
+ * HIS OWN MARKS ON A LISTING, NO PART OF ANY FILE'S READING: its point on the map and
+ * his setting it aside. The import never writes them, so a new file never moves them.
  */
 export const LISTING_MARKS = ["lat", "lon", "geo", "setAsideAt", "offMarketAs", "offMarketOn", "offMarketCheckId"] as const;
 /** A reading's facts without his marks on the listing (LISTING_MARKS). Pure. */
@@ -304,7 +304,7 @@ export type ListingFieldsTyped = { address: string } & { [K in OnEveryReading]: 
   /** The cells under a column named for a figure that hold no figure ("Call", "TBD"), heading and cell as written (G3.14b). */
   notTyped?: Array<[string, string]> | null;
   /**
-   * THE SAME CELLS, BY WHAT THEY WOULD HAVE BEEN (the owner, 10-19): the listing's fact (or his field, by its key and label) each
+   * THE SAME CELLS, BY WHAT THEY WOULD HAVE BEEN: the listing's fact (or his field, by its key and label) each
    * would have fed, and the cell exactly as written, one for each cell of notTyped, in its order (LISTING_CELL fact, fieldKey,
    * fieldLabel). Said on the record as "in the file, not understood: <as written>", never as not stated.
    */
@@ -314,7 +314,7 @@ export type ListingFieldsTyped = { address: string } & { [K in OnEveryReading]: 
 /**
  * COLUMNS OF THE TWO TABLES NO PART OF A READING HOLDS ANY MORE, KEPT ON FILE AND READ BY NOTHING (the owner's lifecycle rule 1,
  * 10-20): a rent the floor of 10-05 to 10-07 set aside (no code has set it since 10-07; a file read again brings the rent back),
- * and the report reader's parts no read has written since the read by Claude (10-18). Their rows stay (rule 5).
+ * and the report reader's parts no read has written since the read by Claude (10-18). Their rows stay.
  */
 // "fields": the reading's old object (step 6 typed each part into its own column), written as {} and read by nothing (build-1031 Rule 1B).
 const unreadOf = (t: ListingTable): Col[] => (["fields", "rentMisreadMin", "rentMisreadMax", "rentMisreadUnit", "rentMisreadMonthMin", "rentMisreadMonthMax", "reportWhole",
@@ -359,10 +359,10 @@ const FEATURE_SOURCE_FACTS = Object.fromEntries(FEATURE_SOURCED.flatMap((f) => [
 
 export const MARKET_LISTING = defineEntity({
   name: "market_listing",
-  // A SPACE BY ITS ADDRESS AND ITS SUITE (the owner 10-24: a document's card named a space by its street only): its stored space beside
+  // A SPACE BY ITS ADDRESS AND ITS SUITE: its stored space beside
   // the address wherever a card or a link names it; a listing with no space is its address.
   labelWith: (said, facts) => { const space = String(facts.space ?? "").trim(); return space ? `${said}, ${space}` : said; },
-  // "listing", never "on the market" (the owner 10-24: on a leased suite the label read as available); leased is said by its mark.
+  // "listing", never "on the market"; leased is said by its mark.
   label: "listing",
   plural: "listings",
   owner: "realestate",
@@ -406,7 +406,7 @@ export const MARKET_LISTING = defineEntity({
     // Claude reads and reasons on; the listing stays his, whatever its files say.
     notInFileId: fact.ref({ label: "no longer in", column: listings.notInFileId, to: "upload", describe: "A file of his, read again, that no longer lists it, by #id." }),
     notInFileAt: fact.datetime({ label: "no longer in a file since", column: listings.notInFileAt, describe: "When that file was read again without it." }),
-    // NOT IN THE LATEST REPORT (plan item a, 0184): set by freshness.ts when a newer report covering it does not list it; never leased.
+    // NOT IN THE LATEST REPORT: set by freshness.ts when a newer report covering it does not list it; never leased.
     notInLatestDocId: fact.ref({ label: "not in the latest report", column: listings.notInLatestDocId, to: "upload", describe: "A newer report of his covering its town, kind and size that does not list it, by #id: unconfirmed, never leased." }),
     notInLatestSince: fact.date({ label: "not in the latest report since", column: listings.notInLatestSince, precision: listings.notInLatestSincePrecision, describe: "The day of the newer report that does not list it." }),
     // THE SAME SPACE AS AN OLDER LISTING, MARKED (0083, #70): the listing kept, and when. A marked one is in no list (listed below).
@@ -423,7 +423,7 @@ export const MARKET_LISTING = defineEntity({
     // ONE SUITE, SEVERAL ENTRIES OF ONE FILE THAT DISAGREE (L67, 0128): written by the upload's save only.
     sourcesDiffer: fact.list({ label: "the file's entries differ on", column: listings.sourcesDiffer, item: z.string(), describe: "The fields (sfMin, rentMonthMin, leaseBasis, ...) on which the file's several entries of this suite disagree; each entry is a reading of it." }),
     sourcesDifferDocId: fact.ref({ label: "entries differ in", column: listings.sourcesDifferDocId, to: "upload", describe: "The file whose entries of it differ, by #id." }),
-    // TWO FILES OF THE SAME DAY THAT DISAGREE (plan item c, 0187): written by the upload's save only (sourceTrust.ts).
+    // TWO FILES OF THE SAME DAY THAT DISAGREE: written by the upload's save only (sourceTrust.ts).
     sameDayDiffer: fact.list({ label: "files of the same day differ on", column: listings.sameDayDiffer, item: z.string(), describe: "The fields (sfMin, rentMonthMin, leaseBasis, ...) on which two files of the same day disagree about this suite; both readings are kept." }),
     sameDayDifferDocId: fact.ref({ label: "differs from", column: listings.sameDayDifferDocId, to: "upload", describe: "The other file of the same day, by #id." }),
     mayBeSameAs: fact.list({ label: "may be the same space as", column: listings.mayBeSameAs, item: z.number().int().positive(), describe: "The listings (#ids) this space with no suite label may be, for his check; kept apart until he says." }),
@@ -450,8 +450,8 @@ export const MARKET_LISTING = defineEntity({
     size: { min: "sfMin", max: "sfMax", label: "size" },
     rent: { min: "rentMonthMin", max: "rentMonthMax", label: "asking rent", basis: "leaseBasis" },
   },
-  // Its card in a list (the owner's test, 10-18): figures first, then where, when and who; the listing whole on a tap. Its
-  // suite and floor beside them (the owner's test, 10-20: every space's floor was on file and no list showed it).
+  // Its card in a list: figures first, then where, when and who; the listing whole on a tap. Its
+  // suite and floor beside them.
   display: { readingsByFile: { kind: "listing_snapshot", link: "listingId", file: "documentId", names: { lastFileName: "fileName", lastDocumentId: "documentId", sourceAsOf: "observedAt" }, day: "lastFileDay",
     // A read of a shortlist's spaces is read from the report that shortlist kept (build-1031 Rule 6), by code.
     pinnedBy: async (businessId: number, ids: number[]) => (await import("../rankingKept")).shortlistSourceOf(businessId, ids) }, wholeReadLeavesOut: { inFiles: "every file that ever listed it: a read names the file its values are from (lastFileName, lastFileDay); select inFiles to list them all" }, asWritten: "the cells of his file not understood, put on each listing found by the listing door (records.ts) from its LISTING_CELL rows", hide: { propertyKey: "its key, made from its address and space", streetKey: STREET_KEY, sourceAsOf: "the record's own machinery", ...LISTING_HIDDEN }, card: ["offMarketAs", "size", "rent", "space", "floor", "town", "availability", "notInLatestSince", "leasingCompany", "contact", "contactPhone"] },
@@ -535,7 +535,7 @@ export const COMP = defineEntity({
     rowNo: fact.integer({ label: "row", column: comps.rowNo, unit: "count", min: 1, describe: "Its row under the file's headings (1 is the first)." }),
     kind: fact.enum({ label: "kind of comp", column: comps.kind, vocabulary: COMP_KINDS, describe: "lease (a signed lease) or sale (a closed sale)." }),
     address: { ...fact.text({ label: "address", column: comps.address, maxLength: 320, describe: "Its address." }), ownOf: "the closed deal's own address, as the comps file prints it" },
-    // Searched as a whole value (query_records kind comp, filter town): the comp's own search, no hand filter (rule 1).
+    // Searched as a whole value (query_records kind comp, filter town): the comp's own search, no hand filter.
     town: { ...fact.text({ label: "town", column: comps.town, maxLength: 120, match: "whole", describe: "Its town." }), ownOf: "the closed deal's own town" },
     sizeSf: fact.integer({ label: "size", column: comps.sizeSf, unit: "sq_ft", min: 0, describe: "Its size, SF." }),
     rentYear: fact.number({ label: "starting rent a year", column: comps.rentYear, unit: "usd_per_year", min: 0, describe: "A lease's starting rent per SF per year." }),
@@ -596,7 +596,7 @@ export const LISTING_CELL = defineEntity({
  */
 export const LISTING_VALUE_FACTS: string[] = READING_PARTS.filter((k) => !Object.prototype.hasOwnProperty.call(LISTING_HIDDEN, k));
 /**
- * WHAT THE FILES STATE OF A LISTING (rule 2): every part a file states and what the import worked out from it (the rents per
+ * WHAT THE FILES STATE OF A LISTING: every part a file states and what the import worked out from it (the rents per
  * month, the unit quoted, what a word was said to mean, the largest contiguous size). Written on a listing only where it has
  * none; a value that differs is kept as on file and its difference logged. Every other fact the import writes is its own:
  * which files list it, the newest, when, which reading, where in a report.
@@ -607,7 +607,7 @@ export function listingValuesOf(f: Partial<ListingFieldsTyped>): Record<string, 
   for (const k of LISTING_VALUE_FACTS) {
     const fa = MARKET_LISTING.facts[k as keyof typeof MARKET_LISTING.facts];
     const v = (f as Record<string, unknown>)[k];
-    // None stated: no key (rule 2), so a value on file is never met by a none it did not state.
+    // None stated: no key, so a value on file is never met by a none it did not state.
     if (v == null || v === "" || (Array.isArray(v) && !v.length)) continue;
     // A value not of its type is passed as it is, so the store refuses the row out loud (never made none here).
     if (fa.kind === "integer") out[k] = typeof v === "number" ? Math.round(v) : v;
@@ -652,7 +652,7 @@ const none = (v: unknown) => v == null || v === "" || (Array.isArray(v) && !v.le
 /**
  * A READING AS THE FACTS OF ITS TABLE (step 6): for a listing (`listing`), its typed values as the contract keeps them
  * (listingValuesOf); for a file's reading (`snapshot`), every value as the file states it; then, for both, the rest of the
- * reading by its own facts (what was worked out, the import's own, his marks), each only where it is stated (rule 2). The
+ * reading by its own facts (what was worked out, the import's own, his marks), each only where it is stated. The
  * row and the cells that held no figure are not here: they are LISTING_CELL rows (readingCellsOf). Pure.
  */
 export function readingFactsOf(f: Partial<ListingFieldsTyped>, kind: "listing" | "snapshot"): Record<string, unknown> {

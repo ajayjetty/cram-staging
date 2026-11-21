@@ -45,7 +45,7 @@ import { otherFactSaid, otherFactsOf, otherKeyWords, sameOtherFact, type OtherFa
 import { waitsForHisYes } from "../../shared/gatedActions";
 import { resultLine } from "../sendResult";
 
-/** Said in place of a change when the records of that kind could not be read (the desk, 10-10). */
+/** Said in place of a change when the records of that kind could not be read. */
 export const recordsNotRead = (plural: string): string => `Your ${plural} could not be read just now, so nothing was changed. Ask again in a moment.`;
 
 export const CHANGE_RECORD = "change_record";
@@ -64,7 +64,7 @@ export const STORED = "stored";
 
 export type ChangeArgs = {
   kind?: string;
-  /** The record by its #id, from query_records, resolve_entity or a list (Improvement 33; G3.13: the only way to name it). */
+  /** The record by its #id, from query_records, resolve_entity or a list. */
   targetId?: number | string;
   op?: string;
   /** The new values, typed as the op's form takes them (doors.ts opFormOf). */
@@ -73,7 +73,7 @@ export type ChangeArgs = {
 };
 
 /** What the tool hands back: words for the owner, or the hand-built tool that does this op. */
-/** `held`: the change waits for the owner's yes, and the text ends with that question (Improvement 34: typed, never read from the words). */
+/** `held`: the change waits for the owner's yes, and the text ends with that question. */
 export type ChangeResult = {
   text: string; held?: boolean;
   /** NOTHING WAS DONE (typed, never read off the words): turned back, a question asked, or refused by a store; the turn's saved
@@ -184,7 +184,7 @@ const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 /**
  * The patch, checked against the op's own typed form (G3.13): only fields the op may change, each of its type (a figure a
  * number, a day YYYY-MM-DD, a choice from its list), never stringified. A value Claude sent under a name the op's form has
- * no field for is a fact he adds (the owner's rule, 10-20): carried under ADDED, its declaration and value checked here
+ * no field for is a fact he adds: carried under ADDED, its declaration and value checked here
  * (customFields.ts addedValueOf), kept on the record as a typed field by the kind's one save path (doors.ts), never dropped
  * and never put in notes. An op with no record to keep it on (one that takes no targetId and makes none) still names it.
  * Returns the parsed patch, typed.
@@ -194,14 +194,14 @@ export function validatePatch(kind: RecordKind, op: string, spec: OpSpec, raw: P
   const fields = Object.keys(form.shape);
   const given: Patch = {};
   const noPlace: Array<[string, unknown]> = [];
-  // EVERY PART THAT FITS IS TAKEN (rule 3, the owner's lifecycle rule 10-20): each field checked on its own against its own
+  // EVERY PART THAT FITS IS TAKEN: each field checked on its own against its own
   // schema; one that does not fit is named with its path and the form it takes, never coerced, and the rest go on.
   const notTaken: Misfit[] = [];
   for (const [k, v] of Object.entries(raw ?? {})) {
     if (noValue(v) && v !== null) continue;
     if (v === null && fields.indexOf(k) >= 0) continue;
     // HIS RECORD'S OTHER FACTS SENT AS THEIR WHOLE MAP (otherFacts.ts, #93): each key by its own name, so only the keys given move
-    // and every other key stays (rule 2: writing never clears); never the whole map written over what is on file.
+    // and every other key stays; never the whole map written over what is on file.
     if (isMap(v) && kind.entities.some((e) => otherFactsOf(contractNamed(e) ?? { facts: {} }) === k)) {
       for (const [n, x] of Object.entries(v)) if (x !== undefined) noPlace.push([n, isMap(x) && "value" in x && !("type" in x) ? (isMap(x.value) || x.basis == null ? x.value : { value: x.value, basis: x.basis }) : x]);
       continue;
@@ -313,7 +313,7 @@ export function validatePatch(kind: RecordKind, op: string, spec: OpSpec, raw: P
   return { patch: hasAdded ? { ...patch, [ADDED]: added } : patch, notTaken };
 }
 
-/** A misfit's path as he reads it: the field's label, never its name in code (rule 9). Pure. */
+/** A misfit's path as he reads it: the field's label, never its name in code. Pure. */
 function labelOfPath(kind: RecordKind, path: string): string {
   const field = path.split(".")[1] ?? "";
   return labelsOf(kind)(field);
@@ -499,7 +499,7 @@ export function wholeChanges(
  * WHAT A CHANGE WROTE, READ BACK (rule 5, the owner's lifecycle rule 10-20: every "Done" line is a SELECT of the stored rows
  * after commit, never the input): the store's own lines under the change's key, read after the change set committed, each
  * fact that moved by its label with what it was (the line's `before`) and what the record holds now (the record read again
- * through its store); a field he added by its label and the value its line kept. Links by #id are never said (rule 9). The
+ * through its store); a field he added by its label and the value its line kept. Links by #id are never said. The
  * record's name is the one it has now. Empty when nothing was written.
  */
 export async function storedChanges(businessId: number, key: string): Promise<Array<{ label: string; changes: Array<{ field: string; before?: string; after: string }> }>> {
@@ -587,7 +587,7 @@ export async function applyNow(
   const applyCtx = { turnId: String(heldId ?? ""), reason: reason ?? said, idempotencyKey: setKey, actor: "owner" as const, said };
   let applied: Awaited<ReturnType<NonNullable<RecordKind["apply"]>>>;
   try {
-    // WHAT IT WROTE IS THE ROWS IT WROTE (the desk 11-02): Postgres's own count of data rows around the op, in its transaction,
+    // WHAT IT WROTE IS THE ROWS IT WROTE: Postgres's own count of data rows around the op, in its transaction,
     // through a store or not; never what the op says of itself.
     applied = await inChangeSet(businessId, setKey, async () => {
       const before = await rowsWrittenSoFar();
@@ -619,13 +619,13 @@ export async function applyNow(
   // A list card of this kind read earlier in the turn is read again from the stored rows (#92): it never shows the values before.
   await (await import("../_core/turnPayload")).redrawCardsShowing(`query_records:${kind.kind}`, applied.after.id || row.id)
     .catch((e: unknown) => console.error(`[change_record] biz=${businessId}: the list card could not be read again after the change: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`));
-  // THE LINE AND THE CARD SAY WHAT IS ON FILE NOW (rule 5): read back from the store's lines and the record after the commit.
+  // THE LINE AND THE CARD SAY WHAT IS ON FILE NOW: read back from the store's lines and the record after the commit.
   // A change that wrote no line says its op in words: nothing it was sent is said as kept.
   const stored = await storedChanges(businessId, setKey);
-  // CONFIRMED, AS A LABEL (the owner's general rule, 10-31): an appointment whose status on file, read back after the change, is confirmed.
+  // CONFIRMED, AS A LABEL: an appointment whose status on file, read back after the change, is confirmed.
   if (kind.kind === "appointment" && applied.wrote && String(applied.after.fields?.status ?? "") === "confirmed") (await import("../_core/judgmentLabels")).labelJudgment("confirmed", "appointment", [applied.after.id], [applied.after.label]);
   const fallback = describeChange(applied.after.id ? { ...row, id: applied.after.id, label: applied.after.label } : row, op, {}, applied.before.fields, await changeZoneOf(businessId), labelsOf(kind));
-  // NOTHING WRITTEN IS SAID AS NOTHING SAVED, WITH WHY (the desk 11-02): the op wrote no data row (Postgres's count, above).
+  // NOTHING WRITTEN IS SAID AS NOTHING SAVED, WITH WHY: the op wrote no data row (Postgres's count, above).
   const nothingWritten = !applied.wrote;
   const line = stored.length ? storedLine(stored) : applied.wrote ? fallback.line : `**${applied.after.label || row.label}** already held that.`;
   const changes = stored.length ? stored.flatMap((r) => r.changes) : fallback.changes;
@@ -649,7 +649,7 @@ export async function applyNow(
   // Its #id for Claude, so "undo that" names this change (the audit, 10-05).
   const idNote = changeId ? `\n\n${forClaude(`this is change #${changeId}; to undo it, answer_changes {"answer":"undo","change":"${changeId}"}.`)}` : "";
   const after = afterWords ? `\n\n${afterWords}` : "";
-  // An op that says its own words: what is on file now, read back after the commit, beside them for Claude (rule 5), so what it
+  // An op that says its own words: what is on file now, read back after the commit, beside them for Claude, so what it
   // tells him is what was kept, never what was sent.
   const readBack = applied.said && stored.length ? `\n\n${forClaude(`on file now, read back after the change: ${storedLine(stored).split("**").join("")} Say to him only what is on file.`)}` : "";
   const answer = nothingWritten ? `Nothing was saved: ${line}${after}${notLoggedNote}`
@@ -695,7 +695,7 @@ export async function execChangeRecord(businessId: number, args: ChangeArgs, sai
   /** `againStaysHeld`: the same change asked for again while it waits is NOT taken as his yes (a tool of Claude's asked, not he).
    *  `byTool`: the tool this call is made by: an internal op naming it (OpSpec.tool) runs; from the chat it is not offered. */
   opts: { againStaysHeld?: boolean; byTool?: string } = {}): Promise<ChangeResult> {
-  // WHAT WAS NOT TAKEN OF THE CALL IS SAID WITH WHAT WAS DONE (rule 3): every answer of a call whose patch had a misfit names it.
+  // WHAT WAS NOT TAKEN OF THE CALL IS SAID WITH WHAT WAS DONE: every answer of a call whose patch had a misfit names it.
   const sink: Sink = { notTaken: [] };
   const made = await changeRecordOnce(businessId, args, said, kinds, opts, sink);
   if (!("text" in made)) return made;
@@ -713,7 +713,7 @@ export async function execChangeRecord(businessId: number, args: ChangeArgs, sai
 
 
 /**
- * WHICH RECORD EACH OP FIELD THAT IS A RECORD'S NUMBER NAMES (DECISIONS 1ga): by the field's own name in our code, typed; SELF is the
+ * WHICH RECORD EACH OP FIELD THAT IS A RECORD'S NUMBER NAMES: by the field's own name in our code, typed; SELF is the
  * op's own kind (a merge into, a newer one by). A required whole-number field of an op's form not listed here fails the build
  * (check-record-numbers-1105).
  */
@@ -759,7 +759,7 @@ async function changeRecordOnce(businessId: number, args: ChangeArgs, said: stri
     const can = Object.entries(kind.ops).filter(([, s]) => !s.internal).map(([, s]) => s.describe);
     return { text: `${anOrA(kind.label)} ${kind.label} can't be changed that way. I can ${can.join("; ")}.` };
   }
-  // THE RECORD NUMBERS IT NEEDS, BEFORE THE DATABASE (the owner, DECISIONS 1ga; the NaN class, 1ep): a whole number its own form declares
+  // THE RECORD NUMBERS IT NEEDS, BEFORE THE DATABASE: a whole number its own form declares
   // required (OpSpec.form) that the call does not carry as a whole positive number refuses the change by the record it names. An op its
   // own tool runs has had its input checked by that tool's form.
   if (!ownTool) {
@@ -790,7 +790,7 @@ async function changeRecordOnce(businessId: number, args: ChangeArgs, said: stri
     const choices = await (await import("./queryTool")).candidatesOf(businessId, kind, kinds, (await changeZoneOf(businessId)).tz ?? "UTC"); // unread zone: said in UTC, as every change says it (ChangeZone)
     return { text: `Which ${kind.label}? Nothing was changed.${choices}` };
   }
-  // THE RECORDS, UNREADABLE, ARE NOT "NO SUCH RECORD" (the desk, 10-10): nothing is changed, and it is said.
+  // THE RECORDS, UNREADABLE, ARE NOT "NO SUCH RECORD": nothing is changed, and it is said.
   let row: RecordRow | undefined;
   try {
     row = (await kind.read(businessId, [wantedId])).find((r) => r.id === wantedId);
@@ -811,7 +811,7 @@ async function changeRecordOnce(businessId: number, args: ChangeArgs, said: stri
   if ("refusal" in checked) { if (checked.onFile) sink.onFile = { kind, writes: spec.fields }; return { text: checked.refusal }; }
   sink.kind = kind; sink.notTaken = checked.notTaken; sink.writes = spec.fields;
   const patch = kind.normalize ? kind.normalize(op, checked.patch) : checked.patch;
-  // NO FIGURE HE DID NOT GIVE IS KEPT (BUILD-1031 W7): an update's figures each named in stated or shown by a read of this turn.
+  // NO FIGURE HE DID NOT GIVE IS KEPT: an update's figures each named in stated or shown by a read of this turn.
   if (op === "update" && !(formOf(kind, op, spec, row).shape.stated)) {
     const held = figuresNotGiven(kind, patch, (args.patch as Patch | undefined)?.stated);
     if (held.length) {
@@ -822,7 +822,7 @@ async function changeRecordOnce(businessId: number, args: ChangeArgs, said: stri
 
   const refusal = (await kind.check?.(businessId, row, op, patch)) ?? (await spec.check?.(businessId, row, patch)) ?? (await kind.checkAdded?.(businessId, row, patch));
   if (refusal) return { text: refusal };
-  // Done by its own tool, on the record now found (Bug 357).
+  // Done by its own tool, on the record now found.
   // An op whose own run says what is already so (OpSpec.saysAlready) is run: its words, not the generic "already has".
   if (!spec.saysAlready && alreadySo(row, patch)) { sink.already = true; return { text: `**${row.label}** already has ${Object.entries(patch).map(([k, v]) => `${labelsOf(kind)(k)} ${words(v)}`).join(", ")}. Nothing to change.` }; }
 
@@ -925,7 +925,7 @@ function labelsOf(kind: RecordKind): (field: string) => string {
   };
 }
 
-/** Whether a field is a link to another record by its #id (a ref fact of one of the kind's contracts): an id is never on a card (rule 9). */
+/** Whether a field is a link to another record by its #id (a ref fact of one of the kind's contracts): an id is never on a card. */
 function isLink(kind: RecordKind, field: string): boolean {
   return kind.entities.some((n) => {
     const c = contractNamed(n);
@@ -1049,7 +1049,7 @@ export async function heldChangesInChat(businessId: number): Promise<RecordChang
 }
 
 /**
- * A HELD CHANGE, NAMED (the owner's number one, 10-10): what it would do and to whom, for the list of what is
+ * A HELD CHANGE, NAMED: what it would do and to whom, for the list of what is
  * still waiting for his yes. The record's own name or title as it stood when the change was held; no number here,
  * the caller says which kind of number goes with it.
  */
@@ -1068,11 +1068,11 @@ export async function answerAllHeld(businessId: number, held: RecordChange[], an
   return texts.join("\n\n");
 }
 
-/** A held change whose record is gone, or of a kind not on file (the desk, 10-15): said on Today in its line's place. */
+/** A held change whose record is gone, or of a kind not on file: said on Today in its line's place. */
 export const HELD_RECORD_GONE = "The record this change was for can no longer be found.";
 
 export async function answerHeld(businessId: number, held: RecordChange, answer: "yes" | "no", kinds: RecordKind[]): Promise<string> {
-  // A YES TO A CHANGE WHOSE RECORD IS GONE IS REFUSED, AND IT STAYS HELD (the desk, 10-15): his no still closes it.
+  // A YES TO A CHANGE WHOSE RECORD IS GONE IS REFUSED, AND IT STAYS HELD: his no still closes it.
   if (answer === "yes" && !kindOfLine(kinds, held.kind)) return `${HELD_RECORD_GONE} Nothing changed.`;
   const kind = kindOfLine(kinds.filter((k) => k.apply), held.kind);
   const patch = (held.patch ?? {}) as Patch;
@@ -1085,7 +1085,7 @@ export async function answerHeld(businessId: number, held: RecordChange, answer:
     if (was) asked!.worked!(businessId, was, "asked");
     return `Left as it was: ${label}. Nothing changed.`;
   }
-  // HIS YES TO A HELD CHANGE, WITH THE RECORD UNREADABLE (the desk, 10-10): softened, the read came back empty, the
+  // HIS YES TO A HELD CHANGE, WITH THE RECORD UNREADABLE: softened, the read came back empty, the
   // answer was "I can't find it any more", and the held change was CANCELLED. Now it stays held and it is said.
   let row: RecordRow | undefined;
   // A held op that makes a record has no record yet: its patch is the new record's facts.
@@ -1313,8 +1313,8 @@ export function changeRecordSpec(kinds: RecordKind[], only?: string) {
   }
   const description = [
     // Cost 13: what each kind can change is said once, in its own line below.
-    // The job line, generated from its declaration (item 2.11, router/loopTools.ts); every line after it until the kinds' is a format's
-    // only statement, kept and counted (DECISIONS 1cr, tagged 2.1, the form reshape that carries them in the form).
+    // The job line, generated from its declaration; every line after it until the kinds' is a format's
+    // only statement, kept and counted.
     toolDescription(LOOP_TOOLS.change_record),
     "An op marked \"new record\" makes one (it takes no targetId, its patch the new record's facts).",
     "targetId = the record's #id, from a tool's result; a name is never taken here: find the record first. patch = field → the new value, typed as the field is: a figure a number, a day YYYY-MM-DD, a moment YYYY-MM-DDTHH:MM with its offset, a choice from its list, the owner's words as words.",

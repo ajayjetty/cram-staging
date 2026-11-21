@@ -65,7 +65,7 @@ import { asPeriod, periodForm, periodSaid } from "../../entities/datePrecision";
 
 /**
  * The kinds of template a tenancy's letter is filled on. The first two since New features 53 and
- * 52; the six after them are the rest of lease administration's letters (New feature 75).
+ * 52; the six after them are the rest of lease administration's letters.
  */
 export type TenancyLetterKind = "late_notice" | "renewal_offer" | "rent_increase" | "entry_notice" | "default_notice" | "option_reminder" | "estoppel" | "move_out";
 
@@ -230,7 +230,7 @@ const SAID_FIELDS: Array<[keyof LetterSaid, string]> = [
   ["effectiveOn", "the effective day"], ["entryOn", "the day and time of entry"], ["entryReason", "the reason for entry"], ["defaultWhat", "what the default is"], ["moveOutOn", "the move-out day"],
   ["leaseDated", "the day the lease is dated"],
 ];
-/** From the lease read with lease_terms (New feature 72), each the lease's own value. */
+/** From the lease read with lease_terms, each the lease's own value. */
 /** `rentNow`: the rent in force today by the lease's own stored step, as money; on a rent increase it is the rent the notice raises from. */
 export type LetterLease = { optionTerms?: string; optionNoticeBy?: string; leaseStart?: string; deposit?: string; rentNow?: string; /** The day the lease is dated, kept on its terms from an earlier notice. */ leaseDated?: string };
 
@@ -544,7 +544,7 @@ export async function letterOnForm(
     console.error("[tenancy letter] the landlord not read:", failedWords(e));
     return { ok: false, say: `I could not read the building's landlord just now, so nothing was drafted. Try again in a moment.` };
   }
-  // THE DAY THE LEASE IS DATED, KEPT ON THE TENANCY'S LEASE TERMS (the desk, 10-14): a later notice reads it there and
+  // THE DAY THE LEASE IS DATED, KEPT ON THE TENANCY'S LEASE TERMS: a later notice reads it there and
   // does not ask again. Unreadable is not "none kept": nothing is drafted, and that is said.
   let kept: KeptLease | null;
   try { kept = await keptLeaseOf(biz.id, input.t.id); } catch (e) {
@@ -569,7 +569,7 @@ export async function letterOnForm(
   if (!filled.total && !filled.left.length) {
     return { ok: false, say: placeBlanksFirst(`your ${tpl.name} (#${tpl.id})`, Object.keys(TENANCY_FIELD_LABELS), await formText(tpl)) };
   }
-  // A LINE NOT YET READ STOPS THE LETTER BEFORE IT IS FILED (the desk, 10-16, "Suite Suite 5"; the owner 10-25, every blank): nothing
+  // A LINE NOT YET READ STOPS THE LETTER BEFORE IT IS FILED: nothing
   // is filed and no card is shown, so he never sees a wrong letter and a second one. The blanks Claude read and judged one clean
   // sentence (readsRight, the blank as the form writes it or its name) do not stop it again.
   const confirmed = new Set(listArg(input.readsRight));
@@ -598,7 +598,7 @@ export async function letterOnForm(
     // dated as he said it (the tenancy keeps no such day, so the letter does) and its fields, typed (documentValues.ts).
     const columns = {
       tenancyId: input.t.id, templateId: tpl.id, fileKey: key, fileName,
-      // His alone until his approved email to it goes or he shares its link (the desk, 10-15; docWork.letterHeldUntilSent).
+      // His alone until his approved email to it goes or he shares its link.
       heldUntilShared: true,
       propertyId: input.t.propertyId ?? null,
     };
@@ -768,7 +768,7 @@ async function replaceUnsentCopies(bizId: number, newId: number, tenancyId: numb
   }
 }
 
-/** Where his forms are on the web, in the words on his screen (the owner, 10-07: he looked for "Templates" and found none). */
+/** Where his forms are on the web, in the words on his screen. */
 export const FORMS_PLACE = "in Library, under Your forms";
 
 /**
@@ -820,7 +820,7 @@ function stopLines(letter: Ready, tenantName: string, hasEmail: boolean, tenantL
       `I filled ${letter.filledCount} of ${letter.total} blanks on your ${letter.templateName} for ${tenantName}. ${letter.blanks.length === 1 ? "One is" : `${letter.blanks.length} are`} still blank, so nothing is held and nothing was sent:`,
       ...blankLines(letter.blanks),
       "", ...open,
-      // A blank with no value, or one not placed yet: Claude asks him for each by its name, or places it (the owner, 10-05).
+      // A blank with no value, or one not placed yet: Claude asks him for each by its name, or places it.
       askForBlanks(letter.blanks.filter((b) => b.field).map((b) => b.label)).trim(),
       // The input that takes the blank is named, so his answer can fill it (Flow 2 row 11, 10-14).
       ...(letter.blanks.some((b) => b.field === "leaseDated") ? [resultLine({ field: "leaseDated", takes: "YYYY-MM-DD" })] : []),
@@ -891,7 +891,7 @@ const ownerOf = (b: BuildingRow | undefined, contacts: Contact[]): string | null
 export type FormReady = Ready & { caution: string[] };
 
 /**
- * THE LATE-RENT NOTICE ON HIS OWN FORM (New feature 53). Called by `remind_late_rent` when
+ * THE LATE-RENT NOTICE ON HIS OWN FORM. Called by `remind_late_rent` when
  * `onForm` is set. `payBy` is the day he said, already read from his words by the caller (an
  * ISO day). Returns the filled form to attach, or what to say when it cannot go. Holds nothing
  * itself: the caller holds the email, as it holds every notice.
@@ -928,7 +928,7 @@ export async function noticeForm(
 export const OFFER_WEIGHT = "THIS IS AN OFFER IN YOUR NAME. Read the filled form before it goes: once it is sent, the end date and the rent in it are what you offered. I do not check it against the lease or your state's rules.";
 
 /**
- * THE RENEWAL OFFER ON HIS OWN FORM (New feature 52). Called for a renewal offered on his form (`onForm`
+ * THE RENEWAL OFFER ON HIS OWN FORM. Called for a renewal offered on his form (`onForm`
  * set) while the renewal is being offered. Fills his renewal form from the tenancy and the
  * terms he said (already checked against his words by the caller), and HOLDS an email to the
  * tenant with the PDF attached. An offer to the same tenant still held and not sent is
@@ -939,7 +939,7 @@ export async function renewalOfferOnForm(
   biz: Biz, t: TenancyRow, buildings: BuildingRow[],
   args: { newEnd?: string; newRent?: string; respondBy?: string; leaseDated?: string; heard?: string; message?: unknown; templateId?: unknown; uploadId?: unknown; template?: unknown; blanks?: unknown; readsRight?: unknown },
 ): Promise<{ say: string } | { taskId: number; lines: string[] }> {
-  // Whole: what he approves is exactly what goes (the owner's rule 1, 10-13).
+  // Whole: what he approves is exactly what goes.
   const message = String(args.message ?? "").trim();
   if (!message) return { say: `What should the covering note to ${t.tenantName} say? Write it (plain and courteous) and call again; the offer itself is your form. Nothing was drafted.` };
   if (!args.newEnd && !args.newRent) return { say: `An offer needs its terms: the new lease end, the new rent, or both, as you say them ("4,800 through October 31 2030"). Nothing was drafted.` };
@@ -949,7 +949,7 @@ export async function renewalOfferOnForm(
     logContactsNotRead("renewal_offer_form", biz.id, e);
     return { say: `${contactsNotRead(`where to send the offer for ${t.tenantName} could not be found`)} Nothing was drafted.` };
   }
-  // The linked contact, else the one contact with the tenant's exact name (Bug 174): the offer
+  // The linked contact, else the one contact with the tenant's exact name: the offer
   // on his form was blocked for every tenant that came from a rent roll import.
   const contact = contactOf(t, contacts as never) ?? undefined;
   const building = buildings.find((b) => b.id === t.propertyId);
@@ -977,7 +977,7 @@ export async function renewalOfferOnForm(
   // An offer to this tenant already held and not sent is replaced: the new one goes onto the
   // same held record, which sends its latest round only. Two held offers meant two yeses and
   // two different rents in the tenant's inbox.
-  // Unreadable is not "none waiting" (the desk, 10-10; heldLookup.ts): nothing new is held, and it is said.
+  // Unreadable is not "none waiting": nothing new is held, and it is said.
   let prior: Awaited<ReturnType<typeof earlierHeld>>;
   try { prior = await earlierHeld(biz.id, { title: draft.title.slice(0, 512) }); }
   catch (e) { logHeldNotRead("renewal_offer", biz.id, e); return { say: `Your ${letter.templateName} is filled (${letter.pdfUrl}). ${heldNotRead(contact!.name)}` }; }

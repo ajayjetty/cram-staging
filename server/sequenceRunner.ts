@@ -14,7 +14,7 @@ import { backgroundWriteFailed } from "./notRead";
 import { getBusinessById, getCallLogsByBusinessId, insertContactEvent } from "./db";
 import { appointmentRows } from "./appointmentBook";
 import { contactsForSending } from "./optOuts";
-import { personalizeEmail } from "./sendgrid";
+import { personalizeEmail } from "./mail";
 import { sendToContacts } from "./sendDoor";
 import { safeZone, hasZone } from "./timezone";
 import {

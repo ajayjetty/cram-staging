@@ -13,7 +13,7 @@ import { copyConversationState } from "./conversationState";
 import { ownMediaById, ownPhotosLine } from "./records/media";
 import { onlyAChatAttachment } from "./entities/horizontal/media";
 import { UPLOAD_CAME_BY } from "./entities/horizontal/upload";
-// Co-marketing from the chat, start to finish (New feature 20).
+// Co-marketing from the chat, start to finish.
 // The partner work registers its hold words when it loads (partnerWork.ts registerHoldArgs/registerHoldNote); its runs are capabilities.
 import "./partnerWork";
 import { closestPick, partnerPickIds, partnerPicks, partnerPicksCard, partnerPicksLines, rememberPartnerPicks } from "./partnerPicks";
@@ -53,13 +53,13 @@ import { liveOffers } from "./offers";
 import type { ArtifactPreview } from "./_core/turnPayload";
 // What email_person holds and says while it waits for his yes (its hold registrations): loaded with the server.
 import "./emailPerson";
-// Loaded at start: its hold note shows a held text whole before the yes (New feature 92).
+// Loaded at start: its hold note shows a held text whole before the yes.
 import { ONE_TEXT_AT_A_TIME, tooManyToText } from "./customerText";
 import { contactsForSending, logOptOutsNotRead, optedOut, OPT_OUTS_NOT_READ } from "./optOuts";
 import { BLANK_FORM_NOT_SAVED, isBlankFormOverStored } from "./blankFormSave";
 // Its held send says who it reaches in words, not by record number (the h2e round, 10-04).
 import "./outreach";
-// Its held campaign says how many people it goes to and who, read at the hold (the desk, 10-10).
+// Its held campaign says how many people it goes to and who, read at the hold.
 import "./campaignHold";
 import { campaignOf, draftCampaign, editCampaign, pauseCampaign, rejectCampaign, withdrawCampaign } from "./campaigns";
 import { contactRecipients, sendCampaign, type SendApproval, type SendResult } from "./campaignSend";
@@ -89,7 +89,7 @@ import { overLimitWhy } from "../shared/fileSize";
 import { storageGetBytes, storagePut } from "./storage";
 import { runGeoEngines } from "./geoEngines";
 import { websiteAdditions } from "./website";
-import { isSendGridConfigured, extractSubject, personalizeEmail, personalizeVisit, emailBrandFromBusiness } from "./sendgrid";
+import { isEmailConfigured, extractSubject, personalizeEmail, personalizeVisit, emailBrandFromBusiness } from "./mail";
 import { composeReviewRequestBody, lastServiceByCustomer } from "./routers/reviewRequests";
 import { weekProblem } from "./hoursEdit";
 import { reviewRequestsRouter } from "./routers/reviewRequests";
@@ -163,7 +163,7 @@ import { GEO_VISIBILITY_SAID } from "./entities/horizontal/readings";
 /**
  * The public audit's form, held to by Claude's structured output: a written first look, with no score and no engine
  * standings, because no engine is asked about the business and the model is handed only its name, website address and
- * industry (the owner, 10-22: rule 3).
+ * industry.
  */
 const PUBLIC_GEO_AUDIT_FORM = outputForm({
   name: "public_geo_audit",
@@ -390,12 +390,12 @@ function peerLabel(biz: { industry: string; vertical?: string | null }): string 
 
 // ── Live run progress (the steps and the answer as it is written) ─────
 // What a turn is doing while it works is kept by server/turnLive.ts: in memory on the server
-// running the turn, and on the turn's own row for any other server (Improvement 38). The
+// running the turn, and on the turn's own row for any other server. The
 // screen reads it by the id it made for the message (getRunProgress, the stream route).
 
 /**
  * Every tool the model calls in a turn, recorded as a step in plain words while it runs
- * (Improvement 19), and refused once the owner has pressed Stop. A tool already running when
+ *, and refused once the owner has pressed Stop. A tool already running when
  * Stop is pressed finishes: stopping a write halfway would leave a record half changed. The
  * refusal goes back to the model as the tool's answer, so the turn ends in a line that says so.
  */
@@ -443,7 +443,7 @@ export async function resolveAudience(
   }
   if (!audience) return { segmentId: null, brief: null, label: null };
   const a = audience.trim().toLowerCase();
-  // The typed value "all" or nothing is everyone (rule 14, 10-16: no list of everyone-words).
+  // The typed value "all" or nothing is everyone.
   if (!a || a === "all") {
     return { segmentId: null, brief: null, label: null };
   }
@@ -527,7 +527,7 @@ export function eventDayOf(eventDate: string | null | undefined): Date | null {
 }
 
 /**
- * AN EVENT DAY HE GAVE THAT IS NOT UNDERSTOOD DRAFTS NOTHING (the desk, 10-10): the campaign's title was stamped
+ * AN EVENT DAY HE GAVE THAT IS NOT UNDERSTOOD DRAFTS NOTHING: the campaign's title was stamped
  * with TODAY's date in its place, with no word. "" when the day is a real one or none was given (the stamp is
  * then today's date, as before); else what he reads, with the form and the call again for Claude alone.
  */
@@ -699,7 +699,7 @@ export async function execCreateCampaign(
 ): Promise<string> {
   const dayRefused = eventDayRefusal(args.eventDate, "create_campaign");
   if (dayRefused) return dayRefused;
-  // Who it is for is Claude's typed `audience`; no pattern reads the owner's words for it (Improvement 34).
+  // Who it is for is Claude's typed `audience`; no pattern reads the owner's words for it.
   const audience = args.audience ?? undefined;
   const asked = tagNamesOf(args.tags);
   // HIS OWN TAGS (Flow 6, 10-06): the contacts carrying any tag Claude passed, saved as an audience
@@ -768,7 +768,7 @@ export async function execCreateCampaign(
       wordCount: content.split(" ").filter(Boolean).length, note: "Nothing has been sent." });
   }
   if (!opts?.silent) {
-    // The draft as stored (rule 5): its name and channel read back from the campaign's store.
+    // The draft as stored: its name and channel read back from the campaign's store.
     const kept = await campaignOf(biz.id, campaignId);
     // rule4-ok: the campaign's channel: as kept, else as asked in this call (one fact)
     const channel = String((kept as { channel?: string | null } | undefined)?.channel ?? args.campaignType);
@@ -830,7 +830,7 @@ export async function execGeneratePostImage(
     });
   }
 
-  // The one picture maker (Improvement 5): the same prompt as a post made. A failure throws its error.
+  // The one picture maker: the same prompt as a post made. A failure throws its error.
   const { url } = await makePicture(biz as never, { use: "post", theme: post.content, platform: post.platform });
   await writePost(biz.id, post.id, { imageUrl: url }, { op: "picture" });
 
@@ -862,10 +862,10 @@ export async function execCreateDesign(
   /** The turn's shared brief, see server/turnBrief.ts. */
   brief = "",
 ): Promise<string> {
-  // The kind is his to say (BUILD-1031 rule 4, the desk's ruling 10-30): none passed is asked, never taken as a flyer.
+  // The kind is his to say: none passed is asked, never taken as a flyer.
   if (!args.assetType) return `Which kind should it be: a flyer, a poster, a menu, a business card, a table tent or a brochure? Nothing was made yet.\n\n${forClaude("create_design takes assetType from his words; call again with it.")}`;
   const assetType = args.assetType;
-  // His own photos by #id (New feature 23): the design uses them, the first on the cover.
+  // His own photos by #id: the design uses them, the first on the cover.
   const asked = (args.mediaIds ?? []).filter((x) => String(x ?? "").trim());
   const found = await Promise.all(asked.map((id) => ownMediaById(biz.id, id)));
   // On a design (public): a private photo by its public copy (photoPublic.ts), made now the first time.
@@ -885,7 +885,7 @@ export async function execCreateDesign(
   });
   // Say which picture it carries: a newly drawn one, or the brand photo when drawing failed.
   const picture = assetType === "business_card" ? ""
-    // A brochure is made from his own pictures and his description (New feature 3).
+    // A brochure is made from his own pictures and his description.
     : assetType === "brochure" ? (asset?.pictureDrawn ? " with a newly drawn cover picture (you have no photos on file yet)" : asset?.imageUrl ? " from your own pictures and your description" : " from your description")
     : asset?.pictureDrawn ? " with a newly drawn picture" : asset?.imageUrl ? " with your brand photo (a new picture could not be drawn this time)" : "";
   // parse-only: our own #id format
@@ -926,7 +926,7 @@ export async function execCreateAdPlan(
   /** The turn's shared brief, see server/turnBrief.ts. */
   brief = "",
 ): Promise<string> {
-  // The goal is his to say (BUILD-1031 rule 4, the desk's ruling 10-30): none passed is asked, never taken as leads.
+  // The goal is his to say: none passed is asked, never taken as leads.
   if (!args.goal) return `What should the ads do: bring people in, bring in leads, fill an event, or make you known? Nothing was drafted yet.\n\n${forClaude("create_ad_plan takes goal from his words; call again with it.")}`;
   const goal = args.goal;
   const strategy: any = await generateAdStrategy(biz, goal, args.focus, brief);
@@ -947,7 +947,7 @@ export async function execCreateSocialPost(
   const platform = asked;
   const [accountContext, kwPlan] = await Promise.all([buildAccountContext(biz), keywordPlanBlockFor(biz.id)]);
   // The Brain's asset library (B2): real footage as context. The post's picture is one of his
-  // own only when Claude names it by #id (New feature 23); no word overlap picks one.
+  // own only when Claude names it by #id; no word overlap picks one.
   const libraryAssets = await getReadyAssets(biz.id);
   const libraryBlock = libraryContext(libraryAssets);
   const named = args.mediaId != null && String(args.mediaId).trim() !== "";
@@ -1001,7 +1001,7 @@ Make it on-brand and specific. Use ONLY real details above, no placeholders. NEV
         await writePost(biz.id, post.id, { imageUrl: url, imagePending: false }, { op: "picture" });
         await patchPreviewUntilItLands(biz.id, post.id, url);
       })
-      // A failed picture is said in his feed with its error (the owner, 10-05); the post keeps no picture.
+      // A failed picture is said in his feed with its error; the post keeps no picture.
       .catch(async (e: any) => {
         preview.imagePending = false;
         await writePost(biz.id, post.id, { imagePending: false }).catch((e) => backgroundWriteFailed("clearing the post's picture-pending flag", e));
@@ -1135,8 +1135,8 @@ export async function execScheduleAction(
   // immediate send. We DON'T create the task here; the modal's confirm creates it via
   // marketer.scheduleCampaignSend with the chosen recipients. (SMS/social or
   // non-send schedules fall through to the normal "schedule it now" path below.)
-  // A channel not given is not email (BUILD-1031 rule 4): only a campaign said as email goes to this confirm-the-recipients path.
-  if (willSend && isSendGridConfigured() && (validated.data as { campaignType?: string }).campaignType === "email") {
+  // A channel not given is not email: only a campaign said as email goes to this confirm-the-recipients path.
+  if (willSend && isEmailConfigured() && (validated.data as { campaignType?: string }).campaignType === "email") {
     const withEmail = (await getCustomersByBusinessId(biz.id)).filter((c) => c.email);
     const customers = withEmail.filter((c) => c.optInEmail);
     if (customers.length === 0) {
@@ -1292,7 +1292,7 @@ export async function runDueScheduledActions(): Promise<number> {
           break scheduled;
         }
         if (sa.action === "create_campaign") {
-          // The channel kept when it was scheduled (BUILD-1031 rule 4): none kept is escalated to him, never sent as email.
+          // The channel kept when it was scheduled: none kept is escalated to him, never sent as email.
           if (!task.scheduledCampaignType) { finalStatus = "escalated"; summary = `⚠️ Scheduled campaign "${task.title}" needs you: which channel it goes on was not kept. Nothing was sent.`; break scheduled; }
           const ct = task.scheduledCampaignType;
           // Prefer the campaign drafted at SCHEDULE time (the owner may have edited
@@ -1315,10 +1315,10 @@ export async function runDueScheduledActions(): Promise<number> {
             if (!w.ok) throw new Error(`campaign #${campaign.id}'s copy was not written: ${w.refused}`);
             campaign = (await campaignOf(biz.id, campaign.id)) ?? campaign;
           }
-          // A JOINT OFFER STOOD DOWN SINCE IT WAS SCHEDULED DOES NOT GO (the review of 09-30).
+          // A JOINT OFFER STOOD DOWN SINCE IT WAS SCHEDULED DOES NOT GO.
           // Standing one down is several writes and any can fail quietly; this is asked again
           // at the moment of sending.
-          // A CHECK THAT COULD NOT BE MADE STOPS THE SEND TOO (the desk, 10-10): a failed read was taken as
+          // A CHECK THAT COULD NOT BE MADE STOPS THE SEND TOO: a failed read was taken as
           // "not a joint offer" and the send went. It is a draft again, and he is told why and where it is.
           const stopped = campaign && sa.campaignId ? await scheduledSendStopped(biz.id, campaign) : null;
           if (stopped) {
@@ -1364,7 +1364,7 @@ export async function runDueScheduledActions(): Promise<number> {
         const r = await runScheduledThroughDoor();
         if ("blockedToOwner" in r) { finalStatus = "escalated"; summary = `⚠️ Scheduled "${task.title}" needs you: ${r.blockedToOwner}`; break scheduled; }
         if (hadPosts) {
-          // The platform kept when it was scheduled (BUILD-1031 rule 4): none kept is never Instagram; the post stays ready for him.
+          // The platform kept when it was scheduled: none kept is never Instagram; the post stays ready for him.
           const platform = task.scheduledPlatform;
           // Auto-publish if the channel is connected + approved; otherwise the post
           // stays "ready" in the Content Calendar (the agreed rollout). The post this run drafted,
@@ -1500,8 +1500,8 @@ export async function execSendCampaign(
   /** His sentence that asked for it: a send to one address goes on it (the one send door's yes). */
   said: string,
 ): Promise<ExecResult> {
-  if (!isSendGridConfigured()) {
-    // No setting's or provider's name in his reply (Bug 192): it said "(SendGrid key missing)".
+  if (!isEmailConfigured()) {
+    // No setting's or provider's name in his reply: it said "(SendGrid key missing)".
     const told = await tellTeamCannotSend("no-email-provider", "A campaign send was asked for and email is not configured on the server (RESEND_API_KEY, RESEND_FROM_EMAIL).", biz.id);
     return `It could not be sent just now, ${cannotSendWords(told, "nothing went out")}.`;
   }
@@ -1612,9 +1612,9 @@ export async function execSendCampaign(
     return `Sent "${campaign.title}" to ${to}.${r.notMarked ? " It could not be marked as sent just now, so it may still show as not sent: do not send it again." : ""}`;
   }
   const tried = r.tries[0];
-  // Held by the duplicate check: its own reason, without the guess about the sender's domain (Bug 169).
+  // Held by the duplicate check: its own reason, without the guess about the sender's domain.
   if (tried?.skipped) return `Not sent to ${to} now. ${tried.error ?? "The same message was tried before."}`;
-  // The provider's own reason and nothing guessed after it (Bug 192): it added "(If the SendGrid
+  // The provider's own reason and nothing guessed after it: it added "(If the SendGrid
   // sender domain isn't verified, delivery fails.)", a provider's name and a setting he cannot see.
   // Not "nothing went out": after a timeout or a gateway error the email may have been accepted (the reader, 10-01).
   return `I couldn't send to ${to}: ${tried?.error ?? "the email did not go"}.`;
@@ -1737,9 +1737,9 @@ registerHoldNote("send_review_requests", async (businessId, args) => {
   // and Odile Fairbairn" said nothing of when; the dates in the reply were the model's own).
   const closedOn = await reviewClosedDayFor(biz as never);
   const names = chose.part.sendable.filter((c) => !!c.name).map((c) => `${c.name}${closedOn(c.id)}`);
-  // Everyone it would ask, by name (rule 1: no "and N more").
+  // Everyone it would ask, by name.
   const listed = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  // PART OF IT IS ALREADY WAITING, SAID (the desk, 10-15): who is already in an ask waiting for his yes, and who this one
+  // PART OF IT IS ALREADY WAITING, SAID: who is already in an ask waiting for his yes, and who this one
   // asks now. Everyone already waiting holds nothing (the "already" refusal above). A failed read is said, never "none waiting".
   const waiting = await reviewAsksWaiting(businessId)
     .catch((e) => { console.error(`[review ask] biz=${businessId}: the asks waiting could not be read: ${(e as Error)?.message}`); return null; });
@@ -1750,7 +1750,7 @@ registerHoldNote("send_review_requests", async (businessId, args) => {
   const overlap = already.length && fresh.length
     ? ` ${both(already)} ${already.length === 1 ? "is" : "are"} already in a review ask waiting for your yes; this one is held now for ${both(fresh)}, and approving both asks ${already.length === 1 ? "them" : "those people"} twice.`
     : waiting === null ? " Whether any of them is already in a review ask waiting for your yes could not be read just now." : "";
-  // RECENT BY THE DEFAULT IS SAID (the owner's rule: defaults are stated, never silent).
+  // RECENT BY THE DEFAULT IS SAID.
   const byDefault = recentDefaultSaid(chose.aud);
   return `It would ask ${names.length === 1 ? listed : `${names.length} people: ${listed}`}.${byDefault ? ` ${byDefault}` : ""}${exclusionNote(chose.part) ? ` ${exclusionNote(chose.part)}` : ""}${overlap}`;
 });
@@ -1778,11 +1778,11 @@ export async function execSendReviewRequests(
   biz: Awaited<ReturnType<typeof getBusinessByUserId>> & {},
   _userId: number,
   args: { platform?: string; audience?: string; customer?: string; customerIds?: unknown; days?: number | string; again?: boolean },
-  /** The owner's sentence; the audience is Claude's typed arguments, never read from it (Improvement 34). */
+  /** The owner's sentence; the audience is Claude's typed arguments, never read from it. */
   _said = "",
 ): Promise<ExecResult> {
-  if (!isSendGridConfigured()) {
-    // No setting's or provider's name in his reply (Bug 192): it said "(SendGrid key missing)".
+  if (!isEmailConfigured()) {
+    // No setting's or provider's name in his reply: it said "(SendGrid key missing)".
     const told = await tellTeamCannotSend("no-email-provider", "Review requests were asked for and email is not configured on the server (RESEND_API_KEY, RESEND_FROM_EMAIL).", biz.id);
     return `The review requests could not be sent just now, ${cannotSendWords(told, "nothing went out")}.`;
   }
@@ -1884,7 +1884,7 @@ async function runGeoEnginesCached(biz: BizRow, opts: { force?: boolean } = {}) 
     // to claim a profile we have plainly already read. See buildRecommendations.
     googlePlaceId: biz.googlePlaceId,
     reviewCount: biz.googleReviewCount,
-    // A review request is offered only when somebody can be asked (Bug 334, as Bug 260).
+    // A review request is offered only when somebody can be asked.
     canAskForReviews: await canAskForReviews(biz.id),
     frozenQueries: await geoQueriesOf(biz.id),
   });
@@ -1973,7 +1973,7 @@ export async function execRunCompetitorAnalysis(
     // a business like this. That is who you actually compete with in search, far more useful
     // than a rating table. It rides on the CACHED GEO probe, so on the SEO plan the "measure"
     // step and this step share ONE probe (no extra cost); run alone, it pays for one probe.
-    // A failed read is kept with its error and said below (the owner, 10-05), never swallowed.
+    // A failed read is kept with its error and said below, never swallowed.
     const geoRun = await runGeoEnginesCached(biz).then((g) => ({ g, err: "" }), (e: any) => ({ g: null, err: String(e?.message ?? e).slice(0, 300) }));
     const geo = geoRun.g;
     const rivals = (geo?.searchCompetitors ?? []).filter((r) => r.name && r.mentions > 0);
@@ -2084,7 +2084,7 @@ export async function execWebResearch(
 
     // ⚠️ The business's own website goes in so it can be kept OUT of the answer. A live run
     // cited the owner's own membership prices as evidence of local rates, see isOwnDomain.
-    // A fact about one named place is not about this trade in this town (New feature 24).
+    // A fact about one named place is not about this trade in this town.
     const findings = await researchTopic(topic, mode, mode === "fact" ? undefined : context || undefined, biz.website ?? undefined);
 
     await insertActivityLog({
@@ -2272,7 +2272,7 @@ export async function execRunGeoAnalysis(
   const opts = geoOptimizations({
     geoScore: data.geoScore,
     reviewCount: biz.googleReviewCount ?? null, // Rule 4: a listing count not on file is not 0
-    // Who can be asked for a review, not every contact (Bug 334): none on a brokerage with no closed deal.
+    // Who can be asked for a review, not every contact: none on a brokerage with no closed deal.
     customerCount: (await canAskForReviews(biz.id)) ? customers.length : 0,
     hasFaq: !!signals?.hasFaq,
     hasSchema: !!signals?.hasSchemaOrg,
@@ -2388,7 +2388,7 @@ export async function execDraftPartnerOutreach(
   }
   // Say plainly whether we found a way to reach them. "Drafted" reads as done, and an
   // owner who assumes it sent is the worst outcome here.
-  // Sending is a sentence in the chat now (New feature 20): send_partner_pitch, by the #id.
+  // Sending is a sentence in the chat now: send_partner_pitch, by the #id.
   const reach = r.hasEmail
     ? `I found a published contact address on their site.\n\n${forClaude(`send_partner_pitch with partnerId ${r.partnershipId} sends it, only after his yes.`)}`
     : r.phone
@@ -2418,7 +2418,7 @@ export async function execFindPartners(
       : `I couldn't find nearby businesses to approach automatically, add one by name in Co-Marketing and I'll draft the outreach.`;
   }
 
-  // Outside a turn the picks are on Today, never in his chat (Bug 394).
+  // Outside a turn the picks are on Today, never in his chat.
   if (!collectTurnPayload("partners", { mode, partners: businesses })) await insertFeedItemDirect({
     businessId: biz.id,
     feedType: "task_update",
@@ -2434,7 +2434,7 @@ export async function execFindPartners(
     action: "partners_discovered", details: `${businesses.length} ${mode} candidates near ${biz.name}`,
   }).catch((e) => backgroundWriteFailed("the activity log line (partners_discovered)", e));
 
-  // THE FIVE, SHOWN AND KEPT (New feature 20). The new shell and the phone draw a list card,
+  // THE FIVE, SHOWN AND KEPT. The new shell and the phone draw a list card,
   // not the old partner cards, so the five are a list numbered P1 to P5; and what was on
   // screen is kept for this conversation (server/partnerPicks.ts), so "track P1 and P3" in a
   // later turn acts on exactly these without another paid lookup.
@@ -2466,12 +2466,12 @@ async function execUpdateKnowledge(
   // (biz.knowledgeBase), so "Enrich from website" (which rewrites the description)
   // can never wipe what the crew has learned.
   const existing = ((biz as any).crewMemory ?? "").trim();
-  // The same fact already kept as a line of its own is not kept twice; a fact inside a longer line is kept (rule 14, 10-16: no part-of-text match drops what he said).
+  // The same fact already kept as a line of its own is not kept twice; a fact inside a longer line is kept.
   const already = !!existing && existing.split("\n").some((l: string) => l.trim().toLowerCase() === facts.toLowerCase());
-  // WHAT HE TOLD IT IS KEPT WHOLE (the owner's order from the limits audit, 10-13): past 8,000 characters every new fact was dropped while the reply said it was kept.
+  // WHAT HE TOLD IT IS KEPT WHOLE: past 8,000 characters every new fact was dropped while the reply said it was kept.
   const merged = already ? existing : existing ? `${existing}\n${facts}` : facts;
   await updateBusiness(biz.id, { crewMemory: merged, knowledgeBaseUpdatedAt: new Date() } as any);
-  // WHAT IS ON FILE NOW, READ BACK (rule 5): the knowledge as stored is the knowledge written, or nothing is said as kept; the
+  // WHAT IS ON FILE NOW, READ BACK: the knowledge as stored is the knowledge written, or nothing is said as kept; the
   // feed says it was added only when it was new.
   const kept = String(((await getBusinessById(biz.id)) as { crewMemory?: string | null } | undefined)?.crewMemory ?? "").trim() === merged.trim();
   if (!kept) return `It could not be kept just now: your business knowledge does not hold it. Say it again in a moment.`;
@@ -2488,7 +2488,7 @@ async function execUpdateKnowledge(
 // Publish a block onto the business's hosted LIVE PAGE (/p/:businessId), the page the
 // owner edits by talking, embeddable on their own website.
 //
-// CLAUDE DECIDES, THE OWNER SAYS YES (Improvement 34). No pattern reads the owner's sentence
+// CLAUDE DECIDES, THE OWNER SAYS YES. No pattern reads the owner's sentence
 // to refuse the call, to swap in their words for Claude's body, or to decide whether it goes
 // live now. Claude's block is HELD as a pending confirmation (the gateway modal), shown
 // exactly, and published only on the owner's yes via dashboard.approveLivePagePublish. A
@@ -2513,13 +2513,13 @@ export async function execPublishToSite(
   // itself is held for the owner's yes below, so he sees the end before anything is public.
   const lastSaid = String(args.endsOn ?? args.endsWhen ?? "").trim();
   const expiresAt = endOfDay(lastSaid, tz)?.toISOString() ?? null;
-  // A LAST DAY HE GAVE THAT IS NOT UNDERSTOOD PUBLISHES NOTHING (the desk, 10-10): the block was held, and then
+  // A LAST DAY HE GAVE THAT IS NOT UNDERSTOOD PUBLISHES NOTHING: the block was held, and then
   // shown, with no last day and no word.
   if (lastSaid && !expiresAt) {
     return `Nothing was published: the last day it shows could not be understood.\n\n`
       + forClaude(`endsOn came as "${lastSaid.slice(0, 80)}". Pass the last day like 2026-10-31 (${HOW_TO_TYPE_A_DAY}); when what he said is not one day, ask him. Then call publish_to_site again now with the same arguments and that endsOn; leave endsOn out only when he gave no last day.`);
   }
-  // HIS OWN WORDS GO LIVE ON HIS YES (the review of 09-30). "Put this on my page: closed Monday"
+  // HIS OWN WORDS GO LIVE ON HIS YES. "Put this on my page: closed Monday"
   // was held, he said yes, and it then stopped at a second Publish press, which the phone does
   // not have. When the step runs on his yes and the text is what he typed, he has seen every
   // word: it is published. Text Claude composed keeps its second look (the card below).
@@ -2534,7 +2534,7 @@ export async function execPublishToSite(
       content: `📣 Published to your Live Page: "${block.title}".`,
       metadata: { link: "/web-assistant", cta: "View your Live Page", url: publicUrl },
     } as any).catch((e) => backgroundWriteFailed("the note to his feed", e));
-    // PUBLISHED, AS A LABEL (the owner's PLAN 11-02 step 5): the block now public is said so by the label "sent".
+    // PUBLISHED, AS A LABEL: the block now public is said so by the label "sent".
     (await import("./_core/judgmentLabels")).labelJudgment("sent", "live_page_block", [], [String(block.title ?? "")]);
     return `Published to your Live Page: "${block.title}". It is public now at ${publicUrl}.`;
   }
@@ -2619,7 +2619,7 @@ export async function goalStepThroughLoop(
     if (out.held) held = true;
     return { text: out.forModel ?? out.note };
   };
-  // Counted against this account (the review of 09-30): an autopilot step or a Do it press ran
+  // Counted against this account: an autopilot step or a Do it press ran
   // outside any usage scope, so its model calls were written with no business and feature
   // "other", and the cost per account missed them. A scope already set (the chat's) is kept.
   // ONE TURN, ONE TRACE ROW (G3.14a): an unattended turn is written to chatTraces like the chat's, with the Phase 4
@@ -2700,7 +2700,7 @@ async function traceUnattended(
 }
 
 /**
- * A STEP SAVED WHILE IT WAITED FOR THE OWNER'S YES, RUN ON THEIR APPROVE (New feature 32).
+ * A STEP SAVED WHILE IT WAITED FOR THE OWNER'S YES, RUN ON THEIR APPROVE.
  * The same executors as the chat: the trade's own tool, or the shared action. It runs
  * exactly what was saved. A send that stops at its own confirmation (the recipients, for a
  * campaign or review requests) says so, rather than sending to everyone.
@@ -2900,7 +2900,7 @@ const businessRouter = router({
     const biz = await getBusinessByUserId(ctx.user.id);
     // His team is its own rows (G3.15b, server/team.ts): the profile's list is read from them, never from businesses.team.
     // The profile's other lists keep the names the web and the phone read, made from their typed homes (0045).
-    // His reports address (plan item d), and his site's address (0174).
+    // His reports address, and his site's address (0174).
     return biz ? { ...profileForScreens(biz), team: await (await import("./team")).teamPeople(biz.id), reportsInbox: (await import("./emailInbox")).reportsAddressFor(biz), ...(await siteFor(biz.id)) } : biz;
   }),
 
@@ -3061,7 +3061,7 @@ const businessRouter = router({
       const { saveProfileTeam, teamPeople } = await import("./team");
       const people = team ? await saveProfileTeam(biz.id, team) : await teamPeople(biz.id);
       const after = await getBusinessByUserId(ctx.user.id);
-      // A NEW NAME AND HIS SITE'S ADDRESS (the owner, 10-25): the address stays until he says; the words the new name makes are offered.
+      // A NEW NAME AND HIS SITE'S ADDRESS: the address stays until he says; the words the new name makes are offered.
       const site = after ? await siteFor(after.id) : null;
       let siteAddressOffer: string | null = null;
       if (after && rest.name !== undefined && site) {
@@ -3137,7 +3137,7 @@ const businessRouter = router({
     const biz = await getBusinessByUserId(ctx.user.id);
     if (!biz) return [];
     // The list view gets a preview, and the database sends only that: every document's whole
-    // text was read here to show its first 200 characters (Bug 284).
+    // text was read here to show its first 200 characters.
     return getBusinessDocumentPreviews(biz.id);
   }),
 
@@ -3149,10 +3149,10 @@ const businessRouter = router({
         // base64-encoded file bytes (data URL prefix already stripped by client)
         contentBase64: z.string().min(1),
         /** The chat open on his screen (tracker 21-25 T5): kept on the file as the chat it was sent in, so a read of it started with no
-         *  chat in scope lists there. Still nothing is written into a conversation by an upload (Bug 394). "new": a chat not made yet. */
+         *  chat in scope lists there. Still nothing is written into a conversation by an upload. "new": a chat not made yet. */
         threadId: z.union([z.number().int().min(0), z.literal("new")]).optional(),
         /**
-         * Sent WITH his words (Bug 343): stored and read, and nothing is written to the
+         * Sent WITH his words: stored and read, and nothing is written to the
          * conversation. The message it goes with (dashboard.chat, attachmentIds) is the turn:
          * it has the file whole, and names it (10-19).
          */
@@ -3172,7 +3172,7 @@ const businessRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: "Could not read the uploaded file." });
       }
       if (buffer.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "The file is empty." });
-      // The limit is checked HERE too, with the file's name and size in the words (Bug 266): a
+      // The limit is checked HERE too, with the file's name and size in the words: a
       // screen that does not check, or checks another number, cannot let a larger one through.
       if (buffer.length > MAX_DOCUMENT_MB * 1024 * 1024) {
         throw new TRPCError({ code: "BAD_REQUEST", message: `${input.fileName} was not added: ${overLimitWhy(buffer.length, MAX_DOCUMENT_MB, "a document")}.` });
@@ -3181,7 +3181,7 @@ const businessRouter = router({
       let text: string;
       /** The PDF's own page count (L14), typed on the document; null for a file with no pages of its own. */
       let pageCount: number | null = null;
-      // His ChatGPT, Claude or Gemini history (New feature 86): one readable document of his
+      // His ChatGPT, Claude or Gemini history: one readable document of his
       // conversations, newest first, filed under its own label. Anything else is read as before.
       const { readChatExport, chatHistoryLabel } = await import("./chatExport");
       // Whole: every conversation the export holds (no character cut, 10-19).
@@ -3199,7 +3199,7 @@ const businessRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: "No readable text found in this file (a scanned PDF without text won't work)." });
       }
 
-      // KEPT WHOLE (the owner, 10-19: no size limit, nothing cut). The text was cut at 600,000 characters (a table at
+      // KEPT WHOLE. The text was cut at 600,000 characters (a table at
       // 2,000,000, at the end of a row) and the cut said; both cuts are deleted. Every row and every page is stored.
       const storedText = text;
 
@@ -3221,7 +3221,7 @@ const businessRouter = router({
       if (same) {
         await touchDocument(same.id, biz.id).catch((e) => backgroundWriteFailed("stamping the document as used again", e));
         const renamed = same.fileName !== input.fileName ? ` (on file as ${same.fileName})` : "";
-        // A scan sent again is a scan again (Bug 323). Nothing is run again for the same file: what it
+        // A scan sent again is a scan again. Nothing is run again for the same file: what it
         // is, Claude named when it first came (the upload op name), and its listings were read then.
         const readingAgain = uploadReading({ fileName: same.fileName, mimeType: input.mimeType, chars: text.trim().length, bytes: buffer.length });
         // The same file is as long as it was: what was not kept of it is said again.
@@ -3231,7 +3231,7 @@ const businessRouter = router({
           .catch((e) => { console.error(`[documents] biz=${biz.id} #${same.id}: what follows the same file could not be read: ${(e as Error)?.message}`); return "What was left of reading it before could not be checked just now."; });
         const saidAgain = `You already have this one${renamed}. Same content, so I did not save a second copy; the one on file is the one I will use.`
           + (goingOn ? ` ${goingOn}` : "");
-        // NOTHING IS WRITTEN INTO HIS CONVERSATION BY CODE (Bug 394, the owner 10-05): the notes an
+        // NOTHING IS WRITTEN INTO HIS CONVERSATION BY CODE: the notes an
         // upload wrote there ("You already have this one", "I could not read listings", a survey
         // brought up to date) read as gibberish, repeated per file and per try. The file is stored
         // and its facts returned; sent in the conversation, it is a turn and Claude says it.
@@ -3270,7 +3270,7 @@ const businessRouter = router({
         contentHash,
         // rule4-ok: the code path that made the write, set by code; not a fact he gave
         uploadedVia: input.uploadedVia ?? "web",
-        // An imported chat history is marked by its typed source (item 2.8), never known by its label's words.
+        // An imported chat history is marked by its typed source, never known by its label's words.
         ...(chat ? { label: chatHistoryLabel(chat.source), chatSource: chat.source } : {}),
       });
 
@@ -3292,15 +3292,15 @@ const businessRouter = router({
       // offering to flag the expiries is the difference between a filing cabinet and a
       // colleague. The reading is deterministic and recomputable from the stored text,
       // so it is returned rather than persisted and cannot go stale.
-      // A scan is said as a scan (Bug 323): a PDF of pictures with a few characters read from it
+      // A scan is said as a scan: a PDF of pictures with a few characters read from it
       // was "filed and searchable". By the rule the file list uses, so the two agree.
       let reading = uploadReading({ fileName: input.fileName, mimeType: input.mimeType, chars: text.trim().length, bytes: buffer.length });
-      // WHAT IT IS, CLAUDE SAYS IN THE TURN (the owner, 10-19: no separate naming pass). Sent with his message, that message's
+      // WHAT IT IS, CLAUDE SAYS IN THE TURN. Sent with his message, that message's
       // turn has its whole text, says what it is, and names it (upload op name), which starts what the trade does with a file
       // of that kind (a market report's listings read, a spreadsheet's listings added). Nothing reads it again to name it.
       // ADDED WITHOUT A MESSAGE (the Library, Knowledge, Settings), it has no turn: its import starts here, on its own
       // (fileImport.ts: one unattended turn names it, which starts its import, and holds its deal and lease facts for his yes).
-      // Nothing waits on it; the file is open to every turn now. A chat history export has its own way in (New feature 86).
+      // Nothing waits on it; the file is open to every turn now. A chat history export has its own way in.
       if (doc?.id && input.held !== true && !chat) void importInBackground(biz.id, doc.id, doc.fileName, typeof input.threadId === "number" ? input.threadId : null);
 
       // An application is the one kind we act on immediately, because the owner's next
@@ -3323,7 +3323,7 @@ const businessRouter = router({
       const said = (moduleSaid
         ? `${describeReading(doc.fileName, reading)}\n\n${moduleSaid}`
         : describeReading(doc.fileName, reading)) + replaced
-        // A history brought in (New feature 86): what was read, and how he gets at it. Nothing is kept from it without his yes.
+        // A history brought in: what was read, and how he gets at it. Nothing is kept from it without his yes.
         + (chat ? `\n\nThis is your ${chat.source} history: ${chat.conversations.toLocaleString("en-US")} conversation${chat.conversations === 1 ? "" : "s"}${chat.kept < chat.conversations ? `, the newest ${chat.kept.toLocaleString("en-US")} kept in full` : ""}.${chat.cut ? ` The export is larger than the ${chat.cut.readMb} MB that is read, so only the first ${chat.conversations.toLocaleString("en-US")} conversations in the file were read and the rest were left out.` : ""} Ask "what did you learn from my ${chat.source} history?" and I will show you what I found about your business; I keep only what you say yes to.` : "");
 
       // The upload and its reading go into the CONVERSATION, not only back to the
@@ -3334,8 +3334,8 @@ const businessRouter = router({
       // that died exactly here: a value outside the enum fails the constraint, the
       // non-fatal catch eats it, and the bubble silently never exists. "chat" was not a
       // member. These two are.
-      // Held for his words (Bug 343): the message it is sent with is the turn, and says it.
-      // Nothing is written into his conversation by code (Bug 394): see the same file above.
+      // Held for his words: the message it is sent with is the turn, and says it.
+      // Nothing is written into his conversation by code: see the same file above.
       return { id: doc.id, fileName: doc.fileName, charCount: doc.charCount, reading, said, threadId: undefined };
     }),
 
@@ -3360,7 +3360,7 @@ const businessRouter = router({
     .mutation(async ({ ctx, input }) => {
       const biz = await getBusinessByUserId(ctx.user.id);
       if (!biz) throw new TRPCError({ code: "NOT_FOUND" });
-      // A file whose type is not sent is no image or video on file: refused below, never taken as a PNG (BUILD-1031 rule 4).
+      // A file whose type is not sent is no image or video on file: refused below, never taken as a PNG.
       const mime = input.mimeType ?? "";
       // parse-only: file name / extension / MIME
       const isVid = /^video\//.test(mime);
@@ -3564,7 +3564,7 @@ const dashboardRouter = router({
         ...(input?.threadId !== undefined ? { threadId: input.threadId } : {}),
         ...(input?.limit !== undefined ? { limit: input.limit } : {}),
       };
-      // Each person reads only their own conversations (New feature 83): a conversation that is
+      // Each person reads only their own conversations: a conversation that is
       // someone else's reads as empty, and the whole feed leaves out their messages. What the
       // crew posts outside any conversation stays everyone's.
       const seen = await visibleThreads(biz.id);
@@ -3987,7 +3987,7 @@ const dashboardRouter = router({
       title: z.string().min(1).max(500),
       goal: z.string().optional(),
       moves: z.array(z.object({ title: z.string().min(1).max(500), detail: z.string().optional() })).optional(),
-      // The curated plan by its key, and the research topic, typed (Improvement 34): no regex
+      // The curated plan by its key, and the research topic, typed: no regex
       // reads the title for which plan it means or what it is about.
       preset: z.string().max(40).optional(),
       topic: z.string().optional(),
@@ -3996,13 +3996,13 @@ const dashboardRouter = router({
       const biz = await getBusinessByUserId(ctx.user.id);
       if (!biz) throw new TRPCError({ code: "NOT_FOUND", message: "No business found." });
       // ⚠️ A goal with no steps is not a goal. Planning that fails, or comes back with no
-      // usable steps, is the direct error to the owner (the owner, 10-05): no stand-in step.
+      // usable steps, is the direct error to the owner: no stand-in step.
       // ⚠️ A picked goal uses its written plan, in its written order.
       //
       // Generated plans vary every run and routinely contain a step nothing can execute.
       // The two goals on the picker have plans that map to real capabilities, ordered so
       // the crew finishes four things before it asks for anything. See server/demoPlans.ts.
-      // G3.15b (rule 4): the plan by its typed key only (the picker passes it); a title equal to a plan's title is not that
+      // G3.15b: the plan by its typed key only (the picker passes it); a title equal to a plan's title is not that
       // plan. A goal made with no key is a custom goal, planned from his words.
       const preset = input.preset ? planForPreset(input.preset, input.topic) : undefined;
       // ⚠️ A research plan with no subject is not a plan. Its five steps carry `{topic}`
@@ -4498,9 +4498,9 @@ const dashboardRouter = router({
        * refuses to send a file with no words, and the schema's min(1) on message holds the
        * same line for any other caller.
        */
-      // No limit on how many files go with one message (the owner, 10-05).
+      // No limit on how many files go with one message.
       attachmentIds: z.array(z.number().int().positive()).optional(),
-      /** Photos and videos sent WITH this message, already in the library (Bug 343). */
+      /** Photos and videos sent WITH this message, already in the library. */
       photoIds: z.array(z.number().int().positive()).optional(),
       /** Their file names, in the same order (the library keeps none). */
       photoNames: z.array(z.string().trim().max(200)).optional(),
@@ -4520,11 +4520,11 @@ const dashboardRouter = router({
        */
       threadId: z.union([z.number().int().min(0), z.literal("new")]).optional(),
       /**
-       * What a new chat brings from the last one, as the owner chose (New feature 44): what was
+       * What a new chat brings from the last one, as the owner chose: what was
        * on screen, and what was decided and is still open. Only with threadId "new".
        */
       carry: z.object({ from: z.number().int().min(0), screen: z.boolean().optional(), summary: z.boolean().optional() }).optional(),
-      /** What is open on the right as he types (Improvement 4): what "it" means first. */
+      /** What is open on the right as he types: what "it" means first. */
       open: z.object({
         type: z.enum(OPEN_TYPES), id: z.number().int().positive().optional(),
         slug: z.string().max(80).optional(), label: z.string().max(200),
@@ -4538,8 +4538,8 @@ const dashboardRouter = router({
     // was sent before anything is written or read; nothing else of it changes (jobs.ts storable).
     }).transform((sent) => storable(sent)))
     // Written down before it starts and marked when it ends, so a restart in the middle
-    // is picked up rather than lost (Bug 30, server/turnRecovery.ts).
-    // The reply as returned carries no em dash either (Bug 45): the thread's copy was already
+    // is picked up rather than lost.
+    // The reply as returned carries no em dash either: the thread's copy was already
     // clean, and the returned one was what a reader of the response saw.
     // Around the turn: when it ends, the next message he sent while it ran goes (queuedTurns.ts).
     .mutation(async ({ ctx, input }) => chatTurnAround(async (began) => withoutEmDashesIn(await watchTurn(ctx.user.id, input, async () => {
@@ -4553,14 +4553,14 @@ const dashboardRouter = router({
         if (owner) {
           let thread = 0;
           if (input.threadId === "new") {
-            // A picture sent on its own names its new conversation (the owner, 10-05).
+            // A picture sent on its own names its new conversation.
             const opening = input.message.trim() || (input.photoIds?.length ? `Sent ${(input.photoNames?.length ? input.photoNames : ["a picture"]).join(", ")}` : "")
               || (input.attachmentIds?.length ? `Sent ${input.attachmentIds.length === 1 ? "a file" : `${input.attachmentIds.length} files`}` : "");
             thread = opening ? await createThread(owner.id, opening) : await newestThreadId(owner.id);
             // What he chose to bring from the last chat, copied before the first turn reads it.
             const carry = input.carry;
             if (carry && thread && input.message.trim() && (carry.screen || carry.summary) && (await threadBelongsTo(owner.id, carry.from))) {
-              // What was on screen (item 2.8): the last list shown, and the partner picks (kept until the partners area's rework).
+              // What was on screen: the last list shown, and the partner picks (kept until the partners area's rework).
               if (carry.screen) {
                 await (await import("./shownList")).copyShown(owner.id, carry.from, thread);
                 await copyConversationState(owner.id, carry.from, thread, ["partnerPicks"]);
@@ -4597,7 +4597,7 @@ const dashboardRouter = router({
       // Collect every rich card this turn produces so the answer ships as ONE card,
       // in a fixed order, instead of five racing inserts. See _core/turnPayload.ts.
       return await withTurnPayload(async () => {
-      // Who is typing, for what only the signed-in owner may do (Bug 58, releasing a held document).
+      // Who is typing, for what only the signed-in owner may do.
       setTurnUser(ctx.user.id);
       // WHERE THE SECONDS GO, outside the loop. The loop logs its own split; live, a turn
       // the loop finished in 25s reached the screen at 55s, and nothing said whether the
@@ -4608,7 +4608,7 @@ const dashboardRouter = router({
       // This turn's live state (its steps, its draft, its Stop) is kept under the account and
       // the screen's id together, so one account's id is never another's (server/turnLive.ts).
       const liveId = input.runId ? liveKey(biz.id, input.runId) : undefined;
-      /** When this turn began: a Stop also stops the background jobs it started since (Bug 403). */
+      /** When this turn began: a Stop also stops the background jobs it started since. */
       const turnBegan = new Date();
 
       // ── Nothing was said ────────────────────────────────────────────────────────
@@ -4617,8 +4617,8 @@ const dashboardRouter = router({
       // was discussed last. Neither is an answer to what actually happened: they said
       // nothing. Say so, gently, and touch nothing. (This also holds the "no file without
       // words" line the composer enforces, an attachment with no message lands here.)
-      // A picture sent on its own is something said: Claude looks at it (the owner, 10-05).
-      // So is a file sent on its own (Bug 394): Claude says what it is, in its own words.
+      // A picture sent on its own is something said: Claude looks at it.
+      // So is a file sent on its own: Claude says what it is, in its own words.
       if (!input.message.trim() && !input.photoIds?.length && !input.attachmentIds?.length) {
         return {
           reply: "That message was empty, so nothing was done.",
@@ -4631,7 +4631,7 @@ const dashboardRouter = router({
       // claim the turn outright (a spreadsheet sent with "make the report" goes to the form
       // that makes it); otherwise the file names ride on the message into the loop. (The
       // file's text used to go in front of the old planner only; Improvement 35.)
-      // What the owner sees of his own message (Bug 343): his words and the files' names, never
+      // What the owner sees of his own message: his words and the files' names, never
       // a record number. What Claude reads, here and in the history, carries the ids.
       let shownMessage = input.message;
       let turnPhotos: number[] = [];
@@ -4641,12 +4641,12 @@ const dashboardRouter = router({
         ? (await soft(getMediaAssetsByBusinessId(biz.id), [], "attachPhotos")).filter((a) => input.photoIds!.includes(a.id))
           .map((a) => ({ id: a.id, kind: a.kind, name: input.photoNames?.[input.photoIds!.indexOf(a.id)] ?? null, storageKey: (a as { storageKey?: string | null }).storageKey ?? null, url: String((a as { url?: string | null }).url ?? "") }))
         : [];
-      // The pictures themselves, shown in his own message (the owner's screen, 10-12: only their names showed). A field
+      // The pictures themselves, shown in his own message. A field
       // ADDED beside `photos` (ids, which other readers keep reading); the phone was checked at its remote.
       // parse-only: URL scheme
       const photoUrls = photosSent.filter((p) => p.url.startsWith("https://")).map((p) => ({ id: p.id, url: p.url, kind: p.kind === "video" ? "video" : "photo" }));
       turnPhotos = photosSent.map((p) => p.id);
-      // Only the files attached, each by its id: every document's whole text was read to find them (Bug 284).
+      // Only the files attached, each by its id: every document's whole text was read to find them.
       const files = input.attachmentIds?.length
         ? (await soft(Promise.all(Array.from(new Set(input.attachmentIds)).map((id) => getBusinessDocumentOf(biz.id, id))), [], "attachments"))
           .filter((d): d is NonNullable<typeof d> => !!d)
@@ -4700,7 +4700,7 @@ const dashboardRouter = router({
 
       const tz = input.timezone; // the owner's IANA timezone, from their browser
 
-      // THE BUSINESS'S ZONE IS HIS TO SET (BUILD-1031 rule 4, the desk's ruling 10-30): set at sign-up or in Settings, never written
+      // THE BUSINESS'S ZONE IS HIS TO SET: set at sign-up or in Settings, never written
       // from the browser a chat came from; none on file is said (zone.ts zoneOf), and the repair lists every account with none.
 
       // ── The goal lane ────────────────────────────────────────────────────────────
@@ -4773,10 +4773,10 @@ const dashboardRouter = router({
        */
       const runsAMove = input.mission !== undefined || input.missionMove !== undefined;
 
-      // No scripted event interview (Improvement 34): Claude asks what an event needs.
+      // No scripted event interview: Claude asks what an event needs.
 
       /**
-       * EVERY TURN THROUGH THE ONE LOOP (Improvement 35).
+       * EVERY TURN THROUGH THE ONE LOOP.
        *
        * The old planner (a routing call and some seventy word patterns) is gone, so a turn is
        * one of three things:
@@ -4838,7 +4838,7 @@ const dashboardRouter = router({
         // ── The turn: a press, then Claude ─────────────────────────────────────────
         // A card press or a slash command names its own work and runs with no model call.
         // Every typed sentence goes to Claude's tool loop, "hi" and "ok" included: no
-        // greeting list, no module intent and no fast answer reads it first (Improvement 34).
+        // greeting list, no module intent and no fast answer reads it first.
         {
           const mod = moduleById(await moduleForBusiness(biz.id));
           // What this conversation had on screen, loaded before anything reads it: a restart
@@ -4860,7 +4860,7 @@ const dashboardRouter = router({
           (await import("./_core/turnScope")).enterTurn(modTurnId);
           // The owner's own message lands ONCE per turn, before any answer. Lazy on
           // purpose, and written once however many paths below reach for it.
-          // A turn resumed after a restart (Improvement 122) already has its message in the conversation.
+          // A turn resumed after a restart already has its message in the conversation.
           // A message continued after its report was read (2.7, 1eg-f) is in the conversation already, from its first part.
           let turnStarted = isResumedTurn(input.runId) || !!input.continued;
           /** The feed row of his message for this turn, once written: work let go in the background answers it (L37). */
@@ -4893,7 +4893,7 @@ const dashboardRouter = router({
           const executeSlowCapability = async (
             cap: Capability, args: Record<string, unknown>, saidFor?: string,
           ): Promise<{ text: string; async?: boolean }> => {
-            // A saved step runs against the sentence it was held on (New feature 32).
+            // A saved step runs against the sentence it was held on.
             const saidNow = saidFor ?? plainSaid;
             await startTurn();
             const ctx = { biz: { id: biz.id, name: biz.name }, userId: biz.userId, said: saidNow };
@@ -4912,7 +4912,7 @@ const dashboardRouter = router({
             addTurnCard({ kind: "work", title: `${cap.label.charAt(0).toUpperCase()}${cap.label.slice(1)}`, state: "started", line: "Being made now. It opens here when it is done, with Open and Download." });
             // Everything the detached work needs, captured NOW. The request context (ctx, the turn scope) is gone by the
             // time this runs, so nothing inside may reach for it. The conversation it was asked in, and everything else it
-            // takes to run it again if a restart cuts it (Improvement 87): plain values, kept on the job's own row.
+            // takes to run it again if a restart cuts it: plain values, kept on the job's own row.
             const jobBiz = { id: biz.id, name: biz.name };
             const thread = currentThread();
             // THE MESSAGE IT ANSWERS (L37, 10-22: a packet's "ready" message showed under the next turn): his message's feed row,
@@ -4947,7 +4947,7 @@ const dashboardRouter = router({
           const finishTurn = async (replyText: string, traceId: number | null = null) => {
             // A failed AI call reads to him as the line the owner set (10-07); the error itself is in the log.
             replyText = forCustomer(replyText);
-            // EVERY LIST OF HIS RECORDS IS PRINTED BY CODE UNDER CLAUDE'S WORDS (plan 11-03, 2.3; the 11:17 turn of 11-03): the lists the
+            // EVERY LIST OF HIS RECORDS IS PRINTED BY CODE UNDER CLAUDE'S WORDS: the lists the
             // turn's reads printed (renderRecords.ts printFound, queryTool.ts runView), each as built, in the order first printed.
             const modPrinted = (readTurnPayload().printed ?? []).filter((l) => l.lines.length);
             if (modPrinted.length) replyText = [replyText.trim(), ...modPrinted.map(printedText)].filter(Boolean).join("\n\n");
@@ -4983,14 +4983,14 @@ const dashboardRouter = router({
               // The cards ride on the thread's own row too: the chat-first shell renders
               // from chatMessages, and a card only on the feed never reached it.
               insertChatMessage({ businessId: biz.id, role: "assistant", content: replyText, ...(modCards.length || traceId || modAhead.length || printedIds.length ? { metadata: { ...(modCards.length ? { cards: modCards } : {}), ...(traceId ? { traceId } : {}), ...(modAhead.length ? { ahead: modAhead } : {}), ...(printedIds.length ? { printed: printedIds } : {}) } } : {}) }),
-              // The turn's trace id rides on the answer, so a thumbs up or down lands on its trace (Improvement 135).
+              // The turn's trace id rides on the answer, so a thumbs up or down lands on its trace.
               soft(insertFeedItem({
                 businessId: biz.id, feedType: "assistant_message", agentType: "system",
                 content: replyText, metadata: { kind: "crew_answer", runId: modTurnId, ...(traceId ? { traceId } : {}), ...(modCards.length ? { cards: modCards } : {}), ...(modPreviews.length ? { previews: modPreviews } : {}), ...(printedIds.length ? { printed: printedIds } : {}) },
               } as any), undefined, "moduleIntentCard"),
             ]);
             for (const start of pendingJobs.splice(0)) await start().catch((e) => backgroundWriteFailed("starting the background work the turn acknowledged", e));
-            // No background memory capture here (Improvement 35): facts said in passing come in
+            // No background memory capture here: facts said in passing come in
             // the answer's own note (server/oneLayer.ts), and the word test that picked which
             // sentences to read (shouldTryExtract) went with the old planner.
 
@@ -5001,7 +5001,7 @@ const dashboardRouter = router({
             // `startedMissionId` on the Start press that seeded a goal: the client runs the rest
             // of the goal from it (see "START MUST ACTUALLY START" in Dashboard.tsx). The old
             // planner returned it and this path did not, so a Start whose first step went to
-            // the loop ran that step and stopped (Improvement 35).
+            // the loop ran that step and stopped.
             return {
               reply: replyText, actions: [], pendingConfirmations: modelPendings.splice(0), clarification: null, proposal: null, traceId,
               // The conversation this turn was written in: the screen moves to it when it is not the one it asked for.
@@ -5017,14 +5017,14 @@ const dashboardRouter = router({
           // wrong change or none. Anything longer than a yes is prose and goes on.
           {
             // "Undo", "yes" and "no" typed are Claude's to read (answer_changes, server/noRegex.ts);
-            // no word list answers a held change (Improvement 34).
+            // no word list answers a held change.
           }
           // ── Phase 1 of the chat rebuild: the model's TOOL LOOP ─────────────────
           // IF A HUMAN TYPED PROSE, THE MODEL READS IT. Every time, however obvious the
           // phrasing looks. That is the whole correction: the regex lanes were the same
           // mistake in smaller form, guessing at typed natural language, and a lane
           // that "already works" for one phrasing is still a lane that leaves infinity
-          // uncovered. They are gone (Improvement 34).
+          // uncovered. They are gone.
           //
           // The loop hands each tool to the one door (executeGoalActionHeadless), the SAME door, and
           // feeds each result back, so a turn can run two tools ("score them and then
@@ -5037,11 +5037,11 @@ const dashboardRouter = router({
           // modelFenceOpen is one string compare; only CHAT_ROUTER=off (an outage switch)
           // or an account off CHAT_ROUTER_BIZ closes it.
           if (modelFenceOpen(biz.id, mod)) {
-            // THIS PERIOD'S MODEL SPEND AGAINST THE CAP (Cost 10; a day or a month, MODEL_CAP_PERIOD), before anything is spent: at the
+            // THIS PERIOD'S MODEL SPEND AGAINST THE CAP, before anything is spent: at the
             // cap the turn says so plainly and runs nothing, and our team is told. Read from our
             // own usage rows, at most once a minute; a read that fails stops nobody.
             // A press of a next-step button is the sentence we showed, word for word: counted
-            // here, for the web and the phone alike (Improvement 46). Never waited on.
+            // here, for the web and the phone alike. Never waited on.
             void noteClick(biz.id, plainSaid).catch((e) => backgroundWriteFailed("counting a next-step press", e));
             const cap = await turnAllowed({ id: biz.id, name: biz.name });
             if (!cap.allowed) {
@@ -5050,23 +5050,23 @@ const dashboardRouter = router({
               return await finishTurn(cap.reply, capTrace);
             }
             console.log(`[Chat] biz=${biz.id} pre-loop=${Date.now() - turnStart}ms`);
-            // The steps shown while it works (Improvement 19). Kept if Stop came before the loop.
+            // The steps shown while it works. Kept if Stop came before the loop.
             liveStart(liveId, biz.id);
             // A goal step handed to the loop is picked up here, not before: with the model
-            // switched off it is left exactly as it was (Improvement 35).
+            // switched off it is left exactly as it was.
             if (oneBrainMove?.begin) await soft(beginMove(biz.id, oneBrainMove.moveId), undefined, "oneBrainBeginMove");
             const outcome = await runToolLoop({
               biz: { id: biz.id, name: biz.name },
               // The date and time Claude is told, in his zone: every date a tool takes is ISO it types.
               tz: tz ?? biz.timezone ?? null,
-              // A goal step's held send completes that step when it runs (New feature 32).
+              // A goal step's held send completes that step when it runs.
               heldFor: oneBrainMove ? { missionId: oneBrainMove.missionId, moveId: oneBrainMove.moveId } : null,
               beforeHold: startTurn,
               module: mod,
               message: plainSaid,
               images: pictures.images,
               open: input.open ?? null,
-              // Files sent with his words (Improvement 134): Claude may open them in its sandbox, which takes longer than a plain call.
+              // Files sent with his words: Claude may open them in its sandbox, which takes longer than a plain call.
               // A file sent again while the turn it came with still handles it is named in the fact note
               // only: not put in this turn's sandbox, not attached, not opened again (the realtor's hour, 10-07).
               // parse-only: ids in a list
@@ -5074,12 +5074,12 @@ const dashboardRouter = router({
               // The photos he sent, every one, for the sandbox too (the realtor's second try, 10-11).
               ...(photosSent.length ? { photosSent: photosSent.map((p) => ({ id: p.id, name: p.name, storageKey: p.storageKey })) } : {}),
               filesInHand: held.already,
-              // The messages just before this one whose AI call failed, for Claude to tell him and offer (Bug 435).
+              // The messages just before this one whose AI call failed, for Claude to tell him and offer.
               // HIS ZONE FIRST, THE BROWSER'S ONLY WITH NONE ON FILE (the tester's account, 10-13, #3556: his missed messages were
               // listed at UTC clock times, "'hi' at 3:36 PM", from a browser in UTC; the same order bookings use).
               unanswered: await unansweredBefore(biz.id, zoneOf(biz), { message: input.message, threadId: threadColumn() }),
               onProgress: (label: string) => { const idx = liveAdd(liveId, label); return () => liveMark(liveId, idx, "done"); },
-              // Stop gives up the model call in flight and ends the turn (Bug 403).
+              // Stop gives up the model call in flight and ends the turn.
               stopped: () => liveStopped(liveId),
               /**
                * One door per layer, and the model reaches both.
@@ -5097,7 +5097,7 @@ const dashboardRouter = router({
               // L57: a name marker is shown as the name, never as itself, while the answer streams (nameMarkers.ts liveNames).
               onDraft: input.runId && streamOn(biz.id) ? (text: string) => liveDraft(liveId, liveNamesNow(biz.id, text)) : undefined,
               // Each step saved on the turn's row as it finishes, with a key per write; a turn
-              // resumed after a restart replays its finished writes instead of running them (Improvement 122).
+              // resumed after a restart replays its finished writes instead of running them.
               run: durableSteps(
                 () => (input.runId ? turnRowOf(liveKey(biz.id, input.runId)) : undefined),
                 (t) => capabilityReads(mod).has(t) || t === QUERY_RECORDS,
@@ -5195,7 +5195,7 @@ const dashboardRouter = router({
                 turnId: modTurnId,
                 costMicros: outcome.notes?.cost?.micros ?? null,
                 discovery: outcome.notes?.discovery ?? null,
-                // RULE 7, MEASURED (BUILD-1031): the facts the reply stated that neither the turn's tool results nor his message held.
+                // RULE 7, MEASURED: the facts the reply stated that neither the turn's tool results nor his message held.
                 unreadFacts: (await import("./replyFacts")).unreadFacts(
                   outcome.kind === "worked" ? String(outcome.reply ?? "") : outcome.kind === "spoke" ? String(outcome.draft ?? "") : "",
                   traced.steps.map((st) => String(st.text ?? "")), plainSaid),
@@ -5238,17 +5238,17 @@ const dashboardRouter = router({
             }
             if (outcome.kind === "worked") {
               console.log(routerLogLine(biz.id, outcome));
-              // A turn the AI call ended keeps its reason on the trace (Bug 435): #3204 and #3205 kept none.
+              // A turn the AI call ended keeps its reason on the trace: #3204 and #3205 kept none.
               await trace("tools", outcome.aiFailed ? { reason: failedReason(outcome.aiFailed) } : {});
               // HE PRESSED STOP: the background jobs this turn started, and the reads of the files sent with
-              // it, are asked to stop too, and the reply says which end and which finish (Bug 403).
+              // it, are asked to stop too, and the reply says which end and which finish.
               if (outcome.stopped) {
                 // WORK THE STOPPED TURN ASKED FOR AND THAT HAS NOT STARTED DOES NOT START (the test lane, 10-09: "send me
                 // a survey of the fits", Stop two seconds later: the survey's job was only queued, to start after the
                 // reply; nothing existed to be asked to stop, and writing the reply then started it, so he pressed Stop
                 // and got the survey anyway). The queue is emptied before the reply is written.
                 const notStarted = pendingJobs.splice(0).length;
-                // And he is told it was not started (the owner, 10-09), by the name its own acknowledgment gave it.
+                // And he is told it was not started, by the name its own acknowledgment gave it.
                 const asked = Array.from(new Set(pendingLabels.splice(0)));
                 const unstarted = notStarted ? `Not started, because you stopped: ${asked.length ? asked.join("; ") : "the background work this had asked for"}.` : "";
                 if (notStarted) console.log(`[Orchestrator] biz=${biz.id} stopped by the owner: ${notStarted} background job(s) the turn had asked for were not started`);
@@ -5284,7 +5284,7 @@ const dashboardRouter = router({
             // from the wrong machine is worse than an honest "not now". So a turn the model
             // could not finish says so, changes nothing, and (on an outage) the support
             // inbox is emailed (reportRouterFailure in chatRouter.ts).
-            // The direct reason, as it is (the owner, 10-05): no canned line in its place.
+            // The direct reason, as it is: no canned line in its place.
             return await finishTurn(directError("the AI call", "reason" in outcome && outcome.reason ? String(outcome.reason) : ""), traceId);
           }
 
@@ -5292,7 +5292,7 @@ const dashboardRouter = router({
           // Improvement 35: no planner waits behind the model any more. With the model switched
           // off (CHAT_ROUTER=off, an outage switch) or an account outside CHAT_ROUTER_BIZ, the
           // turn says so honestly, is saved like any other, and runs nothing: an answer from a
-          // different machine is worse than an honest "not now" (the owner, 2026-09-25).
+          // different machine is worse than an honest "not now".
           console.log(`[Chat] biz=${biz.id} the model is switched off: answered honestly, nothing run`);
           const offTrace = await recordTurn({ businessId: biz.id, caller: "owner", message: plainSaid, outcome: "defer", reason: "the model is switched off (CHAT_ROUTER)" });
           return await finishTurn("The AI is switched off on this server (CHAT_ROUTER=off), so nothing ran.", offTrace);
@@ -5346,7 +5346,7 @@ const dashboardRouter = router({
     }),
 
   /**
-   * Where one message stands, by the id its screen sent with it (Bug 30). Asked when the
+   * Where one message stands, by the id its screen sent with it. Asked when the
    * connection broke or a reply is slow: "running" (keep waiting), "finished" (the reply
    * is in the conversation), "unknown" (it never arrived, so it is safe to send again).
    */
@@ -5380,10 +5380,10 @@ const dashboardRouter = router({
   }),
 
   /**
-   * The Stop button (Improvement 19). Nothing new starts after it: the next tool the model
+   * The Stop button. Nothing new starts after it: the next tool the model
    * asks for is refused and the turn ends saying so. A step already running finishes. Pressed
    * before the turn reached its first step, the stop waits for it there. It is written on the
-   * turn's own row too, for a turn another server is running (Improvement 38).
+   * turn's own row too, for a turn another server is running.
    */
   stopTurn: protectedProcedure.input(z.object({ runId: z.string().min(1).max(100) })).mutation(async ({ ctx, input }) => {
     const biz = await getBusinessByUserId(ctx.user.id);
@@ -5414,13 +5414,13 @@ const dashboardRouter = router({
    * Every conversation, newest first: { id, title, lastAt, count }. The title is the
    * owner's first message in it, never a summary a model wrote (PLAN-threads.md).
    */
-  /** Google Drive's picker settings (New feature 85): public values only (the browser key is limited to our site). */
+  /** Google Drive's picker settings: public values only (the browser key is limited to our site). */
   driveConfig: protectedProcedure.query(() => {
     const clientId = ENV.googleClientId, apiKey = process.env.GOOGLE_PICKER_API_KEY ?? "", appId = process.env.GOOGLE_CLOUD_PROJECT_NUMBER ?? "";
     return clientId && apiKey && appId ? { ready: true as const, clientId, apiKey, appId } : { ready: false as const };
   }),
 
-  /** What the app can bring in from what he already has, and where each stands (New feature 84). Read only. */
+  /** What the app can bring in from what he already has, and where each stands. Read only. */
   connections: protectedProcedure.query(async ({ ctx }) => {
     const biz = await getBusinessByUserId(ctx.user.id);
     if (!biz) return [];
@@ -5428,7 +5428,7 @@ const dashboardRouter = router({
   }),
 
   /**
-   * Cram inside ChatGPT, Claude or Gemini (New feature 87): the address to add there, and
+   * Cram inside ChatGPT, Claude or Gemini: the address to add there, and
    * each assistant he has let read the account, with Disconnect.
    */
   assistants: protectedProcedure.query(async ({ ctx }) => {
@@ -5444,7 +5444,7 @@ const dashboardRouter = router({
       return { ended: await (await import("./mcp")).endGrant(biz.id, input.id) };
     }),
 
-  /** His past chats, searched (New feature 90): the conversations where the words were said. */
+  /** His past chats, searched: the conversations where the words were said. */
   searchChats: protectedProcedure
     .input(z.object({ q: z.string().trim().min(2).max(120) }))
     .query(async ({ ctx, input }) => {
@@ -5601,7 +5601,7 @@ const dashboardRouter = router({
   getVerticalModule: protectedProcedure.query(async ({ ctx }) => {
     const biz = await getBusinessByUserId(ctx.user.id);
     if (!biz) return { module: null as string | null, attachInChat: false };
-    // NEVER ANOTHER TRADE'S SCREENS, AND NEVER SILENCE (the desk, 10-10): a trade that could not be read is still
+    // NEVER ANOTHER TRADE'S SCREENS, AND NEVER SILENCE: a trade that could not be read is still
     // answered as none, and the answer now says it was not read, so the side list says so where its screens were.
     // Only a field is added: the installed phone reads `module` alone from this route (checked in its code).
     const { mod: module, read } = await moduleReadFor(biz.id);
@@ -5934,7 +5934,7 @@ const dashboardRouter = router({
     const callsLastWeek = callLogs.filter(c => c.createdAt && new Date(c.createdAt).getTime() >= twoWeeksAgo && new Date(c.createdAt).getTime() < weekAgo).length;
 
     // Average rating
-    // Reviews given no stars are left out of the average (rule 3).
+    // Reviews given no stars are left out of the average.
     const avgStars = averageStars(allReviews);
     const avgRating = avgStars == null ? null : Math.round(avgStars * 10) / 10;
 
@@ -6009,7 +6009,7 @@ const dashboardRouter = router({
     // ── Grounded in CURRENT state, the more urgent/relevant, the higher the score ──
     const respondedIds = new Set(responses.map((r) => r.reviewId));
     const unanswered = reviews.filter((r) => !respondedIds.has(r.id));
-    // A review given no stars is neither unhappy nor happy by its stars: it is not counted as either (rule 3).
+    // A review given no stars is neither unhappy nor happy by its stars: it is not counted as either.
     const badUnanswered = starred(unanswered).filter((r) => r.rating <= 3);
     const goodUnanswered = starred(unanswered).filter((r) => r.rating >= 4);
     if (badUnanswered.length) {
@@ -6050,7 +6050,7 @@ const dashboardRouter = router({
     }
 
     // GEO visibility, never run / low / stale.
-    // A score not on file is no score: never "low" (BUILD-1031 rule 4).
+    // A score not on file is no score: never "low".
     const geo = biz.geoScore;
     const geoAge = ageDays(biz.geoScoreUpdatedAt);
     if (geoAge == null) {
@@ -6098,7 +6098,7 @@ const tasksRouter = router({
       // account could approve or clear another's.
       const approvedTask = (await getTasksByBusinessId(biz.id)).find(t => t.id === input.taskId);
       if (!approvedTask) throw new TRPCError({ code: "NOT_FOUND", message: "That is not waiting on this account." });
-      // MADE FROM AN EVENT THAT NO LONGER STANDS (the owner, 10-24): re-checked before anything runs; withdrawn (marked), the reason said.
+      // MADE FROM AN EVENT THAT NO LONGER STANDS: re-checked before anything runs; withdrawn (marked), the reason said.
       const stale = await (await import("./heldSteps")).withdrawIfStale(biz.id, approvedTask.id);
       if (stale) return { success: false, text: stale };
       const step = heldStepOf(approvedTask.payload);
@@ -6107,14 +6107,14 @@ const tasksRouter = router({
         return { success: false, text: `${String(step.args.toProblem).trim()} Nothing was sent; it is still waiting.` };
       }
       if (step) {
-        // A step held in the conversation for this yes (New feature 32). Claimed first, so a
+        // A step held in the conversation for this yes. Claimed first, so a
         // second tap, or a "yes" in chat at the same moment, cannot run it again.
         if (!(await claimHeldStep(biz.id, approvedTask.id))) {
           return { success: false, text: "That one was already answered, so nothing ran again." };
         }
         let r: { text: string; pending: boolean; refused?: boolean; failed?: boolean; confirm?: PendingConfirmation };
         // In the conversation it was held in, so what it keeps on screen (a partner search's
-        // P1 to P5) lands there and not in the default one (the review of 09-30).
+        // P1 to P5) lands there and not in the default one.
         try { r = await withThread(step.thread != null && step.thread >= 0 ? step.thread : 0, () => runSavedStep(biz, step, approvedTask.id)); }
         catch (e) { r = { text: `It could not run: ${(e instanceof Error ? e.message : String(e)).slice(0, 200)}`, pending: false, failed: true }; }
         let text = r.text;
@@ -6180,7 +6180,7 @@ const tasksRouter = router({
     }),
 
   /**
-   * A held send finished in the recipients picker (New feature 32): the waiting item closes and
+   * A held send finished in the recipients picker: the waiting item closes and
    * its goal step completes. Called by the web after the picker's own send succeeded.
    */
   heldSent: protectedProcedure
@@ -6283,7 +6283,7 @@ const reputationRouter = router({
     ];
 
     // MARKED AS SAMPLES, TYPED (G3.9): the review's own sample fact, as aggregateReviews writes it and the screen shows as
-    // "Sample", so a demo review is never taken for a real customer's and no count, average or draft reads it (rule 3).
+    // "Sample", so a demo review is never taken for a real customer's and no count, average or draft reads it.
     // All three through the review's store, as one change.
     const made = await oneToolCall(biz.id, async () => {
       for (const rev of mockReviews) {
@@ -6435,7 +6435,7 @@ Return JSON array of review objects.`;
 
     const total = allReviews.length;
     // A review given no stars is counted as a review, said as "no stars given", and left out of every average and star
-    // count (rule 3: never a figure in its place). avgRating is null when no review gave stars.
+    // count. avgRating is null when no review gave stars.
     const withStars = starred(allReviews);
     const noStars = total - withStars.length;
     const avg = averageStars(allReviews);
@@ -6769,7 +6769,7 @@ Rewrite it applying this change: "${input.instruction}". Keep it on-brand and sp
         ? rows.filter((r) => r.openedAt && !r.clickedAt)
         : rows.filter((r) => !r.openedAt);
       // Respect opt-outs + bounces, never re-approach someone who bounced or complained.
-      // Read strictly, and those he took off his list count too (the desk, 10-10): a failed read is never "nobody has".
+      // Read strictly, and those he took off his list count too: a failed read is never "nobody has".
       const stopped = await optedOut(biz.id).catch((e) => {
         logOptOutsNotRead("a follow-up draft", biz.id, e);
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `Not drafted: ${OPT_OUTS_NOT_READ}.` });
@@ -6921,7 +6921,7 @@ Sign off as ${biz.name}; use ONLY the real details above (never bracketed placeh
       const left = r.leftOut ? `; ${r.leftOut} left out because they asked not to be contacted` : "";
       const finalStatus: "sent" | "approved" = r.sent > 0 ? "sent" : "approved";
       const deliveryNote = r.notConfigured
-        // No provider's name in what he reads (Bug 192): it said "Twilio not configured".
+        // No provider's name in what he reads: it said "Twilio not configured".
         ? `not sent: ${channel === "sms" ? "texts" : "email"} cannot be sent just now, for a reason on our side`
         : r.sent > 0
           ? `sent via ${channel === "sms" ? "SMS" : "email"} to ${r.sent} recipient${r.sent !== 1 ? "s" : ""}${r.failed ? `, ${r.failed} failed` : ""}${left}`
@@ -6968,7 +6968,7 @@ Sign off as ${biz.name}; use ONLY the real details above (never bracketed placeh
     }),
 
   /** Take a campaign away AND cancel any schedule that would fire it (so a scheduled email taken away can't come back
-   *  at its send time). Marked withdrawn, never deleted (rule 5); every list leaves it out. */
+   *  at its send time). Marked withdrawn, never deleted; every list leaves it out. */
   deleteCampaign: protectedProcedure
     .input(z.object({ campaignId: z.number() }))
     .mutation(async ({ ctx, input }) => {
@@ -6977,7 +6977,7 @@ Sign off as ${biz.name}; use ONLY the real details above (never bracketed placeh
       const tasks = await getTasksByBusiness(biz.id);
       for (const t of tasks) {
         // NOT SOFTENED (G8b): a schedule that could not be cancelled stops the delete, so a deleted campaign never sends.
-        // Taken off his list, kept (rule 5; taskStore.ts removeTask): a removed task never runs.
+        // Taken off his list, kept: a removed task never runs.
         if (t.scheduledCampaignId === input.campaignId) await removeTask(biz.id, t.id);
       }
       storeWritten(await withdrawCampaign(biz.id, input.campaignId));
@@ -7269,7 +7269,7 @@ const CAPABILITY_JOB = "module_tool";
  * The work of one slow capability, detached from the turn that asked for it: this business's capability by its name is
  * run (capabilities/registry.ts runCapability, its rules inside its own run), and the result arrives IN THE THREAD as if
  * the crew had just answered. The same work on the first run and on a run started again after a restart cut the first
- * (Improvement 87): the second says so in its first line, and every rule of the run applies again, against the sentence
+ *: the second says so in its first line, and every rule of the run applies again, against the sentence
  * it was said with.
  */
 export async function capabilityJob(
@@ -7284,7 +7284,7 @@ export async function capabilityJob(
   let bgCards: unknown[] = [];
   let bgPreviews: ArtifactPreview[] = [];
   let bgStated: string[] = [];
-  /** The judgments the work's code made (judgmentLabels.ts): what its message may state (the owner's general rule, 10-31). */
+  /** The judgments the work's code made (judgmentLabels.ts): what its message may state. */
   let bgLabels: import("./_core/judgmentLabels").JudgmentLabel[] = [];
   /** The send asked with the document (0217), once held or not: its result in the facts (sendSaid), and his line under the message (sendLine). */
   let sendSaid = "";
@@ -7332,7 +7332,7 @@ export async function capabilityJob(
     });
     text = out ?? "That is not something I can run right now.";
     workSaid = text;
-    // WHAT IT RETURNED IS THE FACT, WHOLE (the desk, 10-07, Flow 1 step 11): a drafted LOI whose text
+    // WHAT IT RETURNED IS THE FACT, WHOLE: a drafted LOI whose text
     // offered "call the letter again with dealId 1 ..." was matched by a pattern for an id ask and told
     // to him as "stopped before doing anything". No wording is read here: Claude writes the message
     // from the tool's own words (jobMessage.ts), which say what was done and what was not.
@@ -7364,10 +7364,10 @@ export async function capabilityJob(
   const firstLine = text.split("\n")[0].replace(/\*\*/g, "").slice(0, 240);
   // What the work returned, said by Claude from the facts (jobMessage.ts; the owner 10-05). When it
   // cannot be written, the direct error goes to his feed as the job's line (jobs.ts), never the
-  // tool's raw text, and nothing code-written enters his conversation (Bug 394).
+  // tool's raw text, and nothing code-written enters his conversation.
   const { writeJobMessage } = await import("./jobMessage");
   try {
-    // WHAT THE WORK COUNTED, AS DATA FOR CLAUDE (the owner's #61, 10-21): the lines it handed over (turnPayload.ts stated: a
+    // WHAT THE WORK COUNTED, AS DATA FOR CLAUDE: the lines it handed over (turnPayload.ts stated: a
     // draft's filled and blank fields, a packet's link) go to the writer with the facts, said once in its words; the card shows
     // the document. Nothing of ours is put before Claude's message.
     const counted = bgStated.length ? `\n\nWhat the work counted, to say once in your own words (the document itself is on the card under your message): ${bgStated.join(" ")}` : "";
@@ -7376,7 +7376,7 @@ export async function capabilityJob(
     const sendFact = sendSaid ? `\n${JSON.stringify({ data: { emailAfterTheWork: sendSaid, sent: false, lineUnderTheMessage: "printed_by_code" }, next: [] })}` : "";
     const facts = `${again ? `${STARTED_AGAIN}\n\n` : ""}${text}${counted}${sendFact}`;
     text = await writeJobMessage({ asked: o.label, done: true, facts });
-    // ITS JUDGMENTS ARE THE WORK'S LABELS (the owner's general rule, 10-31), checked as a chat answer is (chatRouter.ts judgmentGate):
+    // ITS JUDGMENTS ARE THE WORK'S LABELS, checked as a chat answer is (chatRouter.ts judgmentGate):
     // a judgment no label gives is written again once from the facts; still there, the message is the labels' own lines.
     const { judgmentsNotLabeled, rewriteAsk } = await import("./judgmentCheck");
     const rejected = judgmentsNotLabeled(text, bgLabels);
@@ -7472,7 +7472,7 @@ export const appRouter = router({
       .input(z.object({ confirm: z.literal("DELETE") }))
       .mutation(async ({ ctx }) => {
         const biz = await getBusinessByUserId(ctx.user.id);
-        // A person added to the account works in it but does not own it (New feature 83): closing
+        // A person added to the account works in it but does not own it: closing
         // the account is the owner's alone (server/access.ts), and a refusal deletes nothing.
         const refused = await refusedFor(ctx.user.id, "account.close");
         if (refused) {
@@ -7483,7 +7483,7 @@ export const appRouter = router({
         if (!sql) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Try again in a moment." });
         if (biz) {
           // The people added to it lose their logins with it: a login left with no account would
-          // land in onboarding and make a new one (New feature 83). Read before the sweep below
+          // land in onboarding and make a new one. Read before the sweep below
           // deletes their rows. Before migration 0018 there is no such table and nobody to remove.
           const added = await sql<Array<{ userId: number }>>`
             SELECT "userId" FROM "accountMembers" WHERE "businessId" = ${biz.id} AND "userId" <> ${ctx.user.id}`;
@@ -7503,7 +7503,7 @@ export const appRouter = router({
           }
           await sql`DELETE FROM businesses WHERE id = ${biz.id}`;
         }
-        // The login goes last, and outside the account's scope (Improvement 36): the wall finds
+        // The login goes last, and outside the account's scope: the wall finds
         // an account's login through its business row, which was just deleted, so inside the
         // scope this matched nothing and the login was left behind, able to sign in again.
         await outsideScope(async () => { const real = await getSql(); if (real) await real`DELETE FROM users WHERE id = ${ctx.user.id}`; });
@@ -7542,7 +7542,7 @@ export const appRouter = router({
   appointments: appointmentsRouter,
   dashboard: dashboardRouter,
   tasks: tasksRouter,
-  // Several people on one account, and the Team view (New feature 83).
+  // Several people on one account, and the Team view.
   people: peopleRouter,
   reputation: reputationRouter,
   marketer: marketerRouter,

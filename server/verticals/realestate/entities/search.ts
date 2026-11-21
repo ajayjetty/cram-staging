@@ -6,7 +6,7 @@
  *    searchSays row, its place rules and named needs rows of their own: SEARCH_SAY below, 0046), each need's class, a later
  *    say winning (a searchNeedClasses row each), and his own words as words for display (`said`). The requirement reader
  *    reads them (requirement.ts readRequirement), assembled by searchParts.ts; nothing reads his words for a value.
- *  - THE REQUIREMENT AS IT STANDS, a typed column per value (rule 14): the space size range, the most rent per square foot,
+ *  - THE REQUIREMENT AS IT STANDS, a typed column per value: the space size range, the most rent per square foot,
  *    the most a month and a buyer's price (each money with its unit and basis), the kinds of space, the towns, the move-in
  *    day and the must-have counts (clear height, dock doors, parking). Each is worked out from the says in the same write
  *    (searchParts.ts), never given on its own, so the two halves cannot drift. Its place rules and its named needs are rows
@@ -16,7 +16,7 @@
  * Whose search it is, is the client's CONTACT BY ID (clientContactId; design 2.6); the deal its needs are for, by id. A
  * name is never written as a reference: a name only narrows the searches shown with their ids. Every write goes through
  * SEARCH_STORE (scoreWork.ts holds the doors: remember, tie, archive, restore, rename, focus, hand off). Never deleted
- * (rule 5): archived by status.
+ *: archived by status.
  */
 import { DATE_PRECISIONS } from "../../../entities/datePrecision";
 import { z } from "zod";
@@ -254,7 +254,7 @@ export const SEARCH = defineEntity({
 // ── THE SAYS, THE CLASSES AND THE REQUIREMENT'S ROWS, EACH A ROW OF ITS OWN (0046, 10-19; rule 14) ─────────────────────
 // Until 0046 these were JSON on the search (criteria, needs, placeRules, features). Each is a child of the search now, by
 // id, in the order it was in (`position`), written only with the search by searchParts.ts in the search's transaction.
-// Never deleted (rule 5): a row a later write no longer holds (an undo) is marked `removedAt`.
+// Never deleted: a row a later write no longer holds (an undo) is marked `removedAt`.
 
 const searchParent = () => SEARCH as unknown as EntityContract;
 /** A list of choices, with what one of them is called (a list fact searched by its type says its items by this name). */
@@ -512,7 +512,7 @@ export function requirementFactsOf(req: Requirement): RequirementFacts {
   const cOf = (a: string) => [...(r.criteria as Crit[]), ...((r.asks ?? []) as Crit[])].find((c) => c.attribute === a);
   const basis = (s: unknown): LeaseBasis | null => {
     if (s == null) return null;
-    // A basis of his business's own (item 10) is the same word on both lists: kept as written.
+    // A basis of his business's own is the same word on both lists: kept as written.
     return (BASIS_OF[String(s)] ?? String(s)) as LeaseBasis;
   };
   const size = cOf("sizeSf");
@@ -560,7 +560,7 @@ export function requirementFactsOf(req: Requirement): RequirementFacts {
     parkingSpaces: num(pk?.required), parkingPrefer: num(pk?.preferred), parkingClass: classIn(r, "parkingSpaces"),
     areas: list(loc?.cities), areasBetween: yes(loc?.between), downtownAreas: list(loc?.downtown), areasClass: classIn(r, "location"),
     moveInBy: typeof cOf("availableBy")?.by === "string" && isIsoDay(cOf("availableBy")!.by) ? cOf("availableBy")!.by! : null, moveInClass: classIn(r, "availableBy"),
-    // How exact it was said, in the same write as the day (T6, 11-02); none read: the precision on file stays as it is (rule 5).
+    // How exact it was said, in the same write as the day (T6, 11-02); none read: the precision on file stays as it is.
     ...(cOf("availableBy")?.byPrecision ? { moveInByPrecision: cOf("availableBy")!.byPrecision! } : {}),
     kinds: list(kindsAll.filter(onList) as Array<(typeof USE_KINDS)[number]>), otherKinds: list(kindsAll.filter((k) => !onList(k))),
     uses: list(r.uses), exclusions: list(r.exclusions), placeRules: list(r.area),

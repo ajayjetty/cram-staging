@@ -14,7 +14,7 @@ import {
   insertActivityLog,
 } from "../db";
 import { appointmentRows } from "../appointmentBook";
-import { isSendGridConfigured, personalizeEmail, personalizeVisit, emailBrandFromBusiness, EMAIL_CANNOT_GO } from "../sendgrid";
+import { isEmailConfigured, personalizeEmail, personalizeVisit, emailBrandFromBusiness, EMAIL_CANNOT_GO } from "../mail";
 import { sendToContacts, type Recipient } from "../sendDoor";
 import { ENV } from "../_core/env";
 import { completePlayForAction } from "../businessContext";
@@ -157,7 +157,7 @@ export const reviewRequestsRouter = router({
     .mutation(async ({ ctx, input }) => {
       const biz = await getBusinessByUserId(ctx.user.id);
       if (!biz) throw new TRPCError({ code: "NOT_FOUND" });
-      if (!isSendGridConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `${EMAIL_CANNOT_GO}. Nothing went out.` });
+      if (!isEmailConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `${EMAIL_CANNOT_GO}. Nothing went out.` });
 
       const allCustomers = await getCustomersByBusinessId(biz.id);
       // Only opted-in customers with an email, never send to someone who opted out.

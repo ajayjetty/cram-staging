@@ -128,7 +128,7 @@ export async function claimSend(
     // refused send kept its key for good: the same words to the same person could never go,
     // and every later try was told "already sent" for a message nobody received. Only a row
     // the provider REFUSED frees its key: status "refused", written only when the provider
-    // answered that it did not take the message (settleSend below; sendgrid.ts, twilio.ts).
+    // answered that it did not take the message (settleSend below; mail.ts, twilio.ts).
     // Nothing else does: a row left "claimed" (a try that never heard back) may have gone; a
     // row marked "failed" BEFORE this rule may be a timeout (the old code wrote "failed" for
     // those too), so it stays held as it always was; a row that cannot be read frees nothing.

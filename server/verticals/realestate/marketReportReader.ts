@@ -28,7 +28,7 @@ import { COLUMNS_FILE, figuresIn, LABELS_FILE, readingOfSheet, ROWS_FILE, SHEET_
  * Claude reads it in its sandbox and hands over every space, and our code stores them (readByClaude). Nothing is written in his chat by code; the job is on the
  * work strip, and the listings are in his table for Claude to answer from.
  *
- * ONE READER (the owner, 10-09: "the backup path needs to be removed"). There is no other way a report is
+ * ONE READER. There is no other way a report is
  * read: no turn reads its pages, whole or a listing at a time. A read that does not land says the report
  * was not read, stores nothing of it (rows an earlier read left stay as they were), and can be sent again.
  */
@@ -42,7 +42,7 @@ void import("../../jobs").then((m) => m.endsAtItsNextStep(READ_REPORT_JOB)).catc
  * Claude's layout map applied by code, Claude on the paragraphs only. 7 (10-20): read by Claude's own program in one call.
  * 8 (10-22): read by the upload pipeline (uploadV2/): Claude's parser, typed hand-back, one save.
  *
- * NO REPORT IS EVER READ AGAIN BECAUSE OF THIS NUMBER (the owner's test account, 10-08). For one night a
+ * NO REPORT IS EVER READ AGAIN BECAUSE OF THIS NUMBER. For one night a
  * report whose last read carried another number was read again, whole, when he sent it again, and a read
  * that starts fresh clears the earlier rows first: his three exact reports of 10-07 (296 spaces) were cleared
  * at once. A read that went to its end is left alone when the report is sent again, whichever reader made
@@ -342,7 +342,7 @@ export async function readReport(businessId: number, documentId: number, job?: i
  *  2. OUR CODE reads the workbook with the spreadsheet reader and takes each row on its own (readingOfFiles, readingOfSheet,
  *     spacesOfRead): a row it cannot take is named, never sinking the rest.
  *  3. ONE WRITE of every row under the report's own upload (listingsTable.ts writeReportRows: the spreadsheet's reader types
- *     each cell, listingsOfFile). ONE BAD CELL NEVER SINKS THE REPORT (the owner, 10-19): every valid value is stored; each cell
+ *     each cell, listingsOfFile). ONE BAD CELL NEVER SINKS THE REPORT: every valid value is stored; each cell
  *     that could not be read as a value is kept as written, not understood, and each row the store refused is named: in the
  *     finish, its result (cellsNotRead, rowsNotStored, notTaken), and the log. Only a read that stores no row at all is said as not read.
  * When the call fails, no file comes back, or nothing can be taken, the report is said as not read, and can be sent again.
@@ -362,7 +362,7 @@ async function readByClaude(a: {
   // The read's row is written by one write at a time, so a slower write never puts back an older value.
   let rowWrites: Promise<unknown> = Promise.resolve();
   const onRow = (w: () => Promise<unknown>) => { rowWrites = rowWrites.then(w, w).catch((e) => backgroundWriteFailed("a line on the report read's own row", e)); };
-  // For the panel while it reads (the owner, 10-07: "show on the right side"): when it began.
+  // For the panel while it reads: when it began.
   onRow(() => noteOnReadRow(businessId, documentId, { since: Date.now() }));
   const spend = { usd: 0 };
   const took: Record<string, number> = {};
@@ -370,7 +370,7 @@ async function readByClaude(a: {
   let gone = false;
   /** He pressed Stop on the turn this read belongs to (jobs.ts stopJobsOf): nothing more is asked, and the read ends saying so. */
   let halted = false;
-  // STOP GIVES UP THE CALL IN FLIGHT (Bug 445): while the call waits or runs, the read's own row is asked whether Stop was
+  // STOP GIVES UP THE CALL IN FLIGHT: while the call waits or runs, the read's own row is asked whether Stop was
   // pressed; when it was, the call is given up at once.
   const stop = new AbortController();
   const watchStop = job?.id ? setInterval(() => {
@@ -383,11 +383,11 @@ async function readByClaude(a: {
 
   type Read = { none: string } | Extract<SpacesRead, { rows: unknown }>;
   const readIt = async (): Promise<Read | { why: string }> => {
-    // The fields his listings already have, given to Claude so a fact one of them holds is kept in it (the owner's test, 10-20).
+    // The fields his listings already have, given to Claude so a fact one of them holds is kept in it.
     const { MARKET_LISTING } = await import("./entities");
     const fieldsNow = async (): Promise<FieldOnFile[]> => (await import("../../entities/customFields")).fieldsOf(businessId, MARKET_LISTING.name);
     const onFile: FieldOnFile[] = await fieldsNow();
-    // THE LEASE BASES HIS BUSINESS TOOK ON (item 10), read now and at each check as the fields are.
+    // THE LEASE BASES HIS BUSINESS TOOK ON, read now and at each check as the fields are.
     const basisNow = async (): Promise<string[]> => (await (await import("../../entities/horizontal/vocabularyWord")).wordsOf(businessId, "lease_basis_said")).map((w) => w.value);
     const format = formatOf(fileName, a.mimeType);
     const basisWords = await basisNow();
@@ -422,9 +422,9 @@ async function readByClaude(a: {
   };
 
   if (!fixedRead) throw new Error(`${name} was not read: ${NOT_READ}.`);
-  /** The bases the read declared new, with what each means (item 10): kept as his once the save has landed. */
+  /** The bases the read declared new, with what each means: kept as his once the save has landed. */
   let newBases: import("./reportSpaces").NewBasis[] = [];
-  /** The two files the save took (made from Claude's spreadsheet and column list), kept with the upload once its save has landed (item 11). */
+  /** The two files the save took (made from Claude's spreadsheet and column list), kept with the upload once its save has landed. */
   let readFiles: Array<{ name: string; text: string }> = [];
   /**
    * EVERY STEP OF THE CALL AS IT STREAMS, ON THE READ'S OWN ROW (the owner, 10-20: "record every step ... so a slow read shows where
@@ -466,7 +466,7 @@ async function readByClaude(a: {
   p.total = numbers.size || undefined;
   step(`Saving ${(numbers.size || rows.length).toLocaleString("en-US")} listings (${rows.length.toLocaleString("en-US")} spaces)`);
   const doc = { id: documentId, fileName, createdAt: a.createdAt };
-  // THE RUN'S MARK ON THE RECORD OF CHANGES, before it writes: its finish says what the stored rows show after it (rule 5).
+  // THE RUN'S MARK ON THE RECORD OF CHANGES, before it writes: its finish says what the stored rows show after it.
   const { changeMark, listingsReadBack } = await import("./listingsReadBack");
   const mark = await changeMark(businessId);
   // THE REPORT SAVED WHOLE OR NOT AT ALL (step 2, the owner's order 10-20): its buildings and every row in ONE transaction; a row
@@ -504,7 +504,7 @@ async function readByClaude(a: {
   await rowWrites;
   console.log(`[market report reader] biz=${businessId} doc=${documentId} saved ${storedNumbers.size} listings, ${storedRows.length} of ${rows.length} spaces, in ${Math.round((Date.now() - tC) / 1000)}s ${JSON.stringify(took)}`);
   readCostNote(businessId, documentId, name, spend.usd, "read by Claude");
-  // THE WHOLE READING KEPT WITH THE UPLOAD (item 11, the owner's yes 10-21): every row and value the program printed, its labels and
+  // THE WHOLE READING KEPT WITH THE UPLOAD: every row and value the program printed, its labels and
   // whole meanings map, the program that read it and the hash of the text it read, so a later fix to the save saves it again from
   // these with no model call (resaveFromReading.ts). One that cannot be kept is named on the result and in the log.
   const readingKept = await timed("reading kept", () => (import("./resaveFromReading")).then((m) => m.keepReading(businessId, documentId, readFiles, null, a.text, rows.length)))
@@ -532,17 +532,17 @@ async function readByClaude(a: {
   const notKept = notKeptSaid(cellsNotRead, rowsNotStored, written.noAddress, written.fieldsRefused);
   // New and on file already, counted by the write (T-2, 10-20): a listing on file is never said as added.
   const { newAndOnFileSaid, differsSaid } = await import("./listingsTable");
-  // WHAT IS IN HIS LISTINGS FROM IT NOW, READ BACK AFTER THE SAVE (rule 5): its spaces, its listings, and how many are new.
+  // WHAT IS IN HIS LISTINGS FROM IT NOW, READ BACK AFTER THE SAVE: its spaces, its listings, and how many are new.
   const rb = await listingsReadBack(businessId, documentId, mark);
   const was = newAndOnFileSaid(rb.made, rb.back, rb.onFile);
   // A space more than one listing on file already is (made before a listing's key left its broker out): written to the one seen last, said.
   const sameListingSaid = written.sameListing?.length ? `Written to the listing seen last, because more than one listing on file is that same space (${written.sameListing.length}): ${written.sameListing.join("; ")}.` : "";
   const said = [was ? `In your listings from it: ${was}.` : "", count ? countSaid(count, storedRows.length) : "", notTakenSaid, unsureSaid, notKept, differsSaid(written.differs), sameListingSaid, sameSaid].filter(Boolean).join(" ");
   const listed = rb.numbered || rb.listings;
-  // CHECKS B AND C, ONCE THE SAVE HAS LANDED (the owner's yes, 10-21): the account's values kept as words, and this upload's
+  // CHECKS B AND C, ONCE THE SAVE HAS LANDED: the account's values kept as words, and this upload's
   // listings against this read's own reading of the file and its counts, logged for the desk. They stop nothing. Run in turn
   // before the read ends, never beside its last writes (uploadAgainstReading.ts).
-  // THE BASES THE READ DECLARED NEW, KEPT AS HIS WITH WHAT EACH MEANS (item 10): the save took each word as a listing's basis.
+  // THE BASES THE READ DECLARED NEW, KEPT AS HIS WITH WHAT EACH MEANS: the save took each word as a listing's basis.
   if (newBases.length) await (await import("./basisMeaning")).keepBases(businessId, newBases, `declared by the read of ${name}`);
   await (await import("./uploadAgainstReading")).logUploadChecks(businessId, documentId, { spacesRead: rows.length, rowsNotStored: rowsNotStored.length, cellsNotRead,
     ...(out.stated.spaces != null ? { spacesStated: out.stated.spaces } : {}), ...(count?.stated != null ? { listingsStated: count.stated } : {}) });
@@ -560,7 +560,7 @@ async function readByClaude(a: {
 export type ReadFile = { name: string; text: string; bytes?: Buffer };
 
 /**
- * CLAUDE'S SPREADSHEET AND COLUMN LIST, AS THE TWO FILES THE SAVE TAKES (the owner's go, 10-22): listings.xlsx read by the one
+ * CLAUDE'S SPREADSHEET AND COLUMN LIST, AS THE TWO FILES THE SAVE TAKES: listings.xlsx read by the one
  * cell reader every upload of a workbook is read by (documents.ts workbookRows), cell by cell, so a cell that holds line breaks
  * (a paragraph) stays one cell (its text form ends a row at each break: the lifecycle suite's G1, 10-22); and columns.json whole;
  * made into rows.jsonl and labels.json by readingOfSheet. The newest of each by its name.
@@ -809,7 +809,7 @@ async function buildingIdsOf(businessId: number, named: BuildingNamed[], rows: A
   return rows.map((r) => (r.building != null ? idOf.get(r.building) ?? null : null));
 }
 /**
- * LISTINGS SAVED AGAINST WHAT THE REPORT SAYS OF ITSELF (the desk, 10-07): two numbers compared. The
+ * LISTINGS SAVED AGAINST WHAT THE REPORT SAYS OF ITSELF: two numbers compared. The
  * listings saved are the distinct numbers Claude typed on the rows (the report's own numbering); the
  * report's size is the larger of the total a turn passed from its pages and, when every number is a
  * whole number, the highest number saved: a turn's total below a number that is saved is that turn's
@@ -903,7 +903,7 @@ async function runReportRead(biz: { id: number; name: string }, documentId: numb
   const timer = setTimeout(() => ctl.abort(), fixedReadMs());
   (timer as { unref?: () => void }).unref?.();
   if (stop?.aborted) ctl.abort(); else stop?.addEventListener("abort", () => ctl.abort(), { once: true });
-  // ONE JOB (the owner's experiment, 10-22): Claude reads the report and hands back what it found, in one call, and the read ends.
+  // ONE JOB: Claude reads the report and hands back what it found, in one call, and the read ends.
   // The self-check that sent it back to fix and count (check_read, 4ef7ff6bc; our code's own check, 6f359ea3d; every figure on
   // every page, 6a8cf9a05) is gone from the read: the counts and checks B and C run in our code after the save (readReport).
   const messages: Array<Record<string, unknown>> = [{ role: "user", content: [
@@ -1090,7 +1090,7 @@ export async function readReportInBackground(businessId: number, documentId: num
 }
 
 /**
- * AN OVERNIGHT READ'S TIME HAS COME (plan item d, readTonight.ts startDueReads): the read started now. True when nothing waits any
+ * AN OVERNIGHT READ'S TIME HAS COME: the read started now. True when nothing waits any
  * more (it started, it is being read or was read to its end, or the file is no longer on file); false when it could not start, so it
  * is tried again on the next tick.
  */
@@ -1129,7 +1129,7 @@ export async function readReportAgain(businessId: number, fileId: number, said?:
     return couldNotRead("your uploaded reports");
   }
   if (!docs.length) return "There is no PDF market report on file to read again. Nothing was started.";
-  // The report by the id Claude passed, and only by it: no word of a name it typed picks one (the owner's rule 14).
+  // The report by the id Claude passed, and only by it: no word of a name it typed picks one.
   const id = fileId;
   const doc = docs.find((d) => d.id === id);
   if (!doc) return `Which report? ${Number.isInteger(id) && id > 0 ? `Upload #${id} is not one of the PDF market reports on file. ` : ""}The PDF market reports on file: ${docs.map((d) => `${JSON.stringify(d.label || d.fileName)} (upload #${d.id})`).join("; ")}. Name the one to read again by its upload #id. Nothing was started.`;
@@ -1302,11 +1302,11 @@ export function readsCounted(reads: Array<Pick<ReadInProgress, "documentId" | "f
 export type FileReadState = "being_read" | "saved";
 /**
  * The reports being read in the background, as the module's hook (chatRouter.ts beingRead): their ids, names and the note; and
- * each file's TYPED STATE (the owner's scope, 10-20): being read, or saved when its last read finished (its listings are on file
+ * each file's TYPED STATE: being read, or saved when its last read finished (its listings are on file
  * and read back). The turn still reads their text.
  */
 export async function beingReadForChat(businessId: number, uploadIds?: number[]): Promise<{ ids: number[]; names: string[]; note: string; files: Array<{ id: number; name: string; state: FileReadState }> } | null> {
-  // THE INSTANT ANSWER STAYS (the owner, 10-08 night, on bringing this reader back): a turn sent a report does
+  // THE INSTANT ANSWER STAYS: a turn sent a report does
   // not wait for the report's naming or for its read to take its place. While nothing reads it yet, the chat
   // may open the PDF and answer at once, as at the checkpoint. The wait of 10-08 morning is left out.
   const reads = await heldFromChat(businessId, uploadIds);
@@ -1332,11 +1332,11 @@ export async function readsInProgressLine(businessId: number): Promise<string | 
   if (!reads.length) return null;
   // Read again over rows that stand: his listings are whole meanwhile.
   if (reads.every((r) => !r.kept && r.earlier)) return `[For you, not the owner: ${reads.length === 1 ? "a market report is" : "market reports are"} being read AGAIN. His listings hold what was in them from before, whole, until the new reading is complete, so an answer from them is not partial. ${readsCounted(reads)}]`;
-  // ONE PATH (the owner's go 10-23, L108, replacing the TWO PATHS of 10-21): a file being read is answered from what is saved of it so
+  // ONE PATH: a file being read is answered from what is saved of it so
   // far, the read said as still going; never opened or read by the turn (whileBeingRead).
   return `[For you, not the owner: market reports are still being read, so his listings are not complete yet. ${readsCounted(reads, true)} ${whileBeingRead(reads.length === 1)}]`;
 }
 
-// A PAID READ NEVER STARTS AGAIN BY ITSELF (the owner, 10-23, L102): a read cut by a restart, a stop or a deploy is not registered
+// A PAID READ NEVER STARTS AGAIN BY ITSELF: a read cut by a restart, a stop or a deploy is not registered
 // to start again (jobs.ts startAgainWith), so the recovery tells him "the server restarted while this was running" (jobs.ts
 // recoverCutJobs, decideCut "tell") and he asks again. The read's row keeps its resume name and key: they are how the read is found.

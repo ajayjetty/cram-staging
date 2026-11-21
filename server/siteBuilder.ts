@@ -17,7 +17,7 @@
  *     the words, so the page is current without anyone touching it.
  *
  * Claude's words are a DRAFT the owner reads before publishing; no pattern drops a sentence
- * of them (Improvement 34). Figures that move (rating, reviews, offers, events) come from the
+ * of them. Figures that move (rating, reviews, offers, events) come from the
  * records on every request, never from the words.
  *
  * PUBLIC and UNAUTHENTICATED output: every value goes through esc() or jsonLd(). Shared code:
@@ -159,7 +159,7 @@ export const siteUrl = (biz: { id: number; siteSlug?: string | null }) => {
 /** His draft's address: his site's own, opened for him signed in, never a token in the address (tracker 21-25 W4). */
 export const draftUrl = (biz: { id: number; siteSlug?: string | null }) => siteUrl(biz);
 
-/** Whole, never cut mid-word (the desk's order 6, 10-13): a page shows the whole of what it says, or leaves the item off. */
+/** Whole, never cut mid-word: a page shows the whole of what it says, or leaves the item off. */
 const str = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : ""); // parse-only: whitespace and line breaks
 const httpUrl = (v: unknown) => (typeof v === "string" && /^https:\/\/[^\s"'<>\\]+$/i.test(v.trim()) ? v.trim() : ""); // parse-only: URL syntax
 
@@ -209,7 +209,7 @@ async function factsFor(biz: SiteBiz, sources?: SiteSources | null, /** What he 
     // around three towns" never reached the writer, so the site could say only the kind of
     // business and the town. Claude passes them as `about`; they are a fact like any on file.
     about?.trim() ? `What the owner said about the business just now: ${about.replace(/\s+/g, " ").trim()}` : "", // parse-only: whitespace and line breaks
-    // Each kind on file under its own name (BUILD-1031 rule 4): the fine-grained type, and the industry when one was chosen.
+    // Each kind on file under its own name: the fine-grained type, and the industry when one was chosen.
     biz.vertical ? `Kind of business: ${biz.vertical}` : "",
     biz.industry && biz.industry !== "other" ? `Industry: ${biz.industry}` : "",
     biz.address ? `Address: ${biz.address}` : "",
@@ -248,7 +248,7 @@ const RULES = [
 const WHOLE = "Return STRICT JSON only, in this shape: " + SHAPE;
 
 /**
- * A change returns only what changes (Improvement 22). The whole site was written back for
+ * A change returns only what changes. The whole site was written back for
  * every change, about two thousand words of output to move one headline, and output is where
  * the seconds go. Both worked examples are here because a shape the model is only TOLD about
  * is a shape it does not produce (CLAUDE.md, prompting rule 1).
@@ -271,7 +271,7 @@ export function applyChange(current: SiteContent, change: unknown): SiteContent 
   return keepPlacedPhotos(current, cleanContent({ ...current, ...picked }));
 }
 
-/** Claude's JSON for the site. A failed call throws its own error; a reply with no JSON says so (the owner, 10-05). */
+/** Claude's JSON for the site. A failed call throws its own error; a reply with no JSON says so. */
 async function askForJson(system: string, user: string): Promise<Record<string, unknown>> {
   const started = Date.now();
   const r = await invokeLLM({ factsOnly: true,
@@ -291,14 +291,14 @@ async function askForContent(system: string, user: string): Promise<SiteContent>
 }
 
 /**
- * A first draft from everything on file AND everything public (Improvement 20): the business's
+ * A first draft from everything on file AND everything public: the business's
  * own website and the public web are read first (siteSources.ts), so a thin account still gets
  * a full site. Their social links and their own photos go on as found, not as the model wrote
  * them. A failed model call throws its own error.
  */
 export async function buildSiteDraft(
   biz: SiteBiz,
-  /** The owner's first change, when the first thing they asked for was a change (Improvement 22): written in the same pass. */
+  /** The owner's first change, when the first thing they asked for was a change: written in the same pass. */
   ask?: { instruction: string; photoUrl?: string | null },
   /** What he said about the business in this message (build_website's `about`), as Claude passed it. */
   about?: string | null,
@@ -378,7 +378,7 @@ export function keepPlacedPhotos(before: SiteContent, after: SiteContent): SiteC
 
 export type PhotoPlace = { kind: "top" } | { kind: "gallery" } | { kind: "block"; block: PhotoBlock } | { kind: "section"; index: number };
 
-/** The section with exactly this title, as the site lists it; never a part of one (the owner's rule 14, 10-16). -1 for none. */
+/** The section with exactly this title, as the site lists it; never a part of one. -1 for none. */
 export function findSection(c: SiteContent, title: string): number {
   const t = title.trim().toLowerCase();
   if (!t) return -1;
@@ -552,11 +552,11 @@ export async function siteView(biz: SiteBiz): Promise<SiteView> {
     }));
   // His own day (entities/hisDay.ts daySaidOf; the desk's ruling 11-02): with no time zone on file no day is known, so no event is left out as past.
   const today = (await (await import("./entities/hisDay")).daySaidOf(biz.id)) ?? "";
-  // His own, never one he only sent in chat or one taken out of a document (the owner's yes, 10-25); a private one only by its public
+  // His own, never one he only sent in chat or one taken out of a document; a private one only by its public
   // copy already made (photoPublic.ts publicUrlIfMade: a visitor's read of his site never writes).
   const { publicUrlIfMade } = await import("./photoPublic");
   const own = media.filter((m) => m.uploadedVia !== "visitor" && m.uploadedVia !== "chat" && m.uploadedVia !== "code" && m.status === "ready");
-  // His own photos, from the one picture maker (Improvement 5): brand kit, uploads, Google.
+  // His own photos, from the one picture maker: brand kit, uploads, Google.
   const photos = Array.from(new Set(ownPictures(biz as never, own.filter((m) => m.kind === "photo").map((m) => publicUrlIfMade(m as never) ?? ""))
     .map(httpUrl).filter(Boolean)));
   const dateOf = (v: unknown) => (v instanceof Date ? v.toISOString() : String(v ?? "")).slice(0, 10);

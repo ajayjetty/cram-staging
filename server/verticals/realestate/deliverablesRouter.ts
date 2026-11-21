@@ -80,7 +80,7 @@ type EarlierStatement = { id: number; title: string; financials: Partial<ReportF
 
 /**
  * The statements already on file for this building and this month, taken off the shelf because
- * a new one has just been made (Bug 228). The same key the fees and the portfolio read by: the
+ * a new one has just been made. The same key the fees and the portfolio read by: the
  * building's address and the period's label, case and spacing aside. Ready and held ones both;
  * one already withdrawn, failed or still being made is left as it is. Each is marked with the
  * statement that replaced it. Newest first.
@@ -106,14 +106,14 @@ async function replaceEarlierStatements(businessId: number, newId: number, addre
       const mine = statementKey(propertyId, periodLabel);
       return r.propertyId === propertyId && mine != null && statementKey(propertyId, i.periodLabel) === mine;
     }
-    // The month and the address however they were written (Bug 248): "Oct 2026" is October 2026.
+    // The month and the address however they were written: "Oct 2026" is October 2026.
     // No key (no letter or digit in the address and the month): nothing to match by, so nothing is replaced.
     const mine = statementKey(address, periodLabel);
     return mine != null && statementKey(i.address, i.periodLabel) === mine && key(i.propertyName) === key(propertyName);
   });
   for (const r of earlier) {
     await rewriteDocument(businessId, r.id, { status: "withdrawn", withdrawnFrom: r.status, withdrawnAt: new Date() }, { links: { replaced_by: [newId] } });
-    // Out of search too: a replaced statement is not quoted as the month's (Bug 249).
+    // Out of search too: a replaced statement is not quoted as the month's.
     await offTheSearch(businessId, r.id);
   }
   return earlier.map((r) => ({ id: r.id, title: r.title, financials: (r.statement?.financials ?? null) as Partial<ReportFinancials> | null }));
@@ -137,7 +137,7 @@ async function readInBackground(read: IntakeRead): Promise<JobOutcome> {
     notify: true,
   };
 }
-// A PAID READ NEVER STARTS AGAIN BY ITSELF (the owner, 10-23, L102): this read calls the model (intake.ts intakeFromSource), so a
+// A PAID READ NEVER STARTS AGAIN BY ITSELF: this read calls the model (intake.ts intakeFromSource), so a
 // read cut by a restart is not registered to start again (jobs.ts startAgainWith); the recovery tells him, and he asks again.
 
 /** A Library row as docWork.oldOpenLink reads a document. Pure. */
@@ -190,11 +190,11 @@ export const deliverablesRouter = router({
       notRead.part("the flags on documents", openReviewsOfKind(biz.id, ["flag_compliance", "flag_confidential"]), []),
       notRead.part("the owners' answers", reviewsOfKind(biz.id, ["client_feedback"]), []),
       notRead.part("the deal names", dealTitles(biz.id), new Map<number, string>()),
-      // Which are out of date, why, and the sentence that makes each again (Improvement 6).
+      // Which are out of date, why, and the sentence that makes each again.
       // A check that could not be made is named on each row (below), never left as "not out of date".
       outOfDateChecked(biz.id),
       // Why each held document is held, in the gate's own words: the row said "private figure"
-      // for every hold, a legal wording flag included (the review of 09-30).
+      // for every hold, a legal wording flag included.
       notRead.part("why documents are held", heldDocs(biz.id), []),
       // Each deal's stored kind, for the name of its paper (below).
       notRead.part("the kinds of deals", dealKinds(biz.id), new Map<number, string>()),
@@ -205,7 +205,7 @@ export const deliverablesRouter = router({
       return null;
     }) : null;
     const heldWhy = new Map<number, string>(held.map((h) => [h.id, h.kind === "availability_survey" && onlyUntilShared(h) ? ONLY_YOU_SAID : heldBecause(h)]));
-    // The surveys held only until he sends or shares them, for the same line a letter and a packet carry (the desk, 10-15).
+    // The surveys held only until he sends or shares them, for the same line a letter and a packet carry.
     const surveyOnlyYou = new Set(held.filter((h) => h.kind === "availability_survey" && onlyUntilShared(h)).map((h) => h.id));
     const flagged = new Map<number, number>();
     for (const f of flags) {
@@ -229,7 +229,7 @@ export const deliverablesRouter = router({
         // test lane's Flow 5, 10-14). Fields ADDED; the phone shows no earlier drafts.
         templateId: d.templateId ? Number(d.templateId) : null,
         tenancyId: d.tenancyId ? Number(d.tenancyId) : null,
-        // THE PAPER'S NAME, BY ITS DEAL'S STORED KIND (the desk, 10-10): a purchase offer and a lease's letter are
+        // THE PAPER'S NAME, BY ITS DEAL'S STORED KIND: a purchase offer and a lease's letter are
         // both stored as "loi", so every list called a purchase offer a "Letter of intent". The words are the ones
         // the rest of a deal's paper uses (loiWork.ts paperOf). Null for every other kind of document and for a
         // letter with no deal, which a list names as it always did. A field ADDED; the phone was checked at its remote.
@@ -242,16 +242,16 @@ export const deliverablesRouter = router({
         ownerAnswer: answered.get(d.id) ?? null,
         flags: flagged.get(d.id) ?? 0,
         outOfDate: stale.stale.get(d.id) ?? null,
-        // THE CHECK COULD NOT BE MADE (the desk, 10-10): `outOfDate` is null as when a document is current, so a
+        // THE CHECK COULD NOT BE MADE: `outOfDate` is null as when a document is current, so a
         // screen that has no word for this shows it as it did. A field ADDED; the phone was checked at its remote.
         outOfDateUnchecked: !stale.checked,
         // What could not be read for this list just now, in plain words (G8); empty when all was read. A field ADDED.
         unread: [...notRead.parts],
         heldWhy: d.status === "needs_owner" ? heldWhy.get(d.id) ?? "" : null,
-        // A survey, letter or packet only he can open until he sends it or shares its link (the desk, 10-15). A field ADDED.
+        // A survey, letter or packet only he can open until he sends it or shares its link. A field ADDED.
         onlyYou: d.status === "needs_owner" && surveyOnlyYou.has(d.id) ? ONLY_YOU_SAID
           : letterHeldUntilSent({ kind: d.kind, status: d.status, heldUntilShared: d.heldUntilShared, sharedAt: d.sharedAt }) ? onlyYouLine(d.kind)
-          // And one made before the mark, still ready and never sent or shared (the owner's yes, 10-16).
+          // And one made before the mark, still ready and never sent or shared.
           : oldOpenLink(oldOf(d)) && !(sent && (sent.ids.has(d.id) || sent.slugs.has(String(d.slug)))) ? onlyYouLine(d.kind) : null,
       };
     });
@@ -301,7 +301,7 @@ export const deliverablesRouter = router({
     }),
 
   /**
-   * What changed since the draft before this one (Improvement 4): the document's panel marks
+   * What changed since the draft before this one: the document's panel marks
    * each field that moved. By id, or by the slug of its link. Null when there is none earlier.
    */
   changesSince: protectedProcedure
@@ -413,7 +413,7 @@ export const deliverablesRouter = router({
         // Its figures by Postgres, from the survey as just filed (L43+).
         const figures = await (await import("./documentFigures")).surveyFigures(biz.id, row.id);
         const sections = await composeAvailabilitySurvey(workerView(biz), input as SurveyInputs, figures);
-        // Only he can open it until he sends it or shares its link (the desk, 10-14), as one made in chat.
+        // Only he can open it until he sends it or shares its link, as one made in chat.
         const gate = await publishDeliverable({ outbound: true, heldUntilShared: true,
           businessId: biz.id, deliverableId: row.id, sections: sections as never,
           checkText: (sections as { checkText?: string }).checkText ?? "",
@@ -505,7 +505,7 @@ export const deliverablesRouter = router({
        */
       if (input.background) {
         const what = input.fileName ? `Reading ${input.fileName}` : "Reading what you sent";
-        // What it takes to read it again if a restart cuts it (Improvement 87): kept on the job's row, and gone from it when the job ends.
+        // What it takes to read it again if a restart cuts it: kept on the job's row, and gone from it when the job ends.
         // Only as much of the text as the reading itself takes: a 15 MB file's whole text was kept on the row and rewritten at every beat.
         const read = { kind: input.kind as string, source, hint: input.hint ?? null, fileName: input.fileName ?? null };
         const job = await runInBackground(biz.id, "intake", what, () => readInBackground(read), { name: INTAKE_JOB, args: { ...read, source: keptForRerun(source) } }, input.threadId != null ? { thread: input.threadId } : {});
@@ -529,12 +529,12 @@ export const deliverablesRouter = router({
    * line for the top of the panel, and whether all are finished. Null when there is none to show.
    * The web opens its right-hand panel from this; the phone reads the same shape.
    *
-   * A LOOK THAT FAILS IS NEVER ANSWERED AS NONE (the desk, 10-10): the answer is the view last given, with one
+   * A LOOK THAT FAILS IS NEVER ANSWERED AS NONE: the answer is the view last given, with one
    * field more (`notRefreshed`), so a screen keeps what it had. Only when this process has no view to give does
    * the request fail, in a plain line; the web and the phone each keep what they show when a request fails.
    */
   /**
-   * THIS CHAT'S FILES AND THEIR READS (the owner's top priority, 10-21): every file sent in this conversation, each with where
+   * THIS CHAT'S FILES AND THEIR READS: every file sent in this conversation, each with where
    * its read stands and what is saved, from the stored rows (reportBatch.ts chatReadsView). The web's panel and the card under
    * the answer read it; it never shows another chat's files. Null when the chat has sent none.
    */
@@ -851,7 +851,7 @@ export async function fileLandlordReport(biz: NonNullable<Awaited<ReturnType<typ
       data: { tab: "files", pane: "documents", deliverableId: row.id },
     }).catch((e) => backgroundWriteFailed("the phone notification", e));
     const f = sections.financials;
-    // MADE AGAIN, IT REPLACES THE EARLIER ONE FOR THAT BUILDING AND MONTH (Bug 228). The
+    // MADE AGAIN, IT REPLACES THE EARLIER ONE FOR THAT BUILDING AND MONTH. The
     // earlier statement is kept, off the shelf and marked as replaced, never deleted; and
     // what differs between the two is said, the fee first. Only once this one is made: a
     // statement that failed replaces nothing. And earlier ones that could not be read or taken off are THROWN (G8):

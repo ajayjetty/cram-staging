@@ -406,7 +406,7 @@ export function registerMicrositeRoutes(app: Express) {
       if (await serveDraftPage(req, res)) return;
       const site = await getPublishedMicrositeBySlug(req.params.slug);
       // A DRAFT opens for its owner only, signed in, with a line saying it is not live
-      // (Bug 106): the chat's landing page is drafted first. Anyone else gets the 404 below.
+      //: the chat's landing page is drafted first. Anyone else gets the 404 below.
       if (!site) {
         const draft = await draftForOwner(req);
         if (draft) {
@@ -423,7 +423,7 @@ export function registerMicrositeRoutes(app: Express) {
         res.status(404).type("html").send("<!doctype html><meta charset='utf-8'><title>Not found</title><body style='font-family:system-ui;padding:3rem'>This page isn't available.</body>");
         return;
       }
-      // A PUBLISHED POST LIVES ON HIS BLOG (the owner, 10-25: readable addresses): /<site>/blog/<post>; this address sends visitors there.
+      // A PUBLISHED POST LIVES ON HIS BLOG: /<site>/blog/<post>; this address sends visitors there.
       if (site.templateType === "post") {
         res.redirect(301, await (await import("./blogPages")).postUrlOf(`${req.protocol}://${req.get("host")}`, site.businessId, site.slug));
         return;
@@ -626,7 +626,7 @@ export function renderMicrositePage(
           } else if (sec.type === "cta_banner") blocks.push({ kind: "contact", heading: sec.heading, body: sec.body });
         }
         if (!sections.some((s) => s.type === "gallery") && brandPhotosHere.length) blocks.push({ kind: "gallery", heading: "Photos", photos: brandPhotosHere.map((url) => ({ url })) });
-        // Then where it is, the questions, and the form: photos, location, questions, contact (the desk's order, 10-12).
+        // Then where it is, the questions, and the form: photos, location, questions, contact.
         if (!sections.some((s) => s.type === "map_hours") && mapAt) blocks.push({ kind: "map", address: mapAt, href: mapAtHref || undefined });
         if (!sections.some((s) => s.type === "faq") && questions.length) blocks.push({ kind: "faq", heading: "Questions", items: questions });
         blocks.push({

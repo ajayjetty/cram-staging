@@ -113,7 +113,7 @@ export async function execDraft(ctx: CapabilityCtx, input0: DraftToolInput): Pro
       : `No one to send it to yet.${could.length ? ` It could go to ${could.join(", ")}.` : ""}`,
     `Subject: ${draft.title?.trim() ? draft.title : "none yet"}`,
     // {customer_name} as it goes: a one-person email's first name (personalizeEmail at send), else said as each person's.
-    to.length === 1 ? (await import("./sendgrid")).personalizeEmail(draft.content, to[0].name) : draft.content.split("{customer_name}").join("(each person's first name)"));
+    to.length === 1 ? (await import("./mail")).personalizeEmail(draft.content, to[0].name) : draft.content.split("{customer_name}").join("(each person's first name)"));
     cardTitle = draft.title?.trim() ? `Email: ${draft.title.trim()}` : "Your email";
     cardCall = draft.title?.trim() ? `my email "${draft.title.trim()}"` : "my email";
     cardBody = lines[lines.length - 1];

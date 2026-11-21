@@ -43,7 +43,7 @@ export { DEAL_KINDS, ASKING_UNITS, DEAL_SIDES, DEFAULT_SIDE, type DealKind, type
 // The roles a person holds on a deal, and a listing's prospect, are defined once (entities/vocabularies.ts; G3.1).
 export { PARTY_ROLES, PROSPECT_ROLE, type PartyRole } from "./entities/vocabularies";
 /*
- * A PROSPECT ON A LISTING (the desk, 10-15): a person named as a prospect for one of his listings is on the listing's
+ * A PROSPECT ON A LISTING: a person named as a prospect for one of his listings is on the listing's
  * deal as a prospect, never as its landlord or seller (the client). Stored in the same role column (text, no
  * migration); kept off PARTY_ROLES, so the roles a person is put on a deal with by hand are as they were.
  */
@@ -196,7 +196,7 @@ async function createThroughStore(
 // OUTCOME: `withdrawn`, the third value the column was designed with and nothing used.
 // Every listing filters on it; `getDeal` by id does not, which is how "bring it back"
 // finds it. No new column, no migration; Phase B's soft delete can formalise it later.
-/** Who a deal of each kind is for: its client's role on the deal (Bug 121, Improvement 33). */
+/** Who a deal of each kind is for: its client's role on the deal. */
 export const CLIENT_ROLE: Record<string, string> = {
   tenant_rep: "tenant", buyer_rep: "buyer", listing_lease: "landlord", listing_sale: "seller", management: "landlord",
 };
@@ -261,7 +261,7 @@ export async function updateDeal(
   if (patch.sourceContactId !== undefined) set.sourceContactId = patch.sourceContactId;
   Object.assign(set, typedSet(patch));
   const row = await writeColumns(businessId, id, set, patch.ownTitle ? "rename" : "update", { said: patch.said });
-  // A DEAL RENAMED TAKES ITS CLOSING'S ROW WITH IT (Bug 232). Here, so every door that renames
+  // A DEAL RENAMED TAKES ITS CLOSING'S ROW WITH IT. Here, so every door that renames
   // a deal does it: the deal's update op with a title, the Deals page, a record edit, and an address corrected (the
   // name follows the address). Never fatal: the rename itself is done.
   if (row && patch.title !== undefined) {
@@ -304,7 +304,7 @@ function withSuite(address: string, suite: string): string {
 }
 
 /**
- * A deal's name after its building's town was corrected (Bug 307): the part of the name after a
+ * A deal's name after its building's town was corrected: the part of the name after a
  * comma that IS the old town ("88 Fixture Ct, Belmont", "60 Offer Way Suite 100, Sunnyvale (Omega
  * Parts)") becomes the new one. A name that does not carry the old town that way is left as it
  * is: it is his. Null when nothing changes. Pure.
@@ -492,7 +492,7 @@ export async function setDealStage(businessId: number, id: number, stage: string
   // AND WHERE IT WAS CLOSED FROM IS KEPT (Bug 503; the owner's yes, 10-09: a deal closed won by mistake is reopened
   // at the stage it was closed from). The stage it has at this moment, on a deal that is in play, goes on its
   // stage record in the same write; a reopen reads it (dealStages.ts reopenTo).
-  // THE CLOSE'S OWN WORD REPLACES ITS STATUS (the desk, 10-16): a status said while it was in play ("agreed in principle, not
+  // THE CLOSE'S OWN WORD REPLACES ITS STATUS: a status said while it was in play ("agreed in principle, not
   // signed") no longer stands once it is signed, closed or lost. It is replaced by that word, in the same write, and the
   // one it replaces is kept on the record (statusHistory).
   // deal-open-ok: the stage word being closed from, for the closing's own bookkeeping (where it was closed from)
@@ -503,7 +503,7 @@ export async function setDealStage(businessId: number, id: number, stage: string
     ...base, closedFrom: deal.stage,
     ...(base.status ? { status: { said: closeWord, at: nowIso }, statusHistory: [...(base.statusHistory ?? []), { ...base.status, until: nowIso }] } : {}),
   } : null;
-  // A REOPEN MARKS ITS STATUS (the desk, 10-16): a closed or lost deal that has a status ("signed", "closed", "lost")
+  // A REOPEN MARKS ITS STATUS: a closed or lost deal that has a status ("signed", "closed", "lost")
   // reads "reopened" once it is back in play, in the same write; the one it replaces is kept with its time (statusHistory).
   const reopenedFrom = !closing && (isEndedStage(deal.stage)) ? readTrack(stored) : null;
   const reopened = reopenedFrom?.status ? {
@@ -533,7 +533,7 @@ export async function setDealStage(businessId: number, id: number, stage: string
  * the party add op's typed `joint` field, because the owner said so.
  */
 export class OneHolderError extends Error {
-  /** Every holder of the role, by contact #id: several are named together, never one of them picked (the desk 11-02). */
+  /** Every holder of the role, by contact #id: several are named together, never one of them picked. */
   constructor(readonly role: string, readonly holderContactIds: number[], readonly dealId: number) {
     super(`deal ${dealId} already has contacts ${holderContactIds.join(", ")} as the ${role}`);
     this.name = "OneHolderError";
@@ -560,12 +560,12 @@ export async function addParty(
     if (held.length && !held.some((h) => h.contactId === input.contactId)) throw new OneHolderError(input.role, held.map((h) => h.contactId), input.dealId);
   }
   const { DEAL_PARTY_STORE } = await import("./entities");
-  // TAKEN OFF THIS DEAL IN THIS ROLE EARLIER (rule 5: the row is marked, never deleted): it is put back, not made twice.
+  // TAKEN OFF THIS DEAL IN THIS ROLE EARLIER: it is put back, not made twice.
   const off = inRole.find((h) => h.removedAt != null && h.contactId === input.contactId && !held.some((x) => x.contactId === input.contactId));
   if (off) {
     const back = await DEAL_PARTY_STORE.restore(businessId, off.id, { said: input.said });
     if (!back.ok) throw new RefusedWrite(back.refused);
-    // Brought back as he says now: the main one or not when he said it, else not set (BUILD-1031 rule 4).
+    // Brought back as he says now: the main one or not when he said it, else not set.
     const again = { isPrimary: input.isPrimary ?? null, ...(input.note?.trim() ? { note: input.note } : {}) };
     const w = await DEAL_PARTY_STORE.update(businessId, off.id, again, { said: input.said });
     if (!w.ok) throw new RefusedWrite(w.refused);
@@ -620,7 +620,7 @@ export async function partiesMoveContact(businessId: number, keepId: number, dro
  * ONE PERSON'S ROLE MOVED TO ANOTHER DEAL, PERSON OR ROLE, THROUGH THE PARTY STORE (G3.1). The place it moves to may be taken
  * already (one row per deal, person and role): on the deal there, the move is "held" and the row stays where it was, or
  * is taken off when `retireSource` (the client's role following the kind: they hold the new role already); taken off
- * there earlier, that row is put back (restore) instead, so no row is ever deleted (rule 5).
+ * there earlier, that row is put back (restore) instead, so no row is ever deleted.
  */
 async function moveParty(businessId: number, p: { id: number; dealId: number; contactId: number; role: string },
   to: { dealId?: number; contactId?: number; role?: string }, op: string, retireSource: boolean): Promise<"moved" | "held"> {
@@ -725,7 +725,7 @@ export async function partiesWithNames(businessId: number, dealId: number): Prom
 
 /**
  * The people on several deals at once, by deal: what partiesWithNames reads for one deal, in
- * one query (Improvement 6 judges every document on the shelf; a query per deal was seconds).
+ * one query.
  */
 export async function partiesByDeal(businessId: number, dealIds: number[]) {
   const out = new Map<number, PartyWithName[]>();
@@ -738,7 +738,7 @@ export async function partiesByDeal(businessId: number, dealIds: number[]) {
 }
 
 /**
- * The same, WITH WHICH PART COULD NOT BE READ (the desk, 10-10), for a caller that would otherwise say "no
+ * The same, WITH WHICH PART COULD NOT BE READ, for a caller that would otherwise say "no
  * contact on file" or "nobody on record" of a deal whose people or last contact it could not read. `peopleRead`:
  * who is on each deal; `contactRead`: when anyone on it was last in touch. A part not read is counted as none in
  * `by`, as it always was; the flags say it was not read.
@@ -835,7 +835,7 @@ export async function clientRecordOf(businessId: number, deal: { id: number; kin
   const { CONTACT_STORE } = await import("../../entities/horizontal/index");
   const nameOf = async (cid: number) => String(((await CONTACT_STORE.get(businessId, cid).catch(() => null)) as { label?: string } | null)?.label ?? "").trim();
   // THE CLIENT BY THE ONE RULE (documentRecords.ts clientOfDeal: its client search's, else its one primary, else its one party); several
-  // with none named are nobody's guess (the desk 11-02).
+  // with none named are nobody's guess.
   const chosen = (await (await import("./documentRecords")).clientOfDeal(businessId, deal.id)).contactId;
   // A company on the deal: the chosen client when it is one, else the one client party some person names as their company.
   const companies = await companiesAmong(businessId, chosen != null && ids.indexOf(chosen) < 0 ? [...ids, chosen] : ids);

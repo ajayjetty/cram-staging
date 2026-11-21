@@ -123,7 +123,7 @@ export async function textReviewToMe(businessId: number): Promise<ToMe> {
   const to = ownNumberOf(biz as never);
   if (!to) return { sent: false, say: "There is no number of yours on file to text. Add the number calls are passed to in Settings, then press again. Nothing was sent." };
   const { composeReviewRequestBody } = await import("./routers/reviewRequests");
-  const { personalizeEmail, personalizeVisit } = await import("./sendgrid");
+  const { personalizeEmail, personalizeVisit } = await import("./mail");
   const { reviewPageUrl } = await import("./reviewLinks");
   const link = reviewPageUrl(biz.id, "google");
   const words = personalizeVisit(personalizeEmail((await composeReviewRequestBody(biz as never, "google")).replace("[REVIEW_LINK]", link), null), undefined);

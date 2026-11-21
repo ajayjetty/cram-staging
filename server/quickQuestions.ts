@@ -77,7 +77,7 @@ export const QUICK_QUESTIONS: QuickQuestion[] = [
   { id: "latest_letter", label: "Latest letter for this deal", title: "Latest letter for this deal", subject: "deal",
     parts: [{ heading: "Letter", args: (d) => ({ kind: "document", where: [{ field: "dealId", op: "eq", value: d.subject! }, { field: "kind", op: "in", value: d.letterKinds ?? [] }], select: ["title", "kind", "status", "blanksLeft", "pdfUrl", "createdAt"], sort: [{ field: "createdAt", dir: "desc" }], limit: 1 }) }] },
   { id: "my_listings", label: "My listings", title: "My listings", parts: [{ heading: "My listings", args: () => ({ kind: "deal", where: [{ field: "kind", op: "in", value: LISTING_KINDS }], select: ["propertyId", "suite", "spaceSf", "asking", "stage"], limit: 500 }) }] },
-  // ── v6, the no-AI kinds (the owner's yes, 11-04). Each read is a typed read of his records; check-quick-catalog-1105 proves every kind,
+  // ── v6, the no-AI kinds. Each read is a typed read of his records; check-quick-catalog-1105 proves every kind,
   // field and choice exists in the registry.
   // Deals, negotiation, closing
   { id: "deals_by_stage", label: "Deals by stage", title: "Deals by stage", parts: [{ heading: "Deals by stage", args: () => ({ kind: "deal", select: ["stage", "propertyId", "suite", "nextStep"], sort: [{ field: "stage", dir: "asc" }], limit: 500 }) }] },
@@ -258,13 +258,13 @@ export const QUICK_GROUPS: Array<{ id: QuickGroup; label: string; needs: Array<{
 
 /**
  * DATE-DRIVEN (v6 D): dated reads shown in Coming up, each row with the one action that moves it on. The action sends its sentence into
- * the chat, where every send and change is held for his yes (rule 6); a click here changes nothing.
+ * the chat, where every send and change is held for his yes; a click here changes nothing.
  */
 export const DATE_READS: Array<{ id: string; heading: string; action: string; /** Narrowed to each active client search (openingForClients). */ matched?: true; args: (d: Days) => QueryArgsTyped }> = [
   { id: "d_offers", heading: "Offer expires this week", action: "Remind", args: (d) => ({ kind: "termsRound", where: [{ field: "offerExpiresOn", op: "between", value: [d.today, d.weekEnd] }], select: ["offerExpiresOn", "dealId"], sort: [{ field: "offerExpiresOn", dir: "asc" }], limit: 500 }) },
   { id: "d_tour_confirm", heading: "Tour tomorrow, no confirmation sent", action: "Send the confirmation", args: (d) => ({ kind: "appointment", where: [{ field: "startsAt", op: "between", value: [d.tomorrow, d.tomorrow] }, { field: "confirmationSentAt", op: "is_empty" }], select: ["startsAt", "customerName", "dealId"], limit: 500 }) },
   { id: "d_move_in", heading: "Moving in within 90 days, no deal", action: "Run their match", args: (d) => ({ kind: "client_search", where: [{ field: "moveInBy", op: "between", value: [d.today, d.in90] }, { field: "dealId", op: "is_empty" }], select: ["moveInBy", "sizeMinSf", "areas"], limit: 500 }) },
-  // ONLY SPACES THAT FIT A CLIENT (the owner 11-05: it listed the whole market): read per active search by its typed fields (openingForClients);
+  // ONLY SPACES THAT FIT A CLIENT: read per active search by its typed fields (openingForClients);
   // these args are the market read each search narrows, never shown alone.
   { id: "d_spaces_opening", heading: "Spaces opening in 30 days", action: "Show me", matched: true, args: (d) => ({ kind: "market_listing", where: [{ field: "availableBy", op: "between", value: [d.today, d.in30] }], select: ["availableBy", "town", "size", "rent"], sort: [{ field: "availableBy", dir: "asc" }], limit: 500 }) },
   { id: "d_closing_due", heading: "Closing step due this week", action: "Follow up", args: (d) => ({ kind: "closingStep", where: [{ field: "dueOn", op: "between", value: [d.today, d.weekEnd] }, { field: "done", op: "eq", value: false }], select: ["name", "dueOn", "who"], limit: 500 }) },
@@ -399,7 +399,7 @@ export async function answerQuick(businessId: number, id: string, kinds: RecordK
       }
       const act = action ? { label: action, say: `${action}: ${part.heading.toLowerCase()}, ${r.name}${r.meta ? ` (${r.meta})` : ""}` } : undefined;
       const row: QuickRow = { name: r.name, ...(r.meta ? { meta: r.meta } : {}), ...(r.right ? { right: r.right } : {}), ...(deal ? { deal } : {}), ...(open ? { open } : {}), ...(act ? { act } : {}) };
-      // ONE ROW PER LETTER (the owner 11-05): by the part's typed field (a document's kind on this deal), the newest leads and each older one is
+      // ONE ROW PER LETTER: by the part's typed field (a document's kind on this deal), the newest leads and each older one is
       // folded under it; never matched by title. Rows come newest first (the part's sort).
       const key = "foldBy" in part && part.foldBy ? String(val(part.foldBy) ?? "") : "";
       const lead = key ? folded.get(key) : undefined;
@@ -504,7 +504,7 @@ export async function quickSubjects(businessId: number, of: "client" | "deal" | 
 }
 
 /**
- * SPACES OPENING THAT FIT A CLIENT (the owner 11-05): for each active client search, the market read narrowed by that search's own typed
+ * SPACES OPENING THAT FIT A CLIENT: for each active client search, the market read narrowed by that search's own typed
  * fields (its size range against the space's sfMin and sfMax, its areas against the space's town), each row named for the client. A
  * search with no size and no area matches nothing (never the whole market). Typed reads only; no word is matched.
  */

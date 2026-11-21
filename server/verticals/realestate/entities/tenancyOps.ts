@@ -95,7 +95,7 @@ const ADD_FIELDS = formBut(T.createShape, SET_BY_ADD);
  * ADD_UNGATED (saidFields, from the contract); a fact passed and not named in `stated`, or given as `inferred`, is taken out
  * before anything is written and asked back.
  */
-/** What the add's gate does not hold (the owner's call, 10-20: the gate covers what it always covered). */
+/** What the add's gate does not hold. */
 const ADD_UNGATED = {
   tenantName: "the tenant's name names the tenancy; never asked back",
   certifiedOn: "taken by the add since 10-20; not held by its gate", recertifyBy: "taken by the add since 10-20; not held by its gate",
@@ -216,9 +216,9 @@ async function addTenantGated(businessId: number, patch: Patch, ctx: ApplyCtx): 
   // THEIR MOVE-IN, IN THIS SAME CHANGE SET (moveInOps.ts openMoveInFor), one call: when he says they are moving in, and when the
   // lease recorded starts after today (D16, the owner's yes 10-21: the move-in was opened only three steps after the lease was).
   const movingIn = patch.moveIn || status === "future" ? await openMoveInFor(businessId, after.id, (patch.moveIn ?? {}) as MoveInAsked, ctx) : null;
-  // A LEASE FILE ON FILE AND NOT READ INTO ANY TENANCY (Bug 402): said for Claude, so the lease is never told as missing.
+  // A LEASE FILE ON FILE AND NOT READ INTO ANY TENANCY: said for Claude, so the lease is never told as missing.
   const unread = await unreadLeaseFiles(businessId);
-  // WHAT IS ON FILE, FROM THE TENANCY AS ITS STORE WROTE IT (rule 5: never the input): its unit, days and rent.
+  // WHAT IS ON FILE, FROM THE TENANCY AS ITS STORE WROTE IT: its unit, days and rent.
   const kept = made.facts as Record<string, unknown>;
   const str = (k: string) => (typeof kept[k] === "string" && (kept[k] as string).trim() ? (kept[k] as string) : null);
   const bits = [str("unit") ? sayUnit(str("unit")!) : "", str("leaseStartOn") ? `from ${leaseDaySaid(str("leaseStartOn")!)}` : "", str("leaseEndOn") ? `lease to ${leaseDaySaid(str("leaseEndOn")!)}` : "", typeof kept.rentMonthly === "number" ? `rent ${usd(kept.rentMonthly)} a month` : "",
@@ -418,7 +418,7 @@ async function recordRent(businessId: number, row: RecordRow | null, patch: Patc
     const { closeTiedTasks, closedLine } = await import("../../../taskTies");
     closed = closedLine(await closeTiedTasks(businessId, "rent", t.id, `${namePossessive(t.tenantName)} payment was recorded`));
   }
-  // WHAT IS ON FILE NOW, READ BACK FROM THE TENANCY'S STORES (rule 5): never the figures worked out from what was sent.
+  // WHAT IS ON FILE NOW, READ BACK FROM THE TENANCY'S STORES: never the figures worked out from what was sent.
   const back = await tenancyById(businessId, t.id);
   const kept = back ? await factsOfTenancy(back) : {};
   const last = <T,>(xs: T[] | undefined): T | undefined => (xs?.length ? xs[xs.length - 1] : undefined);
@@ -467,7 +467,7 @@ async function recordRenewal(businessId: number, row: RecordRow | null, patch: P
   }
   await saveOrRefuse(t, facts, lease, ctx, "renewal");
   const b = await buildingOf(businessId, t.propertyId);
-  // WHAT IS ON FILE NOW, READ BACK FROM THE TENANCY'S STORES (rule 5): the renewal step and the lease as they were written.
+  // WHAT IS ON FILE NOW, READ BACK FROM THE TENANCY'S STORES: the renewal step and the lease as they were written.
   const back = (await tenancyById(businessId, t.id)) ?? t;
   const kept = await factsOfTenancy(back);
   const step = kept.renewal ?? (kept.pastRenewals?.length ? { status: "signed" as const, ...kept.pastRenewals[kept.pastRenewals.length - 1] } : undefined);
@@ -667,7 +667,7 @@ async function leaseOn(businessId: number, row: RecordRow | null, patch: Patch, 
   const w = await TENANCY_STORE.update(businessId, t.id, { ...p, fellThroughOn: null, status }, { clear: ["fellThroughOn"], domain: true, op: "lease_on", said: ctx.reason });
   if (!w.ok) refuse(w.refused);
   const kept = [t.unit && p.unit == null ? sayUnit(t.unit) : "", t.leaseStartOn && p.leaseStartOn == null ? `from ${leaseDaySaid(t.leaseStartOn)}` : "", t.leaseEndOn && p.leaseEndOn == null ? `lease to ${leaseDaySaid(t.leaseEndOn)}` : "", t.rentMonthly != null && p.rentMonthly == null ? `rent ${rentMonthlyShown(t.rentMonthly)}` : ""].filter(Boolean);
-  // From the tenancy read back (rule 5): where it stands and its start, as written.
+  // From the tenancy read back: where it stands and its start, as written.
   const back = (await tenancyById(businessId, t.id)) ?? t;
   return appliedOn(businessId, row!, ["status", "fellThroughOn", ...Object.keys(p)], [], `${namePossessive(t.tenantName)} lease is on again${back.status === "future" && back.leaseStartOn ? ", starting " + leaseDaySaid(back.leaseStartOn) : ""}${kept.length ? `, with what it had on file: ${kept.join(", ")}` : ""}.`);
 }

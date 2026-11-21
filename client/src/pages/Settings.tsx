@@ -107,7 +107,7 @@ export default function SettingsPage() {
   // ISO timestamp of an enrichment done in this session, persisted on Save.
   const [justEnrichedAt, setJustEnrichedAt] = useState<string | null>(null);
 
-  // A NEW NAME AND HIS SITE'S ADDRESS (the owner, 10-25): the save returns the address the new name makes, offered, never applied.
+  // A NEW NAME AND HIS SITE'S ADDRESS: the save returns the address the new name makes, offered, never applied.
   const [siteOffer, setSiteOffer] = useState<string | null>(null);
   const updateBusiness = trpc.business.update.useMutation({
     onSuccess: (d) => {
@@ -135,7 +135,7 @@ export default function SettingsPage() {
       // guesses a file's kind); a scan is said as a scan, from how little text was read.
       toast.success(d.reading.says ? `Added "${d.fileName}": ${d.reading.says}.` : `Added "${d.fileName}".`);
     },
-    // A refusal is said once, by the picker below, with the file's name, in a message that stays (Bug 283: it was said twice, and both vanished).
+    // A refusal is said once, by the picker below, with the file's name, in a message that stays.
   });
 
   const deleteDocument = trpc.business.deleteDocument.useMutation({
@@ -147,7 +147,7 @@ export default function SettingsPage() {
     const file = e.target.files?.[0];
     if (fileRef.current) fileRef.current.value = ""; // allow re-uploading the same file
     if (!file) return;
-    // The same limit as everywhere else a document is added, and the file is named (Bug 266).
+    // The same limit as everywhere else a document is added, and the file is named.
     if (file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
       toast.error(`${file.name} was not added: ${overLimitWhy(file.size, MAX_DOCUMENT_MB, "a document")}.`, { duration: Infinity, closeButton: true });
       return;
@@ -1051,7 +1051,7 @@ function SendingDomainCard() {
 }
 
 /**
- * HIS SITE'S ADDRESS (the owner, 10-25: readable addresses, sitePublic.ts): /<words>/, his to change; the one before keeps working
+ * HIS SITE'S ADDRESS: /<words>/, his to change; the one before keeps working
  * and sends visitors to the new one. After a new business name, the address that name makes is offered here, never applied.
  */
 function SiteAddressField({ address, slug, open, offer, onDone }: { address: string | null; slug: string | null; open: boolean; offer: string | null; onDone: () => void }) {

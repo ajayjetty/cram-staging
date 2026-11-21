@@ -241,11 +241,11 @@ async function writePageRows(businessId: number, deliverableId: number, properti
 const CLAIM_FIGURES = OM_FIGURE_NAMES;
 
 /**
- * EVERY VALUE HAS ITS TYPED HOME (rule 1: nothing a document was made from is dropped in silence). A part handed a key no
+ * EVERY VALUE HAS ITS TYPED HOME. A part handed a key no
  * column or row of it keeps is thrown, so the write fails whole and is said, never filed without it. Pure.
  */
 const HOMES: Record<string, readonly string[]> = {
-  // The paper's own facts, from its contract (rule 1: one list, the contract's), less the document it is on.
+  // The paper's own facts, from its contract, less the document it is on.
   paper: Object.keys(DOCUMENT_PAPER.facts).filter((k) => k !== "deliverableId"),
   field: ["name", "label", "field", "value", "state", "say", "token", "said", "naming"],
   memorandum: ["propertyName", "address", "askingPrice", "buildingSf", "landSf", "occupancyPct", "grossScheduledIncome", "expenseRecoveries", "operatingExpenses", "tenants", "capitalImprovements", "photoAssetIds", "notes"],
@@ -433,7 +433,7 @@ async function writeRequirement(businessId: number, deliverableId: number, facts
 }
 
 /**
- * WHO A LETTER IS ADDRESSED TO HAS ONE HOME: ITS DEAR/TO LINE AS IT PRINTED (the owner's BUILD-1031 Rule 5; B2 before it). Its printed field,
+ * WHO A LETTER IS ADDRESSED TO HAS ONE HOME: ITS DEAR/TO LINE AS IT PRINTED. Its printed field,
  * by our own name for that blank (blankNames.ts BLANK_NAME.$recipientName), filled. A letter with no such field (made before its fields were
  * kept, 2026-09-26) has no addressee on file. The old paper column addressedTo is kept on file and read by nothing.
  */
@@ -451,7 +451,7 @@ export async function printedAddresseesOf(businessId: number, ids: number[]): Pr
 }
 
 /**
- * THE CLIENT A DOCUMENT IS FOR, BY THE RECORDS IT WAS MADE FROM (rule 1C): the search's typed client, else the deal's client by the
+ * THE CLIENT A DOCUMENT IS FOR, BY THE RECORDS IT WAS MADE FROM: the search's typed client, else the deal's client by the
  * typed party the deal's kind gives (its primary one first). Null when neither names one: nothing is guessed.
  */
 export async function clientOfDocument(businessId: number, from: { searchId: number | null; dealId: number | null }): Promise<number | null> {
@@ -473,14 +473,14 @@ export async function clientOfDocument(businessId: number, from: { searchId: num
  * values here): a failure anywhere leaves neither. Returns the row.
  */
 export async function fileDocument(data: InsertDeliverable, v: DocumentValues = {}): Promise<Deliverable> {
-  // ITS CLIENT, SET BY CODE (the owner's BUILD-1031, rule 1C: a document links its client and/or deal).
+  // ITS CLIENT, SET BY CODE.
   const contactId = data.contactId ?? await clientOfDocument(data.businessId, { searchId: data.searchId ?? null, dealId: data.dealId ?? null });
   return inOneTransaction(data.businessId, async () => {
     const row = await insertDeliverable({ ...data, ...(contactId != null ? { contactId } : {}) }) as Deliverable;
     await writeDocumentValues(data.businessId, row.id, v);
-    // READY, AS A LABEL (the owner's general rule, 10-31): filed ready with no blank left on it.
+    // READY, AS A LABEL: filed ready with no blank left on it.
     if (data.status === "ready" && !(v.paper?.blanks ?? []).length) (await import("../../_core/judgmentLabels")).labelJudgment("ready", "document", [row.id], [String(data.title ?? "")]);
-    // A document this turn made is one it may email: noted by #id for the draft door (the owner 10-24).
+    // A document this turn made is one it may email: noted by #id for the draft door.
     const turn = await import("../../_core/turnPayload");
     turn.noteDocumentsRead([row.id]);
     // And as made, for a send asked with it (0217: the email held when the document is done carries this one).

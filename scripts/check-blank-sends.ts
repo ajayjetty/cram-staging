@@ -52,7 +52,7 @@ if (!openers.length) fails.push("no writer that opens a document was found: the 
 
 // 3. The files that hand a message attachments.
 const KNOWN: Record<string, string> = {
-  "server/sendgrid.ts": "the email transport itself, under every door",
+  "server/mail.ts": "the email transport itself, under every door",
   "server/sendDoor.ts": "the generic send door: no document of ours is attached there (campaigns, his own emails)",
   "server/verticals/realestate/heldSend.ts": "the held send door, checked in 1",
   "server/emailPerson.ts": "his uploaded files only (getBusinessDocumentOf), never a filled form of ours",

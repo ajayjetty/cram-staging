@@ -59,7 +59,7 @@ function wordsOf(r: unknown): string[] {
 
 export function Library({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | null) => void; onAsk: (sentence: string) => void }) {
   const [here, go] = useLocation();
-  // The search box (New feature 90): every shelf narrowed to what holds the words.
+  // The search box: every shelf narrowed to what holds the words.
   const [q, setQ] = useState("");
   const has = <T,>(rows: T[]): T[] => (q.trim() ? rows.filter((r) => rowMatches(q, ...wordsOf(r))) : rows);
   const search = useSearch();
@@ -115,7 +115,7 @@ export function Library({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent 
   // Pages: landing pages, blog posts, FAQ pages. Their own shelf, and on All above the rest.
   const pages = trpc.microsites.list.useQuery(undefined, { enabled: kind.query === "pages" || kind.id === "all" });
   const pageRows = has(kind.id === "all" ? ((pages.data ?? []) as PageRow[]).filter((p) => p.status !== "archived") : []);
-  // Partners (New feature 20): the partnerships and his halves of their joint offers.
+  // Partners: the partnerships and his halves of their joint offers.
   const partners = trpc.coMarketing.listPartnerships.useQuery(undefined, { enabled: kind.query === "partners" });
   const joint = trpc.coMarketing.listCampaigns.useQuery(undefined, { enabled: kind.query === "partners" });
   // Campaigns (the test lane's Flow 6, 10-15: "Campaigns are not shown here yet" with a draft on file): every campaign, drafts too.
@@ -595,7 +595,7 @@ function PagesShelf({ rows, loading, onOpen, ask }: {
   // The front page exists for every business, so the shelf is never empty of it.
   const me = trpc.business.getMine.useQuery();
   const frontId = (me.data as { id?: number } | undefined)?.id ?? null;
-  // His site's address and whether it is public yet (the owner, 10-25: nothing is public until he says yes; sitePublic.ts).
+  // His site's address and whether it is public yet.
   const site = me.data as { siteAddress?: string; siteOpen?: boolean } | undefined;
   if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
   if (!rows.length && !frontId) {
@@ -672,7 +672,7 @@ function PagesShelf({ rows, loading, onOpen, ask }: {
   );
 }
 
-/* ── partners: proposed, agreed, sent (New feature 20) ─────────────────────── */
+/* ── partners: proposed, agreed, sent ─────────────────────── */
 
 type PartnerRow = {
   id: number; status: string; partnerName: string | null; partnerEmail: string | null; partnerPhone: string | null;
@@ -937,7 +937,7 @@ function openDocument(
   // used to call it a draft, with no reason and no way to release it but the chat.
   const held = String(item.status ?? "") === "needs_owner";
   const heldWhy = String(item.heldWhy ?? "").trim();
-  // The records it was made from moved on since (Improvement 6): why, and the one sentence
+  // The records it was made from moved on since: why, and the one sentence
   // that makes it again, first among the sentences below.
   const stale = (item.outOfDate ?? null) as { why: string; update: string } | null;
 
@@ -949,7 +949,7 @@ function openDocument(
       from: ready ? "filed and openable" : held ? "finished; it waits for you to look and release it" : "not finished, so nothing can be sent from it",
     },
     ...(held && heldWhy && heldWhy !== String(item.onlyYou ?? "").trim() ? [{ label: "Why it is held", value: heldWhy, source: "record" as const, from: "what the check found when it was made" }] : []),
-    // A letter only he can open until he sends it or shares its link (the desk, 10-15).
+    // A letter only he can open until he sends it or shares its link.
     ...(String(item.onlyYou ?? "").trim() ? [{ label: "Who can open it", value: String(item.onlyYou), source: "record" as const, from: "kept with the letter when it was made" }] : []),
     ...(stale ? [{ label: "Out of date", value: stale.why, source: "record" as const, from: "what it was made from has changed since" }] : []),
     ...(!stale && item.outOfDateUnchecked ? [{ label: "Out of date", value: "Could not be checked just now", source: "record" as const, from: "what it was made from could not be read" }] : []),
@@ -981,7 +981,7 @@ function openDocument(
 
   const docId = Number(item.id);
   onOpen({
-    // What "it" means while this is open, and what the panel compares with the draft before (Improvement 4).
+    // What "it" means while this is open, and what the panel compares with the draft before.
     ...(Number.isInteger(docId) && docId > 0 ? { about: { type: "document" as const, id: docId, label: title } } : {}),
     title,
     subtitle: held ? "Held for your review" : stale ? "Out of date" : ready ? "Ready" : "Draft",

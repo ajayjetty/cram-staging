@@ -72,7 +72,7 @@ import { backgroundWriteFailed, optionalRead } from "../notRead";
 /** Said when an appointment is to be moved and the business's time zone could not be read: nothing is moved. */
 export const ZONE_NOT_READ_NOT_MOVED = "Your business's time zone could not be read just now, so the appointment was not moved: the time you gave could not be placed in your own zone.";
 
-/** Said on a move or a cancel when what is waiting for the appointment could not be read or withdrawn (the desk, 10-10). */
+/** Said on a move or a cancel when what is waiting for the appointment could not be read or withdrawn. */
 export const appointmentWaitingNotRead = (who: string, why: string): string =>
   `A message to ${who} may still be waiting for your yes: what is waiting for this appointment could not be read just now, so nothing was withdrawn. It is checked against the appointment again when it is sent, and one that ${why} will not go.`;
 
@@ -91,7 +91,7 @@ async function customerRow(businessId: number, id: number): Promise<RecordRow | 
 const pick = (ids?: number[]) => (r: { id: number }) => !ids || ids.includes(r.id);
 
 /**
- * ONE RULE FOR ONE ACT, WHICHEVER DOOR (the desk, 10-10; found by the test lane beside the sweep's ninth). "Take
+ * ONE RULE FOR ONE ACT, WHICHEVER DOOR. "Take
  * <a person> off my contacts" reached remove_customer or this kind's remove, and Claude was taught both. The first
  * looks at the deals they are on; this one now makes the same look (customerMerge.ts dealsOfContact) when it takes them
  * off, and says the deals and their role on each. The look that fails takes nobody off and says so.
@@ -123,13 +123,13 @@ const contactDoor: DoorOverlay = {
       effect: "internal", describe: "take someone off the list", soft: true, undo: "restore",
       example: { say: "take Marcus off my customer list" },
     },
-    // A contact taken off the list, brought back with their history (Bug 236), with an email or number he gives now: one it
+    // A contact taken off the list, brought back with their history, with an email or number he gives now: one it
     // takes the place of is kept in its note; one someone on the list has is not put on, and that is said.
     restore: { effect: "internal", describe: "put someone taken off the list back on it, with their history", fields: ["email", "phone"], patchOptional: true,
       example: { say: "put Marcus back on my list" } },
   },
-  // AN EMAIL OR A NUMBER IS ON ONE CONTACT ONLY, however the number is written (Bug 237), and
-  // one a contact taken off the list still holds is said as that (Bug 236). The same rules as
+  // AN EMAIL OR A NUMBER IS ON ONE CONTACT ONLY, however the number is written, and
+  // one a contact taken off the list still holds is said as that. The same rules as
   // "add" and "change Priya's number" in chat; refused here before anything is written.
   check: async (biz, row, op, patch) => {
     if (op !== "update") return null;
@@ -161,7 +161,7 @@ const contactDoor: DoorOverlay = {
     if (!before) throw new Error("That customer is gone.");
     let note = "";
     // ONE REMOVAL, WHICHEVER DOOR (G3.4; server/contacts.ts removeContact): his word takes them off the list and off the deals
-    // they are on, marked, never deleted, made at once (the owner's policy, 10-23); the deals they were on are said with it.
+    // they are on, marked, never deleted, made at once; the deals they were on are said with it.
     if (op === "remove") {
       const on = await dealsOfContact(biz, id).catch((e: unknown) => {
         console.error(`[change_record] biz=${biz} contact ${id}: whether they are on a deal could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
@@ -182,7 +182,7 @@ const contactDoor: DoorOverlay = {
     const changed = Object.keys(patch).map((field) => ({ field, before: String(before.fields[field] ?? ""), after: String(after.fields[field] ?? "") }));
     return { before, after, changed, ...(note ? { note } : {}) };
   },
-  // A KIND'S READ IS NOT SOFTENED (the desk, 10-10; the same for the four kinds below). Softened, a failed read
+  // A KIND'S READ IS NOT SOFTENED. Softened, a failed read
   // came back as no records: a change answered "I can't find a customer called X" (and the trade then ADDED X as
   // a new contact), and his yes to a held change answered "I can't find it any more" and CANCELLED the held
   // change. The change door (change.ts) says the read failed and changes nothing; every other caller catches.
@@ -214,7 +214,7 @@ const contactDoor: DoorOverlay = {
     // The last visit too (the test lane's H2 21, 10-13), unless the list is already by it.
     shows: [{ field: "lastVisitDate", says: "last visit", date: true }, { field: "email" }, { field: "phone" }, { field: "address" }, { field: "tags", says: "tagged" }],
     dimensions: {
-      // On a row, where a contact came from is said in his words or not at all: "manual" is ours (the owner's screen, 10-10).
+      // On a row, where a contact came from is said in his words or not at all: "manual" is ours.
       source: { describe: "where they came from", field: "source", rowSays: { csv_import: "from a list you sent", web_assistant: "wrote in on your website" } },
       persona: { describe: "type of customer", field: "persona" },
     },
@@ -229,7 +229,7 @@ const contactDoor: DoorOverlay = {
  * The owner's tasks and reminders (the `tasks` table, Today's Tasks and Reminders tabs).
  * This read the crew's approval queue (`aiTasks`) before, so "mark the supplier call done"
  * could not reach the list the owner sees. One tool changes them: rename, reprioritise,
- * move, hand to the account manager, snooze, done (New feature 1).
+ * move, hand to the account manager, snooze, done.
  */
 async function ownTaskRow(businessId: number, id: number): Promise<RecordRow | null> {
   const t = await taskById(businessId, id);
@@ -390,9 +390,9 @@ const taskDoor: DoorOverlay = {
       if (patch.title) set.title = String(patch.title);
       if (patch.priority) set.priority = patch.priority as TaskValues["priority"];
       if (patch.kind === "manager_only" && before.fields.kind !== "manager_only") {
-        // A task only our team can do carries a brief, always (New feature 61): the person who
+        // A task only our team can do carries a brief, always: the person who
         // picks it up was not in the conversation. A change has no fields for one, so a task
-        // without a brief is filed fresh, with it, and this one is left as it is (the review, 10-01).
+        // without a brief is filed fresh, with it, and this one is left as it is.
         const kept = await taskById(biz, id);
         if (!kept || !briefOf(kept)) throw new Error(NEEDS_BRIEF);
       }
@@ -403,7 +403,7 @@ const taskDoor: DoorOverlay = {
         if (!raw) at = null;
         else {
           at = await timeOf(biz, raw);
-          // Only a day he gave (the desk, 10-10; timezone.ts readDayTime): he reads that it was not understood, the form is for Claude alone.
+          // Only a day he gave: he reads that it was not understood, the form is for Claude alone.
           if (!at) throw new Error(`The day and time could not be understood, so nothing was changed.\n\n${forClaude(`dueAt came as "${raw.slice(0, 80)}". Pass the day and time in his zone like 2026-10-06T09:00 (${HOW_TO_TYPE_A_DAY}); when what he said is not one day and time, ask him. Then call change_record again now with the same arguments and that dueAt.`)}`);
         }
       }
@@ -466,7 +466,7 @@ const taskDoor: DoorOverlay = {
 /**
  * The new time of a move: the ISO day and time Claude typed, in the owner's zone. "The same time
  * next week" is Claude's to work out from the appointment's own time, which the records show it
- * (Bug 369); no code reads "same time" out of his words any more (the hardcoding audit, 10-05).
+ *; no code reads "same time" out of his words any more (the hardcoding audit, 10-05).
  */
 export const readMove = (words: string, tz: string | undefined): Date | null => { const r = readDayTime(words, tz); return r?.timeGiven ? r.at : null; };
 
@@ -486,12 +486,12 @@ async function moveTo(
   business: { id: number; name: string; email?: string | null; timezone?: string | null } | null, tz: string | undefined, before: RecordRow,
 ): Promise<Awaited<ReturnType<NonNullable<RecordKind["apply"]>>>> {
   const after = { ...before, fields: { ...before.fields, startsAt: when } };
-  // WHERE THE TRADE HOLDS AN APPOINTMENT'S MESSAGES (Improvement 70): one still waiting for his
+  // WHERE THE TRADE HOLDS AN APPOINTMENT'S MESSAGES: one still waiting for his
   // yes names the old time. It is withdrawn (kept, marked with why), and that is said.
   // And one with the NEW time is held in its place, the same kind (the read of 10-01: nothing
   // replaced it, and the reminder already counted as dealt with was never drafted again).
   //
-  // WHAT IS WAITING, UNREADABLE, IS NOT "NOTHING WAS WAITING" (the desk, 10-10): softened, the message naming the
+  // WHAT IS WAITING, UNREADABLE, IS NOT "NOTHING WAS WAITING": softened, the message naming the
   // old time stayed on his list and the answer said nothing of it. It is said now. (It still could not go: every
   // appointment message is checked against the appointment when it is sent, heldSend.ts.)
   let waitingUnread = false;
@@ -506,7 +506,7 @@ async function moveTo(
   const heldAgain = holder && again && business && stillOn
     // A hold that failed is said below ("None with the new time could be held just now").
     ? await holder.hold(business, moved, again, appointmentWords(business.name, moved, again, safeZone(tz))).catch((e: unknown) => { console.error(`[appointment] biz=${biz}: the message with the new time could not be held: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`); return null; }) : null;
-  // The reminders still ahead of the new time ring again (Bug 162): the stamps of the old time
+  // The reminders still ahead of the new time ring again: the stamps of the old time
   // stayed, and an appointment moved to next week was never reminded of next week.
   let ladder: ReturnType<typeof rungsAfterMove> = rungsAfterMove(a as never, when);
   // The reminder that is due NOW for the new time is the one just held: counted as dealt with, so the
@@ -522,7 +522,7 @@ async function moveTo(
     : !kinds.length ? ""
     : `The message to ${a.customerName} that was waiting for your yes named the old time, so it is withdrawn and will not be sent.`
       + (heldAgain != null ? ` One with the new time is held in its place as #${heldAgain}. It waits for your yes, here in chat or under Waiting for you on Today.` : " None with the new time could be held just now.");
-  // MOVED INSIDE ITS LAST DAY, THE CUSTOMER STILL HOLDS THE OLD TIME (Bug 226). No reminder is
+  // MOVED INSIDE ITS LAST DAY, THE CUSTOMER STILL HOLDS THE OLD TIME. No reminder is
   // added for it; he is told they have not been told, and offered the reminder (his yes sends it).
   const live = a.status === "scheduled" || a.status === "confirmed";
   // Whether the ladder will still tell them is its own rule, with this booking's own risk (the two-hour reminder goes only to a booking at risk).
@@ -566,8 +566,8 @@ const isOff = (status: string | null | undefined): boolean => status === "cancel
  * AN APPOINTMENT'S STATUS SET, THE ONE DOOR (G3.6): change_record's cancel and restore (after his yes in chat), the
  * Appointments screen's status and remove (his own press is his yes), and the undo of either. Through the store, with the
  * showing it is following it in the same change set (appointmentBook.ts setAppointmentStatus). Then, as it was for the chat:
- *  - set off (cancelled, missed, done), what still waits for his yes for it is withdrawn (Improvement 70); unreadable is said,
- *    never "nothing was waiting" (the desk, 10-10);
+ *  - set off (cancelled, missed, done), what still waits for his yes for it is withdrawn; unreadable is said,
+ *    never "nothing was waiting";
  *  - brought back from off, a customer never told has the confirmation held again, and a reminder drafted and never sent is
  *    held again (the second and third reads, 10-01).
  * `note`: what to tell him; `unread`: what waits could not be read or withdrawn.
@@ -607,7 +607,7 @@ export async function markAppointment(
     : withdrawn ? `The message to ${a.customerName} that was waiting for your yes is withdrawn and will not be sent.`
     : notHeldAgain ? `${a.customerName}'s ${again} could not be held for your yes just now, so nothing is waiting to tell them.`
     : backId != null ? (again === "confirmation"
-      // No task number in his words (the desk, 10-12): only held actions show him a number.
+      // No task number in his words: only held actions show him a number.
       ? `${a.customerName} has no confirmation from you yet: it is held for your yes under Waiting for you on Today.`
       : `The reminder to ${a.customerName} that was waiting is held for your yes again under Waiting for you on Today.`) : "";
   return { ...(note ? { note } : {}), unread: waitingUnread && goingOff };
@@ -626,7 +626,7 @@ const appointmentDoor: DoorOverlay = {
   ops: {
     // A new booking (was create_appointment): entities/horizontal/appointmentOps.ts.
     ...APPOINTMENT_OPS,
-    // A MOVE AND A CANCEL ARE HIS OWN BOOK (the owner, 10-23: "Marlow's tour moved to Wednesday at 3" moves it): made at once on
+    // A MOVE AND A CANCEL ARE HIS OWN BOOK: made at once on
     // his word. What would tell the customer is held for his yes on its own (the trade's held confirmation and reminder, moveTo
     // and markAppointment below; op remind).
     reschedule: {
@@ -640,7 +640,7 @@ const appointmentDoor: DoorOverlay = {
     },
     restore: { effect: "internal", describe: "put a cancelled appointment back", internal: true },
     // A reminder reaches the customer: held for the owner's yes, and what went is said as it
-    // went (New feature 5). Texting is not live on every account: a text that cannot go says so.
+    // went. Texting is not live on every account: a text that cannot go says so.
     remind: {
       effect: "outside", describe: "remind the customer of their appointment (a text; channel email when they ask for email)", noUndo: true,
       fields: ["channel"], patchOptional: true,
@@ -711,14 +711,14 @@ const appointmentDoor: DoorOverlay = {
       }
       const went = byEmail ? out.email : out.sms;
       let notWithdrawn = false;
-      // Marked as reminded; and it counts for a rung of the ladder only on the day that rung is due (Bug 167).
+      // Marked as reminded; and it counts for a rung of the ladder only on the day that rung is due.
       // From the row as it is NOW: the scheduler may have stamped a rung while this was sending,
       // and a list built from the row read before the send would drop it (review, 10-01).
       if (went) {
         // The row as read before the send stands in when it cannot be read again (named, logged).
         const now = ((await (await import("../appointmentBook")).appointmentRows(biz).catch((e) => optionalRead("the appointments as they are after the reminder (the row read before it is used)", e))) as typeof all | undefined) ?? all;
         await writeAppointment(biz, id, afterHandReminder((now.find((x) => x.id === id) ?? a) as never, now as never, safeZone(tz)), "remind");
-        // He sent the reminder himself: one still waiting for his yes would be a second copy (Improvement 70).
+        // He sent the reminder himself: one still waiting for his yes would be a second copy.
         // One that could not be withdrawn is said, never left silent.
         if (business) {
           try { await (await appointmentMessagesOf(business))?.withdraw(biz, id, "you sent the reminder yourself.", "reminder"); }
@@ -786,7 +786,7 @@ const appointmentDoor: DoorOverlay = {
 };
 
 /**
- * A CAMPAIGN'S SUBJECT IS THE FIRST LINE OF ITS WORDS (sendgrid.ts extractSubject reads it there when it goes);
+ * A CAMPAIGN'S SUBJECT IS THE FIRST LINE OF ITS WORDS (mail.ts extractSubject reads it there when it goes);
  * its title is only its name on his lists. "Change the subject" changed the TITLE, so the email still went under
  * the old subject (the test lane's run, 10-10). These read and write the line that goes. Pure.
  */
@@ -823,7 +823,7 @@ const campaignDoor: DoorOverlay = {
     },
     // Sending is not an edit: it reaches customers, and goes through send_campaign's approval (the "send" declared here had no
     // writer and is deleted).
-    // A scheduled send stopped before it goes: the campaign is a draft again (New feature 5).
+    // A scheduled send stopped before it goes: the campaign is a draft again.
     pause: {
       effect: "internal", describe: "pause a scheduled campaign: it goes back to a draft and its send is cancelled", noUndo: true,
       example: { say: "pause that campaign" },
@@ -876,7 +876,7 @@ const campaignDoor: DoorOverlay = {
       const data: { title?: string; content?: string } = {};
       if (typeof patch.name === "string") data.title = patch.name;
       if (typeof patch.words === "string") data.content = patch.words;
-      // THE SUBJECT HE CHANGED IS THE SUBJECT THAT GOES (the desk, 10-10): put in place of the first line of the
+      // THE SUBJECT HE CHANGED IS THE SUBJECT THAT GOES: put in place of the first line of the
       // words, over new words when the same call gives them. Its name on his lists is not touched by it.
       const subject = typeof patch.subject === "string" ? patch.subject.trim() : "";
       if (subject) data.content = withCampaignSubject(data.content ?? (c.content as string | null), subject);
@@ -907,7 +907,7 @@ const campaignDoor: DoorOverlay = {
           ...(goesTo.get(c.id as number) ? { goesTo: goesTo.get(c.id as number)! } : {}) }));
     },
     shows: [{ field: "sentCount", says: "sent to" }, { field: "failedCount", says: "failed" }, { field: "leftOutCount", says: "left out, opted out" }, { field: "scheduledFor", says: "goes", date: true }],
-    // Who opened a sent email is known only while the provider's events reach us (Bug 370).
+    // Who opened a sent email is known only while the provider's events reach us.
     note: (shown) => !opensTracked() && shown.some((f) => f.campaignType === "email" && (f.status === "sent" || f.sentAt != null))
       ? `${NOT_TRACKED} So who opened it, or who did not, cannot be told yet.` : null,
     dimensions: {
@@ -925,7 +925,7 @@ const campaignDoor: DoorOverlay = {
   hiddenUnlessAsked: { hide: [{ fact: "status", in: ["withdrawn"] }], unless: ["status"], said: "he took away (withdrawn)" },
 };
 
-// His own photos and videos (New feature 23): server/records/media.ts. His partners (New feature 20): server/records/partners.ts.
+// His own photos and videos: server/records/media.ts. His partners: server/records/partners.ts.
 /** The horizontal contracts' door entries (G3.13; G3.15 his notes, photos and videos, partners and documents): each the contract's own kind, with its rules over it. Every kind is a contract's. */
 /** His pages' door: what is hosted and what each page says (was content_status): entities/horizontal/pageViews.ts. */
 /** Where a website or a page opens, for the panel (tracker 21-25 T4), by its own links (siteLinks.ts) and its typed state: live, its

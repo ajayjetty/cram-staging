@@ -54,7 +54,7 @@ import { subjectKeyOf } from "./notes";
 import { outsideScope } from "./tenant";
 import { backgroundWriteFailed } from "./notRead";
 import { sendPush, sendPushToUsers } from "./push";
-import { ownerInbox, type SendEmailOptions } from "./sendgrid";
+import { ownerInbox, type SendEmailOptions } from "./mail";
 import type { OwnMailTo } from "./sendDoor";
 import {
   SUPPORT_KIND, SUPPORT_TAKEN, deskMeta, exchangesOf, isOpenExchange, isTaken, lastExchangeMessages, nameSupportKind, takenBody, weekRead,

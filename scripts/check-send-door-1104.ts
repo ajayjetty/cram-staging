@@ -1,7 +1,7 @@
 /**
  * EVERY EMAIL GOES OUT BY THE ONE DOOR (MASTER "11-03 night, 7" item 2; DECISIONS 1di, 1dj). A build check ($0, no database, no network):
  *  1. the provider call `sendEmail` is defined only in server/sendDoor.ts, unexported, and called only there;
- *  2. no file imports a `sendEmail` from sendgrid, statically or by a dynamic import;
+ *  2. no file imports a `sendEmail` from mail.ts, statically or by a dynamic import;
  *  3. outreach's own copies are gone: its opt-out reader (stoppedEmails, stopsReader) and its mailer hook (OutreachMailer, mailer);
  *  4. co-marketing's own sender check (senderAsked) is gone; its sends and outreach's are the door's sendToContacts;
  *  5. our own mail (the team, the owner about his own account) is the door's sendOwnMail, its address typed, never passed in.
@@ -18,12 +18,12 @@ const calls = hits("\\bsendEmail\\(").filter((h) => fileOf(h) !== "server/sendDo
 if (calls.length) fails.push(`1: sendEmail is called outside the door (${calls.length}): ${calls.map((h) => h.split(":").slice(0, 2).join(":")).join(", ")}`);
 const door = readFileSync("server/sendDoor.ts", "utf8");
 if (door.indexOf("\nasync function sendEmail(") < 0 || door.indexOf("export async function sendEmail(") >= 0) fails.push("1: the door's sendEmail is missing, or exported");
-if (readFileSync("server/sendgrid.ts", "utf8").indexOf("function sendEmail(") >= 0) fails.push("1: sendgrid.ts still holds a sendEmail of its own");
+if (readFileSync("server/mail.ts", "utf8").indexOf("function sendEmail(") >= 0) fails.push("1: mail.ts still holds a sendEmail of its own");
 
-// 2. Imports of a sendEmail from sendgrid, static or dynamic.
-const staticImports = hits("import[^;]*\\bsendEmail\\b[^;]*from \"[./]*sendgrid\"");
-const dynamicImports = hits("sendgrid\"\\)\\)?\\.sendEmail|\\{[^}]*\\bsendEmail\\b[^}]*\\}\\s*=\\s*await import\\(\"[./]*sendgrid\"\\)");
-for (const h of [...staticImports, ...dynamicImports]) fails.push(`2: ${h.split(":").slice(0, 2).join(":")} imports sendEmail from sendgrid`);
+// 2. Imports of a sendEmail from mail.ts, static or dynamic.
+const staticImports = hits("import[^;]*\\bsendEmail\\b[^;]*from \"[./]*mail\"");
+const dynamicImports = hits("mail\"\\)\\)?\\.sendEmail|\\{[^}]*\\bsendEmail\\b[^}]*\\}\\s*=\\s*await import\\(\"[./]*mail\"\\)");
+for (const h of [...staticImports, ...dynamicImports]) fails.push(`2: ${h.split(":").slice(0, 2).join(":")} imports sendEmail from mail.ts`);
 
 // 3. Outreach's own copies.
 const outreach = readFileSync("server/outreach.ts", "utf8");

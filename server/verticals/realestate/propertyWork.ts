@@ -56,7 +56,7 @@ type Biz = { id: number; name: string };
 type PropertyRow = Awaited<ReturnType<typeof listProperties>>[number];
 
 /**
- * THE BUILDINGS AN ADDRESS IS (item 2.8, one resolver): its address or its name, whole and exactly as stored (resolver.ts
+ * THE BUILDINGS AN ADDRESS IS: its address or its name, whole and exactly as stored (resolver.ts
  * namedExactly). An address written another way finds none, and the buildings are listed with their #ids for Claude to read. Pure.
  */
 function buildingsAt<T extends { address: string; name?: string | null; city?: string | null }>(all: T[], said: string | undefined): T[] {
@@ -66,7 +66,7 @@ function buildingsAt<T extends { address: string; name?: string | null; city?: s
 }
 
 /**
- * HIS BUILDINGS, UNREADABLE, ARE NOT "NO BUILDING MATCHES" (the desk, 10-10; the sweep's reader of the buildings).
+ * HIS BUILDINGS, UNREADABLE, ARE NOT "NO BUILDING MATCHES".
  * The list fails loudly by itself; the two finders below softened it, so a failed read answered "No building on
  * file matches ..." with `none` set, and a caller that may put a new building on file went ahead and made one.
  * Every tool that names a building goes through one of the two and already passes on a question from them: this
@@ -92,7 +92,7 @@ export async function findProperty(businessId: number, said: string | undefined)
 }
 
 /**
- * The building a write goes on, by its #id (Improvement 33, group 5). The words said narrow the
+ * The building a write goes on, by its #id. The words said narrow the
  * buildings SHOWN; one words match is no longer taken. `none` is set when the words match no
  * building at all, so a caller that may put a new one on file can.
  */
@@ -108,7 +108,7 @@ export async function propertyForWrite(businessId: number, propertyId: unknown, 
     return { ok: false, ask: [`There is no building #${String(propertyId).replace(/^#/, "").trim()}. Nothing was changed.`, ...all.map((x) => `- #${x.id} ${x.address}`)].join("\n") };
   }
   // NO BUILDING IS TAKEN BY ITS ADDRESS (G3.13; ENTITY-CONTRACT-DESIGN.md 2.6): an exact address too only narrows the
-  // buildings listed, each with its #id, and the write names it by that id (Bug 129's exact-address pick is retired). The
+  // buildings listed, each with its #id, and the write names it by that id. The
   // same number and street as one or more on file is asked about; no address said lists them all.
   const hits = (said ?? "").trim() ? buildingsAt(all, said) : all;
   if ((said ?? "").trim() && !hits.length) return { ok: false, ask: `No building on file matches "${said}".`, none: true };
@@ -154,7 +154,7 @@ export async function propertyDetail(businessId: number, propertyId: number) {
   const p = all.find((x) => x.id === propertyId);
   if (!p) return null;
   const [tenants, docs, onDeals] = await Promise.all([tenanciesOf(businessId, p.id), documentsOf(businessId, p.id), dealsOn(businessId, p.id)]);
-  // The terms read from each tenant's signed lease, each with the lease's words (New feature 72). A part: with it
+  // The terms read from each tenant's signed lease, each with the lease's words. A part: with it
   // unreadable the building still comes, and the part is NAMED (`notRead`), never shown as no terms on file.
   const notRead: string[] = [];
   const leaseTerms = await import("./leaseTerms").then((m) => m.termsOfBuilding(businessId, p.id)).catch((e: unknown) => {
@@ -173,13 +173,13 @@ export async function propertyOverview(businessId: number) {
   // The deals and the files through their contracts (no file taken off), counted by building below.
   const dealRows = await dealRowsOf(businessId);
   const docRows = await rowsOf<typeof businessDocuments.$inferSelect>(UPLOAD, businessId);
-  // In place is read by date (Bug 175): a lease still to start is not a tenant in the building yet.
+  // In place is read by date: a lease still to start is not a tenant in the building yet.
   const today = dayIn(await zoneOf(businessId));
   return all.map((p) => {
     const t = tens.filter((x) => x.propertyId === p.id && inPlace(x, today));
     return {
       id: p.id, address: p.address, name: p.name, city: p.city, propertyType: p.propertyType, buildingSf: p.buildingSf,
-      // Managed only when marked so (the desk, 10-15): a tenant on a building he lists for its owner does not make it his to manage.
+      // Managed only when marked so: a tenant on a building he lists for its owner does not make it his to manage.
       managed: (p as { managed?: boolean }).managed === true,
       tenants: t.length,
       // The soonest by its day, never by its words ("December" sorted before "June", test lane 10-14).
@@ -224,11 +224,11 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
   /** Another tenancy of a name already on file at the building (his typed word, never read from the name): made beside it. */ newTenancy?: boolean;
   /** A guarantor and a bed he stated with the tenant, written with the rest (G3.2). */ guarantorName?: string; guarantorContact?: string; bed?: string;
   /** The upload whose import makes this tenancy, by its id (G3.14b): kept on a tenancy made by it, never on one found. */ importedFrom?: number }
-    /** Any other fact of the tenancy, by the contract's own name (rule 1): written as given, never dropped. */
+    /** Any other fact of the tenancy, by the contract's own name: written as given, never dropped. */
     & Record<string, unknown>,
   /** manage false: a tenant put on a building we do not manage (a listing let by a signing, Flow 2, 10-06) leaves the building's managed mark as it was. */
   opts: { manage?: boolean; /** His contacts, when the caller has already read them (and would have refused had the read failed). */ contacts?: Array<{ id: number; name: string }> } = {}) {
-  // HIS CONTACTS, UNREADABLE, ARE NOT EMPTY (the desk, 10-10; contactsRead.ts): softened, a tenant already in his
+  // HIS CONTACTS, UNREADABLE, ARE NOT EMPTY: softened, a tenant already in his
   // contacts was added as a SECOND contact and the tenancy linked to the new one. When they cannot be read the
   // tenancy is written linked to nobody, no contact is made, and the result says so (contactNotRead): a signing or
   // a move-in already under way is not stopped half way for it.
@@ -242,11 +242,11 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
   const contactsOnFile = t.contactId == null && !t.newContact ? namedExactly(contacts, (c) => c.name, t.tenant) : [];
   const contact = known ?? (!contactsOk || t.contactId != null || contactsOnFile.length || t.source === "appfolio" ? null : await addContact(businessId, { name: t.tenant.trim() }, { source: "manual" }));
   const here = await tenanciesOf(businessId, propertyId);
-  // A lease that starts after today is "future": on file, not in place yet (Bug 175). The
+  // A lease that starts after today is "future": on file, not in place yet. The
   // status records what was true when it was written; every reader goes by the date.
   const today = dayIn(await zoneOf(businessId));
   const stateOf = (leaseStartOn: string | null | undefined): "current" | "future" => leaseState({ status: "current", leaseStartOn }, today) === "future" ? "future" : "current";
-  // WHO IS ALREADY IN THAT UNIT (Bug 185): the other tenants in place there, by name. Two tenants
+  // WHO IS ALREADY IN THAT UNIT: the other tenants in place there, by name. Two tenants
   // in one unit is real (co-tenants, leases by the bed), so it is recorded and never blocked; the
   // caller says who is already there, so a replacement is not left standing as a second tenant.
   // A tenant on file there whose lease has not started is there too (the bridge's Flow 3, 10-08: a partner put in
@@ -267,7 +267,7 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
   const same = sameTenanciesOf(here.filter((x) => x.status !== "past" || !!x.fellThroughOn),
     { propertyId, unit: t.unit ?? null, contactId: contact?.id ?? null, tenantName: t.tenant, leaseStartOn: t.leaseStartOn ?? null });
   const sameNameOnFile = [...same.exact, ...same.blank];
-  // THE OTHER SYSTEM'S REFERENCE IS THE UNIT'S, NOT THE TENANT'S (Bug 303): a later roll listing a
+  // THE OTHER SYSTEM'S REFERENCE IS THE UNIT'S, NOT THE TENANT'S: a later roll listing a
   // new tenant in a unit brought the old row back under the old name. A row holding the reference
   // under another name is matched only by name from now on; the reference moves to this tenant.
   const sameRef = here.find((x) => !!t.externalRef && x.externalRef === t.externalRef);
@@ -291,7 +291,7 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
   // EVERY WRITE THROUGH THE TENANCY'S STORE (G3.2): checked, scoped, versioned and logged; a refusal leaves nothing (RefusedWrite).
   const { TENANCY_STORE } = await import("./entities");
   // EVERY FACT OF THE TENANCY THE CALLER GAVE, BY THE CONTRACT'S OWN NAME (rule 1: no hand list of the columns an add or an
-  // import writes): words trimmed, none given is no value (rule 2). The two the caller names its own way are mapped once:
+  // import writes): words trimmed, none given is no value. The two the caller names its own way are mapped once:
   // the tenant (tenantName), the contact (tenantContactId, found above). The days and the rent go in their typed fields alone (0084).
   const T = TENANCY_STORE.contract;
   const trimmed = Object.fromEntries(Object.entries(t).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
@@ -305,7 +305,7 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
   const before = refFrom && refFrom.status !== "past" && inPlace(refFrom, today) ? { before: refFrom.tenantName } : {};
   if (existing) {
     // A FUTURE START SAID FOR A TENANT WHO IS IN PLACE BY DATE IS NOT WRITTEN OVER HIS START
-    // (Bug 175's reader). A renewal's start ("from January 1, 2027") on a tenant whose lease
+    //. A renewal's start ("from January 1, 2027") on a tenant whose lease
     // began in 2024 replaced that start, and by the date he was no longer in place: out of the
     // rent roll, late rent and renewals. His start on record stays; the caller says so. A
     // tenant with no start that can be read takes the date said, as before.
@@ -320,13 +320,13 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
       // Every fact of the tenancy given (the contract's domain form: an import is the door for its source), by its own name.
       ...givenFields(kept, Object.keys(T.domainSchema.shape).filter((n) => n !== "propertyId" && n !== "tenantName" && n !== "tenantContactId" && n !== "status" && n !== "fellThroughOn")),
       status: staysClosed ? "past" as const : stateOf((kept.leaseStartOn as string | undefined) ?? existing.leaseStartOn), ...(contact?.id && (!existing.customerId || (t.contactId != null && existing.customerId !== contact.id)) ? { tenantContactId: contact.id } : {}),
-      // Added again after the lease had fallen through (Bug 233): the lease is on, and the mark that it fell through comes off.
+      // Added again after the lease had fallen through: the lease is on, and the mark that it fell through comes off.
       ...(!staysClosed && existing.fellThroughOn ? { fellThroughOn: null } : {}),
     };
     await letGo();
     sure(await TENANCY_STORE.update(businessId, existing.id, patch, { domain: true, op, clear: nullsStated(patch), ...(t.externalRef ? { columns: { externalRef: t.externalRef } } : {}) }));
     if (opts.manage !== false) await setManaged(businessId, propertyId, true);
-    // The lease that fell through, back on (Bug 303): what it keeps from before that was not said now, for the reply.
+    // The lease that fell through, back on: what it keeps from before that was not said now, for the reply.
     const cameBack = !staysClosed && existing.status === "past" && !!existing.fellThroughOn
       ? { unit: t.unit?.trim() ? null : existing.unit }
       : null;
@@ -348,9 +348,9 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
 
 export type BuildPacketArgs = {
   documents?: string[] | string; name?: string; property?: string; propertyId?: number | string;
-  /** The pieces in order, each an upload or a made document by its #id (Improvement 33, group 5). */
+  /** The pieces in order, each an upload or a made document by its #id. */
   pieces?: Array<{ uploadId?: number | string; documentId?: number | string }>;
-  /** "lender" or "investor": the packet built from the portfolio's records (New feature 57). */
+  /** "lender" or "investor": the packet built from the portfolio's records. */
   kind?: string; for?: string; ownerContactId?: number | string;
 };
 
@@ -409,7 +409,7 @@ export async function mergePacket(name: string, bizName: string, items: Array<{ 
 
 export async function execBuildPacket(biz: Biz, args: BuildPacketArgs = {}, _said = ""): Promise<string> {
   // A LENDER OR INVESTOR PACKET is built from the portfolio's records, with a cover and a page a
-  // building (New feature 57; portfolioPacket.ts, loaded only when asked for).
+  // building.
   if (args.kind === "lender" || args.kind === "investor") return (await import("./portfolioPacket")).execPortfolioPacket(biz, args, _said);
   // parse-only: a list passed as one string is split at its commas
   const asked = (Array.isArray(args.documents) ? args.documents : String(args.documents ?? "").split(",")).map((s) => String(s).trim()).filter(Boolean);
@@ -446,9 +446,9 @@ export async function execBuildPacket(biz: Biz, args: BuildPacketArgs = {}, _sai
   // him, both drafts, were "nothing on file matches". A packet sends nothing. One that failed is out.
   const usable = (d: { status?: unknown; kind?: unknown }) => String(d.status ?? "") !== "failed" && String(d.kind) !== "listing_report";
   /**
-   * THE PIECES CLAUDE NAMES BY ID, in order (Improvement 33, group 5). Without ids, nothing is built: his uploads
+   * THE PIECES CLAUDE NAMES BY ID, in order. Without ids, nothing is built: his uploads
    * and the documents he made are listed with their ids, each document with the deal and client it was made for
-   * (by the ids it carries). The words of each piece he asked for never choose or narrow them (rule 14, 10-16).
+   * (by the ids it carries). The words of each piece he asked for never choose or narrow them.
    */
   if (!pieces.length) {
     return [
@@ -478,7 +478,7 @@ export async function execBuildPacket(biz: Biz, args: BuildPacketArgs = {}, _sai
     businessId: biz.id, kind: "packet", title: name, status: "ready", slug, propertyId: property?.id ?? null,
     // parse-only: safe file name
     fileKey: key, fileName: `${name.replace(/[^\w.-]+/g, "-")}.pdf`,
-    // His alone until his approved email to it goes or he shares its link (the desk, 10-15; docWork.letterHeldUntilSent).
+    // His alone until his approved email to it goes or he shares its link.
     heldUntilShared: true,
   }, { paper: { contents: chosen.map((c) => c.title) } });
   const url = absoluteUrl(`/d/${slug}.pdf`);
@@ -547,7 +547,7 @@ export function appfolioStatusOf(cell: string | undefined): (typeof APPFOLIO_UNI
 export const ROLL_FIELDS = ["property", "unit", "tenant", "rent", "leaseFrom", "leaseTo", "status"] as const;
 export type RollField = typeof ROLL_FIELDS[number];
 /**
- * Claude's reading of a rent roll (the owner, 10-05): the export's own heading for each field, the
+ * Claude's reading of a rent roll: the export's own heading for each field, the
  * rows that are not tenants (totals, subtotals: skipRows) and the rows that are vacant units
  * (vacantRows), each by its row number in the file, 1 being the file's first line (in a workbook,
  * each sheet's first row). Nothing in the file's words decides which row is which.
@@ -695,7 +695,7 @@ export async function execImportAppfolio(biz: Biz, args: Record<string, unknown>
   // The export is the one Claude names by its #id; which column is which, and which rows are totals or vacant, is Claude's reading of it.
   const docs = await getBusinessDocumentStarts(biz.id, 1);
   const fileId = Number(String(args.fileId ?? "").replace(/^\D+/, "")); // parse-only: our own "#12" / "file 12" id form
-  // By its id only: the words of a file name never choose the export (rule 14, 10-16).
+  // By its id only: the words of a file name never choose the export.
   const pool = Number.isInteger(fileId) && fileId > 0 ? docs.filter((d) => d.id === fileId) : [];
   if (pool.length !== 1) {
     const shown = docs;
@@ -789,16 +789,16 @@ export async function execImportAppfolio(biz: Biz, args: Record<string, unknown>
     return b;
   };
   let added = 0, updated = 0;
-  // A lease on the roll that he closed here as fallen through stays closed (Bug 233): it is not counted as a tenant, and it is said.
+  // A lease on the roll that he closed here as fallen through stays closed: it is not counted as a tenant, and it is said.
   const keptClosed: string[] = [];
-  // A new tenant on the roll in a unit where another is still in place here (Bug 303): both stay on file, and it is said.
+  // A new tenant on the roll in a unit where another is still in place here: both stay on file, and it is said.
   const replaced: Array<{ tenant: string; before: string; where: string }> = [];
   // A TENANT WHOSE WRITE FAILED IS NAMED, AND AN IMPORT THAT DID NOT LAND WHOLE TAKES NOTHING OFF (the desk, 10-10;
   // his rule of 10-08: new rows replace old only once landed whole). The failure was swallowed, so the tenant was
   // "not written again", and the take-off below then DELETED them, with everything kept on their row, as if the
   // roll no longer had them.
   const notWritten: string[] = [];
-  // Written, but with his contacts unreadable: linked to nobody (the desk, 10-10). Said, never passed as fine.
+  // Written, but with his contacts unreadable: linked to nobody. Said, never passed as fine.
   const notLinked: string[] = [];
   // Tenants of the roll whose name a contact of his also has: never linked for the name (G3.14d), listed with the ids for his word.
   const contactNamed: Array<{ tenant: string; tenancyId: number; onFile: Array<{ id: number; name: string }> }> = [];
@@ -836,7 +836,7 @@ export async function execImportAppfolio(biz: Biz, args: Record<string, unknown>
         return { b, res };
       });
     } catch (e: unknown) {
-      // The database's own reason, never the statement it refused (rule 9).
+      // The database's own reason, never the statement it refused.
       why = (await import("./typedArgs")).failedWords(e).split("\n")[0];
       console.error(`[import_appfolio] biz=${biz.id}: a row of the roll could not be written: ${why}`);
       // A building this row made went with it: the next row that names it makes it again.
@@ -907,7 +907,7 @@ export async function execImportAppfolio(biz: Biz, args: Record<string, unknown>
         import("./entities").then((m) => m.PROPERTY_STORE.get(biz.id, id)),
       ]);
       if (left.length || onDeal.length || !p) continue;
-      // NEVER WIPED (rule 5; G3.14b): taken off through the building's store, MARKED with the moment (removedAt) and its line
+      // NEVER WIPED: taken off through the building's store, MARKED with the moment (removedAt) and its line
       // on the record of changes; the row and everything on it stay, and undo puts it back.
       const { PROPERTY_STORE } = await import("./entities");
       const off = await PROPERTY_STORE.remove(biz.id, id, { op: "import", said: `import of ${file.fileName}` })
@@ -936,7 +936,7 @@ export async function execImportAppfolio(biz: Biz, args: Record<string, unknown>
     note: "A newer export of the same report updates these tenants instead of adding them again.",
     agent: agentTypeFor("deal_opened"),
   };
-  // A lease left closed is said with its building, on the card too (Bug 303).
+  // A lease left closed is said with its building, on the card too.
   const closedLine = keptClosed.length ? `${keptClosed.length === 1 ? "One lease on the roll was" : `${keptClosed.length} leases on the roll were`} closed here as fallen through and left closed, not counted above: ${keptClosed.join("; ")}. If one is on again, add them as a tenant again.` : "";
   const replacedLine = replaced.length ? `On the roll in a unit where another tenant is still in place here, so both are on file now: ${replaced.map((x) => `${x.tenant} in ${x.where}, where ${x.before} is`).join("; ")}.` : "";
   const replacedNote = replaced.length ? resultLine({ replaced: replaced.map((r) => ({ tenant: r.tenant, before: r.before })), onHisWord: true }, [{ job: "change_a_record", kind: "tenancy", args: { op: "give_notice" } }]) : "";

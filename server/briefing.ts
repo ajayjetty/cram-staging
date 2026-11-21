@@ -22,7 +22,7 @@ import { safeZone } from "./timezone";
 import { ACTION_AGENT } from "../shared/actionAgents";
 import { computeTaskUrgency } from "../shared/urgency";
 import { crewByAgentType } from "../shared/crew";
-import type { EmailBrand } from "./sendgrid";
+import type { EmailBrand } from "./mail";
 import { ENV } from "./_core/env";
 import { MORNING_ASK } from "../shared/knowledge";
 
@@ -361,7 +361,7 @@ const sectionLabelHtml = (label: string): string =>
  * The email rendering of the briefing, structure modeled on the mockup's Email
  * view (daily-briefing.html): opener paragraph, "your crew did N things" rows with
  * initial-disc avatars, "needs your yes" rows, today's plan, the week strip, one CTA
- * into the app. Same visual language as renderBrandedEmail (server/sendgrid.ts):
+ * into the app. Same visual language as renderBrandedEmail (server/mail.ts):
  * brand-colored header, white body, quiet footer, but hand-built because the
  * branded shell only wraps escaped plain text and this body is structured rows.
  */

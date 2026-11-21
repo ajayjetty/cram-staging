@@ -53,7 +53,7 @@ import { couldNotRead } from "./notRead";
 import { namePossessive } from "../../../shared/possessive";
 import { shownZoneOfId, type ShownZone } from "../../zone";
 
-// A blank's plain name and what goes in it live in ./blankNames (Improvement 16).
+// A blank's plain name and what goes in it live in ./blankNames.
 
 /**
  * EVERY FIELD ON THE LETTER, IN ITS ORDER, WITH WHAT IT SAYS.
@@ -183,7 +183,7 @@ export function behindBy(timeline: Round[], at: Date, people: Person[] = [],
   printed: string[] = [],
 ): null | { version: number; at: Date; whose: "your" | "their"; what: string } {
   const after = timeline.filter((v) => new Date(v.at as string).getTime() > at.getTime() && (v.changes ?? []).length > 0);
-  // A stored field equal to the name, never a name found inside other words (rule 14, 10-16).
+  // A stored field equal to the name, never a name found inside other words.
   const onPaper = (name: string) => printed.some((v) => v.trim().toLowerCase() === name.trim().toLowerCase());
   const joined = people.filter((p) => LETTER_ROLES.has(p.role) && p.name && p.addedAt && new Date(p.addedAt as string).getTime() > at.getTime() && !onPaper(p.name));
   const newest = after[0];
@@ -241,7 +241,7 @@ export async function paperOfLetter(businessId: number, letter: { templateId?: n
   return (tpl && formPaper(tpl as { kind?: string; formTitle?: string | null }, dealKind)) || paperOf(dealKind);
 }
 
-/** Said on a letter's card and under it when its "behind its terms" check could not be made (the desk, 10-10). */
+/** Said on a letter's card and under it when its "behind its terms" check could not be made. */
 export const BEHIND_NOT_CHECKED = "Whether it is behind its deal's terms could not be checked just now.";
 export const BEHIND_NOT_CHECKED_CHIP = "Not checked against its terms";
 
@@ -278,7 +278,7 @@ async function earlierLettersOn(businessId: number, dealId: number, thisId: numb
 }
 
 /** The newest letter on a deal, or null when none is filed. No database, or the people on the deal unreadable, is
- *  always thrown (the desk, 10-10; every caller since G8, 10-17): a letter is never shown as current on a failed read. */
+ *  always thrown: a letter is never shown as current on a failed read. */
 export async function newestLetterFor(businessId: number, dealId: number, dealKind?: string | null): Promise<LetterOnDeal | null> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -363,16 +363,16 @@ export function letterKindOf(letter: unknown, dealKind: string | null | undefine
 }
 
 /**
- * Which deal they meant, the same rules dealWork.dealOfCall applies (Improvement 33): a write
+ * Which deal they meant, the same rules dealWork.dealOfCall applies: a write
  * (a letter, the agreed terms, a packet, an offer) goes on the deal Claude named by its id and
  * no other; without one it changes nothing and lists the deals the words matched, with their
  * ids and clients. A READ (send_loi) may still find the deal by the name Claude
  * typed; with none, the deals are listed with their ids and nothing is read. The deal written
- * last and the only deal in negotiation are no longer taken (the owner's rule, 10-05).
+ * last and the only deal in negotiation are no longer taken.
  */
 /**
  * Lines added after a list: with an empty line first when the last line is a bullet, so the
- * sentence is its own paragraph and not more of the last bullet (Bug 222). Changes `lines`.
+ * sentence is its own paragraph and not more of the last bullet. Changes `lines`.
  */
 export function addAfterList(lines: string[], more: string[]): void {
   if (!more.length) return;
@@ -402,11 +402,11 @@ export async function dealOfCallLoosely(
     return { ask: `There are no deals on file yet.\n\n${noteForClaude('open_deal {"clientId":<the client\'s contact #id>,"kind":"<tenant_rep, buyer_rep or management>","listingIds":[]} opens one (new_client adds a client first); a listing of his own is change_record op open_listing with patch.address and patch.city.')}` };
   }
   // The deal Claude named, against the deals' own names, only NARROWS the deals shown, on a read as
-  // on a write (the audit, 10-05); recency never picks one. His sentence is not read (the owner, 10-05).
+  // on a write (the audit, 10-05); recency never picks one. His sentence is not read.
   const lead = use === "write" ? undefined : "Which deal? Nothing was read; pass its id.";
-  // A NAME NARROWS NOTHING (item 2.8): every deal is listed with its #id, and resolve_entity finds the one he named.
+  // A NAME NARROWS NOTHING: every deal is listed with its #id, and resolve_entity finds the one he named.
   void reference;
-  // The deals with their ids, so Claude can pick the one his words name and continue (Bug 128).
+  // The deals with their ids, so Claude can pick the one his words name and continue.
   return { ask: await dealChoices(businessId, [], { ...(lead ? { lead } : {}), ...(kinds ? { kinds } : {}) }) };
 }
 
@@ -415,7 +415,7 @@ export async function dealOfCallLoosely(
  * is a gap in the deal's record; the note names the tool, never words for him to type.
  */
 export function howToFill(field: string | null | undefined, dealTitle: string, kind?: string | null): string {
-  // By the side he is on (Bug 179): on a listing his client is the landlord or the seller, and
+  // By the side he is on: on a listing his client is the landlord or the seller, and
   // the other side is the tenant or the buyer.
   const sale = isPurchaseDeal(kind);
   const listing = kind === "listing_lease" || kind === "listing_sale";
@@ -500,7 +500,7 @@ const linkFirst = (tpl: { id: number; name: string }, why: string): string =>
 /**
  * WHAT fill_letter WOULD ONLY HAVE SAID, ASKED IN THE TURN (S7): which deal and which form, whether the form's blanks are linked and its
  * title kept (S6), and his yes to its map (D4). Nothing about a line, a side or a word of the letter is asked: the letter is filled by
- * code alone, and what no record fills prints as a line and is named (plan 11-02 item 2). Reads only.
+ * code alone, and what no record fills prints as a line and is named. Reads only.
  */
 export async function loiAskFirst(biz: Biz, args: Record<string, unknown>): Promise<string | null> {
   const start = await loiStart(biz, args);
@@ -534,7 +534,7 @@ async function mapAsk(biz: Biz, order: import("./generate").LetterOrder, tpl: { 
   return mapToConfirmAsk(`your ${tpl.name}`, out.mapToConfirm, { formId: tpl.id });
 }
 
-/** Said when his form's letterhead holds a picture: no draft or form change touches it (the owner's LOI test 10-26). */
+/** Said when his form's letterhead holds a picture: no draft or form change touches it. */
 const PICTURE_KEPT = "Your form's header or footer also holds a picture (a logo); a letter never changes it. To change it, change it in the Word form and send it again.";
 /** Said with every letter's result: a letter is made and changed here, never as a file of Claude's own (the flyer rule, -21). */
 export const LETTER_REDO = "a letter is made and changed only by fill_letter (the deal and his form, each by #id), after its terms go on the deal with save_round (its figures, words and days as typed lists); never build a letter file yourself: a file made in your sandbox is not his letter and is not filed on the deal";
@@ -560,7 +560,7 @@ export async function execDraftLoi(
   const { found, deal, chosen, order } = start;
   const tpl = chosen.tpl;
   // WHAT THE FORM CALLS ITSELF (FIX4 D), kept on the form by link_form_blanks (S6): never a stock name for a form that has none. Not on
-  // file, the letter is still drafted (the desk 11-02: one missing field never stops the rest), titled by the form's own name as he
+  // file, the letter is still drafted, titled by the form's own name as he
   // named it (formDocumentTitle), and the missing title is named with how it is set.
   const formOwn = formPaper(tpl as never, deal.kind);
   const titleMissing = formOwn ? "" : `What your ${tpl.name} calls itself is not on file yet, so this letter is titled by the form's name. ${noteForClaude(`link_form_blanks {templateId: ${tpl.id}} with its formTitle as printed on the form sets it; fill_letter again then titles the letter by it.`)}`;
@@ -596,7 +596,7 @@ export async function execDraftLoi(
   // The paper as the form calls itself (FIX4 D, formPaper); a letter of intent form by the deal's kind (paperOf, B3 on the bridge 10-06).
   const paper = formOwn ?? { one: tpl.name, title: formDocumentTitle(tpl as never, deal.kind) };
   const sale = isPurchaseDeal(deal.kind);
-  const title = `${paper.title}: ${deal.title}`; // no em dash in a title (Bug 81)
+  const title = `${paper.title}: ${deal.title}`; // no em dash in a title
   let filed = false;
   let letterId: number | null = null;
   let slug: string | null = null;
@@ -639,7 +639,7 @@ export async function execDraftLoi(
         // A letter for a person with no deal is filed on them (L105), never on a deal.
         // A letter for a person with no deal (L105) is filed on them.
         ...(found.dealId ? { dealId: found.dealId } : { contactId: order.forContact!.contactId }), templateId: tpl.id, fileKey: key, fileName: out.fileName,
-        // His alone until his approved email to it goes (the desk, 10-15; docWork.letterHeldUntilSent).
+        // His alone until his approved email to it goes.
         heldUntilShared: true,
         slug,
       }, {
@@ -663,7 +663,7 @@ export async function execDraftLoi(
   }
   // How many fields were filled and which are still blank, by the names kept with the letter: stated as counted in
   // the message of the finished work when it is drafted behind the conversation (generate.ts draftedLine).
-  // Only of a document that was filed: the line is the document's own row said back (the desk, 10-10).
+  // Only of a document that was filed: the line is the document's own row said back.
   // With it, the terms the deal records in more words than the page carries (generate.ts moreWordsLine; the desk, 10-10).
   const rowNames = new Map(namesOnList(out.check.rows, deal.kind).map((n, i) => [out.check.rows[i], n] as const));
   // Counted from the same list the letter keeps and the reply names (its blanks: the form's own lines left as
@@ -724,7 +724,7 @@ export async function execDraftLoi(
   };
   const claudeNote = Object.keys(fillFound).length ? `\n\n${resultLine(fillFound, unplaced.length ? [{ job: "link_form_blanks", ids: { templateId: tpl.id } }] : [])}` : "";
   // The sentences that follow the bullets: what is blank with nothing to match, and agreed
-  // terms the template has no line for (Bug 42): where they went, or that they are not on it.
+  // terms the template has no line for: where they went, or that they are not on it.
   const afterBullets = [
 
     ...(unnamed ? [`${unnamed} more blank${unnamed === 1 ? "" : "s"} in your template ${unnamed === 1 ? "has" : "have"} nothing on file to match, and ${unnamed === 1 ? "stays" : "stay"} visible in the Word file for you to fill.`] : []),
@@ -737,11 +737,11 @@ export async function execDraftLoi(
     // after the last term, added only on his yes; the draft is held for his yes either way.
     ...(out.notOnLetter?.length ? [`**Not on the letter:** ${out.notOnLetter.join("; ")}. No blank of your template is placed on ${out.notOnLetter.length === 1 ? "it" : "them"}, and none on an Other line to put ${out.notOnLetter.length === 1 ? "it" : "them"} under. An "Additional terms" line with ${out.notOnLetter.length === 1 ? "it" : "them"} can be added after the last term, on your yes. Nothing is sent either way.`] : []),
   ];
-  // ON A LISTING THE LETTER SPEAKS FOR THE LANDLORD OR THE SELLER (Bug 179), and says so: a form
+  // ON A LISTING THE LETTER SPEAKS FOR THE LANDLORD OR THE SELLER, and says so: a form
   // written from the tenant's side ("on behalf of our client ... to lease") now names his own
   // client there, and whether that sentence still reads right is his to see. Said every time
   // on a listing; the form's sentence is never read to decide it.
-  // A REDRAFT SAYS THE OLDER DRAFTS ARE BEHIND IT (the desk, 10-13, from the test lane's T2r 19). Read from the letters
+  // A REDRAFT SAYS THE OLDER DRAFTS ARE BEHIND IT. Read from the letters
   // filed on this deal; a read that fails says nothing of them, never "none".
   // Unreadable is said, never "none" (G8, 10-17).
   const earlier = letterId ? await earlierLettersOn(biz.id, found.dealId, letterId).catch((e: unknown) => {
@@ -760,14 +760,14 @@ export async function execDraftLoi(
     ? `On the letter: ${[asTenant ? `${asTenant} as the ${acrossTheTable}` : "", asLandlord ? `${asLandlord} as the ${acrossTheTable === "buyer" ? "seller" : "landlord"}` : "", !asTenant && !asLandlord && actsFor ? `${actsFor} as your client` : ""].filter(Boolean).join(", ")}${goesTo ? `; it goes to ${goesTo}` : ""}.`
     : "";
   const lines = [
-    // A deal that was lost: said first, before anything about the letter (Bug 244).
+    // A deal that was lost: said first, before anything about the letter.
     ...(recordedTerms.lead ? [recordedTerms.lead, ""] : []),
     `**Drafted the ${paper.one}** for ${deal.title}, on your ${tpl.name}.${recordedLine}${round}${carries}${filed ? ` ${ONLY_YOU_LETTER}` : ""}`,
     ...(listingLine ? [listingLine] : []),
     ...(titleMissing ? [titleMissing] : []),
     ...(earlier === null ? [`Whether earlier drafts on ${deal.title} are kept behind this one could not be read just now.`] : []),
     ...(earlier?.length ? [`Your earlier draft${earlier.length === 1 ? "" : "s"} on ${deal.title} (${earlier.join(", ")}) ${earlier.length === 1 ? "is" : "are"} kept behind this one in your Library; this one is the newest.`] : []),
-    // A firm written onto a letter that goes to the other side is said, with where it came from (Improvement 53).
+    // A firm written onto a letter that goes to the other side is said, with where it came from.
     ...(out.otherAgency ? [`The commissions line names ${out.otherAgency.firm} as the other agency: it is ${out.otherAgency.broker ? `${namePossessive(out.otherAgency.broker)} firm` : "the listing broker's firm"} on the listing at ${out.otherAgency.address} in your export. Say so if that is not right.`] : []),
     ...(alternatives ? [alternatives] : []),
     // A name he asked to be placed that still stands in the form's letterhead: said to him (generate.ts letterheadSaid, Bug 513).
@@ -776,16 +776,16 @@ export async function execDraftLoi(
     // Not addressed to his own client's side (L172): the name given is said back, with who it is addressed to.
     ...(out.notAddressedTo ? [`Not addressed to ${out.notAddressedTo}: ${out.notAddressedTo} is on your client's side, so the letter is addressed to the other side${out.recipientOnDeal ? `, ${out.recipientOnDeal}` : " (no one on that side is on file yet)"}. To send ${out.notAddressedTo} a copy for review, I can draft that email with the letter marked DRAFT.`] : []),
     ...(out.forSigning?.length ? [`Left empty for signing: ${out.forSigning.join(", ")}.`] : []),
-    // What it leaves in his header or footer, said (the owner's LOI test 10-26: "either do it in code or say it won't").
+    // What it leaves in his header or footer, said.
     ...(out.headerLeft?.length ? [`Not filled in your form's page header or footer, as its map is set: ${out.headerLeft.map((t) => `"${t}"`).join(", ")}. Say fill it there too and it is.`] : []),
-    // Every value that prints, said: his form's own lines with a figure of their own, as written (the owner's LOI test 10-26, P0).
+    // Every value that prints, said: his form's own lines with a figure of their own, as written.
     ...(out.asWritten?.length ? [`Printed as your form writes it, not from the deal: ${out.asWritten.map((l) => `"${l}"`).join("; ")}.`] : []),
     blankNames.size
       ? `**Still blank: ${Array.from(blankNames.keys()).join(", ")}.**`
       : unnamed ? "" : `**${allFoundFilled(out.check.rows.length)}** ${READ_BEFORE_IT_GOES}`,
     ...bullets,
   ].filter((l) => l !== "");
-  // AN EMPTY LINE THAT SURVIVES, between the bullets and what follows them (Bug 222). A sentence
+  // AN EMPTY LINE THAT SURVIVES, between the bullets and what follows them. A sentence
   // on the line after a bullet is read as more of that bullet, so "Your template has no line
   // for free rent ..." ran straight on from the last blank's hint. The empty lines that were
   // here were filtered out with the rest.
@@ -833,7 +833,7 @@ export async function execDraftLoi(
       subtitle: `${deal.title} · on your ${tpl.name}`,
       // The card said "Ready to send" while the text beside it counted three blanks and
       // said "not ready". The card follows the blanks. And with none of the found blanks standing it says only
-      // that: a draft, and how many found blanks are filled, never that it is ready (the desk, 10-10).
+      // that: a draft, and how many found blanks are filled, never that it is ready.
       status: toFix.length
         ? { label: `${blanksToFill} blank${blanksToFill === 1 ? "" : "s"} to fill`, tone: "warn" }
         : { label: foundFilledChip(out.check.rows.length), tone: "good" },
@@ -850,9 +850,9 @@ export async function execDraftLoi(
         current: Object.fromEntries(letterFields(out.check.rows as never, deal.kind).filter((f) => f.state !== "missing" && f.value).map((f) => [f.name, String(f.value)])),
       },
       change: { say: `Change ${sale ? "the purchase offer" : "the LOI"} for ${deal.title}` },
-      // His sentence names the letter by its deal and that it is the newest, never by an #id (rule 9: the phone puts it in his box).
+      // His sentence names the letter by its deal and that it is the newest, never by an #id.
       // To the person the letter is addressed to: the one he named, else the one its Dear line names (L127).
-      // NO "APPROVE AND EMAIL" WHILE A BLANK REMAINS (the owner's LOI test 10-26): a letter with blanks cannot go (the send refuses it), so
+      // NO "APPROVE AND EMAIL" WHILE A BLANK REMAINS: a letter with blanks cannot go (the send refuses it), so
       // its card offers only filling them; the button comes with the letter that has none.
       ...(blankNames.size ? {} : { approve: { ...emailStep(`the newest ${sale ? "purchase offer" : "LOI"} for ${deal.title}`, goesTo ?? null), confirm: "It is held for your send; nothing leaves yet." } }),
       links: [
@@ -915,7 +915,7 @@ export async function execSendLoi(biz: Biz, said: string, args: { deal?: string;
   // Wimble letters arrived as send_loi{deal:"880 Wimble Ave"} and was still answered
   // with the newest letter in the whole book, because only the sentence was read.
   /**
-   * THE LETTER BY ITS OWN DEAL'S ID, NEVER A WORD OF ITS TITLE (Improvement 33, group 3). This
+   * THE LETTER BY ITS OWN DEAL'S ID, NEVER A WORD OF ITS TITLE. This
    * took the first letter whose title held the deal title's first word: "1290" is the first
    * word of both clients' deals on 1290 Raywood Ave, Suite B, so one client's letter came back
    * under the other's name. And with no deal it took the newest letter in the whole book. The
@@ -977,7 +977,7 @@ export async function execSendLoi(biz: Biz, said: string, args: { deal?: string;
   let dealRow: Awaited<ReturnType<typeof getDeal>> = null;
   if (dealIdOf) { try { dealRow = await getDeal(biz.id, dealIdOf); } catch { return couldNotRead("the letter's deal"); } }
   const dealTitle = dealRow?.title ?? dealName ?? null;
-  // THE CHECK THAT COULD NOT BE MADE IS SAID (the desk, 10-10). Softened, with the deal's rounds or its people
+  // THE CHECK THAT COULD NOT BE MADE IS SAID. Softened, with the deal's rounds or its people
   // unreadable the letter opened as current: no blanks named, the chip "found blanks filled", and the button to
   // approve and email it. Now the card says the check could not be made, claims nothing of the blanks beyond
   // what the letter's own record holds, and does not offer to approve and email it.
@@ -1039,7 +1039,7 @@ export async function execSendLoi(biz: Biz, said: string, args: { deal?: string;
       ? {
           approve: stale
             ? { label: `Update the ${short} with the latest terms?`, say: `Redraft the ${short} for ${dealTitle}` }
-            // Named by its deal, and by the newest or the day it was drafted, never by an #id (rule 9).
+            // Named by its deal, and by the newest or the day it was drafted, never by an #id.
             : { ...emailStep(`the ${me ? "newest " : ""}${short} for ${dealTitle}${me ? "" : `, drafted ${shortDate(new Date(pick.createdAt as unknown as string), zone)},`}`, dear || null), confirm: "It is held for your send; nothing leaves yet." },
         }
       : {}),
@@ -1065,7 +1065,7 @@ export async function execSendLoi(biz: Biz, said: string, args: { deal?: string;
     "",
     "The PDF is what you send; the Word file is there if you want to edit first. Nothing has been sent.",
   ];
-  // A blank with no value: Claude asks him for each by its name (the owner, 10-05).
+  // A blank with no value: Claude asks him for each by its name.
   const ask = stale ? "" : askForBlanks(blanks);
   const kept = earlier.length ? `\n\n${noteForClaude(`this is letter #${pick.id}, the newest of ${earlier.length + 1} on its deal; the earlier ones, kept behind it: ${earlier.map((r) => `#${r.id} (${shortDate(new Date(r.createdAt as unknown as string), zone)})`).join(", ")}. documentId opens one of them.`)}` : "";
   const carded = replyWithCard(card, lines);
@@ -1078,7 +1078,7 @@ export async function execSendLoi(biz: Biz, said: string, args: { deal?: string;
 }
 
 /**
- * WAITING FOR YOU: letters still waiting on the owner's values (New feature 32). The newest
+ * WAITING FOR YOU: letters still waiting on the owner's values. The newest
  * letter on each deal, when it has blanks: each blank with what goes in it, and the sentence
  * that redrafts it filled, the same one the letter's card fills.
  */
@@ -1090,7 +1090,7 @@ export async function lettersToFill(businessId: number): Promise<BlanksToFill[]>
   ]);
   const titleOf = new Map((deals as Array<{ id: number; title: string }>).map((d) => [String(d.id), d.title] as const));
   // The paper is called by the deal's stored kind (shared/dealWords.ts dealPaper): on a purchase it is a purchase
-  // offer, and this list said "Letter of intent for" and "Redraft the LOI" for it (the owner, 10-10).
+  // offer, and this list said "Letter of intent for" and "Redraft the LOI" for it.
   const kindOf = new Map((deals as Array<{ id: number; kind: string }>).map((d) => [String(d.id), d.kind] as const));
   const newest = new Map<string, (typeof docs)[number]>();
   for (const d of docs) {
@@ -1135,7 +1135,7 @@ export async function letterStale(businessId: number, documentId: number): Promi
   const fillable = kept.filter((b) => !stillNow.has(b));
   const newerTerms = now.roundId != null && paper?.termsRoundId != null && Number(paper.termsRoundId) !== Number(now.roundId);
   if (!newerTerms && !fillable.length) return null;
-  // OUT OF DATE, AS A LABEL (the owner's general rule, 10-31): the one check that says a letter is out of date.
+  // OUT OF DATE, AS A LABEL: the one check that says a letter is out of date.
   (await import("../../_core/judgmentLabels")).labelJudgment("out_of_date", "document", [doc.id], [doc.title ?? ""]);
   const why = [newerTerms ? "it states an earlier round of terms than the deal's now" : "", fillable.length ? `your records now fill ${fillable.length === 1 ? "a blank it left" : `${fillable.length} blanks it left`}: ${fillable.join(", ")}` : ""].filter(Boolean).join(", and ");
   return `"${doc.title ?? "The letter"}" (#${doc.id}) is out of date: ${why}. ${noteForClaude(`make it again first: fill_letter {"dealId":${doc.dealId},"templateId":${tpl.id}}, then draft the email again with revises and the new letter's #id in record_links (kind document), and send.`)}`;
@@ -1165,7 +1165,7 @@ export async function formFillsNow(businessId: number, templateId: number): Prom
 }
 
 /**
- * THE EMAILS WAITING TO CARRY ONE OF THIS DEAL'S LETTERS (the owner 10-24): each open email draft (not sent, not replaced) whose typed
+ * THE EMAILS WAITING TO CARRY ONE OF THIS DEAL'S LETTERS: each open email draft (not sent, not replaced) whose typed
  * links name a letter of intent on this deal, with the letters it carries and the first person it is to. By typed ids only.
  */
 export async function emailsCarryingLettersOf(businessId: number, dealId: number): Promise<Array<{ draftId: number; letters: number[]; to: string | null }>> {

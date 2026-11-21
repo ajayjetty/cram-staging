@@ -2,7 +2,7 @@
 
 Back to [index](README.md). Related: [command-bar-orchestrator.md](command-bar-orchestrator.md), [infra.md](infra.md).
 
-> **Naming trap:** `server/sendgrid.ts` and `isSendGridConfigured()` are **Resend** now (kept for import stability; logs say `[Resend]`). Env reads `RESEND_*` first. Social auto-publish is wired for an **Ayrshare-style** aggregator but currently inert (no key).
+> **Naming trap:** `server/mail.ts` and `isEmailConfigured()` are **Resend** now (kept for import stability; logs say `[Resend]`). Env reads `RESEND_*` first. Social auto-publish is wired for an **Ayrshare-style** aggregator but currently inert (no key).
 
 Routers mounted in `server/routers.ts` (~`:3430-3453`): `marketer`, `socialPosts`, `coMarketing`, `offers`.
 
@@ -12,7 +12,7 @@ Routers mounted in `server/routers.ts` (~`:3430-3453`): `marketer`, `socialPosts
 - **What it does:** AI drafts email/SMS/social copy grounded in business + account context + active offers; owner reviews/edits, then **approves-and-sends** (HITL). Email personalizes per recipient; SMS via Twilio.
 - **UI entry:** `client/src/pages/Marketer.tsx` (`/marketer`, deep-link `?focus=<campaignId>`).
 - **tRPC procedures** (`marketerRouter`, `server/routers.ts:2690`): `getCampaigns` (`:2691`), `generateCampaign` (`:2796`), `updateCampaign` (`:2859`), `regenerateCampaign` (`:2873`), `approveCampaign` (`:2901`), `rejectCampaign` (`:3020`), `deleteCampaign` (`:3039`), `scheduleCampaignSend` (`:2742`), `updateScheduledRecipients` (`:2711`).
-- **Server files:** `server/routers.ts:2690-3056` (router); `:504` `buildCampaignCopy`; `:554` `execCreateCampaign` (orchestrator); `:1149` `execSendCampaign` (orchestrator "send" with `all_customers` confirmation gateway); `:2949-3000` (real send loop). `server/sendgrid.ts`, `sendEmail` (`:25`, Resend REST), `personalizeEmail` (`:97`), `extractSubject` (`:118`). `server/twilio.ts`, `sendSms`.
+- **Server files:** `server/routers.ts:2690-3056` (router); `:504` `buildCampaignCopy`; `:554` `execCreateCampaign` (orchestrator); `:1149` `execSendCampaign` (orchestrator "send" with `all_customers` confirmation gateway); `:2949-3000` (real send loop). `server/mail.ts`, `sendEmail` (`:25`, Resend REST), `personalizeEmail` (`:97`), `extractSubject` (`:118`). `server/twilio.ts`, `sendSms`.
 - **Flow (approve email):**
   1. `generateCampaign` → LLM writes `Subject: …\n\n<body>` with a literal `{customer_name}` token; row saved `draft`.
   2. Owner edits/regenerates in Marketer.

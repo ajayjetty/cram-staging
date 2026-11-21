@@ -257,7 +257,7 @@ export async function createBusiness(data: InsertBusiness) {
 
 /**
  * The account a login works in: the one it holds, or the one it was added to as a person
- * (New feature 83). Almost every screen finds its account through here, which is why a person
+ *. Almost every screen finds its account through here, which is why a person
  * added to an account sees the same book as the holder without any screen knowing.
  */
 export async function getBusinessByUserId(userId: number) {
@@ -311,7 +311,7 @@ function phoneDigits(phone: string): string {
 
 export async function getBusinessByPhone(phone: string) {
   // Whose number this is, across every account, on purpose: a call or a text arrives before
-  // anyone knows which business it is for (Improvement 36). Outside the wall.
+  // anyone knows which business it is for. Outside the wall.
   return outsideScope(() => businessByPhone(phone));
 }
 
@@ -340,7 +340,7 @@ export async function getBusinessById(id: number) {
  * getBusinessByPhone so formatting differences don't cause a miss.
  */
 export async function getBusinessByTwilioNumber(twilioNumber: string) {
-  // Whose dedicated number was dialed, across every account, on purpose (Improvement 36). Outside the wall.
+  // Whose dedicated number was dialed, across every account, on purpose. Outside the wall.
   return outsideScope(() => businessByTwilioNumber(twilioNumber));
 }
 
@@ -470,7 +470,7 @@ function withTurnMission(data: InsertDashboardFeedItem): InsertDashboardFeedItem
 }
 
 /**
- * The crew's words carry no em dash (Bug 45), in the thread and in every line of the feed he reads
+ * The crew's words carry no em dash, in the thread and in every line of the feed he reads
  * (Bug 362: "📅 Booked Lucia Fenwick for lease signing, Mon, Oct 5" was a feed line, not a chat
  * answer, and only chat answers were cleaned). The owner's own words are never touched.
  */
@@ -481,7 +481,7 @@ function crewWords<T extends { feedType?: unknown; content?: unknown }>(data: T)
 }
 
 /**
- * THE TURN A ROW OF THE CONVERSATION BELONGS TO, ON THE ROW (the owner's decision on the knowledge feed, 10-22): its message and
+ * THE TURN A ROW OF THE CONVERSATION BELONGS TO, ON THE ROW: its message and
  * feed rows carry the turn's own id (metadata.turnId), so his delete of something he told erases exactly the turns that held it.
  * A row written outside a turn is left as it is.
  */
@@ -511,7 +511,7 @@ export async function insertFeedItem(data: InsertDashboardFeedItem) {
  * the same write as `insertFeedItem`; kept for its callers.
  */
 /**
- * A NOTICE ON THE OTHER ACCOUNT'S FEED, ON PURPOSE (Improvement 36): "X wants to co-market with
+ * A NOTICE ON THE OTHER ACCOUNT'S FEED, ON PURPOSE: "X wants to co-market with
  * you", "X accepted". Inside an account's scope the database refuses a row for another
  * business, and these were each swallowed by a `catch { non-fatal }`, so the partner would have
  * heard nothing. A partner notice goes outside the wall, by name, here.
@@ -662,7 +662,7 @@ export async function getActivityByBusinessId(
     .from(dashboardFeed)
     .where(and(...conds))
     .orderBy(desc(dashboardFeed.createdAt), desc(dashboardFeed.id))
-    .limit(opts?.limit && opts.limit > 0 ? opts.limit : Number.MAX_SAFE_INTEGER); // every entry unless a count is asked for (rule 1)
+    .limit(opts?.limit && opts.limit > 0 ? opts.limit : Number.MAX_SAFE_INTEGER); // every entry unless a count is asked for
 }
 
 export async function markFeedItemRead(id: number) {
@@ -687,7 +687,7 @@ export async function insertChatMessage(data: InsertChatMessage) {
   // Written into the conversation the turn belongs to (null: the one that exists today).
   const threadId = data.threadId ?? threadColumn();
   if (data.role === "assistant" && typeof data.content === "string") data = { ...data, content: withoutEmDashes(data.content) };
-  // Who typed it, when a person did (New feature 83): the crew's words carry no one.
+  // Who typed it, when a person did: the crew's words carry no one.
   const userId = data.userId ?? (data.role === "user" ? loginColumn() : null);
   await db.insert(chatMessages).values({ ...withTurnId(data), threadId, userId });
   // The thread list is ordered by the last word said in each.
@@ -724,7 +724,7 @@ export async function createThread(businessId: number, firstMessage: string): Pr
 }
 
 /**
- * Whose conversations the current request may see (New feature 83). Each person on an account
+ * Whose conversations the current request may see. Each person on an account
  * has their own list. The account holder also has every conversation from before people could
  * be added (no person on it, and thread 0). Work the crew does on its own sees them all.
  */
@@ -765,7 +765,7 @@ export async function threadBelongsTo(businessId: number, threadId: number): Pro
  * Thread 0 is listed when it holds messages, titled by the owner's first message in it.
  */
 /**
- * SEARCH HIS PAST CHATS (New feature 90): the conversations where the words were said, newest
+ * SEARCH HIS PAST CHATS: the conversations where the words were said, newest
  * first, each with the line they were said in. Only the conversations this request may read
  * (each person's chats are their own). The words are matched as they are typed, case aside.
  */
@@ -831,7 +831,7 @@ export async function listThreads(businessId: number): Promise<Array<{ id: numbe
 /**
  * The thread an owner opening the app lands in: the one with the latest message.
  *
- * A person added to an account (New feature 83) has no thread 0: that is the holder's. With
+ * A person added to an account has no thread 0: that is the holder's. With
  * none of their own yet, `opening` (the words about to be written) starts their first; with
  * nothing to write it is 0, which reads as an empty conversation for them.
  */
@@ -1087,7 +1087,7 @@ export async function insertDeliverable(data: import("../drizzle/schema").Insert
   const { DOCUMENT_STORE } = await import("./entities/horizontal/document");
   const { madeRow } = await import("./entities/store");
   const { businessId, ...rest } = data;
-  // WHAT IT IS ABOUT (the desk's L38): the trade fills the deal, client search and building the passed ones tie it to; it changes
+  // WHAT IT IS ABOUT: the trade fills the deal, client search and building the passed ones tie it to; it changes
   // nothing that was passed. A business with no trade passes them as given.
   const { moduleForBusiness } = await import("./verticalModule");
   const { moduleById } = await import("./verticals/registry");
@@ -1226,7 +1226,7 @@ export async function updateMediaAsset(businessId: number, id: number, data: Par
   return wrote(await MEDIA_STORE.write(businessId, id, data, { domain: true, clear: nullsStated(data) }));
 }
 
-/** Taken off on his word: marked through its store, never deleted (rule 5); every read leaves it out. */
+/** Taken off on his word: marked through its store, never deleted; every read leaves it out. */
 export async function deleteMediaAsset(id: number, businessId: number): Promise<boolean> {
   const { MEDIA_STORE } = await import("./entities/horizontal/media");
   const { wrote } = await import("./entities/store");
@@ -1364,7 +1364,7 @@ export async function updateVehicle(businessId: number, id: number, data: Partia
   const { wrote } = await import("./entities/store");
   return wrote(await VEHICLE_STORE.write(businessId, id, data, { clear: nullsStated(data) }));
 }
-/** Taken off on his word: marked through its store, never deleted (rule 5); every read leaves it out. */
+/** Taken off on his word: marked through its store, never deleted; every read leaves it out. */
 export async function deleteVehicle(businessId: number, id: number): Promise<boolean> {
   const { VEHICLE_STORE } = await import("./entities/horizontal/vehicle");
   const { wrote } = await import("./entities/store");
@@ -1579,7 +1579,7 @@ export async function getCallLogsByBusinessId(businessId: number) {
   return rows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id);
 }
 
-/** A business's call history cleared on his word ("clear history"): each call marked, never deleted (rule 5, G3.14d). Returns how many. */
+/** A business's call history cleared on his word ("clear history"): each call marked, never deleted. Returns how many. */
 export async function clearCallLogsByBusinessId(businessId: number): Promise<number> {
   const { CALL_LOG_STORE } = await import("./entities/horizontal/callLog");
   const { wrote, inChangeSet, changeKeyFor } = await import("./entities/store");
@@ -1682,7 +1682,7 @@ export async function findSameDocument(businessId: number, contentHash: string, 
  * Handed over again, so it is the newest: every reader that takes "the latest export"
  * takes this one, which is what uploading it again meant.
  */
-/** A file's text read again from its stored original (Bug 265): the fuller text, and how long the whole of it is. */
+/** A file's text read again from its stored original: the fuller text, and how long the whole of it is. */
 export async function updateBusinessDocumentText(businessId: number, id: number, extractedText: string, charCount: number) {
   // parse-only: strips NUL bytes Postgres cannot store
   await writeBusinessDocument(businessId, id, { extractedText: extractedText.replace(/\u0000/g, ""), charCount });
@@ -1747,7 +1747,7 @@ export async function getBusinessDocumentHeads(businessId: number, limit = 15) {
 }
 
 /**
- * EVERY UPLOAD WITHOUT ITS TEXT (Bug 284): each file's name, kind, size, label, where its
+ * EVERY UPLOAD WITHOUT ITS TEXT: each file's name, kind, size, label, where its
  * original is stored and what it is filed under. A document's text is kept up to 600,000
  * characters since Bug 265; a reader that needs a name, an id or a stored key read every
  * document WITH its text to get it. Those read this. Newest first, as getBusinessDocuments.
@@ -1758,7 +1758,7 @@ export async function getBusinessDocumentRows(businessId: number) {
 }
 
 /**
- * EACH DOCUMENT'S START, NEVER ITS WHOLE TEXT (Bug 284): id, name, label, kind and when it came,
+ * EACH DOCUMENT'S START, NEVER ITS WHOLE TEXT: id, name, label, kind and when it came,
  * with the first `chars` characters of its text. For a reader that classifies or skims (the file
  * classifier reads at most 100,000 characters, fileKind.ts) and then opens in full only the
  * document it uses (getBusinessDocumentOf). Newest first, as getBusinessDocuments; `limit` caps how many.
@@ -1777,7 +1777,7 @@ export async function getBusinessDocumentStarts(businessId: number, chars: numbe
   return limit ? q.limit(Math.max(1, limit)) : q;
 }
 
-/** The documents list as the screen shows it: each file with the first 200 characters of its text, never the whole text (Bug 284). */
+/** The documents list as the screen shows it: each file with the first 200 characters of its text, never the whole text. */
 export async function getBusinessDocumentPreviews(businessId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available"); // G8: a failed read is never "none"
@@ -1798,7 +1798,7 @@ export async function getBusinessDocumentPreviews(businessId: number) {
 }
 
 /**
- * HIS UPLOADS AS A LIST, WITHOUT THEIR TEXT (Bug 264): what each file is, how big, when it came,
+ * HIS UPLOADS AS A LIST, WITHOUT THEIR TEXT: what each file is, how big, when it came,
  * and how much text was kept of how much was read. The reader lists these so a file can be
  * opened by its id or its name; before, nothing told Claude what he had uploaded.
  */
@@ -1896,7 +1896,7 @@ export async function countBusinessRows(businessId: number): Promise<BusinessRow
     one(db.select({ n }).from(campaigns).where(and(eq(campaigns.businessId, businessId), ne(campaigns.status, "withdrawn")))),
     one(db.select({ n }).from(offers).where(eq(offers.businessId, businessId))),
     one(db.select({ n }).from(mediaAssets).where(and(eq(mediaAssets.businessId, businessId), isNull(mediaAssets.removedAt)))),
-    // A contact he took off the list is not counted (Bug 261).
+    // A contact he took off the list is not counted.
     one(db.select({ n }).from(customers).where(and(eq(customers.businessId, businessId), isNull(customers.deletedAt)))),
     // A withdrawn (undone) round is not counted: it is not on any deal.
     one(db.select({ n }).from(dealTerms).where(and(eq(dealTerms.businessId, businessId), ne(dealTerms.status, "withdrawn")))),
@@ -1920,7 +1920,7 @@ export async function countBusinessRows(businessId: number): Promise<BusinessRow
 }
 
 export async function deleteBusinessDocument(id: number, businessId: number) {
-  // Marked through its store, never deleted (rule 5, G3.14d): every read leaves it out; the file and its text are kept.
+  // Marked through its store, never deleted: every read leaves it out; the file and its text are kept.
   const { UPLOAD_STORE } = await import("./entities/horizontal/upload");
   const { wrote } = await import("./entities/store");
   wrote(await UPLOAD_STORE.remove(businessId, id));
@@ -1938,7 +1938,7 @@ export const getUserByOpenId = getUserByEmail;
 // writes through the contact's store (entities/horizontal). Nothing here writes the customers table.
 
 /**
- * AN OPT-OUT STAYS WITH THE ADDRESS (Bug 236). "No email" and "no texts" are kept on the
+ * AN OPT-OUT STAYS WITH THE ADDRESS. "No email" and "no texts" are kept on the
  * contact's row. Once the table lets someone on the list take an email or a number that a
  * contact taken off the list still carries (migration 0017), a new row would start opted in
  * again. So whoever is given that email or number is given the removed contact's "no" with
@@ -1953,7 +1953,7 @@ export async function optOutsHeldByRemoved(
   if (!want && !line) return { email: false, sms: false };
   const { CONTACT } = await import("./entities/horizontal/contact");
   const { rowsOf } = await import("./entities/store");
-  // A failed read throws (the store's), never "nobody opted out" (the desk, 10-10). The contacts taken off the list (removedAt
+  // A failed read throws (the store's), never "nobody opted out". The contacts taken off the list (removedAt
   // stated; the typed form says only "not stated") that said no to email or to texts (either: one condition).
   const rows = (await rowsOf<typeof customers.$inferSelect>(CONTACT, businessId, {}, { where: [isNotNull(customers.deletedAt), or(eq(customers.optInEmail, false), eq(customers.optInSms, false))!] }))
     .filter((c) => c.id !== except);
@@ -2189,7 +2189,7 @@ export async function updateAdStrategy(businessId: number, id: number, data: AdP
   });
 }
 
-/** Taken off on his word: marked through its store, never deleted (rule 5); every read leaves it out. */
+/** Taken off on his word: marked through its store, never deleted; every read leaves it out. */
 export async function deleteAdStrategy(businessId: number, id: number): Promise<boolean> {
   const { AD_PLAN_STORE } = await import("./entities/horizontal/adPlan");
   const { wrote } = await import("./entities/store");
@@ -2304,7 +2304,7 @@ export async function getBusinessesByIds(ids: number[]) {
 }
 
 /**
- * ANOTHER ACCOUNT'S BUSINESS, READ ON PURPOSE (Improvement 36): the partner in a partnership,
+ * ANOTHER ACCOUNT'S BUSINESS, READ ON PURPOSE: the partner in a partnership,
  * the business that sent an invite. Inside an account's scope the database shows it only its
  * own business row, so a deliberate look at another goes outside the wall, by name, here.
  * Anything that is not a partner lookup uses getBusinessById and stays inside.
@@ -2409,7 +2409,7 @@ export async function updateCoMarketingCampaign(businessId: number, id: number, 
   return wrote(await JOINT_OFFER_STORE.write(businessId, id, data, { clear: nullsStated(data) }));
 }
 
-/** Taken off on his word: marked through its store, never deleted (rule 5); every read leaves it out. */
+/** Taken off on his word: marked through its store, never deleted; every read leaves it out. */
 export async function deleteCoMarketingCampaign(businessId: number, id: number): Promise<boolean> {
   const { JOINT_OFFER_STORE } = await import("./entities/horizontal/jointOffer");
   const { wrote } = await import("./entities/store");
@@ -2468,7 +2468,7 @@ export async function getDesignAssetForPrint(id: number) {
   return rows[0] ?? undefined;
 }
 
-/** Taken off on his word: marked through its store, never deleted (rule 5); every read leaves it out. */
+/** Taken off on his word: marked through its store, never deleted; every read leaves it out. */
 export async function deleteDesignAsset(businessId: number, id: number): Promise<boolean> {
   const { DESIGN_STORE } = await import("./entities/horizontal/design");
   const { wrote } = await import("./entities/store");
@@ -2523,14 +2523,14 @@ export async function createSupportChatSession(data: InsertSupportChatSession) {
   if (!db) throw new Error("Database not available");
   // The row this insert made, by the database's own word. It used to insert, then read EVERY
   // session and hand back "the last" in whatever order they came: two visitors starting
-  // together could be given each other's session (Bug 155).
+  // together could be given each other's session.
   const [row] = await db.insert(supportChatSessions).values(data).returning();
   return row;
 }
 
 /**
  * Mark a session as wanting a person, ONCE: true only for the call that changed it from active.
- * Read-then-write let calls sent together all see "active" and all mail the transcript (Bug 155).
+ * Read-then-write let calls sent together all see "active" and all mail the transcript.
  */
 export async function claimSupportChatHandoff(id: number): Promise<boolean> {
   const db = await getDb();
@@ -2696,7 +2696,7 @@ async function getDueUnprocessedTasks() {
 export async function getDueReminderTasks() {
   const due = await getDueUnprocessedTasks();
   // A TASK kept as a day with no time does not ring at its day's end (a task added, the realtor's #3525); a REMINDER kept
-  // so rings at 8:00 AM that day, the hour its due time was set to (the owner's word, 10-12 night).
+  // so rings at 8:00 AM that day, the hour its due time was set to.
   return due.filter((t) => t.scheduledActionName == null && !(t.dueDay && !t.reminder));
 }
 
@@ -2976,7 +2976,7 @@ export async function getPushTokensForUsers(userIds: number[]) {
   return db.select().from(pushTokens).where(inList(pushTokens.userId, ids));
 }
 
-/** Every superadmin login: the people a customer's support message reaches at once (New feature 59). */
+/** Every superadmin login: the people a customer's support message reaches at once. */
 export async function getSuperAdmins() {
   const db = await getDb();
   if (!db) return [];

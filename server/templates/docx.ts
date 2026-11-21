@@ -674,7 +674,7 @@ const LETTERHEAD_PART = /^word\/(header|footer)\d*\.xml$/;
 /**
  * WRITTEN AS A BLANK: the token carries one of the marks this file already knows a blank by (blankTokensOf: in
  * brackets, between stars, behind a # or a $). In a form's header or footer only such a blank is ever filled
- * (the desk, 10-10, narrowing Bug 513's rule): plain words named as a blank there, a firm's name, an address, a
+ *: plain words named as a blank there, a firm's name, an address, a
  * person, are his letterhead and are never written into. How a blank is written, never a reading of its words. Pure.
  */
 export function writtenAsBlank(token: string): boolean {
@@ -703,7 +703,7 @@ export function marksInLine(line: string, outside = ""): string[] {
  * one a line. A blank that stands only in a header or footer ("Re: (Property Address)" on every page) is a blank of
  * the form: found when the form is read, counted like any other, and looked for again on the filled file. The
  * OTHER words of a header or footer are not here at all, so a firm's name or an address typed in a letterhead is
- * never found as a blank of the form (Bug 513, as it was). `textOf` stays the body alone, for every other reader. Pure.
+ * never found as a blank of the form. `textOf` stays the body alone, for every other reader. Pure.
  */
 export function formTextOf(buffer: Buffer): string {
   const body = textOf(buffer);

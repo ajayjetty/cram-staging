@@ -1102,7 +1102,7 @@ export default function Dashboard() {
 
   // Analytics summary
   const pendingTasks = (tasks.data ?? []).filter(t => t.status === "awaiting_approval").length;
-  // Reviews given no stars are left out of the average (rule 3); none with stars: "-".
+  // Reviews given no stars are left out of the average; none with stars: "-".
   const avgStars = averageStars(reviews.data ?? []);
   const avgRating = avgStars == null ? "-" : avgStars.toFixed(1);
   const activeCampaigns = (campaigns.data ?? []).filter(c => c.status === "approved").length;

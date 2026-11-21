@@ -172,7 +172,7 @@ async function logRepair(businessId: number, rawPatch: Patch, ctx: ApplyCtx): Pr
   const made = Array.isArray(found) ? found[0] : undefined;
   if (!made) refuse("The repair could not be read back just now.");
   const after = rowOfProjection(REPAIR, made!);
-  // WHAT IS ON FILE (rule 5): the repair as its store read it back after the write, never what was sent.
+  // WHAT IS ON FILE: the repair as its store read it back after the write, never what was sent.
   const k = made!.facts as Record<string, unknown>;
   const keptUnit = typeof k.unit === "string" && k.unit.trim() ? k.unit : null;
   // rule4-ok: the place said in a line: its kept label, else the building's address; a line's words
@@ -398,7 +398,7 @@ async function recordOnRepair(biz: Biz, here: { repair: RepairRecord; row: Repai
   if (urgencyNow) await writeTask(biz.id, task.id, { priority: urgencyNow === "emergency" ? "high" : null }, { op: "priority", said });
   await appendToRepair(biz.id, task.id, `${stampIn(tz, new Date(now))}: ${did.join("; ")}.`);
   const redrafted = retitled || urgencyNow ? await redraftHeldDispatch(biz, repair) : null;
-  // WHAT IS ON FILE NOW (rule 5): the repair read back through its store after the write, never the facts worked out here
+  // WHAT IS ON FILE NOW: the repair read back through its store after the write, never the facts worked out here
   // from what was sent; each field the write changed by its label and the value it holds now (writtenSaid), its files by
   // their rows, his limit as its store holds it.
   const backRow = (await repairTaskRow(biz.id, task.id))?.row ?? row;
@@ -613,7 +613,7 @@ async function setUpRepeat(businessId: number, rawPatch: Patch, ctx: ApplyCtx): 
     return w.after;
   });
   const after = rowOfProjection(REPEAT_JOB, made);
-  // WHAT IS ON FILE (rule 5): the job as its store wrote it, never what was sent.
+  // WHAT IS ON FILE: the job as its store wrote it, never what was sent.
   const k = made.facts as Record<string, unknown>;
   const kMonths = typeof k.everyMonths === "number" ? k.everyMonths : undefined;
   const kAnchor = typeof k.anchorDay === "number" ? k.anchorDay : undefined;

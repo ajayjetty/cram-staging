@@ -7,7 +7,7 @@
  * they have to be in by March". That is four criteria, one of them a hard requirement,
  * and it is the owner's own words rather than a form they filled in.
  *
- * CLAUDE READS THE SENTENCE; CODE KEEPS WHAT IT READ (Improvement 34, batch C). Which
+ * CLAUDE READS THE SENTENCE; CODE KEEPS WHAT IT READ. Which
  * figures are the size and the rent, whether "about" makes a size approximate, whether the
  * budget can stretch, which words are towns, which needs exist and which were dropped, what
  * the client does not want, and whether this is a new client or a change: all of that is
@@ -28,9 +28,9 @@
  * when the client said 1.80 filters out the buildings they would have taken, so it is always shown.
  *
  * A preference is not a requirement. Whether each need is a must, a preference, flexible,
- * or not yet known is Claude's class for it (Improvement 29, Bug 117), kept on the search
+ * or not yet known is Claude's class for it, kept on the search
  * as a typed class. A need Claude did not class is classed by what it is: the brief itself (size, rent
- * or budget, where) is a must (Bug 35), anything else a preference.
+ * or budget, where) is a must, anything else a preference.
  */
 import { resultLine } from "../../sendResult";
 import { dateAsSaid } from "../../entities/datePrecision";
@@ -51,7 +51,7 @@ export type ReadRequirement = {
   /**
    * Things the owner said that we could not turn into anything scoreable. Always empty now:
    * Claude says what it heard, and no word list reads "you also mentioned" out of the
-   * sentence (Improvement 34). Kept so old callers read an empty list, not undefined.
+   * sentence. Kept so old callers read an empty list, not undefined.
    */
   notUnderstood: string[];
   /**
@@ -67,12 +67,12 @@ export type ReadRequirement = {
    */
   removals?: string[];
   /**
-   * NEEDS NOBODY HAS CLASSED YET (Bug 117, second half). Claude heard them and did not hear
+   * NEEDS NOBODY HAS CLASSED YET. Claude heard them and did not hear
    * how much they matter ("unknown"): they are read back as a question for the client and
    * NEVER scored, not as a must, not as a preference. Absent when there are none.
    */
   asks?: Criterion[];
-  /** What the client does NOT want, as said (Improvement 34): towns, uses or features. */
+  /** What the client does NOT want, as said: towns, uses or features. */
   exclusions?: string[];
   /**
    * EACH NEED AS IT WAS BEFORE A LATER SAY REPLACED IT (#96, the owner's live test 10-22): the earlier version, kept with the
@@ -90,12 +90,12 @@ export type ReadRequirement = {
    * ranks the same kinds without being told again.
    */
   kinds?: string[];
-  /** The place rules on the search, for code to work out from coordinates (Improvement 47). */
+  /** The place rules on the search, for code to work out from coordinates. */
   area?: PlaceRule[];
   /**
    * A SEARCH STORED BEFORE CLAUDE'S READING WAS KEPT (no criteria line): the owner's words as
    * written, read by nothing. Shown so Claude reads them and passes typed criteria to
-   * the client search's ops (the owner, 10-05). Absent on every search with a criteria line.
+   * the client search's ops. Absent on every search with a criteria line.
    */
   asWritten?: string;
 };
@@ -122,23 +122,23 @@ export type ReadCriterion = Criterion & {
   between?: boolean;
   /** "approximately 10,000 SF": read back as "about 10,000", not a floor. */
   approx?: boolean;
-  /** "Downtown San Mateo": the towns said with "downtown" (Bug 20), kept as said. */
+  /** "Downtown San Mateo": the towns said with "downtown", kept as said. */
   downtown?: string[];
-  /** The move-in date, "YYYY-MM-DD": free on or before it fits (Improvement 27, moveIn.ts). */
+  /** The move-in date, "YYYY-MM-DD": free on or before it fits. */
   by?: string;
   /** How exact the move-in day was said, when not a day (T6, 11-02): the search keeps it with the day, in the same write. */
   byPrecision?: string;
-  /** Claude classed it flexible (Bug 117): scored exactly as a preference, read back as flexible. */
+  /** Claude classed it flexible: scored exactly as a preference, read back as flexible. */
   flexible?: boolean;
-  /** "Under $4 a foot, can stretch a little" (Improvement 34, budgetStretch): read back as said. */
+  /** "Under $4 a foot, can stretch a little": read back as said. */
   stretch?: boolean;
   /**
-   * THE FIGURE THEY WOULD RATHER HAVE, beside the one they need (Bug 126): "at least 20 foot
+   * THE FIGURE THEY WOULD RATHER HAVE, beside the one they need: "at least 20 foot
    * clear, would strongly prefer 24" is required 20 and preferred 24 on one need. The must rules
    * out; the preferred ranks what is left, full marks at or past it.
    */
   preferred?: number;
-  /** "Around $2 a foot": a figure to rank by, not a cap that rules out (Improvement 45). */
+  /** "Around $2 a foot": a figure to rank by, not a cap that rules out. */
   around?: boolean;
   /**
    * A BUYER'S PRICE CAN STRETCH TO THIS FIGURE (the A1 bridge run, 10-06): Claude's typed priceStretch,
@@ -185,9 +185,9 @@ export function tiedCriterion(key: string, label: string, tie: FieldTie): ReadCr
   return { ...base, direction: "match", required: label };
 }
 
-/** What a requirement is built on: stated plainly, each is a must-have (Bug 35). */
+/** What a requirement is built on: stated plainly, each is a must-have. */
 const BRIEF_ANCHORS = new Set(["sizeSf", "rentPerSf", "monthlyBudget", "salePrice", "location"]);
-/** An approximate must-have gives by a tenth either way (Bug 65). */
+/** An approximate must-have gives by a tenth either way. */
 export const APPROX_TOLERANCE = 0.1;
 
 /** A band said in percent ("give or take 5%") as the fraction a must gives by; none for anything not a figure from 0 to 50. Pure. */
@@ -198,7 +198,7 @@ export function bandOf(v: unknown): number | null {
 
 /**
  * THE KINDS OF SPACE THEIR USE IS, AS A NEED (Stable 1.0 item 2, 10-29: the use was kept and said back but never judged, so an industrial
- * space showed as fitting a medical office client). A must, as the brief's other parts are (Bug 35): met when a listing's typed kinds
+ * space showed as fitting a medical office client). A must, as the brief's other parts are: met when a listing's typed kinds
  * (spaceUseKinds, the engine's `_useKinds`) hold EVERY one of these, unmet when they do not, not stated when the listing has none.
  * ALL OF THEM (m-1030 M4, 10-30): the kinds are what the one use IS, as the upload's read types a listing (medical office is
  * ["medical", "office"]); judged as any one, an office-only space met a medical office client. Pure.
@@ -215,13 +215,13 @@ export const USE_KINDS_READ = "_useKinds";
  * words are the next of his words, one per say (searches.saidSays, D18): never a mark in one text.
  */
 
-// ── Must, preference, flexible or unknown, as Claude heard it (Improvement 29, Bug 117) ──
+// ── Must, preference, flexible or unknown, as Claude heard it ──
 //
 // the client search's ops pass each need's class; code keeps the classes on the search as typed
 // values (searches.needs: need -> class, a later say winning per need) and the reader applies
 // them. Nothing is written as a line and nothing is parsed back.
 
-/** A need's class (Bug 117, second half): flexible scores as a preference; unknown is never scored. */
+/** A need's class: flexible scores as a preference; unknown is never scored. */
 export type NeedClass = "must" | "preference" | "flexible" | "unknown";
 const NEED_NAMES: Record<string, string> = {
   sizeSf: "size", rentPerSf: "rent", monthlyBudget: "budget", salePrice: "price", location: "location", availableBy: "move-in",
@@ -239,7 +239,7 @@ export function needAttribute(name: string): string | null {
   return known ? known[0] : `feature:${n.replace(/ /g, "-")}`; // parse-only: our own feature: key
 }
 /**
- * A NEED BY ITS TYPED KEY (rule 14, 10-17): Claude passes `key`, one of NEED_KEYS (our names: size, rent, dock doors...,
+ * A NEED BY ITS TYPED KEY: Claude passes `key`, one of NEED_KEYS (our names: size, rent, dock doors...,
  * and this trade's named features: grade-door, hood...), and `need`, the name as said, for the read-back. With a key the
  * need is that one; with none it is our name exactly (needAttribute), else a feature under its own name. No word of the
  * name is read for which need it is. Null for no name and no key.
@@ -269,7 +269,7 @@ export function needOfArg(n: unknown): { attribute: string; label: string } | nu
 }
 
 /**
- * Claude's class for one need (Bug 117): one of the four words, or the older `must` flag
+ * Claude's class for one need: one of the four words, or the older `must` flag
  * (true a must, false a preference), still accepted. Null when neither was given.
  */
 export function needClassOf(n: unknown): NeedClass | null {
@@ -283,7 +283,7 @@ export function needClassOf(n: unknown): NeedClass | null {
 /**
  * The classes Claude passed (the client search's ops' `needs`, and
  * `moveInMust`), each need by its code. Each name is one of our codes by canonicalNeed; no word of the owner's
- * sentence is read (Improvement 34), so a need Claude names is a need.
+ * sentence is read, so a need Claude names is a need.
  */
 export function classesFromArgs(needs: unknown, moveInMust: unknown): Array<{ attribute: string; cls: NeedClass }> {
   const out = new Map<string, NeedClass>();
@@ -298,14 +298,14 @@ export function classesFromArgs(needs: unknown, moveInMust: unknown): Array<{ at
   return Array.from(out.entries()).map(([attribute, cls]) => ({ attribute, cls }));
 }
 
-// ── The criteria, as Claude heard them (Improvement 34, batch C) ─────────────────────
+// ── The criteria, as Claude heard them ─────────────────────
 //
 // the client search's ops' typed arguments, checked for shape, kept as they are: one TypedCriteria per
 // say, in order, on the search's own row (searches.criteria). Nothing is written as a line of
-// text and nothing is parsed back (the owner's rule, 10-16).
+// text and nothing is parsed back.
 
 /**
- * A PLACE RULE CLAUDE PICKS AND CODE COMPUTES (Improvement 47, Bug 119). "Nothing south of San
+ * A PLACE RULE CLAUDE PICKS AND CODE COMPUTES. "Nothing south of San
  * Carlos" is not a thing to match by name: no listing is in a town called that. Claude says
  * which rule the owner meant and of which place; code does the geography from coordinates.
  *   not_south_of X: nothing in a town that lies south of X (and so for north, east, west)
@@ -350,9 +350,9 @@ export type TypedCriteria = {
   /** The needs with a count or a height, and the figure when one was said. */
   /** `prefer`: the figure they would rather have, beside the one they need ("20, prefers 24"). */
   counted?: Array<{ attribute: "clearHeightFt" | "dockDoors" | "parkingSpaces"; value?: number; prefer?: number }>;
-  /** The kinds of space to rank for them, from the kinds of the exports on file (Bug 126). */
+  /** The kinds of space to rank for them, from the kinds of the exports on file. */
   kinds?: string[];
-  /** Place rules, worked out from coordinates by code (Improvement 47): "not south of San Carlos". */
+  /** Place rules, worked out from coordinates by code: "not south of San Carlos". */
   area?: PlaceRule[];
   /** `of`: the stored counts Claude said this need is counted from (SUMMABLE's names); `atLeast`: the least they must come to. */
   features?: Array<{ key: string; label: string; of?: string[]; atLeast?: number; /** Tied to a field of his listings. */ tie?: FieldTie }>;
@@ -377,7 +377,7 @@ const COUNTED = new Set(["clearHeightFt", "dockDoors", "parkingSpaces"]);
  * adds the counts it was told and compares the sum with the need's figure. It holds no meaning of any word.
  */
 export const SUMMABLE: Record<string, string> = { "dock doors": "dockDoors", "grade doors": "feature:grade-door", parking: "parkingSpaces" };
-/** Claude's typed structure (the client search's `basis`): one of the fixed names, or a basis of his business's own as Claude passed it (item 10). */
+/** Claude's typed structure (the client search's `basis`): one of the fixed names, or a basis of his business's own as Claude passed it. */
 const STRUCTURE_CHOICE: Record<string, string> = {
   nnn: "NNN", triple_net: "NNN", full_service: "Full Service", fs: "Full Service", industrial_gross: "Industrial Gross",
   ig: "Industrial Gross", modified_gross: "Modified Gross", mg: "Modified Gross", gross: "Gross",
@@ -411,19 +411,19 @@ export type CriteriaArgs = {
   needs?: unknown; dropNeeds?: unknown; exclusions?: unknown; moveInBy?: unknown;
   /** How exact the move-in was said (month, season, quarter, year), when not a day: kept with it (T6, 11-02). */
   moveInByPrecision?: unknown;
-  /** The towns an exclusion rules out, each by name, as Claude works them out (Bug 119). */
+  /** The towns an exclusion rules out, each by name, as Claude works them out. */
   excludedTowns?: unknown;
-  /** Place rules: which rule the owner meant, and of which place; code computes it (Improvement 47). */
+  /** Place rules: which rule the owner meant, and of which place; code computes it. */
   placeRules?: unknown;
 };
 
-/** Claude's flag, as a boolean or the word it sometimes sends instead (Bug 78). */
+/** Claude's flag, as a boolean or the word it sometimes sends instead. */
 const yes = (v: unknown): boolean => v === true || (typeof v === "string" && /^(?:true|yes)$/i.test(v.trim())); // parse-only: coercing a typed boolean-ish arg
 // A list as Claude sent it, a JSON-array text too (server/listArg.ts, 10-05).
 const strings = listArg;
 const flat = (s: string) => (s ?? "").toLowerCase().replace(/\s+/g, " ").trim(); // parse-only: whitespace and line breaks
 /**
- * Claude's typed criteria, checked for shape (Improvement 34; the audit, 10-05). Nothing here
+ * Claude's typed criteria, checked for shape. Nothing here
  * reads the owner's sentence. A value that is not its shape (words where a number goes) is named
  * as left out, never used; a move-in that is not YYYY-MM-DD comes back as `unreadMoveIn`, for the
  * reply to say.
@@ -437,7 +437,7 @@ export function criteriaFromArgs(args: CriteriaArgs): { typed: TypedCriteria; un
   const client = typeof args.client === "string" ? args.client.trim() : "";
   if (client) t.client = client;
 
-  // THE FIGURES ARE CLAUDE'S NUMBERS (the owner, 10-05: no pattern code reads his words): square
+  // THE FIGURES ARE CLAUDE'S NUMBERS: square
   // feet, dollars per SF per month, dollars a month, a count. Code checks only that each is a number
   // in its range; one that is not is named as left out. Approximate only when Claude says so.
   const sqft = (label: string, v: unknown): number | undefined => {
@@ -504,11 +504,11 @@ export function criteriaFromArgs(args: CriteriaArgs): { typed: TypedCriteria; un
   const uses = Array.from(new Set(listArg(args.use).map(clean).filter(Boolean)));
   if (uses.length) t.use = uses;
   // The kinds of space to rank are Claude's choice from the exports on file, not a figure of
-  // the owner's: kept as passed, and scoring checks each against the kinds on file (Bug 126).
+  // the owner's: kept as passed, and scoring checks each against the kinds on file.
   const kinds = Array.from(new Set(strings(args.kind).map((k) => clean(k)).filter(Boolean)));
   if (kinds.length) t.kinds = kinds;
 
-  // WHICH NEEDS EXIST is Claude's list (Improvement 34): a feature it names is a need; a count
+  // WHICH NEEDS EXIST is Claude's list: a feature it names is a need; a count
   // or a height comes from the need's own figure, a number.
   for (const n of Array.isArray(args.needs) ? args.needs : []) {
     const need = needOfArg(n);
@@ -547,7 +547,7 @@ export function criteriaFromArgs(args: CriteriaArgs): { typed: TypedCriteria; un
       const raw = figureArg((n as { figure?: unknown })?.figure);
       const kept = raw ? numberArg(raw) ?? undefined : undefined;
       if (raw && kept == null) leftOut.push(`${needName(need.attribute)}: ${raw}`);
-      // The figure they would rather have, beside the one they need (Bug 126), a number the same.
+      // The figure they would rather have, beside the one they need, a number the same.
       const preferRaw = figureArg((n as { prefer?: unknown })?.prefer);
       const prefer = preferRaw ? numberArg(preferRaw) ?? undefined : undefined;
       if (preferRaw && prefer == null) leftOut.push(`${needName(need.attribute)} preferred: ${preferRaw}`);
@@ -581,7 +581,7 @@ export function criteriaFromArgs(args: CriteriaArgs): { typed: TypedCriteria; un
   // What the client does not want, as Claude typed it (the audit, 10-05).
   const not = strings(args.exclusions);
   /**
-   * THE TOWNS AN EXCLUSION RULES OUT, BY NAME (Bug 119). "Nothing south of San Carlos" was kept
+   * THE TOWNS AN EXCLUSION RULES OUT, BY NAME. "Nothing south of San Carlos" was kept
    * as those words and ruled nothing out: no listing is in a town called "south of San Carlos".
    * Claude knows the map and names each town; code keeps a name only when it is a town on the map
    * (the audit, 10-05: his words are not read for it). Listings in those towns are then ruled out,
@@ -593,7 +593,7 @@ export function criteriaFromArgs(args: CriteriaArgs): { typed: TypedCriteria; un
   }
   if (not.length) t.not = not;
 
-  // PLACE RULES (Improvement 47): the rule is Claude's pick from a fixed list; the place and the
+  // PLACE RULES: the rule is Claude's pick from a fixed list; the place and the
   // miles are Claude's typed values (the audit, 10-05).
   const area: PlaceRule[] = [];
   for (const raw of Array.isArray(args.placeRules) ? args.placeRules : args.placeRules && typeof args.placeRules === "object" ? [args.placeRules] : []) {
@@ -614,7 +614,7 @@ export function criteriaFromArgs(args: CriteriaArgs): { typed: TypedCriteria; un
   }
   if (area.length) t.area = area;
 
-  // THE MOVE-IN DATE, as Claude passes it (the owner, 10-05: no pattern code reads his words): the
+  // THE MOVE-IN DATE, as Claude passes it: the
   // day itself, YYYY-MM-DD, worked out by Claude ("by the end of May", "within 12 months"); anything
   // else is said back as unread, never guessed.
   let unreadMoveIn: string | undefined;
@@ -692,8 +692,8 @@ export const moveInCriterion = (day: string, precision?: string | null, saidOn?:
 /** A criterion for each thing Claude typed, classed by what it is until its class says. */
 function criteriaOfTyped(t: TypedCriteria): ReadCriterion[] {
   const out: ReadCriterion[] = [];
-  // The brief itself is a must by kind (Bug 35); approximate, it gives by a tenth (Bug 65).
-  // A band said gives by itself; one said as "about" with no band, by a tenth (Bug 65).
+  // The brief itself is a must by kind; approximate, it gives by a tenth.
+  // A band said gives by itself; one said as "about" with no band, by a tenth.
   const brief = (c: ReadCriterion, approx?: boolean, band?: number): ReadCriterion => ({ ...c, mustHave: true, ...(band != null ? { tolerance: band } : approx ? { tolerance: APPROX_TOLERANCE } : {}) });
   if (t.size) {
     const { min, max, approx, gives, tolerance } = t.size;
@@ -708,7 +708,7 @@ function criteriaOfTyped(t: TypedCriteria): ReadCriterion[] {
     }
   }
   // "Around" a figure ranks by it and rules nothing out: a preference with the figure, until
-  // Claude classes it a must (Improvement 45).
+  // Claude classes it a must.
   const around = (c: ReadCriterion): ReadCriterion => ({ ...c, around: true });
   if (t.rent) {
     const c: ReadCriterion = {
@@ -757,7 +757,7 @@ function criteriaOfTyped(t: TypedCriteria): ReadCriterion[] {
 }
 
 /**
- * THE READER OF CLAUDE'S TYPED SAYS (Improvement 34). Each say's typed criteria, in time order: a
+ * THE READER OF CLAUDE'S TYPED SAYS. Each say's typed criteria, in time order: a
  * later say wins per need, a drop deletes, a need said again with no figure keeps the figure
  * it had ("make the dock doors a must"), and a rent said again with no structure keeps the
  * structure it was quoted against. The owner's words are never read here.
@@ -888,7 +888,7 @@ function sayTowns(cities: string[], between: boolean, downtown: string[]): strin
 }
 
 /**
- * The search's own towns with the place rules applied (Improvement 47): a town a side rule
+ * The search's own towns with the place rules applied: a town a side rule
  * rules out is taken off the list; when it was one end of a "between", the rule's own town
  * becomes that end ("between Burlingame and Redwood City", not south of San Carlos, is between
  * Burlingame and San Carlos). A town or a rule's place that is not on the map is left as it is.
@@ -936,7 +936,7 @@ export function townsUnderRules(loc: ReadCriterion, rules: PlaceRule[], state = 
 
 /**
  * Read a requirement as it is stored: Claude's typed says, then Claude's classes. A say copied
- * from before Claude's reading was kept (null) is read by nothing (the owner, 10-05): the words
+ * from before Claude's reading was kept (null) is read by nothing: the words
  * are shown as written (`asWritten`) for Claude to read in a turn and pass back as typed criteria.
  */
 export function readRequirement(r: Requirement): ReadRequirement {
@@ -958,7 +958,7 @@ export function wordsOfSays(r: Requirement): string[] {
 }
 
 /**
- * Claude's classes applied over the reading (Improvement 29, Bug 117): a must is a must (an
+ * Claude's classes applied over the reading: a must is a must (an
  * approximate one gives by its tolerance), a preference and a flexible need rank and rule
  * nothing out, and a need whose class is unknown leaves the criteria for the questions to
  * ask the client, so nothing scores against it. A need not classed keeps its class by kind.
@@ -1029,11 +1029,11 @@ export function describeRequirement(r: ReadRequirement, zone: string, now: Date 
       `\n${resultLine({}, [{ job: "save_search" }])}`,
     ].join("\n");
   }
-  // HAS TO HAVE, PREFERENCE, FLEXIBLE, each said once (Improvement 29, Bug 117): what Claude
+  // HAS TO HAVE, PREFERENCE, FLEXIBLE, each said once: what Claude
   // classed is read back grouped, so one sentence ("make the dock doors a must") corrects it.
   const rows = requirementRows(r);
   // The move-in day also says how far off it is, counted here in the business's time zone
-  // (Bug 327): the model reads the distance off the line and never works it out from the date.
+  //: the model reads the distance off the line and never works it out from the date.
   const dayOf = new Map(rows.map((row, i) => [row, (r.criteria as ReadCriterion[])[i]]));
   const away = (row: (typeof rows)[number]) => {
     const c = dayOf.get(row);
@@ -1063,7 +1063,7 @@ export function describeRequirement(r: ReadRequirement, zone: string, now: Date 
     // THE USE SAID, READ BACK (D14, the owner's yes 10-21: "flex" was kept, but the read-back left it out, so the reply said it was
     // not saved).
     r.uses?.length ? `- Use: ${r.uses.join(" or ")}` : "",
-    // Unknown is a question for the client, never a criterion (Bug 117).
+    // Unknown is a question for the client, never a criterion.
     asks.length ? `- Ask the client: ${asks.map((a) => `is ${a.label}${a.value ? ` (${a.value})` : ""} a must?`).join(" ")}` : "",
     r.asWritten ? `Saved before I kept my own reading, and not read: "${r.asWritten}"` : "",
     ...tail,
@@ -1077,7 +1077,7 @@ function rowOf(c: ReadCriterion): { label: string; value: string; mustHave: bool
   // "24 what? 24 inches, 24 feet?": the owner's own words on reading a unitless
   // read-back. Each figure carries the unit the trade means by it.
   const UNIT: Record<string, string> = { sizeSf: " sq ft", clearHeightFt: " ft", rentPerSf: "/sq ft" };
-  // The move-in reads "by January 1, 2027" already (Improvement 27): no "at most" before it.
+  // The move-in reads "by January 1, 2027" already: no "at most" before it.
   const how = c.attribute === "availableBy" ? "" : c.direction === "lower" ? "at most" : c.direction === "higher" ? "at least" : "";
   const fmt = (v: unknown) => c.attribute === "rentPerSf" && typeof v === "number" ? `$${v.toFixed(2)}` : fmtNum(v);
   const value = c.required == null || String(c.required) === c.label
@@ -1103,7 +1103,7 @@ function rowOf(c: ReadCriterion): { label: string; value: string; mustHave: bool
   const unit = value ? (UNIT[c.attribute] ?? "") : "";
   const structure = c.structure ? `, ${c.structure}` : "";
   const stretch = c.stretch ? ", can stretch" : "";
-  // The figure they would rather have, said beside the one they need (Bug 126).
+  // The figure they would rather have, said beside the one they need.
   const better = c.direction === "lower" ? "or less" : "or more";
   const preferred = c.preferred != null ? `${value ? ", " : ""}${fmt(c.preferred)}${UNIT[c.attribute] ?? ""} ${better} preferred` : "";
   return { label: c.label, value: value || preferred ? `${value}${unit}${structure}${stretch}${preferred}${bandSaid(c)}` : "", mustHave: !!c.mustHave, flexible: !!c.flexible };
@@ -1184,14 +1184,14 @@ export function requirementRows(r: ReadRequirement, audience: "owner" | "client"
   return (r.criteria as ReadCriterion[]).map((c) => rowOf(audience === "client" && c.forClient ? { ...c, required: c.forClient } : c));
 }
 
-/** The needs whose class is not known yet, as rows (Bug 117): questions for the client, never scored. */
+/** The needs whose class is not known yet, as rows: questions for the client, never scored. */
 export function askRows(r: ReadRequirement): Array<{ label: string; value: string }> {
   return ((r.asks ?? []) as ReadCriterion[]).map((c) => { const row = rowOf(c); return { label: row.label, value: row.value }; });
 }
 
 /**
  * THE NAMED FEATURES A TENANT ASKS FOR, by key: doors, drains, hoods, storage, access. Claude passes one as a need's
- * typed `key` (NEED_KEYS); no pattern reads the name for it (rule 14, 10-17).
+ * typed `key` (NEED_KEYS); no pattern reads the name for it.
  */
 export const FEATURE_KEYS = [
   "grade-door", "rollup-door", "outside-storage", "floor-drains", "power", "gas", "hood", "grease", "ada", "outdoor-seating",

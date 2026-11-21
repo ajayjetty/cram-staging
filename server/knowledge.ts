@@ -1,17 +1,17 @@
 /**
- * THE OWNER'S KNOWLEDGE FEED (the owner's spec and go, 10-22; migration 0130). He talks, types or sends a photo ("add this to my
+ * THE OWNER'S KNOWLEDGE FEED. He talks, types or sends a photo ("add this to my
  * knowledge"); it is kept as a dated, typed entry on the notes he already keeps (no second store), tied to his records by id, and
  * only what he approves is ever used for anything that goes out.
  *
  *  - KEEP: Claude reads the entry and passes its typed facts: his words whole, a one-line summary, how it came in, its kind, its
  *    use (private, internal, publishable), its sensitivity flags and the records it is about, each by #id. Code stores them; no
- *    word of his is read by code to decide anything (rule 4). A flagged entry is never publishable without his own per-entry
+ *    word of his is read by code to decide anything. A flagged entry is never publishable without his own per-entry
  *    override; the database refuses it too (notes_publishable_ck).
  *  - A PHOTO: the one he sent stays as it is, his only; a copy for public use is made with its location and every other camera
  *    detail taken out (photoClean.ts).
  *  - CHANGE: new words, a new summary, kind, flags or ties are a new version (the old one archived, pointing at it); his use of it
  *    (private, internal, publishable) is set on the entry itself, with who said yes and when.
- *  - DELETE (the owner's approved rule): his own delete erases the entry's words and photo for good (its words, summary, extras,
+ *  - DELETE: his own delete erases the entry's words and photo for good (its words, summary, extras,
  *    every version, the photo files, the search index, its lines on the record of changes, and every draft that used it); a bare
  *    row "deleted by you on <date>" stays so what pointed at it still does; what already went out that used it is named to him.
  * Shared code: every business has it (horizontal); the records it ties to are the shared schema's tables.
@@ -167,11 +167,11 @@ async function makePublicCopy(businessId: number, photo: typeof mediaAssets.$inf
   }
 }
 
-/** How long a link to one of his private photos opens it, in seconds (the owner's "only short-lived signed links", 10-22). */
+/** How long a link to one of his private photos opens it, in seconds. */
 export const PRIVATE_PHOTO_LINK_SECONDS = 600;
 
 /**
- * HIS ORIGINAL, MADE PRIVATE (the owner's decision, 10-22: "private storage, never openable by link"): its file is moved from the
+ * HIS ORIGINAL, MADE PRIVATE: its file is moved from the
  * media bucket (public addresses) to the private documents bucket, the public object is taken out, and its row says so (privateAt)
  * and keeps no public address. Shown only through a short-lived signed link (privatePhotoLink). Returns why when it could not be.
  */
@@ -316,7 +316,7 @@ export async function keepEntry(businessId: number, input: KeepInput, ctx: { use
     // The original first: private, or nothing is kept (a public original is never left as his knowledge's photo).
     const made = await makeOriginalPrivate(businessId, original, bytes);
     if ("why" in made) return { refused: `Not kept: his photo ${made.why}. Say so; nothing was kept.` };
-    // ITS PUBLIC COPY ONLY FOR AN ENTRY APPROVED FOR PUBLIC USE (the owner's yes, 10-25): a private or internal entry's photo has its
+    // ITS PUBLIC COPY ONLY FOR AN ENTRY APPROVED FOR PUBLIC USE: a private or internal entry's photo has its
     // private original only; a copy is made when the entry is made publishable (changeEntry, below).
     const copy = input.usage === "publishable" ? await makePublicCopy(businessId, original, bytes) : null;
     photoPublicId = copy && "id" in copy ? copy.id : null;
@@ -384,7 +384,7 @@ export type EntryShown = {
 
 /**
  * The entries made in [start, end), oldest first, earlier versions left out. AN ENTRY HE DELETED LEAVES EVERY LIST (L125, the owner
- * 10-23: the Knowledge screen still showed "Oct 23: Deleted by you on Oct 23"): its bare row stays on file (rule 5) and is read only
+ * 10-23: the Knowledge screen still showed "Oct 23: Deleted by you on Oct 23"): its bare row stays on file and is read only
  * with `withDeleted: true`.
  */
 export async function entriesBetween(businessId: number, start: Date, end: Date, tz: string, opts: { withDeleted?: boolean } = {}): Promise<EntryShown[]> {
@@ -420,7 +420,7 @@ async function shownOf(businessId: number, rows: NoteRow[], tz: string): Promise
     for (const k of KNOWLEDGE_LINK_KINDS) {
       const id = t[LINK_COLUMN[k]];
       if (id == null || names.has(`${k}:${id}`)) continue;
-      // A tie whose record is no longer on file is said plainly, never by its number (rule 9).
+      // A tie whose record is no longer on file is said plainly, never by its number.
       names.set(`${k}:${id}`, (await recordName(businessId, k, Number(id))) ?? "a record no longer on file");
     }
   }
@@ -531,7 +531,7 @@ export async function changeEntry(businessId: number, id: number, input: ChangeI
       const fresh = await entryById(businessId, nextId, ctx.tz);
       if (fresh) indexEntry(businessId, nextId, fresh.summary, fresh.words);
     }
-    // ITS PHOTO'S PUBLIC COPY FOLLOWS ITS USAGE (the owner's yes, 10-25): made when the entry becomes publishable; moved to private
+    // ITS PHOTO'S PUBLIC COPY FOLLOWS ITS USAGE: made when the entry becomes publishable; moved to private
     // when it stops being so (the copy's row kept, nothing deleted).
     if (usage !== was) await photoCopyFollowsUsage(businessId, nextId, cur.photoOriginalId ?? null, cur.photoPublicId ?? null, usage);
     const entry = await entryById(businessId, nextId, ctx.tz);
@@ -572,7 +572,7 @@ function textArray(xs: string[]): string {
 /**
  * THE ENTRY'S OWN WORDS TAKEN OUT OF A TEXT (L124, the owner 10-23: deleting one note blanked six whole turns). Each of its texts (every
  * version's words and summary, as stored) is replaced where it stands, word for word, by `mark`; the rest of the text is kept. The
- * texts are our own stored values, the longest first, so one inside another goes whole; nothing is read for its meaning (rule 4).
+ * texts are our own stored values, the longest first, so one inside another goes whole; nothing is read for its meaning.
  * Null when none of them is in it. Pure.
  */
 export function withoutEntryWords(text: string, texts: string[], mark: string): string | null {
@@ -598,7 +598,7 @@ export function entryTexts(versions: Array<{ body?: string | null; summary?: str
 }
 
 /**
- * THE CONVERSATION'S COPIES OF HIS WORDS, ERASED (the owner's decision, 10-22): every turn that held the entry, by its id: his
+ * THE CONVERSATION'S COPIES OF HIS WORDS, ERASED: every turn that held the entry, by its id: his
  * message and the answer (the conversation's rows and the feed's), the thread's title when one of those messages named it, the
  * turn's trace and its job's result, and the thread's running summary (made again from what is left). Each says "Deleted by you on
  * <date>". The turn of the delete itself is not one of them. Returns how many rows changed, by place.
@@ -707,7 +707,7 @@ async function versionsOf(businessId: number, id: number): Promise<NoteRow[]> {
 }
 
 /**
- * HIS OWN DELETE (the owner's approved rule, 10-22): every version's words, summary and extras erased, the photo files taken out of
+ * HIS OWN DELETE: every version's words, summary and extras erased, the photo files taken out of
  * storage and their rows emptied, the entry taken out of search, its lines on the record of changes erased, and every draft that
  * used it erased too; a bare row stays, "deleted by you on <date>". What already went out that used it is named back.
  */
@@ -759,7 +759,7 @@ export async function eraseEntry(businessId: number, id: number, ctx: { userId?:
     // that showed it to him. What went out stays on its log as the record of what was sent, and is named to him.
     if (draftIds.length) {
       // ONLY ITS PART OF EACH DRAFT (L124): the entry's words taken out where they stand, the rest kept. A draft that holds none of its
-      // words word for word used it in words of its own, which code does not read (rule 4): that draft is erased whole, as before.
+      // words word for word used it in words of its own, which code does not read: that draft is erased whole, as before.
       for (const d of draftNow) {
         const content = withoutEntryWords(String(d.content ?? ""), texts, markOut), title = d.title ? withoutEntryWords(d.title, texts, markOut) : null;
         if (content != null) await tx.update(drafts).set({ content, ...(title != null ? { title } : {}) } as never).where(and(eq(drafts.businessId, businessId), eq(drafts.id, d.id)));

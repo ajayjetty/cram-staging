@@ -73,10 +73,10 @@ type Props = {
   onAsked?: () => void;
   /** An in-app link the shell answers itself (a deal opens in the panel). True when it did. */
   onOpenLink?: (href: string) => boolean;
-  /** What is open on the right (Improvement 4): sent with each message, so "it" means it. */
+  /** What is open on the right: sent with each message, so "it" means it. */
   open?: OpenThing | null;
   /**
-   * Which conversation (Bug 5, PLAN-threads.md). A number: that one. "new": a fresh one,
+   * Which conversation. A number: that one. "new": a fresh one,
    * empty until the first message starts it. Omitted: the newest.
    */
   thread?: number | "new";
@@ -95,7 +95,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const replyOpened = useRef<ReplyOpened>(null);
   const [draft, setDraft] = useState("");
   /**
-   * THE CONVERSATION ON SCREEN (Bug 5). "New chat" did nothing but say there was one
+   * THE CONVERSATION ON SCREEN. "New chat" did nothing but say there was one
    * conversation; the server has had threads since 09-24. The one asked for, or the
    * newest; null only until the list has loaded, so nothing is drawn from the wrong one.
    */
@@ -149,7 +149,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
    */
   const contentRef = useRef<HTMLDivElement>(null);
   /**
-   * THE MESSAGE JUST SENT GOES TO THE TOP, THE WAY CHATGPT AND CLAUDE DO IT (the owner, 10-01).
+   * THE MESSAGE JUST SENT GOES TO THE TOP, THE WAY CHATGPT AND CLAUDE DO IT.
    *
    * Following the end still left the owner scrolling to read: the view sat on the LAST lines
    * of a reply, or on a card still drawing, and the start of the answer was above the fold.
@@ -272,7 +272,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   // only while something runs, and it is the same question the side panel asks.
   // This chat's own files (chatReads.ts, read by the shell for the chat on screen), never the account's newest batch.
   const chatReads = useChatReads();
-  // ONLY THIS CHAT'S WORK UNDER ITS REPLY (the owner's panel, 10-21): each running job's own conversation, never another chat's read.
+  // ONLY THIS CHAT'S WORK UNDER ITS REPLY: each running job's own conversation, never another chat's read.
   const ownWork = (running.data?.agents ?? []).filter((a) => Number((a as { thread?: unknown }).thread ?? 0) === feedThread);
   const underReply = underReplySaid(ownWork, runningCount > 0 ? (chatReads.view as ReadsNow | null) : null);
   const wasRunning = useRef(0);
@@ -282,7 +282,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   }, [runningCount, utils]);
 
   /**
-   * THE MESSAGE ON ITS WAY, and what the screen says while it waits (Bug 30).
+   * THE MESSAGE ON ITS WAY, and what the screen says while it waits.
    *
    * Every push to main restarts the live app, and a message sent in that minute used to
    * be lost with the dots spinning for ever. Each message now carries an id made here;
@@ -306,7 +306,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const setFailed = setterFor("failed");
 
   /**
-   * The turn being answered: its id, for the steps and the Stop button (Improvement 19), and
+   * The turn being answered: its id, for the steps and the Stop button, and
    * when it was sent, for the seconds counting up.
    */
   const working = fly.working;
@@ -317,7 +317,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const stopTurn = trpc.dashboard.stopTurn.useMutation();
 
   /**
-   * WORD BY WORD (Improvement 3). When the server says the answer streams for this account, the
+   * WORD BY WORD. When the server says the answer streams for this account, the
    * turn's live stream is opened and the answer shows as it is written, with the steps. The
    * record's own copy (polled above) shows when the stream cannot open. The finished
    * reply, from the conversation, replaces it when the turn is done.
@@ -339,12 +339,12 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const writing = ((working?.done && working.answer) || live?.draft || (progress.data as { draft?: string } | undefined)?.draft || "").trim();
 
   // A send that stops at choosing its recipients (a campaign, review requests) opens the picker
-  // here, as it did on the old dashboard; the new app never showed it (New feature 32).
+  // here, as it did on the old dashboard; the new app never showed it.
   const [confirmSend, setConfirmSend] = useState<Array<PendingConfirmation & { heldTaskId?: number }>>([]);
   const heldSent = trpc.tasks.heldSent.useMutation();
 
   /**
-   * WHAT A NEW CHAT BRINGS FROM THE LAST ONE (New feature 44), as the owner ticks it on the
+   * WHAT A NEW CHAT BRINGS FROM THE LAST ONE, as the owner ticks it on the
    * empty new chat: what was on screen, and what was decided and is still open. Both off, so a
    * fresh chat starts light. Sent with the first message only.
    */
@@ -352,7 +352,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const lastChat = (threads.data ?? [])[0] as { id: number; title: string } | undefined;
 
   /**
-   * A NEW CONVERSATION IS STARTED ONCE (Bug 266's read). A file sent into a new chat starts the
+   * A NEW CONVERSATION IS STARTED ONCE. A file sent into a new chat starts the
    * conversation, and so does a first message: sent one after the other before either is back,
    * each started its own, with the files in one and the question and its answer in the other.
    * While a file is starting the conversation this holds the promise of its id, and a message
@@ -494,7 +494,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
     return placeUnderItsTurn(sorted.map((t) => ({ ...t, user: t.role === "user" }))).map(({ user: _u, ...t }) => t);
   }, [feed.data, viewThread]);
   // A CARD THAT NAMES A FILE THE PANEL DOES NOT HOLD YET (a read started, or ended, between two asks): the chat's files are asked
-  // again every few seconds until they hold it, so the card and the panel never say two things (the owner's panel, 10-21).
+  // again every few seconds until they hold it, so the card and the panel never say two things.
   const namedFiles = turns.flatMap((t) => cardsOf(t.metadata)).flatMap((c) => (Array.isArray(c.reads) ? (c.reads as number[]) : []));
   const unheld = namedFiles.filter((id) => !(chatReads.view?.files ?? []).some((f) => f.documentId === id)).length;
   useEffect(() => {
@@ -638,9 +638,9 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const echo = pending && pendingThread === viewThread && !echoSaved && !(last && last.role === "user" && last.content === pending) ? pending : null;
 
   /**
-   * A FILE WAITS ON THE COMPOSER FOR HIS WORDS (Bug 343). The paperclip, a drop or a paste puts it
+   * A FILE WAITS ON THE COMPOSER FOR HIS WORDS. The paperclip, a drop or a paste puts it
    * there; Send takes his words and the files as ONE message, and Claude reads both. Sent with no
-   * words, the files are still one message, and Claude says what each is (Bug 394).
+   * words, the files are still one message, and Claude says what each is.
    */
   const [held, setHeld] = useState<File[]>([]);
   const attach = async (files: File[]) => {
@@ -690,7 +690,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
    * #157undo change #156"). A message sent mid-reply now waits here, on screen, and goes
    * the moment the reply lands. Each one is its own turn, in the order it was sent.
    */
-  // KEPT ON THE SERVER THE MOMENT IT IS SENT (the owner, 10-15: his "yes" sent mid-reply was lost on a reload).
+  // KEPT ON THE SERVER THE MOMENT IT IS SENT.
   // The server answers each, in order, as his own turn when the one before it ends (server/queuedTurns.ts),
   // so a reload, another tab or leaving the chat loses none of them. This screen shows what is waiting.
   const waitingList = trpc.dashboard.queuedMessages.useQuery({ threadId: feedThread }, {
@@ -791,10 +791,10 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
     // Whether the microphone wrote any of it, taken once per message.
     const spoken = !override && spokeRef.current;
     if (!override) spokeRef.current = false;
-    // Files waiting on the composer go with the words he typed (Bug 343); with none, on their own.
+    // Files waiting on the composer go with the words he typed; with none, on their own.
     if (!override && held.length) {
       const files = held;
-      // Files sent with no words are a turn too (Bug 394, the owner 10-05): Claude says what each
+      // Files sent with no words are a turn too: Claude says what each
       // one is, in its own words; nothing is written into the conversation by code.
       if (busy) { toast.message("Your files go with your message when this reply is in."); return; }
       setHeld([]);
@@ -867,7 +867,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   // and asked again each time it becomes empty: a step done in the last chat must not be offered again.
   const today = trpc.mobile.today.useQuery(undefined, { enabled: empty, refetchOnWindowFocus: false, staleTime: 0 });
   const starters = (empty ? today.data?.starters ?? [] : []) as Array<{ label: string; say: string; why: string }>;
-  // Starting something new from his trade's core flows (Improvement 127).
+  // Starting something new from his trade's core flows.
   const starts = (empty ? (today.data as { starts?: Array<{ label: string; say: string }> } | undefined)?.starts ?? [] : []);
 
   return (
@@ -1095,7 +1095,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
       <ConfirmSendModal
         pending={confirmSend[0] ?? null}
         onDone={() => {
-          // A held step that stopped here is closed once the picker sent it (New feature 32).
+          // A held step that stopped here is closed once the picker sent it.
           const done = confirmSend[0];
           if (done?.heldTaskId) void heldSent.mutateAsync({ taskId: done.heldTaskId }).catch(() => toast.error("It went, but it could not be marked done here just now, so it may still show as waiting."));
           setConfirmSend((q) => q.slice(1));
@@ -1108,7 +1108,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
 }
 
 /** The owner. A bubble, because it has to be told apart from the answer. */
-/** When a message was sent, small and quiet, the whole date on hover (Improvement 32). */
+/** When a message was sent, small and quiet, the whole date on hover. */
 function SentAt({ at, align }: { at?: number; align: "left" | "right" }) {
   if (!at) return null;
   const when = messageTime(at);
@@ -1150,7 +1150,7 @@ function Assistant({
   /** What this answer opened on the right, said in one line under it (L110). */
   onRight?: { text: string; open: boolean; show: () => void; /** The card it opens (one shape per answer). */ card?: Record<string, unknown> } | null;
   at?: number;
-  /** The turn's trace, for the thumbs under the answer (Improvement 135). */
+  /** The turn's trace, for the thumbs under the answer. */
   traceId?: number | null;
   text: string;
   cards: Array<Record<string, unknown>>;
@@ -1159,7 +1159,7 @@ function Assistant({
   onOpenLink?: (href: string) => boolean;
   onAsk: (s: string) => void;
 }) {
-  // Claude's reply as Claude wrote it (the owner, 10-05): nothing of it is cut beside a card.
+  // Claude's reply as Claude wrote it: nothing of it is cut beside a card.
   const prose = showPlaceholders(text);
   // This chat's files, for a card whose change started reading them (chatReads.ts).
   const chatReads = useChatReads();
@@ -1228,10 +1228,10 @@ function Assistant({
             </button>
           ))}
           {cards.map((card, i) => {
-            // THE NEXT CARD: each row is a button, and one tap sends its sentence (Bug 224). It
+            // THE NEXT CARD: each row is a button, and one tap sends its sentence. It
             // used to open the panel, where the real button was a bubble under "Ask about this":
             // two clicks, and the first looked like nothing had happened.
-            // Only the steps that can be pressed: no code-written "Needs" row (the owner, 10-05).
+            // Only the steps that can be pressed: no code-written "Needs" row.
             const steps = oneTapSteps(card)?.filter((step) => step.say);
             if (steps && !steps.length) return null;
             if (steps) {
@@ -1333,11 +1333,11 @@ function traceOf(metadata: unknown): number | null {
   return typeof id === "number" && id > 0 ? id : null;
 }
 
-/** What can be wrong with an answer, as he picks it (Improvement 135). */
+/** What can be wrong with an answer, as he picks it. */
 const WRONG = ["Wrong numbers", "Left something out", "Too slow", "Not what I asked", "Something else"] as const;
 
 /**
- * THUMBS UP OR DOWN ON AN ANSWER (Improvement 135, the owner 10-04). Up is one tap. Down opens a
+ * THUMBS UP OR DOWN ON AN ANSWER. Up is one tap. Down opens a
  * short choice of what was wrong and a line of his own words; both are kept on the turn's trace
  * (dashboard.rateTurn) and nothing is said in the chat.
  */
@@ -1391,7 +1391,7 @@ function Thumbs({ traceId }: { traceId: number }) {
 }
 
 /**
- * What the crew is doing while it works (Improvement 19): each step in plain words as it
+ * What the crew is doing while it works: each step in plain words as it
  * starts, the one running now with the dots, the seconds since the message went, and Stop.
  * A long turn used to show three dots and nothing else for 38 seconds.
  */

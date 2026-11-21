@@ -87,11 +87,11 @@ export type StoreCtx = {
  */
 export type UpdateCtx = StoreCtx & { columns?: Record<string, unknown>; domain?: boolean;
   /**
-   * THE FACTS THIS WRITE TAKES OFF (rule 2, the owner's lifecycle rule 10-20): a fact, or a field he added (its key), is
+   * THE FACTS THIS WRITE TAKES OFF: a fact, or a field he added (its key), is
    * taken off only when the write names it here. A null for a fact not named is no value stated, and the value on file
    * stays: a caller that rebuilds a record and has nothing for a fact never clears it. Named by the fact's name, or by its
    * column's key on a write given as columns (store.write). A value taken off is kept on its line of the record of changes
-   * (its `before`), and a field he added keeps its old value row (marked not current): never deleted (rule 5).
+   * (its `before`), and a field he added keeps its old value row (marked not current): never deleted.
    */
   clear?: readonly string[] };
 
@@ -126,7 +126,7 @@ async function dbOrThrow(): Promise<Db> {
 }
 
 /**
- * A FILTER IN HIS WORDS (rule 9): the label of the fact or part it searches, with "at least" / "at most" for a range and
+ * A FILTER IN HIS WORDS: the label of the fact or part it searches, with "at least" / "at most" for a range and
  * "unit" / "basis" for a money range's own parts; never its name in code. Pure.
  */
 function filterLabel(c: EntityContract, name: string): string {
@@ -144,7 +144,7 @@ function filterLabel(c: EntityContract, name: string): string {
 }
 
 /**
- * A REFUSED FORM, EACH FIELD BY ITS LABEL (rule 9: what, never how), with what it takes. A write's refusal says nothing was
+ * A REFUSED FORM, EACH FIELD BY ITS LABEL, with what it takes. A write's refusal says nothing was
  * changed; a search's says nothing was searched. Names the contract has no label for (a field it does not have) are said to
  * Claude only. Pure.
  */
@@ -234,14 +234,14 @@ export function searchWhere(c: EntityContract, filter: Record<string, unknown>, 
       missing = sql`coalesce(btrim(${col}), '') = ''`;
     } else if (t.how === "anyText" && f.kind === "text") {
       // A text fact that names something (a town, a ZIP): any of the values given, each compared whole, case and runs of
-      // spaces aside, in SQL. Never a match inside the words (rule 4): the model names the values.
+      // spaces aside, in SQL. Never a match inside the words: the model names the values.
       // parse-only: case and spacing of a value the model typed, against the column's own spelling
       const one = (x: string) => x.replace(/\s+/g, " ").trim().toLowerCase();
       const col = f.column as AnyColumn;
       cond = sql`regexp_replace(lower(btrim(${col})), '\\s+', ' ', 'g') in (${sql.join((data[t.base] as string[]).map((x) => sql`${one(x)}`), sql`, `)})`;
       missing = sql`coalesce(btrim(${col}), '') = ''`;
     } else if (t.how === "containsText" && f.kind === "text") {
-      // A text fact that names something, found by a part the model passed (rule 4: the model names the part, SQL finds it):
+      // A text fact that names something, found by a part the model passed:
       // any of the values inside the column's own value, case and runs of spaces aside.
       // parse-only: case and spacing of a value the model typed, against the column's own spelling
       const one = (x: string) => x.replace(/\s+/g, " ").trim().toLowerCase();
@@ -472,7 +472,7 @@ function changeKeyOf(ctx: StoreCtx): { idempotencyKey?: string; said?: string; r
   const call = currentToolCallId();
   const set = changeSet.getStore();
   const key = set?.key ?? ctx.idempotencyKey ?? (call ? changeKeyFor(call) : undefined);
-  // HIS WORDS ON EVERY LINE OF HIS CHANGE (BUILD-1031 rule 3 and W6): a change set made from his message carries it; each line's said is
+  // HIS WORDS ON EVERY LINE OF HIS CHANGE: a change set made from his message carries it; each line's said is
   // that message, and the op's own words for it (Claude's reason) go in reason. Spread after a line's said, so it is the one kept.
   const words = set?.words ? { said: set.words, reason: ctx.said ?? null } : {};
   return { ...(key ? { idempotencyKey: key.slice(0, 64) } : {}), ...words };
@@ -666,7 +666,7 @@ export async function collectNotWrittenOver<T>(fn: () => Promise<T>): Promise<{ 
   return { out, notWrittenOver: list };
 }
 
-/** A stored or given value said, figures first: a size with its SF (rule 9). Pure. */
+/** A stored or given value said, figures first: a size with its SF. Pure. */
 function valueSaid(entity: string, field: string, v: unknown): string {
   if (v == null || v === "") return "none";
   const c = STORES.get(entity)?.contract;
@@ -795,7 +795,7 @@ async function customOfInput(businessId: number, c: EntityContract, input: Recor
 export type EntityStore = ReturnType<typeof entityStore>;
 
 /**
- * A MOMENT IS TAKEN AS THE TYPED DATE IT IS (the desk 11-04, rule 14; 2.10 B): a Date given for a datetime fact, by code, is that moment,
+ * A MOMENT IS TAKEN AS THE TYPED DATE IT IS: a Date given for a datetime fact, by code, is that moment,
  * in the fact's own form (ISO text, as the store's read gives it back, defineEntity.ts readField). Every create and update form checks
  * the input through here; the model's forms are not touched. Any other value passes as given. Pure.
  */
@@ -826,7 +826,7 @@ export type SearchGroup = { value: unknown; count: number; measure?: { stated: n
 export type SearchResult = { total: number; missing: number; given: string[]; rows: Projection[]; groups?: SearchGroup[] };
 
 /**
- * A HELD ITEM DRAFTED FROM A RECORD RE-CHECKS IT (the owner, 10-24): a line written on the record of changes of a kind a held item can
+ * A HELD ITEM DRAFTED FROM A RECORD RE-CHECKS IT: a line written on the record of changes of a kind a held item can
  * depend on (a contact's address, an appointment's time, a round of terms; RECHECK_KINDS) re-checks every item still waiting once it is
  * on file (heldSteps.ts recheckWaiting), outside the transaction it was written in; a failure is logged and never in the way of the
  * write. Called after every write of the record of changes, or marked there why not (a note, a field definition, a field's own line).
@@ -928,7 +928,7 @@ export function entityStore(c: EntityContract) {
   /** The row with each followed fact as its column holds it: what a write compares with and logs. */
   const asHeld = (row: Record<string, unknown>, held?: Record<string, unknown>): Record<string, unknown> => (held ? { ...row, ...held } : row);
   /**
-   * THE COLUMNS OF ITS OPEN LISTS (item 10, 10-21): each enum fact declared open, and each money fact whose bases are, by its
+   * THE COLUMNS OF ITS OPEN LISTS: each enum fact declared open, and each money fact whose bases are, by its
    * column's key, with the list's name and the words the list has of its own (its vocabulary and their stored spellings).
    */
   const openColumns = Object.values(c.fields).flatMap((d) => {
@@ -939,7 +939,7 @@ export function entityStore(c: EntityContract) {
     return [{ key: d.key, list, known: new Set([...own, ...Object.values((f.storedAs ?? {}) as Record<string, string>)]) }];
   });
   /**
-   * A WORD HIS LIST DID NOT HAVE, KEPT FOR HIS BUSINESS (item 10): every value written to an open list's column that is none of
+   * A WORD HIS LIST DID NOT HAVE, KEPT FOR HIS BUSINESS: every value written to an open list's column that is none of
    * the list's own is kept once, in the write's own transaction, with where it was first used, who (the login) and the change
    * set; a word his business already has is left as it is. Exact as written: which word a value is was Claude's to say.
    */
@@ -1348,7 +1348,7 @@ export function entityStore(c: EntityContract) {
         const never = new Set<string>((c.upsert?.never ?? []) as string[]);
         for (const [name, v] of Object.entries(data)) {
           const d = c.fields[name];
-          // A null given is no value stated (rule 2): the record found keeps what it has.
+          // A null given is no value stated: the record found keeps what it has.
           if (!d || never.has(d.fact) || v === null) continue;
           const keep = (c.upsert?.keeps as Record<string, (stored: unknown) => boolean> | undefined)?.[d.fact];
           if (keep && keep(row[d.key])) continue;
@@ -1586,7 +1586,7 @@ export function entityStore(c: EntityContract) {
           const notWrittenOver: NotWrittenOver[] = [];
           for (const [name, v] of Object.entries(r.data)) {
             const d = c.fields[name];
-            // A null given is no value stated (rule 2): the record found keeps what it has.
+            // A null given is no value stated: the record found keeps what it has.
             if (!d || never.has(d.fact) || v === null) continue;
             const keep = keeps?.[d.fact];
             if (keep && keep(row[d.key])) continue;
@@ -1669,7 +1669,7 @@ export function entityStore(c: EntityContract) {
       if ("refused" in split) return { ok: false, refused: split.refused };
       const patch = split.facts;
       const custom = split.values;
-      // WRITING NEVER CLEARS (rule 2): a fact is taken off only when the write names it (UpdateCtx.clear); a null for a fact
+      // WRITING NEVER CLEARS: a fact is taken off only when the write names it (UpdateCtx.clear); a null for a fact
       // it does not name is no value stated, and what is on file stays. Every other value is checked against its form.
       const cleared = Array.from(new Set([
         ...Object.keys(patch).filter((k) => patch[k] === null && c.fields[k] && clears.has(k)),
@@ -1732,13 +1732,13 @@ export function entityStore(c: EntityContract) {
      */
     async fill(businessId: number, id: number, rawInput: Record<string, unknown>, ctx: StoreCtx & {
       /**
-       * A READING OF A FILE (rule 2, the owner's lifecycle rule 10-20): each value it gives that differs from a value on file
+       * A READING OF A FILE: each value it gives that differs from a value on file
        * is kept as on file and its difference is logged, typed, on the record of changes (op "differs", status "noted": the
        * fact, the value on file and the value read), in the same transaction, so the finish names it and it is never lost.
        */
       noteDifferences?: boolean } = {}): Promise<Written> {
       const { custom: customIn, ...rest } = rawInput;
-      // A null or blank given is no value stated (rule 2): it neither writes nor differs.
+      // A null or blank given is no value stated: it neither writes nor differs.
       const input = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== null && v !== undefined && !(typeof v === "string" && v.trim() === "")));
       const parsed = c.updateSchema.safeParse(momentsTyped(c, input));
       if (!parsed.success) return { ok: false, refused: refusedWords(c, parsed.error.issues as never) };
@@ -2068,7 +2068,7 @@ export function entityStore(c: EntityContract) {
     /** The record's id column key and tenant key, for the binding test. */
     keys: { tenantKey, idKey },
   };
-  // EVERY WRITE IS DATED IN HIS ZONE (plan 11-02 item 5): each write runs with today in the business's own zone (datePrecision.ts
+  // EVERY WRITE IS DATED IN HIS ZONE: each write runs with today in the business's own zone (datePrecision.ts
   // withWriteDay), so a period's "said on" is his day, never the server's UTC day. A write inside another write keeps the outer day.
   for (const name of WRITES) {
     const own = (store as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>)[name];
@@ -2220,7 +2220,7 @@ export async function undoEntityChange(businessId: number, change: { id: number;
   let done: Written | null = null;
   await asUndoOf(businessId, change.id, async () => {
     // Every field the change moved goes back to what it was, through the store (its rules, its derived columns).
-    // A fact that had none before the change is taken off again: the undo states it (rule 2).
+    // A fact that had none before the change is taken off again: the undo states it.
     const w = await (s as unknown as EntityStore).update(businessId, change.recordId, Object.fromEntries(fields.map((f) => [f, before[f] ?? null])), { domain: true, op: change.op, clear: fields.filter((f) => before[f] == null) });
     if (!w.ok) { done = w; return; }
     done = w;

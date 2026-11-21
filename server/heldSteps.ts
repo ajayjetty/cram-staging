@@ -288,7 +288,7 @@ export async function heldStepsWaiting(businessId: number): Promise<Array<{ id: 
 /**
  * A HELD CAMPAIGN'S SUBJECT, READ FROM THE CAMPAIGN ITSELF WHEN ITS CARD IS MADE (the desk, 10-10: a campaign held by
  * its number read "Your drafted email campaign", which did not say which). The subject is the one its email goes
- * out under (sendgrid.ts extractSubject); a campaign with no words yet gives its own name. Read when the card is
+ * out under (mail.ts extractSubject); a campaign with no words yet gives its own name. Read when the card is
  * made, so one held earlier reads the same way, and one he reworded since shows its new subject. Only a campaign
  * of THIS business is read. A campaign that cannot be read leaves the card as it was, without a subject.
  */
@@ -297,7 +297,7 @@ export async function withCampaignSubjects<T extends { tool: string; args: Recor
   const ids = Array.from(new Set(steps.map(idOf).filter(Boolean)));
   if (!ids.length) return steps;
   const { campaignOf } = await import("./campaigns");
-  const { extractSubject } = await import("./sendgrid");
+  const { extractSubject } = await import("./mail");
   const subjects = new Map<number, string>();
   await Promise.all(ids.map(async (id) => {
     const c = await campaignOf(businessId, id).catch((e) => optionalRead(`campaign #${id}'s subject for its held card`, e));

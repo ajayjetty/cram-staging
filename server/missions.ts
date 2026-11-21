@@ -63,7 +63,7 @@ import { agentForActions, agentForTool } from "../shared/actionAgents";
 import { tacticByKey } from "../shared/playbooks";
 
 /**
- * NO COUNT OF GOALS (the owner's rule 1, 10-19: nothing caps what he can have). It was five running at once, and a
+ * NO COUNT OF GOALS. It was five running at once, and a
  * sixth was refused. He runs as many as he starts; "running" still counts active and proposed goals, for the screen.
  */
 
@@ -462,7 +462,7 @@ export async function completeMove(businessId: number, moveId: number, result: s
  * the goal if that was the last one open. Returns the mission so the caller can report.
  */
 /**
- * ONE GOAL STEP DONE, BY ITS ID (New feature 32): a step held for the owner's yes ran on it.
+ * ONE GOAL STEP DONE, BY ITS ID: a step held for the owner's yes ran on it.
  * Only a step still open (blocked, doing, to do) is closed; the goal closes when it was the
  * last one open. completeBlockedSend below closes the first blocked step of the business,
  * which is right only when there is one.
@@ -607,7 +607,7 @@ export async function skipMove(businessId: number, moveId: number): Promise<void
  *
  * One helper, called from BOTH paths that mark a mission done in the normal flow:
  * advanceMission's completion branch (the crew finished the last move) and skipMove's
- * last-move path (the owner skipped their way to the end). Fail-soft by construction -
+ * last-move path. Fail-soft by construction -
  * a rollover that cannot happen (cap full, malformed context, planComposer throwing)
  * must never break the turn that finished the month; the composer logs, and the owner's
  * remedy is to free a slot and re-compose the remaining months.
@@ -846,7 +846,7 @@ const PASSIVE_ACTIONS = new Set([
 /** One line describing what a turn produced, built from the execution notes themselves. */
 export function summariseTurn(notes: string[], actions: string[]): string {
   const clean = notes.map((n) => n.trim()).filter(Boolean);
-  // Whole (the owner's rule 1, 10-19): it was cut at 2,000 characters with "…".
+  // Whole: it was cut at 2,000 characters with "…".
   if (clean.length) return clean.join(" · ");
   return actions.map(humanAction).join(", ") || "Done.";
 }
@@ -1040,7 +1040,7 @@ export async function removeMove(businessId: number, moveId: number): Promise<nu
   const move = await rowOf<MissionMove>(GOAL_STEP, businessId, moveId);
   if (!move || move.status === "done") return null;
 
-  // Marked, never deleted (rule 5, G3.14d): every read of the goal's steps leaves it out.
+  // Marked, never deleted: every read of the goal's steps leaves it out.
   wrote(await GOAL_STEP_STORE.remove(businessId, moveId));
 
   // ⚠️ RENUMBER. `n` is a POSITION, and deleting a row left a hole in it.

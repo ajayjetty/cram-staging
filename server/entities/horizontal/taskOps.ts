@@ -22,7 +22,7 @@ import { endOfDay, formatInZone, HOW_TO_TYPE_A_DAY, readDayTime, resolveDueAt, s
 import { completeTask, createTask, DoneRefused } from "../../taskStore";
 import { KIND_LABEL, ringWords, type TaskKind } from "../../today";
 import { getBusinessById, getPushTokensForBusiness, getStrategyItems, getTasksByBusiness, getUserById, insertFeedItem } from "../../db";
-import { ownerInbox } from "../../sendgrid";
+import { ownerInbox } from "../../mail";
 import { matchStrategyItem, resolveGoalKey } from "../../growthLoop";
 import { dealValues, forValues, madeFromValues, openTaskTiedTo, sourceArg, tieLine, tieValues, type TaskDeal, type TaskFor, type TaskTie } from "../../taskTies";
 import { forClaude } from "../../whichOne";

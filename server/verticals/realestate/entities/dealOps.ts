@@ -89,8 +89,8 @@ const EMPTY = (label: string): RecordRow => ({ id: 0, label, fields: {} });
 async function buildingFor(businessId: number, patch: Patch, said: string, lines: string[] = []): Promise<number | null> {
   if (typeof patch.propertyId === "number") {
     if (!(await buildingOf(businessId, patch.propertyId))) refuse(`There is no building #${patch.propertyId} on file. Nothing was opened.`);
-    // THE BUILDING'S FACTS HE SAID WITH THE OPEN GO ON THE BUILDING ON FILE (rule 1; rule 2: only the facts given): they were
-    // left off in silence when the building came by its #id. One the building refuses is said; the deal still opens (rule 3).
+    // THE BUILDING'S FACTS HE SAID WITH THE OPEN GO ON THE BUILDING ON FILE: they were
+    // left off in silence when the building came by its #id. One the building refuses is said; the deal still opens.
     const given = Object.fromEntries(BUILDING_FACTS_ON_OPEN.filter((k) => patch[k] != null).map((k) => [k, patch[k]]));
     if (Object.keys(given).length) {
       const w = await PROPERTY_STORE.update(businessId, patch.propertyId, given, { said, op: "open" });
@@ -250,7 +250,7 @@ async function openDeal(businessId: number, rawPatch: Patch, ctx: ApplyCtx, list
 }
 
 /**
- * THE LISTING ON THE MARKET A NEW DEAL'S SPACE IS (RC1, L71), by typed values only: his listings at the deal's building (its #id, else
+ * THE LISTING ON THE MARKET A NEW DEAL'S SPACE IS, by typed values only: his listings at the deal's building (its #id, else
  * its address and town), the one of its suite by the suite's identity (identity.ts), or, with no suite said, the building's one space;
  * of several, the one this turn read (its own results' ids). None, or several still, is said with their #ids, for Claude to pass.
  */
@@ -312,7 +312,7 @@ async function openGated(businessId: number, patch: Patch, ctx: ApplyCtx, kind: 
       if (typeof mf.propertyId === "number") patch.propertyId = mf.propertyId;
       else { patch.address = String(mf.address); if (mf.town && patch.city == null) patch.city = String(mf.town); buildingFromListing = true; }
     }
-    // Its suite is the deal's identity (one deal per suite); its size is the listing's, read through it by its #id (RC1: no copy).
+    // Its suite is the deal's identity (one deal per suite); its size is the listing's, read through it by its #id.
     if (facts.suite == null && typeof mf.space === "string" && mf.space.trim()) facts.suite = mf.space.trim();
   }
   // The listing tied to the building made or found from its own address, by id (0071; T-5: it stayed tied to none).
@@ -391,7 +391,7 @@ async function openGated(businessId: number, patch: Patch, ctx: ApplyCtx, kind: 
     const { SEARCH_STORE } = await import("./index");
     const sw = await SEARCH_STORE.update(businessId, searchId, { dealId: w.id }, { op: "deal", said: ctx.reason });
     searchLine = sw.ok ? "Their search is tied to it." : `Their search #${searchId} was not tied to it: ${sw.refused}`;
-    // The documents made for that search (a survey, a client page) are on this deal too now (the desk's L38), through their store.
+    // The documents made for that search (a survey, a client page) are on this deal too now, through their store.
     if (sw.ok) {
       const { DOCUMENT_STORE } = await import("../../../entities/horizontal/document");
       const { and: andW, eq: eqW, isNull: isNullW } = await import("drizzle-orm");
@@ -870,7 +870,7 @@ async function kindCheck(businessId: number, row: RecordRow | null, patch: Patch
   const a = CLIENT_ROLE[d.kind as DealKind], b = CLIENT_ROLE[to];
   if (a !== b) {
     const people = await partiesOf(businessId, [d.id]);
-    // Everyone in each role, named together: no one of several is picked (the desk 11-02).
+    // Everyone in each role, named together: no one of several is picked.
     const clients = people.filter((p) => p.role === a);
     const holders = people.filter((p) => p.role === b && !clients.some((c) => c.contactId === p.contactId));
     const names = (ps: typeof people) => ps.map((p) => p.name).filter((n): n is string => !!n).join(" and ");
@@ -1187,7 +1187,7 @@ async function correct(businessId: number, row: RecordRow | null, rawPatch: Patc
   const t = readTrack(d.stageTrack);
   const ownName = typeof patch.title === "string" && !!t.titleFrom;
   const { titleFrom: _from, ...untitled } = t;
-  // Through the one writeDeal (item 2.8 section 10), keeping no column to undo, as before.
+  // Through the one writeDeal, keeping no column to undo, as before.
   await writeDeal(businessId, d, patch, patch.title != null && Object.keys(patch).length === 1 ? "rename" : "update", { undo: "none", domain: false, said: ctx.reason, ...(ownName ? { columns: { stageTrack: untitled } } : {}) });
   const also: string[] = [];
   // PUT ON ITS LISTING AFTER IT OPENED (L129, the owner 10-23: the client was opened, then put on a listing's suite, and its LOI had no one to
@@ -1266,7 +1266,7 @@ export const DEAL_OPS: Record<string, OpSpec> = {
     example: { say: "the Wimble deal is 3,600 square feet", patch: { spaceSf: 3600 } },
     run: correct,
   },
-  // A STAGE, A KIND, A MERGE AND A CORRECTED TERM ARE HIS OWN BOOK (the owner's policy, 10-23): made at once on his word, said
+  // A STAGE, A KIND, A MERGE AND A CORRECTED TERM ARE HIS OWN BOOK: made at once on his word, said
   // with what changed, whether or not a client, a round or a paper is on the deal; nothing of them reaches anyone.
   set_stage: {
     effect: "internal", describe: "move it along its kind's one list of stages while in play (tenant rep: prospect, touring, offer, negotiating, terms_agreed, closing; a listing and a company's deal on it: prospect, marketing, offer, negotiating, terms_agreed, closing; purchase: prospect, offer_drafted, negotiating, under_contract, closing; management: prospect, active); won, lost and ended only by op close. A round, an agreement, a closing started or a signing moves it by itself", fields: ["stage"],
@@ -1300,7 +1300,7 @@ export const DEAL_OPS: Record<string, OpSpec> = {
     example: { say: "Marshall is a tenant rep deal, not a listing", patch: { kind: "tenant_rep" } },
     run: setKind,
   },
-  // HIS LISTINGS ON HIS SITE (the owner, 10-24, website item 1): one by one on his yes; the asking shown only on his switch.
+  // HIS LISTINGS ON HIS SITE: one by one on his yes; the asking shown only on his switch.
   show_on_site: {
     effect: "outside", describe: "put this listing of his own on his website (a public page with its facts as stored; the asking shows only when showRent is true, else Contact for rate); on his yes only. It leaves the site by itself when won, lost, archived, off market or its space gone",
     form: { showRent: z.boolean().optional().describe("true only when he says to show the asking rent on its page.") },
@@ -1530,7 +1530,7 @@ async function newRound(businessId: number, rawPatch: Patch, ctx: ApplyCtx, sett
   }
   const given: Record<string, unknown> = {};
   for (const f of TERM_FIELDS) if (patch[f] !== undefined) given[f] = patch[f];
-  // EACH FIGURE IN ITS OWN TERM'S UNIT (the desk's rulings 11-02; termsRound.ts unitForTerm): a deposit's "months" is months of rent; a
+  // EACH FIGURE IN ITS OWN TERM'S UNIT: a deposit's "months" is months of rent; a
   // unit its term does not take keeps the term's words and leaves its figure off, named back. One figure never stops the round.
   const unitOff: string[] = [];
   for (const k of TERM_KEYS) {
@@ -1609,7 +1609,7 @@ async function newRound(businessId: number, rawPatch: Patch, ctx: ApplyCtx, sett
   // Its letters made before this round are out of date (L153), said so on their cards.
   await (await import("../loiWork")).markLettersOutOfDate(businessId, roundDealId, ctx.reason ?? "");
   if (!w.ok) throw new Error("unreachable");
-  // EACH TERM READ BACK FROM THE ROUND AS STORED (the owner's rule 5, 10-20): the round's row read again by its #id, every part
+  // EACH TERM READ BACK FROM THE ROUND AS STORED: the round's row read again by its #id, every part
   // given compared with the part on file; a term not on file as given is said by name, never "recorded" for the round alone.
   const storedRound = await TERMS_STORE.get(businessId, w.id);
   const readBack = storedRound ? readBackSaid(termsReadBack(given, rowOfProjection(TERMS_ROUND, storedRound).fields))
@@ -1769,7 +1769,7 @@ async function setSide(businessId: number, row: RecordRow | null, patch: Patch, 
 
 async function correctRound(businessId: number, row: RecordRow | null, patch: Patch, ctx: ApplyCtx): Promise<Applied> {
   const { round, deal } = await latestOf(businessId, row, "corrected in place");
-  // A TERM'S WORDS CORRECTED WITH NO FIGURE GIVEN (rule 2): the figure on file is never taken off for him; it stays, and he
+  // A TERM'S WORDS CORRECTED WITH NO FIGURE GIVEN: the figure on file is never taken off for him; it stays, and he
   // is asked for the figure of the new words (the inventory's S24: it was set to none in silence).
   const onFile = rowOfProjection(TERMS_ROUND, round).fields;
   const ask: string[] = [];
@@ -1793,7 +1793,7 @@ async function correctRound(businessId: number, row: RecordRow | null, patch: Pa
 }
 
 /**
- * WHAT A NEW ROUND TAKES: its contract's create form (rule 1: a fact added to the round is taken the day it is added), but what
+ * WHAT A NEW ROUND TAKES: its contract's create form, but what
  * the op sets itself, each with why. The ops add the one of these each takes from him (propose its status, settle its day).
  */
 const ROUND_SETS_ITSELF: Record<string, string> = {
@@ -1899,10 +1899,10 @@ async function addParty(businessId: number, _row: RecordRow | null, patch: Patch
     if (theirs) refuse(`${contact.name} has a deal of their own on this listing, #${theirs.dealId}: one deal per company. Nothing was changed.`);
   }
   const notes: string[] = [];
-  // The main one in the role is his to say (BUILD-1031 rule 4): as passed, else not set; code never makes the first holder the main one.
+  // The main one in the role is his to say: as passed, else not set; code never makes the first holder the main one.
   let primary: boolean | null = typeof patch.isPrimary === "boolean" ? patch.isPrimary : null;
   let note: string | undefined = typeof patch.note === "string" ? patch.note : undefined;
-  // Every holder of the role, named together: no one of several is picked to be replaced (the desk 11-02); with several, he says which.
+  // Every holder of the role, named together: no one of several is picked to be replaced; with several, he says which.
   const holders = (ONE_HOLDER_ROLES as readonly string[]).indexOf(role) >= 0 ? people.filter((p) => p.role === role) : [];
   const heldBy = holders.map((p) => p.name).filter((n): n is string => !!n).join(" and ");
   if (holders.length > 1 && patch.replace === true) refuse(`${heldBy || "Several people"} are each the ${said(role)} on **${deal.title}**. Say which of them ${contact.name} replaces. Nothing was changed.`);
@@ -1959,7 +1959,7 @@ for (const c of [LISTING, DEAL] as unknown as EntityContract[]) {
     for (const [k, v] of Object.entries(columns)) if ((k === "closedAt" || k === "deletedAt") && typeof v === "string") columns[k] = new Date(v);
     if (!Object.keys(facts).length && !Object.keys(columns).length) return { said: "That change has nothing to put back. Nothing was changed.", undone: false };
     // A stage list kept on the line comes back as its columns and rows (dealTrackStore.ts; step 6).
-    // deal-write-ok: the undo's own replay, the reverse of what writeDeal kept for his undo (IMPACT-2.8 10.2.5)
+    // deal-write-ok: the undo's own replay, the reverse of what writeDeal kept for his undo
     const w = await dealUpdateWithTrack(storeOfKind(kind), businessId, d.id, facts, { domain: true, op: ch.op, columns, clear: nullsStated(facts) });
     if (!w.ok) return { said: w.refused, undone: false };
     // A signing on a listing undone gives the space back; a fall-through undone takes it again (the other deals' own lines
@@ -2091,7 +2091,7 @@ export async function dealFromTool(businessId: number, input: { clientId: number
 /**
  * A ROUND FROM THE STRICT TOOL save_round (S4, the plan 11-02; capabilities/roundTools.ts): its typed lists made into the round's own
  * fields by the tool, recorded by op propose's own path (newRound), in this call's change set (its #id, so a repeat is answered once and
- * the change is undone as one). The round read back after it, each part given against the part on file (rule 5).
+ * the change is undone as one). The round read back after it, each part given against the part on file.
  */
 export async function roundFromTool(businessId: number, patch: Patch, reason: string, callId: string | null): Promise<{ ok: boolean; words: string }> {
   const { changeKeyFor, inChangeSet } = await import("../../../entities/store");
@@ -2150,7 +2150,7 @@ export async function roundAtDoor(
   if (!parsed.success) return { ok: false, words: `Nothing was recorded: ${parsed.error.issues.map((i) => `${String(i.path[0] ?? "the round")}: ${i.message}`).join("; ")}.` };
   try {
     const a = await inChangeSet(businessId, changeKeyFor(null), () => newRound(businessId, parsed.data as Patch, { turnId: "", reason, idempotencyKey: "", actor: "owner" }, opts.settle === true, opts.reopens === true));
-    // The round read again by its #id after the change (rule 5): every part given against the part on file.
+    // The round read again by its #id after the change: every part given against the part on file.
     const stored = a.after.id ? await TERMS_STORE.get(businessId, a.after.id).catch(() => null) : null;
     const back = stored ? termsReadBack(parsed.data as Record<string, unknown>, rowOfProjection(TERMS_ROUND, stored).fields) : null;
     return { ok: true, words: a.note ?? a.said ?? "Recorded.", version: Number(a.after.fields.version ?? 0), changed: a.changed, back }; // rule4-ok: the op's reply words, not a stored value

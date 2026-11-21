@@ -59,7 +59,7 @@ Router `auto` (`routers.ts:3436`), page `client/src/pages/Garage.tsx`, gate `sup
 - **UI:** inline `FollowupPreview` (`Garage.tsx:27`) with Email/SMS toggle + editable body.
 - **tRPC:** `auto.declined`, `previewWinback`, `sendWinback`, `draftWinback`; `previewReminder`, `sendReminder`, `draftReminder`.
 - **Files:** `auto.ts:280` declined (newest-first), `:72` shared `sendDirect` (records a `campaign` for history + feed).
-- **APIs:** `TWILIO_*` (SMS, gated `isTwilioConfigured`); `RESEND_API_KEY`/`SENDGRID_API_KEY` + from-email (gated `isSendGridConfigured`).
+- **APIs:** `TWILIO_*` (SMS, gated `isTwilioConfigured`); `RESEND_API_KEY`/`SENDGRID_API_KEY` + from-email (gated `isEmailConfigured`).
 - **Gotchas:** `sendDirect` throws `BAD_REQUEST` if no email/phone on file. If a provider is unconfigured, it records the campaign as `approved` (not `sent`) and is **honest in the feed** ("nothing was sent"). `send*` = direct (no HITL); `draft*` = Marketer approval.
 
 ### AI Digital Vehicle Inspection

@@ -266,7 +266,7 @@ async function sendEmailDraft(businessId: number, d: DraftRow, ctx: { heldTaskId
   const carriedOut = await (await import("./documentSendChecks")).carriedAtYes(businessId, await carriedIds(businessId, d.id), to.map((r) => r.contactId), ctx.approvedBy ?? 0); // rule4-ok: the approving login id from the request context
   if ("why" in carriedOut) { await log("failed", carriedOut.failed); return { refused: `Nothing was sent: ${carriedOut.why}` }; }
   const { attachments } = carriedOut;
-  const { personalizeEmail } = await import("./sendgrid");
+  const { personalizeEmail } = await import("./mail");
   const recipients = to.map((r) => ({ to: String(r.email), name: r.name, contactId: r.contactId }));
   const replyTo = String(biz.email ?? "").trim() || undefined;
   const purpose = d.purpose; // Rule 4: a purpose not on file is not taken as "message"; it matches no named purpose

@@ -109,7 +109,7 @@ export async function sendToContacts(biz: SendingBiz, opts: {
   occasionAlso?: string;
   /** An email's own headers (an answer's In-Reply-To and Auto-Submitted). */
   headers?: Record<string, string>;
-  /** An email's occasion, for the mailer's duplicate check (sendgrid.ts sendEmail). */
+  /** An email's occasion, for the mailer's duplicate check (mail.ts sendEmail). */
   emailOccasion?: string;
   /** The address a reply reaches, when it is not the business's own. */
   replyTo?: string;
@@ -151,11 +151,11 @@ export async function sendToContacts(biz: SendingBiz, opts: {
   // Never a blast: a text to more than one phone sends nothing.
   if (opts.channel === "sms" && tooManyToText(going.length)) return none(`Nothing was sent. ${ONE_TEXT_AT_A_TIME}`, leftOut);
 
-  const { isSendGridConfigured, emailBrandFromBusiness } = await import("./sendgrid");
+  const { isEmailConfigured, emailBrandFromBusiness } = await import("./mail");
   const { isTwilioConfigured, sendSms } = await import("./twilio");
   // A test's own stand-in for the text provider (customerText.ts setCustomerTexterForTests).
   const texterForTests = customerTexterForTests();
-  if (!(opts.channel === "email" ? isSendGridConfigured() : texterForTests != null || isTwilioConfigured())) return { ...none(undefined, leftOut), notConfigured: true };
+  if (!(opts.channel === "email" ? isEmailConfigured() : texterForTests != null || isTwilioConfigured())) return { ...none(undefined, leftOut), notConfigured: true };
 
   const tries: SendTry[] = [];
   let sent = 0, failed = 0;
@@ -182,10 +182,10 @@ export async function sendToContacts(biz: SendingBiz, opts: {
  * turned into an address here, never passed in, so it cannot reach any of his contacts; it needs no yes of his (rule 6 is
  * about his outbound). Each kind, and the address it has always gone to:
  *  - team:               our inbox, support@example.com (the outage notice, the credit alert, the support inbox notice)
- *  - team_support_email: the SUPPORT_EMAIL setting, else our inbox (sendgrid.ts supportReplyTo: the website enquiry notices)
+ *  - team_support_email: the SUPPORT_EMAIL setting, else our inbox (mail.ts supportReplyTo: the website enquiry notices)
  *  - team_escalation:    the support escalation setting, else our sender address (a visitor asking for a human)
  *  - staff:              one of our own logins, by its user #id (a support message's team notice)
- *  - owner:              the business owner's inbox (sendgrid.ts ownerInbox: Settings email, else his login's)
+ *  - owner:              the business owner's inbox (mail.ts ownerInbox: Settings email, else his login's)
  *  - owner_support_reply: the same, unless the SUPPORT_REPLY_NOTIFY_TO setting redirects it or says "off" (support.ts)
  */
 export type OwnMailTo =
@@ -208,7 +208,7 @@ export const NOT_LIVE_TEXT = "Nothing was texted: this app is not the live app, 
 /** The address an OwnMailTo reaches, read by code; null when there is none (nothing is sent). Throws when it cannot be read. */
 export async function ownMailAddress(to: OwnMailTo): Promise<string | null> {
   const { ENV } = await import("./_core/env");
-  const { supportReplyTo, ownerInbox } = await import("./sendgrid");
+  const { supportReplyTo, ownerInbox } = await import("./mail");
   switch (to.kind) {
     case "team": return TEAM_INBOX;
     case "team_support_email": return supportReplyTo();
@@ -232,7 +232,7 @@ export async function ownMailAddress(to: OwnMailTo): Promise<string | null> {
 }
 
 /** Send one of our own mails (above). The mail is everything but its address. */
-export async function sendOwnMail(to: OwnMailTo, mail: Omit<import("./sendgrid").SendEmailOptions, "to">): Promise<Awaited<ReturnType<typeof sendEmail>>> {
+export async function sendOwnMail(to: OwnMailTo, mail: Omit<import("./mail").SendEmailOptions, "to">): Promise<Awaited<ReturnType<typeof sendEmail>>> {
   const address = await ownMailAddress(to);
   if (!address) return { success: false, error: "there is no address on file for it" };
   return sendEmail({ ...mail, to: address });
@@ -240,12 +240,12 @@ export async function sendOwnMail(to: OwnMailTo, mail: Omit<import("./sendgrid")
 
 /**
  * THE PROVIDER CALL (Resend), PRIVATE TO THIS DOOR (MASTER "11-03 night, 7" item 2; DECISIONS 1di, 1dj): moved here from
- * sendgrid.ts unchanged, so no other file can hand an email to the provider. sendToContacts and sendOwnMail are its only callers.
+ * mail.ts unchanged, so no other file can hand an email to the provider. sendToContacts and sendOwnMail are its only callers.
  * Returns { success: true, messageId } on success or { success: false, error } on failure.
  */
 let saidUnset = false;
 async function sendEmail(
-  opts: import("./sendgrid").SendEmailOptions
+  opts: import("./mail").SendEmailOptions
 ): Promise<{
   success: boolean; messageId?: string; error?: string;
   /**
@@ -265,7 +265,7 @@ async function sendEmail(
   const { claimSend, settleSend, skippedOutcome } = await import("./sendLedger");
   const { senderFor } = await import("./sendingDomain");
   const { optionalRead } = await import("./notRead");
-  const { renderBrandedEmail, claimedBody, statusIsRefusal, refusalIsAboutUs, EMAIL_CANNOT_GO, EMAIL_NO_ANSWER } = await import("./sendgrid");
+  const { renderBrandedEmail, claimedBody, statusIsRefusal, refusalIsAboutUs, EMAIL_CANNOT_GO, EMAIL_NO_ANSWER } = await import("./mail");
   // NO SETTING'S NAME IN AN ERROR A CALLER MAY SHOW (Bug 192). These read "Resend not
   // configured, RESEND_API_KEY missing" and "RESEND_FROM_EMAIL not set", and callers put the
   // error in the owner's reply. Which setting is missing is in the start-up check's own log

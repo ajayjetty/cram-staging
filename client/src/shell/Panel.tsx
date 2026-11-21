@@ -118,7 +118,7 @@ export type PanelContent = {
   /** Sending the owner back into the conversation with this thing in focus. */
   onAsk?: (sentence: string) => void;
   /**
-   * WHAT THIS IS (Improvement 4): sent with the next message, so "it" means the thing open
+   * WHAT THIS IS: sent with the next message, so "it" means the thing open
    * here. A document's panel also shows what changed since its draft before.
    */
   /** A person's card (contactCard.ts): drawn without the chat's Now line above it. */
@@ -146,12 +146,12 @@ export type Control =
 export function Panel({ content: opened, reads, now, rest, kept, pinned = false, onClose, onHide, onLink }: {
   content: PanelContent | null;
   /**
-   * THIS CHAT'S FILES AND THEIR READS (the owner's top priority, 10-21), kept apart from what is open: an answer, a record or a
+   * THIS CHAT'S FILES AND THEIR READS, kept apart from what is open: an answer, a record or a
    * document opening never takes them off. They stand under what is happening now, above what is open.
    */
   reads?: PanelContent | null;
   /**
-   * THE WORKSPACE OF THIS CHAT (the owner's priority, 10-21, #87): what is happening now, always at the top (Workspace.tsx
+   * THE WORKSPACE OF THIS CHAT: what is happening now, always at the top (Workspace.tsx
    * NowPart); and, when nothing is opened, what this chat did, what he can do next and what he can do while he waits.
    */
   now?: ReactNode;
@@ -161,7 +161,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
   /** Kept open beside the chat (a desk's width): nothing to close but what is opened. */
   pinned?: boolean;
   onClose: () => void;
-  /** Close the panel where it is kept open beside the chat (the owner 11-05: it can be collapsed and closed). */
+  /** Close the panel where it is kept open beside the chat. */
   onHide?: () => void;
   /** The shell's chance to answer an in-app link itself (a deal opens here, a place navigates without a reload). True when it did. */
   onLink?: (href: string) => boolean;
@@ -172,7 +172,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
    * order never changes with `content`.
    */
   const content = opened ?? null;
-  /** Folded to its title: the panel stays, its body out of the way (the owner 11-05). */
+  /** Folded to its title: the panel stays, its body out of the way. */
   const [folded, setFolded] = useState(false);
   /** This chat's files, under what is happening now. */
   const readsAbove = reads ?? null;
@@ -196,7 +196,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
   const scroller = useRef<HTMLDivElement | null>(null);
   const shownKey = content ? `${content.title}|${content.subtitle ?? ""}` : "this chat";
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); setDoc(null); }, [shownKey]);
-  /** A letter opened from a row, shown here beside the chat (the owner 11-05); the list one tap back. */
+  /** A letter opened from a row, shown here beside the chat; the list one tap back. */
   const [doc, setDoc] = useState<{ url: string; name: string } | null>(null);
   const openHere = (href: string, name: string): boolean => {
     if (onLink?.(href)) return true;
@@ -888,7 +888,7 @@ function WorkBody({ content }: { content: PanelContent }) {
 }
 
 /**
- * THE CHANGE MARKED (Improvement 4). A redraft is a new document; this says what moved since
+ * THE CHANGE MARKED. A redraft is a new document; this says what moved since
  * the draft before it (same kind, and the same deal or the same client: a survey is never
  * compared with another client's, Bug 268), each field "was X, now Y". Nothing when it is
  * the first draft.
@@ -920,7 +920,7 @@ function SinceLastDraft({ id, slug }: { id?: number; slug?: string }) {
 
 
 /**
- * THE RECORDS AS A TABLE (the owner's test, 10-18, rule 9): each record's few facts, figures first; a heading sorts by its
+ * THE RECORDS AS A TABLE: each record's few facts, figures first; a heading sorts by its
  * column (again: the other way); a row opens to the record whole; the whole list downloads as a spreadsheet.
  */
 /** The search's other matches under the ones the answer is about, on a tap (shared/cards.ts ListCard.rest). */

@@ -66,7 +66,7 @@ export async function sendCampaign(biz: SendingBiz, opts: {
   if (!opts.compose && !words.trim()) return none(campaign?.id ?? null, `${campaign ? `"${campaign.title}"` : "It"} has no words yet. Nothing was sent.`);
 
   // The campaign's own words, personalised for each person, unless the caller has them typed.
-  const { extractSubject, personalizeEmail } = await import("./sendgrid");
+  const { extractSubject, personalizeEmail } = await import("./mail");
   const compose: Composed = opts.compose
     ? { ...opts.compose, subject: opts.compose.subject ?? extractSubject(words, biz.name) }
     : { subject: extractSubject(words, biz.name), text: (r) => (opts.channel === "email" ? personalizeEmail(words, r.name) : words) };

@@ -21,7 +21,7 @@ import {
   insertActivityLog,
 } from "./db";
 import { createTask } from "./taskStore";
-import { personalizeEmail } from "./sendgrid";
+import { personalizeEmail } from "./mail";
 import { draftCampaign } from "./campaigns";
 import { sendCampaign } from "./campaignSend";
 import { reviewPageUrl } from "./reviewLinks";

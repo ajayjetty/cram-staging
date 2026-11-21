@@ -126,7 +126,7 @@ const WHO_FORM = {
  */
 async function needsOnDeal(businessId: number, dealId: number | null, patch: Patch, stored: Projection, said: string): Promise<string[]> {
   const day = typeof patch.moveInBy === "string" && String(stored.facts.moveInBy ?? "").slice(0, 10) === patch.moveInBy ? patch.moveInBy : null;
-  // The client's cap on yearly increases is save_round's now (the desk's ruling 5, 11-02): none is kept from a search.
+  // The client's cap on yearly increases is save_round's now: none is kept from a search.
   const cap = null;
   if (dealId == null) return [];
   const lines = await (await import("./dealClientNeeds")).keepClientNeeds(businessId, dealId, { needsBy: day, ...(typeof patch.moveInBySaid === "string" ? { needsBySaid: patch.moveInBySaid } : {}), needsByPrecision: typeof patch.moveInByPrecision === "string" ? patch.moveInByPrecision : null, increaseCap: cap }, said);
@@ -140,7 +140,7 @@ async function needsOnDeal(businessId: number, dealId: number | null, patch: Pat
 /** A move-in period said ahead is the coming one (0182, the owner 10-28): one that had ended before today is refused, with why. */
 async function moveInAhead(businessId: number, patch: Patch): Promise<void> {
   if (typeof patch.moveInBy !== "string") return;
-  // Today in his time zone (plan 11-02, step 9; hisDay.ts). With his zone not on file, whether it has ended is not known: it is kept, named once.
+  // Today in his time zone. With his zone not on file, whether it has ended is not known: it is kept, named once.
   const today = await (await import("../../../entities/hisDay")).daySaidOf(businessId);
   const why = today ? periodEnded(patch.moveInBy, typeof patch.moveInByPrecision === "string" ? patch.moveInByPrecision : null, today) : null;
   if (why) refuse(`${why} Nothing was changed.`);
@@ -207,11 +207,11 @@ async function gatedSay(businessId: number, patch: Patch, ctx: ApplyCtx): Promis
   await checkTiedNeeds(businessId, p.needs);
   // A street address in a place rule gets its point from code (addressPoint.ts), never from Claude.
   if (Array.isArray(p.placeRules) && p.placeRules.length) await (await import("../addressPoint")).placeAddressRules(businessId, p as { placeRules?: unknown });
-  // HIS WHOLE STATEMENT IS KEPT (BUILD-1031 W6): the words of the say are his message of the turn, set by code, never
+  // HIS WHOLE STATEMENT IS KEPT: the words of the say are his message of the turn, set by code, never
   // Claude's excerpt of it (the realtor's test 10-29: the sentence naming who called was cut from the say Claude passed,
   // and a later question who asked for the change had nothing on file). Claude's words for it are kept only off a turn.
   const turnWords = (await import("../../../attachedTurn")).hisWordsOf(ctx.said);
-  // Off a turn, Claude's own words for it; none passed is none, never the op's reason (BUILD-1031 rule 4, the desk's ruling).
+  // Off a turn, Claude's own words for it; none passed is none, never the op's reason.
   const hisWords = turnWords || (await import("../../../attachedTurn")).hisWordsOf(typeof p.said === "string" ? p.said : "");
   const { req, unreadMoveIn } = sayOf(p, hisWords);
   // Claude's reading of the needs for the kind of space, BEFORE anything is saved: a failed read saves nothing.
@@ -322,7 +322,7 @@ async function keepKind(businessId: number, id: number, now: string | null, kind
 }
 
 /**
- * THE CLIENT COMPANY BY ITS NAME (BUILD-1031 W1): the one contact of exactly that whole name, else made, kept as a company. Two of the
+ * THE CLIENT COMPANY BY ITS NAME: the one contact of exactly that whole name, else made, kept as a company. Two of the
  * name, or one on file as a person, is asked; nothing is written.
  */
 async function companyOf(businessId: number, name: string, said: string): Promise<{ id: number; name: string; made: boolean }> {
@@ -330,7 +330,7 @@ async function companyOf(businessId: number, name: string, said: string): Promis
   if (!db) throw new Error("Database not available");
   const rows = (await db.select({ id: customers.id, name: customers.name, kind: customers.kind, deletedAt: customers.deletedAt, mergedIntoId: customers.mergedIntoId })
     .from(customers).where(and(eq(customers.businessId, businessId), eq(customers.name, name)))).filter((c) => !c.deletedAt && c.mergedIntoId == null);
-  // The whole name exactly as stored (item 2.8: resolver.ts namedExactly's compare, read in SQL); a name written another way makes none.
+  // The whole name exactly as stored; a name written another way makes none.
   if (rows.length > 1) refuse(`More than one contact is called ${name}: ${rows.map((r) => `#${r.id}`).join(", ")}. Nothing was saved.\n${resultLine({ ask: { which: "contact", holders: rows.map((r) => r.id) } }, [{ job: "save_search" }])}`);
   if (rows.length === 1) {
     if (rows[0].kind === "person") refuse(`${rows[0].name} is on file as a person, not a company. Nothing was saved.\n${resultLine({ ask: { personOrCompany: { contactId: rows[0].id } } }, [{ job: "save_search" }])}`);
@@ -372,7 +372,7 @@ async function tieReps(businessId: number, clientId: number, people: Found[], sa
 }
 
 /**
- * WHOSE SEARCH (BUILD-1031 W1 and rule 1C, set by code from the slots Claude passed): a named company is the client, kept as a company,
+ * WHOSE SEARCH: a named company is the client, kept as a company,
  * and the person passed with it in client is its representative; each of representatives is tied by the role said. With no company, the
  * client is the contact by #id, or the person named, kept as a person.
  */
@@ -491,7 +491,7 @@ async function openSearch(businessId: number, _row: RecordRow | null, patch: Pat
     label, ...(who ? { clientContactId: who.id } : {}), ...(deal ? { dealId: deal.id } : {}),
   }, typed, { op: "open", said: ctx.reason, columns: { createdBy: (await import("../../../_core/loginScope")).loginColumn(), ...asSaid } }));
   const after = rowOf(w.after);
-  // A NEW BRIEF ON HIS WORD IS THE CURRENT ONE (RC1): the client's brief before it is kept, archived, and said; never two current.
+  // A NEW BRIEF ON HIS WORD IS THE CURRENT ONE: the client's brief before it is kept, archived, and said; never two current.
   const keptLines: string[] = [];
   if (who && patch.newSearch === true) {
     for (const was of briefs.current) {
@@ -537,7 +537,7 @@ async function addNeeds(businessId: number, row: RecordRow | null, patch: Patch,
     refuse(`Nothing was added to ${nameOfSearch(searchName(was))}: no need, client or deal came with it.${say.held.length ? `\n\n${heldTail(say.held, say.unread, was.id)}` : ""}`);
   }
   const archived = was.facts.status === "archived";
-  // ALREADY SO, NOTHING WRITTEN (BUILD-1031 T10): no need said, the client named is the one on file, no deal, no one newly tied to it.
+  // ALREADY SO, NOTHING WRITTEN: no need said, the client named is the one on file, no deal, no one newly tied to it.
   if (!holdsAnything(read) && who && !who.reps.length && Number(was.facts.clientContactId) === who.id && !deal && !archived) {
     const row = rowOf(was);
     return { before: row, after: row, wrote: false, changed: [], said: `${who.name} is already the client on this search. Nothing was changed.` };
@@ -682,7 +682,7 @@ async function shortlistByMatch(businessId: number, row: RecordRow | null, patch
   const kept = keptOf(out);
   if (!kept.length) refuse(`No space has every core requirement on file and met, or only its rent to check, so no shortlist is kept for ${nameOfSearch(searchName(was))}.`);
   const applied = await keepShortlist(businessId, row, { listings: kept, ...(reports.length ? { reports } : {}) } as unknown as Patch);
-  // Listings it was given are said as not taken, never dropped without a word (rule 8).
+  // Listings it was given are said as not taken, never dropped without a word.
   const named = Array.isArray(patch.listings) && patch.listings.length;
   // The listings it was given are not taken (the shortlist is matching's groups, the owner's rule): said as data, never dropped without a word.
   return named ? { ...applied, said: `${applied.said ?? ""}\n${resultLine({ notTaken: { listings: patch.listings as unknown[], why: "matching_groups" } })}` } : applied;
@@ -778,7 +778,7 @@ async function keepShortlist(businessId: number, row: RecordRow | null, patch: P
       ...(passedOut.length ? [`Left out after the client passed: ${passedOut.map((r) => `${r.address} (${reactionWords(r, zone)})`).join("; ")}.`] : []),
       ...(likedOut.length ? [`Liked before and not on this one: ${likedOut.map((r) => `${r.address} (${reactionWords(r, zone)})`).join("; ")}.`] : []),
     ].join("\n"),
-    // ONE TAP TO TOUR THEM (feature 1): the button's sentence names the client and the spaces by name, never an #id (rule 9: the phone puts it in his box).
+    // ONE TAP TO TOUR THEM (feature 1): the button's sentence names the client and the spaces by name, never an #id.
     next: { label: "Plan tours", say: `Plan tours for ${name} of their shortlist: ${rows.map((r) => r.address).join("; ")}`.slice(0, 300) },
   };
 }
@@ -810,7 +810,7 @@ async function keepReactions(businessId: number, row: RecordRow | null, patch: P
       ...(notShown.length ? [resultLine({ notOnShortlist: notShown })] : []),
       JSON.stringify({ next: [{ job: "save_search", ids: { searchId: was.id } }, { job: "match", ids: { searchId: was.id } }] }),
     ].join("\n"),
-    // One tap to tour the ones they like, named by address (rule 9).
+    // One tap to tour the ones they like, named by address.
     ...(likedNow.length ? { next: { label: "Plan tours", say: `Plan tours for ${name} of the spaces they like: ${likedNow.join("; ")}`.slice(0, 300) } } : {}),
   };
 }
@@ -840,7 +840,7 @@ export const SEARCH_OPS: Record<string, OpSpec> = {
   },
   shortlist: {
     effect: "internal",
-    // MATCHING'S GROUPS, NEVER A PICK (the owner's FIX2 rule 1, 10-31): the shortlist kept is match's fits group and its rent-not-on-file group.
+    // MATCHING'S GROUPS, NEVER A PICK: the shortlist kept is match's fits group and its rent-not-on-file group.
     form: { reports: z.array(z.number().int().positive()).min(1).optional().describe("The report or reports to shortlist from, each by its upload #id; none: every listing on file"),
       // Taken only to say it is not used: the shortlist is matching's groups (FIX2 rule 1), so a call that names listings still keeps them.
       listings: z.array(z.unknown()).optional().describe("Not used: the shortlist is matching's groups, never listings you name") },

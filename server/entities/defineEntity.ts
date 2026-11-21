@@ -76,7 +76,7 @@ export type EntitySpec<F extends Facts> = {
    */
   scope?: { column: Col; values: readonly string[] };
   /**
-   * THE ROWS A READ OF THIS KIND LISTS, A PERMISSION (desk 10-20): rows of its scope that belong to other doors are left out of
+   * THE ROWS A READ OF THIS KIND LISTS, A PERMISSION: rows of its scope that belong to other doors are left out of
    * every list and count of the kind, each by a typed column: one that must be empty (a task row kept as another kind's record),
    * or a boolean that must not be true (a row kept in confidence). Their own doors read them. Absent: every row of the scope.
    */
@@ -100,7 +100,7 @@ export type EntitySpec<F extends Facts> = {
    */
   keptByDoors?: Partial<Record<keyof F & string, string>>;
   /**
-   * THE RECORD'S OWN BODY (the desk's ruling 10-30, BUILD-1031 Rule 1B): a column the record's own readers read whole (rule 1: never cut),
+   * THE RECORD'S OWN BODY: a column the record's own readers read whole,
    * such as a file's extracted text or a document's rendered page. Never a fact, a filter or a change line; it is read and handed back as
    * it is. Declared so the registry knows it (tableCheck columnsDeclared). Absent: none.
    */
@@ -113,7 +113,7 @@ export type EntitySpec<F extends Facts> = {
    */
   follows?: { [K in keyof F & string]?: SQL };
   /**
-   * A VALUE READ FROM ANOTHER RECORD BY ID THAT THIS RECORD KEEPS NO COLUMN OF (RC1): a deal party's number as the listing of its deal prints
+   * A VALUE READ FROM ANOTHER RECORD BY ID THAT THIS RECORD KEEPS NO COLUMN OF: a deal party's number as the listing of its deal prints
    * it. Read only: in every read and row the store hands back and in query_records (its fields and filters), never in a form. Absent: none.
    */
   reads?: Record<string, { label: string; describe: string; sql: SQL }>;
@@ -172,7 +172,7 @@ export type EntitySpec<F extends Facts> = {
    */
   wordBy?: string;
   /**
-   * THE FIELDS THAT NAME A RECORD OF THIS KIND (item 2.8, one resolver): the facts he names it by (a name, an email, a phone, an address,
+   * THE FIELDS THAT NAME A RECORD OF THIS KIND: the facts he names it by (a name, an email, a phone, an address,
    * a title), each compared whole and exactly by server/resolver.ts resolveRef and by nothing else. query_records takes no `contains` on
    * them (queryRecords.ts conditionFits). scripts/check-one-resolver-1103.ts fails on a contract that declares none.
    */
@@ -180,7 +180,7 @@ export type EntitySpec<F extends Facts> = {
   /** How that field's value reads as the record's name, when it is no name by itself (a round's version is "Round 2"). Pure. */
   labelSaid?: (value: string) => string;
   /**
-   * THE LABEL WITH THE RECORD'S OWN FACTS (the owner 10-24: a document's card read "space: <street>", the suite missing): the
+   * THE LABEL WITH THE RECORD'S OWN FACTS: the
    * label as said, and the record's stored facts, made into the name every card and link shows it by. Absent: the label as said.
    */
   labelWith?: (said: string, facts: Record<string, unknown>) => string;
@@ -272,7 +272,7 @@ export type EntitySpec<F extends Facts> = {
       /** The reports code pins a read's rows to when the query names none (a read of a shortlist's spaces: its report, Rule 6), by row id. */
       pinnedBy?: (businessId: number, ids: number[]) => Promise<Map<number, number[]> | null> };
     /**
-     * A TEXT FACT THAT HOLDS ONE OF OUR CODES, SAID IN HIS WORDS (the owner 10-24: "kind of document: loi" on a card): the value as the
+     * A TEXT FACT THAT HOLDS ONE OF OUR CODES, SAID IN HIS WORDS: the value as the
      * screen says it, from the code's own words (a document's kind: documentKindWords.ts). Pure.
      */
     said?: Partial<Record<keyof F & string, (value: string) => string>>;
@@ -282,7 +282,7 @@ export type EntitySpec<F extends Facts> = {
      */
     saidWith?: Partial<Record<keyof F & string, (value: unknown, facts: Record<string, unknown>) => string | null>>;
     /**
-     * WHO PUTS THE CELLS OF ITS FILE THAT WERE NOT UNDERSTOOD ON A RECORD (the owner, 10-19): its reader sets the projection's
+     * WHO PUTS THE CELLS OF ITS FILE THAT WERE NOT UNDERSTOOD ON A RECORD: its reader sets the projection's
      * `asWritten` (a list of { fact or field and label, asWritten }) from the typed rows that keep them. A fact with no value and
      * such a cell is said "in the file, not understood: <as written>", never "not stated" (display.ts).
      */
@@ -574,7 +574,7 @@ function searchFormOf<F extends Facts>(spec: EntitySpec<F>): { shape: Record<str
     [`${base}Max`]: schema.optional().describe(day ? `${label}: on or before this day, YYYY-MM-DD; inclusive.` : `At most this ${unit === "count" ? "many " : ""}${label}${inUnit(unit)}; inclusive.`),
   });
   /** Any of a list of choices: the choices bare, the line said once on the filter. */
-  // An open list's words (item 10) are any words: searched as its own and his business's.
+  // An open list's words are any words: searched as its own and his business's.
   const anyOf = (e: z.ZodEnum | z.ZodString, label: string) => z.array(e instanceof z.ZodString ? z.string().trim().min(1).max(64) : z.enum((e as z.ZodEnum).options as [string, ...string[]])).min(1).optional().describe(`${label}: any of these.`);
   /** A list of figures: met when one of them is in the range. */
   const anyRange = (base: string, label: string, unit?: string) => ({
@@ -735,7 +735,7 @@ export function defineEntity<F extends Facts>(given: EntitySpec<F>): EntityContr
     followed[key] = r.sql;
     readColumns[key] = sql`${r.sql}` as unknown as Col;
   }
-  // A DAY THAT MAY BE SAID AS A PERIOD (the owner 10-28, 0182; datePrecision.ts periodFacts): one place for every record that keeps one
+  // A DAY THAT MAY BE SAID AS A PERIOD: one place for every record that keeps one
   // (a fact.date with period). A period passed in its field is written as its first day with its precision, its confirm flag and the day
   // it was said beside it; a period that had ended before today is refused by the record's check. A record with none is as before.
   const periodDays = Object.keys(spec.facts).filter((k) => spec.facts[k].kind === "date").map((k) => ({ day: k, precision: precisionFactOf(spec.facts, k), ahead: (spec.facts[k] as { ahead?: true }).ahead === true }));
@@ -827,7 +827,7 @@ export function defineEntity<F extends Facts>(given: EntitySpec<F>): EntityContr
       const lf = (spec.facts as Record<string, { kind?: string }>)[spec.labelField];
       // parse-only: underscores in a stored choice of ours, said as words
       const said = spec.labelSaid ? spec.labelSaid(rawLabel) : lf?.kind === "enum" ? rawLabel.split("_").join(" ") : rawLabel;
-      // NO DASH IN A NAME ON ANY SCREEN (the owner 11-05, rule 9): a dash between words is a comma ("Client, 12 Main Street"); a document says its own (document.ts). The stored words unchanged.
+      // NO DASH IN A NAME ON ANY SCREEN: a dash between words is a comma ("Client, 12 Main Street"); a document says its own (document.ts). The stored words unchanged.
       const label = nameWithoutDashes(spec.labelWith ? spec.labelWith(said, facts) : said);
       return { id, facts, untyped, label, bookkeeping };
     },
@@ -849,7 +849,7 @@ export function defineEntity<F extends Facts>(given: EntitySpec<F>): EntityContr
         const why = r(facts, { op, touched });
         if (why) return why;
       }
-      // A period said ahead is the coming one (the owner 10-28): one that had ended before today is refused, with why.
+      // A period said ahead is the coming one: one that had ended before today is refused, with why.
       if (periodDays.length) { const p = periodsOf(facts, changed); if ("refused" in p) return p.refused; }
       return null;
     },
@@ -891,7 +891,7 @@ export function termsBoundTo(contract: Pick<EntityContract, "termKeys" | "label"
  * WHAT HE SAID, WHAT WAS GUESSED, WHAT IS UNKNOWN (entity program phase 1, 10-17; the owner: "4,800 SF" said as the space
  * was also kept as the building's size, and nobody had said it). One declaration for every form made from the contracts:
  * the model names, by fact, what he said or confirmed (`stated`), and what it guessed (`inferred`, with why). Code reads
- * only these typed lists, never his words (rule 4).
+ * only these typed lists, never his words.
  *
  *  - a fact passed and named in `stated` is kept;
  *  - a fact passed and not named there, or named in `inferred`, is NOT kept: it is handed back, with its value, to be asked;
@@ -923,7 +923,7 @@ function figureSaid(c: EntityContract, fact: string, v: number): string {
   return `${v.toLocaleString("en-US")}${(c.facts[fact] as { unit?: string }).unit === "sq_ft" ? " SF" : ""}`;
 }
 
-/** A value as said back: figures first, a size with its SF (rule 9). Pure. */
+/** A value as said back: figures first, a size with its SF. Pure. */
 function heldValue(c: EntityContract, fact: string, args: Record<string, unknown>, fields: string[]): string {
   const f = c.facts[fact];
   if (f.kind === "money") {

@@ -154,7 +154,7 @@ export const EMAIL_CANNOT_GO = "Email cannot be sent just now, for a reason on o
 /** Said when the mail service gave no answer at all (Bug 272): it may have gone, so it is not tried again by itself. */
 export const EMAIL_NO_ANSWER = "it could not be sent just now: the mail service did not answer, so it may or may not have gone, and it will not be sent twice";
 
-export function isSendGridConfigured(): boolean {
+export function isEmailConfigured(): boolean {
   return !!ENV.resendApiKey;
 }
 

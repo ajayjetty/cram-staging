@@ -36,7 +36,7 @@ import { ENV } from "./_core/env";
 import { addressOf, makeLimiter } from "./_core/rateLimit";
 import { getDb, getSuperAdmins } from "./db";
 import { sendPushToUsers } from "./push";
-import { supportReplyTo } from "./sendgrid";
+import { supportReplyTo } from "./mail";
 import { asText, sendSupportMail } from "./support";
 import { backgroundWriteFailed, optionalRead } from "./notRead";
 

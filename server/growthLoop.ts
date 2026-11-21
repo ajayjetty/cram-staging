@@ -95,7 +95,7 @@ export function goalVocabulary(biz: { industry?: string | null; vertical?: strin
 
 /**
  * The goal an opportunity serves, from its typed intent: one phrase per intent, built from the
- * vertical's audience. The owner's goal words are never read to pick one (rule 14, 10-16).
+ * vertical's audience. The owner's goal words are never read to pick one.
  */
 export function resolveGoalKey(
   biz: { industry?: string | null; vertical?: string | null; name?: string | null; goalKeys?: string[] | null },
@@ -305,7 +305,7 @@ export async function deriveOpportunities(biz: DeriveBusiness): Promise<Derivati
   // ── NEEDS YOUR YES (available, awaiting a human approval) ──
   // One card per unhappy review, carrying that review's id, so approving drafts the reply
   // for THAT review (draft_review_response drafts only for the reviewId it is passed).
-  // A review given no stars is not called unhappy by its stars (rule 3).
+  // A review given no stars is not called unhappy by its stars.
   const unhappy = starred(reviews).filter((r) => r.rating <= 3 && !respondedIds.has(r.id));
   for (const r of unhappy)
     add({
@@ -932,7 +932,7 @@ export async function rankBusinessOpportunities(
     return scored.length;
   } catch (err) {
     // The direct error goes to the owner's feed, and no scores are recorded: the ranking call
-    // comes before the write, so a failed call writes nothing (the owner, 10-05).
+    // comes before the write, so a failed call writes nothing.
     const why = String((err as Error)?.message ?? err);
     console.error("[growthLoop] ranking pass failed:", why);
     await insertFeedItem({

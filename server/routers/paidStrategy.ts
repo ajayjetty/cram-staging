@@ -96,7 +96,7 @@ function applyCopyGuards(out: any, label: string): any {
 /**
  * The plan in Claude's reply, or the error naming what it left out. Nothing in a plan is
  * defaulted: a missing objective, platform list, audience, creatives, budget or duration
- * means no plan is saved and the owner reads why (the owner, 10-05).
+ * means no plan is saved and the owner reads why.
  */
 function planFromReply(text: string, label: string): any {
   const out = extractJsonObject(text) as any;
@@ -317,7 +317,7 @@ async function safeRegeneratedBudget(businessId: number, s: any, proposed: unkno
   return current;
 }
 
-/** Rule 4 (BUILD-1031): a plan whose daily budget or its currency is not on file is not launched or sent to a platform. */
+/** Rule 4: a plan whose daily budget or its currency is not on file is not launched or sent to a platform. */
 function budgetNotSetForLaunch(s: unknown): string | null {
   const plan = s as { budgetDaily?: number | null; budgetCurrency?: string | null };
   if (plan.budgetDaily == null) return "This plan's daily budget is not set: set it, then launch it. Nothing was sent.";
@@ -497,7 +497,7 @@ export const paidStrategyRouter = router({
   /**
    * Option 3: generate an on-brand image for ONE creative.
    *
-   * Uses the one picture maker (Improvement 5, server/pictureMaker.ts), the path a social post
+   * Uses the one picture maker, the path a social post
    * image takes, brand colours, style notes and the owner's learned taste folded in. There
    * is deliberately no second generator.
    *
@@ -548,7 +548,7 @@ export const paidStrategyRouter = router({
       if (!isUsableMediaUrl(url)) {
         throw new TRPCError({
           code: "PRECONDITION_FAILED",
-          // No word about what the server needs (Bug 241): it said "Ad images need object storage configured."
+          // No word about what the server needs: it said "Ad images need object storage configured."
           message: "The picture was drawn but could not be kept where the ad platform can fetch it, for a reason on our side, not yours. Nothing was changed on the ad.",
         });
       }
