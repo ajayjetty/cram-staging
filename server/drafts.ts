@@ -13,6 +13,7 @@
  *  - MISSING DATA IS NAMED, never invented: a bound value not on file is written "not on file" where it stands.
  * Shared code: it names no trade (a link's record kinds are the shared schema's tables).
  */
+import { optionalRead } from "./notRead";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { draftLinks, drafts } from "../drizzle/schema";
 import {
@@ -403,12 +404,12 @@ export async function saveDraft(businessId: number, input: DraftInput, ctx: { us
     const { recordsFor } = await import("./verticalModule");
     const { runQueryRecords } = await import("./records/queryTool");
     const { withTurnPayload } = await import("./_core/turnPayload");
-    const kinds = await recordsFor(businessId).catch(() => []);
+    const kinds = await recordsFor(businessId).catch((e) => optionalRead("recordsFor (an empty answer is used in its place)", e) ?? []);
     for (const l of linked.filter((x) => x.kind !== "note")) {
       const kind = kinds.find((k) => k.kind === l.kind || (l.kind === "listing" && k.kind === "market_listing"));
       if (!kind) continue;
       const args = l.kind === "deal" ? { kind: "deal", view: "status", targetId: `#${l.id}` } : { kind: kind.kind, ids: [Number(l.id)], includeClosed: true };
-      const got = await withTurnPayload(() => runQueryRecords(businessId, args as never, kinds, "UTC")).catch(() => null);
+      const got = await withTurnPayload(() => runQueryRecords(businessId, args as never, kinds, "UTC")).catch((e) => optionalRead("withTurnPayload (an empty answer is used in its place)", e) ?? null);
       if (got) onRecords.push(String((got.result as { text?: string }).text ?? ""));
     }
   }

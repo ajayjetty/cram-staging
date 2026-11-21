@@ -10,6 +10,7 @@
  * search it is, is a contact by #id, or a person named here matched by the contact contract (email or number, then the whole
  * name), never a name alone. A search is never deleted: archived, and brought back.
  */
+import { optionalRead } from "../../../notRead";
 import { resultLine } from "../../../sendResult";
 import { DATE_PRECISIONS, PERIOD_DAY_RULE, periodEnded, periodOnPatch, periodSchema } from "../../../entities/datePrecision";
 import { openWord } from "../../../entities/facts";
@@ -579,7 +580,7 @@ async function shortlistNowEarlier(businessId: number, searchId: number, name: s
   if (!kept?.rows.length) return "";
   const ids = kept.rows.map((r) => r.listingId).filter((n): n is number => typeof n === "number");
   const { listingsOfIds } = await import("../listingSearch");
-  const got = ids.length ? await listingsOfIds(businessId, ids.map(String)).catch(() => null) : null;
+  const got = ids.length ? await listingsOfIds(businessId, ids.map(String)).catch((e) => optionalRead("listingsOfIds (an empty answer is used in its place)", e) ?? null) : null;
   const byId = new Map((got?.rows ?? []).map((r) => [Number(r.id), r.fields as Record<string, unknown>] as const));
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
   const factsOf = (id: number | undefined): string => {
@@ -604,7 +605,7 @@ async function shortlistNowEarlier(businessId: number, searchId: number, name: s
 async function reactionsData(businessId: number, searchId: number): Promise<Array<{ listingId: number | null; address: string; reaction: string }> | "unread"> {
   const zone = await (await import("../zone")).zoneOf(businessId);
   const { reactionsOf, reactionWords } = await import("../rankingKept");
-  const got = await reactionsOf(businessId, searchId).catch(() => null);
+  const got = await reactionsOf(businessId, searchId).catch((e) => optionalRead("reactionsOf (an empty answer is used in its place)", e) ?? null);
   if (got === null) return "unread";
   return got.map((r) => ({ listingId: r.listingId ?? null, address: r.address, reaction: reactionWords(r, zone) }));
 }

@@ -10,6 +10,7 @@
  * every person named is (personMatch.ts: number or email, else the whole name; several or a different number asked about),
  * else made a new contact through the contact contract.
  */
+import { optionalRead } from "../../../notRead";
 import { todayInZone } from "../../../entities/hisDay";
 import { stageAfter, stageLabel } from "../../../../shared/dealStage";
 
@@ -371,7 +372,7 @@ const mine = await (await db()).select({ dealId: dealParties.dealId }).from(deal
   if (person && company_) {
     const co = company_;
     const { setEntityLink } = await import("../../../contactEntities");
-    tied = co && (await setEntityLink(businessId, person.id, co.id, "", false, undefined, null).catch(() => false)) ? `- ${person.name} is tied to ${co.name}${company_?.made ? " (added to your contacts as a company)" : ""}.` : `- ${person.name} is not tied to the company: ${co ? "the tie could not be saved just now" : `there is no contact #${patch.companyContactId}`}.`;
+    tied = co && (await setEntityLink(businessId, person.id, co.id, "", false, undefined, null).catch((e) => optionalRead("setEntityLink (an empty answer is used in its place)", e) ?? false)) ? `- ${person.name} is tied to ${co.name}${company_?.made ? " (added to your contacts as a company)" : ""}.` : `- ${person.name} is not tied to the company: ${co ? "the tie could not be saved just now" : `there is no contact #${patch.companyContactId}`}.`;
   }
   // A company-only lead's company, made a contact for it, is said (RC1: linked at creation, by its #id).
   if (!person && company_?.made) tied = `- ${company_.name} is in your contacts now (contact #${company_.id}), as the lead's company.`;

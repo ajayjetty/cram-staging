@@ -7,6 +7,7 @@
  *
  * Days are said in the account's own time zone (America/Los_Angeles for 36), as every screen says them.
  */
+import { optionalRead } from "../../notRead";
 import { LEASE_BASIS_WORDS } from "./entities/vocabularies";
 
 export type SummaryPerson = { contactId: number; name: string; role: string; email: string | null; phone: string | null };
@@ -104,7 +105,7 @@ export async function clientSummary(businessId: number, contactId: number, tz: s
         status: roundStatus(f.status), terms: displayLine(displayOf(TERMS_ROUND, r as never, tz)),
       };
     }).sort((a, b) => a.version - b.version);
-    const client = await clientRecordOf(businessId, { id: d.id, kind: String(d.kind) }).catch(() => null);
+    const client = await clientRecordOf(businessId, { id: d.id, kind: String(d.kind) }).catch((e) => optionalRead("clientRecordOf (an empty answer is used in its place)", e) ?? null);
     deals.push({ id: d.id, title: String(d.title ?? ""), client: client?.name ?? null, kind: codeSaid(d.kind), space: space || String(d.title ?? ""), stage: stageSaid(String(d.kind), d.stage),
       rounds, landlordCounter: rounds.some((r) => r.side === "theirs"), ...typedOf(d as unknown as Record<string, unknown>) });
   }
@@ -169,7 +170,7 @@ export async function clientSummary(businessId: number, contactId: number, tz: s
     const same = allDeals.filter((o) => o.id !== d.id && dealIds.indexOf(o.id) < 0 && !o.archivedAt
       && ((d.marketListingId != null && o.marketListingId === d.marketListingId) || (d.propertyId != null && o.propertyId === d.propertyId && o.suite === d.suite)));
     for (const o of same) {
-      const client = await clientRecordOf(businessId, { id: o.id, kind: o.kind }).catch(() => null);
+      const client = await clientRecordOf(businessId, { id: o.id, kind: o.kind }).catch((e) => optionalRead("clientRecordOf (an empty answer is used in its place)", e) ?? null);
       const t = typedLine(typedOf(o as unknown as Record<string, unknown>));
       risks.push(`${o.title}${client ? ` · client: ${client.name}` : ""} is also on ${space}, at ${stageSaid(o.kind, o.stage)}${t ? `; ${t}` : ""}`);
     }

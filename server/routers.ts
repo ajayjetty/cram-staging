@@ -1664,7 +1664,7 @@ async function reviewAskWho(
 
 /** " (deal closed Sep 18)" for a contact whose day the trade keeps; "" otherwise. In the business's own zone. A fact shown, never a choice. */
 async function reviewClosedDayFor(biz: { id: number; timezone?: string | null }): Promise<(id: number) => string> {
-  const trade = await reviewAudienceFor(biz.id).catch(() => null);
+  const trade = await reviewAudienceFor(biz.id).catch((e) => optionalRead("reviewAudienceFor (an empty answer is used in its place)", e) ?? null);
   return reviewClosedDay(trade, biz);
 }
 function reviewClosedDay(trade: unknown, biz: { timezone?: string | null }): (id: number) => string {

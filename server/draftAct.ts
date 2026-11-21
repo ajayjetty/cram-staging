@@ -11,6 +11,7 @@
  * and the action one its kind has; the note he is shown says what goes, whole, with its figures as they read now and any flag.
  * Shared code: it names no trade.
  */
+import { optionalRead } from "./notRead";
 import { ENV } from "./_core/env";
 import { loginColumn } from "./_core/loginScope";
 import { bindingsOf, draftOf, flagsOf, logDraftAction, markDraft, recipientsOf, type DraftRow } from "./drafts";
@@ -125,7 +126,7 @@ export async function actNote(businessId: number, draftId: number, action: strin
   const note0 = await actNoteOnly(businessId, draftId, action);
   if (!note0) return note0;
   // An email: who it is signed as, said once before his first one (L133, server/senderCheck.ts); "" once confirmed.
-  const senderAsk = action === "send" ? await (await import("./senderCheck")).senderAtHold(businessId).catch(() => "") : "";
+  const senderAsk = action === "send" ? await (await import("./senderCheck")).senderAtHold(businessId).catch((e) => optionalRead("senderAtHold (an empty answer is used in its place)", e) ?? "") : "";
   // What goes with it, said before his yes: each document it carries by its title, as its PDF attached or as its link (the trade's
   // own door decides which kind goes how; the PDF itself is made when it goes).
   const d0 = await draftOf(businessId, draftId);

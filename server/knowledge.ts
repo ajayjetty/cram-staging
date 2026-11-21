@@ -16,6 +16,7 @@
  *    row "deleted by you on <date>" stays so what pointed at it still does; what already went out that used it is named to him.
  * Shared code: every business has it (horizontal); the records it ties to are the shared schema's tables.
  */
+import { optionalRead } from "./notRead";
 import { and, eq, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { chatMessages, chatThreads, chatTraces, dashboardFeed, draftActions, drafts, jobs, mediaAssets, noteLinks, noteTurns, notes, socialPosts } from "../drizzle/schema";
 import {
@@ -112,7 +113,7 @@ async function recordName(businessId: number, kind: KnowledgeLinkKind, id: numbe
     // The kind's store through the registry of every contract, so a trade's kind (a space: market_listing) is found even before its
     // contracts were first loaded (the owner 10-25: "Redwood signed 100A" could be tied to the deal but not to the 100A space).
     const store = storeFor(s) ?? await (async () => { const { allEntities } = await import("./entities/registry"); const c = (await allEntities()).get(s); return c ? (await import("./entities/store")).storeOf(c as never) : null; })();
-    const r = await store?.get(businessId, id).catch(() => null);
+    const r = await store?.get(businessId, id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null);
     if (!r) continue;
     const label = String(r.label ?? "").trim();
     // A space by its label, which carries its suite (marketListing.ts spaceName): never the suite again before it.
@@ -162,7 +163,7 @@ async function makePublicCopy(businessId: number, photo: typeof mediaAssets.$inf
   } catch (e) {
     console.error(`[knowledge] biz=${businessId} the public copy of photo #${photo.id} was not kept: ${(e as Error)?.message ?? e}`);
     const { storageRemove } = await import("./storage");
-    await storageRemove(stored.key).catch(() => false);
+    await storageRemove(stored.key).catch((e) => optionalRead("storageRemove (an empty answer is used in its place)", e) ?? false);
     return { why: "the copy could not be kept just now" };
   }
 }
@@ -201,7 +202,7 @@ async function photoCopyFollowsUsage(businessId: number, entryId: number, origin
     const original = await photoOf(businessId, originalId);
     if (!original?.storageKey) return;
     const { storageGetBytes } = await import("./storage");
-    const bytes = await storageGetBytes(original.storageKey).catch(() => null);
+    const bytes = await storageGetBytes(original.storageKey).catch((e) => optionalRead("storageGetBytes (an empty answer is used in its place)", e) ?? null);
     if (!bytes) { console.error(`[knowledge] biz=${businessId} entry #${entryId}: its photo's file could not be read; no public copy made`); return; }
     const copy = await makePublicCopy(businessId, original, bytes);
     if ("id" in copy) await NOTE_STORE.write(businessId, entryId, {}, { said: "its photo's public copy, for public use", columns: { photoPublicId: copy.id } });
@@ -212,7 +213,7 @@ async function photoCopyFollowsUsage(businessId: number, entryId: number, origin
     const copy = await photoOf(businessId, copyId);
     if (!copy || copy.privateAt != null || !copy.storageKey) return;
     const { storageGetBytes, storageRemove } = await import("./storage");
-    const bytes = await storageGetBytes(copy.storageKey).catch(() => null);
+    const bytes = await storageGetBytes(copy.storageKey).catch((e) => optionalRead("storageGetBytes (an empty answer is used in its place)", e) ?? null);
     if (!bytes) { console.error(`[knowledge] biz=${businessId} entry #${entryId}: its public copy could not be read to move it private`); return; }
     const { storePrivate } = await import("./photoPublic");
     const ext = copy.mime === "image/png" ? "png" : copy.mime === "image/webp" ? "webp" : "jpg";
@@ -227,7 +228,7 @@ async function photoCopyFollowsUsage(businessId: number, entryId: number, origin
 export async function privatePhotoLink(storageKey: string | null | undefined): Promise<string | null> {
   if (!storageKey) return null;
   const { storageGetSignedUrl } = await import("./storage");
-  return storageGetSignedUrl(storageKey, PRIVATE_PHOTO_LINK_SECONDS).catch(() => null);
+  return storageGetSignedUrl(storageKey, PRIVATE_PHOTO_LINK_SECONDS).catch((e) => optionalRead("storageGetSignedUrl (an empty answer is used in its place)", e) ?? null);
 }
 
 /**

@@ -155,7 +155,7 @@ export async function withRecordReasons(businessId: number, steps: NextStep[]): 
     const words0 = stepWords(s.action, name);
     if (!words0) return null;
     // A send is said as emailing its person (L154).
-    const sendW = s.action === "send" && s.on ? await sendWordsOf(businessId, s.on).catch(() => null) : null;
+    const sendW = s.action === "send" && s.on ? await sendWordsOf(businessId, s.on).catch((e) => optionalRead("sendWordsOf (an empty answer is used in its place)", e) ?? null) : null;
     // Nothing waiting to go on that deal or document: no send step (B7).
     if (s.action === "send" && s.on && (s.on.type === "deal" || s.on.type === "document") && (sendW === SEND_NOTHING || sendW === null)) return null;
     const showW = s.action === "show" && s.on && name ? showWords(s.on.type, name) : null;

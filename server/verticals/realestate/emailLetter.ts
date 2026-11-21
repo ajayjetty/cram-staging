@@ -13,6 +13,7 @@
  *    else it is held with its blanks named, and on his yes goes as shown, each blank printed as a line (the desk's ruling 11-02 (2)). A send that cannot be held is refused with why, and the refusal is kept on the draft's record of
  *    actions (draftActions, outcome failed), so where it stands is on file: held, sent (act's own record), or refused and why.
  */
+import { optionalRead } from "../../notRead";
 import { resultText } from "../../sendResult";
 import type { CapabilityCtx, SendAsked, SendHeld } from "../../capabilities/define";
 
@@ -133,7 +134,7 @@ export async function emailLetter(ctx: CapabilityCtx, input: { dealId?: number; 
     attachedFor: { dealId, documentId: letter.id },
   };
   // WHO IT IS FROM, SAID ONCE BEFORE HIS FIRST EMAIL GOES (L133, server/senderCheck.ts), on what he approves, as the draft-and-act hold said it.
-  const senderAsk = await (await import("../../senderCheck")).senderAtHold(businessId).catch(() => "");
+  const senderAsk = await (await import("../../senderCheck")).senderAtHold(businessId).catch((e) => optionalRead("senderAtHold (an empty answer is used in its place)", e) ?? "");
   const heldTaskId = await insertHeldTask(businessId, {
     title: `Email: ${paper} to ${name}`,
     description: [`Deal: ${noDash(deal.title)}`, `Document: ${own.title} (#${letter.id})`, `To: ${name} (${to.email})`, ...(senderAsk ? ["", senderAsk] : []), "", heldDraftsBlock([draft], "Email drafted", await zoneOf(businessId))].join("\n"),

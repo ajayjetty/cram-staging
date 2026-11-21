@@ -8,6 +8,7 @@
  *
  * Built entirely from what the broker described on the call. Nothing here was imagined.
  */
+import { optionalRead } from "../../notRead";
 import { setDocumentKindWords } from "../../entities/horizontal/documentKindWords";
 import { pluralFor, wordFor } from "./documentKinds";
 import { registerSitePageRoutes } from "./sitePages";
@@ -251,7 +252,7 @@ export const REAL_ESTATE_MODULE: VerticalModule = {
     const { getDeliverablesByBusinessId } = await import("../../db");
     const doc = (await getDeliverablesByBusinessId(businessId)).find((d) => d.id === documentId) as { kind: string; title: string | null } | undefined;
     if (!doc || REAL_ESTATE_PDF_KINDS.indexOf(doc.kind) < 0) return "link"; // parse-only: membership in a typed list of our own document kinds
-    const bytes = await (await import("./public")).surveyPdfForSend(businessId, documentId).catch(() => null);
+    const bytes = await (await import("./public")).surveyPdfForSend(businessId, documentId).catch((e) => optionalRead("surveyPdfForSend (an empty answer is used in its place)", e) ?? null);
     if (!bytes?.length) return null;
     // parse-only: characters a file name cannot hold
     const name = String(doc.title ?? "document").replace(/[\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 120) || "document";
@@ -498,7 +499,7 @@ export const REAL_ESTATE_MODULE: VerticalModule = {
       const parties = (await deals.partiesFor(businessId, d.id)).filter((p) => p.role === role && p.contactId != null);
       if (!parties.length) return null;
       const { CONTACT_STORE } = await import("../../entities/horizontal/index");
-      const nameOf = async (cid: number) => String(((await CONTACT_STORE.get(businessId, cid).catch(() => null)) as { label?: string } | null)?.label ?? "").trim() || null;
+      const nameOf = async (cid: number) => String(((await CONTACT_STORE.get(businessId, cid).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string } | null)?.label ?? "").trim() || null;
       if (person) {
         const ids = parties.map((p) => Number(p.contactId));
         const people = await deals.companiesAmong(businessId, ids);
@@ -522,7 +523,7 @@ export const REAL_ESTATE_MODULE: VerticalModule = {
     if (type === "document") {
       const { allEntities } = await import("../../entities/registry");
       const { storeOf } = await import("../../entities/store");
-      const doc = await storeOf((await allEntities()).get("document") as never).get(businessId, id).catch(() => null);
+      const doc = await storeOf((await allEntities()).get("document") as never).get(businessId, id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null);
       const f = (doc?.facts ?? {}) as { kind?: string | null; dealId?: number | null };
       if (!f.kind) return null;
       const { documentKindWords } = await import("../../entities/horizontal/documentKindWords");

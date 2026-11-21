@@ -17,6 +17,7 @@
  * cannot pick (two co-brokers, nobody on the other side): asks. A note the owner did
  * not say: dropped, never invented. No regex in this file.
  */
+import { optionalRead } from "../../notRead";
 import { namedExactly } from "../../resolver";
 import { keepHeldDocument, logHeldDocumentNotKept } from "./heldDocuments";
 import { bothSidesFor, bothSidesLine } from "./peopleSides";
@@ -148,7 +149,7 @@ async function emailDocumentOnNoDeal(biz: Biz, args: EmailDocumentArgs): Promise
   // What they will read, quoted, as the deal's own email says it: the card and the words carry the same facts (cardText.ts).
   // Who it is signed as, said once before his first email (L133, senderCheck.ts), as the deal's own hold says it: a document on no deal
   // (an owner statement, a flyer) is held on the same one path, so his first yes sends it (2.6, one path; the gate's D1 run, 11-03).
-  const senderAsk = await (await import("../../senderCheck")).senderAtHold(biz.id).catch(() => "");
+  const senderAsk = await (await import("../../senderCheck")).senderAtHold(biz.id).catch((e) => optionalRead("senderAtHold (an empty answer is used in its place)", e) ?? "");
   const lines = [`**${doc.title} is held for your yes, to ${name}${name === email ? "" : ` (${email})`}.** Nothing has been sent.`, ...(senderAsk ? ["", senderAsk] : []), "", "What they will read:", body.split("\n").map((l) => `> ${l}`).join("\n")];
   return replyWithCard(card, lines) ?? lines.join("\n");
 }
@@ -596,7 +597,7 @@ export async function execEmailDocument(biz: Biz, args: EmailDocumentArgs, said 
   };
   // Who it goes to, with their address and their role on this deal (Improvement 33, group 4):
   // the one line the owner reads before "send it".
-  const senderAsk = await (await import("../../senderCheck")).senderAtHold(biz.id).catch(() => "");
+  const senderAsk = await (await import("../../senderCheck")).senderAtHold(biz.id).catch((e) => optionalRead("senderAtHold (an empty answer is used in its place)", e) ?? "");
   const onDeal = "party" in pick ? `, ${pick.party.role === "co_broker" ? "the other side's broker" : `the ${pick.party.role.split("_").join(" ")}`} on this deal` : `, an address you said`;
   const lines = [
     // say-ok: held send waiting for his yes (outbound protection)

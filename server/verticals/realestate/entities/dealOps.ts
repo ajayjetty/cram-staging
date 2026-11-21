@@ -8,6 +8,7 @@
  * Written fresh on the contracts (deal.ts, listing.ts, termsRound.ts, dealParty.ts) and the schema. A refusal is said in his
  * words and nothing is written.
  */
+import { optionalRead } from "../../../notRead";
 import { resultLine } from "../../../sendResult";
 import { periodFactSchema, periodOnPatch, periodSaid } from "../../../entities/datePrecision";
 import { stageSaid } from "./dealWrites";
@@ -532,7 +533,7 @@ async function paperNext(businessId: number, deal: { id: number; title: string }
   if (!forms.some((t: { kind?: string | null }) => t.kind === paperKind || t.kind === "loi")) {
     // A WORD FILE OF HIS NOT FILED AS A FORM YET IS NAMED, NEVER "NO FORM" (#121, the engineer 10-22: his "LOI Template.docx" was
     // uploaded and Flow 1 said no LOI form was on file): filing it is his word, with no other yes.
-    const waiting = await (await import("../docWork")).unfiledWordUploads(businessId).catch(() => null);
+    const waiting = await (await import("../docWork")).unfiledWordUploads(businessId).catch((e) => optionalRead("unfiledWordUploads (an empty answer is used in its place)", e) ?? null);
     if (waiting?.length) return { note: `${lead} No ${paper} form is filed yet. Your Word ${waiting.length === 1 ? "file" : "files"} ${waiting.slice(0, 5).map((u) => `"${u.fileName}"`).join(", ")} ${waiting.length === 1 ? "is" : "are"} not filed as a form: say which is your ${paper} form and it is filed.\n${resultLine({ notFiledAsForm: waiting.map((u) => ({ uploadId: u.id, fileName: u.fileName })) }, [{ job: "change_a_record", kind: "template", args: { op: "file", kind: paperKind } }])}` };
     return { note: `${lead} No ${paper} form is on file to draft one on: upload yours, or say which of your forms to use.` };
   }
@@ -2151,7 +2152,7 @@ export async function roundAtDoor(
   try {
     const a = await inChangeSet(businessId, changeKeyFor(null), () => newRound(businessId, parsed.data as Patch, { turnId: "", reason, idempotencyKey: "", actor: "owner" }, opts.settle === true, opts.reopens === true));
     // The round read again by its #id after the change: every part given against the part on file.
-    const stored = a.after.id ? await TERMS_STORE.get(businessId, a.after.id).catch(() => null) : null;
+    const stored = a.after.id ? await TERMS_STORE.get(businessId, a.after.id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null) : null;
     const back = stored ? termsReadBack(parsed.data as Record<string, unknown>, rowOfProjection(TERMS_ROUND, stored).fields) : null;
     return { ok: true, words: a.note ?? a.said ?? "Recorded.", version: Number(a.after.fields.version ?? 0), changed: a.changed, back }; // rule4-ok: the op's reply words, not a stored value
   } catch (e) {

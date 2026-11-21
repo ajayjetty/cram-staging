@@ -9,6 +9,7 @@
  * waiting for my yes, 4 tours this week, 5 my listings, 9 what does this client need, 10 spaces that fit this client, 11 latest letter for
  * this deal, 12 what changed this week. The questions that read a relationship (6-8) wait for the link kinds on the registry (1fz).
  */
+import { optionalRead } from "./notRead";
 import type { QueryArgsTyped } from "./records/queryRecords";
 import type { RecordKind } from "./records/types";
 import { REASON_BUTTONS, SEARCH_BUTTONS } from "./quickReasons";
@@ -606,7 +607,7 @@ async function countOf(businessId: number, kind: string, kinds: RecordKind[], tz
 export async function quickGroups(businessId: number, kinds: RecordKind[], tz: string) {
   const counts = new Map<string, number>();
   const need = Array.from(new Set(QUICK_GROUPS.flatMap((g) => [...g.needs.map((n) => n.kind), ...(g.onlyWhenKept ? [g.onlyWhenKept] : [])])));
-  await Promise.all(need.map(async (k) => counts.set(k, await countOf(businessId, k, kinds, tz).catch(() => 0))));
+  await Promise.all(need.map(async (k) => counts.set(k, await countOf(businessId, k, kinds, tz).catch((e) => optionalRead("countOf (an empty answer is used in its place)", e) ?? 0))));
   return QUICK_GROUPS.filter((g) => !g.onlyWhenKept || (counts.get(g.onlyWhenKept) ?? 0) > 0).map((g) => ({
     id: g.id, label: g.label,
     start: g.needs.map((n) => ({ label: n.label, done: (counts.get(n.kind) ?? 0) > 0 })),

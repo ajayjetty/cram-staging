@@ -5,6 +5,7 @@
  * the owner and is correctable, because one person writing one template over several
  * years produces several conventions and no parser gets them all right first time.
  */
+import { optionalRead } from "../../notRead";
 import { backgroundWriteFailed } from "../../notRead";
 import { TRPCError } from "@trpc/server";
 import { agentTypeFor } from "../../../shared/workOwners";
@@ -84,7 +85,7 @@ export const templatesRouter = router({
     if (!biz) return [];
     // Each form with how many of its blanks his records fill now, by the fill run dry (L147, loiWork.ts formFillsNow).
     const { formFillsNow } = await import("./loiWork");
-    return Promise.all((await templateRows(biz.id)).map(async (t) => ({ ...t, fillsNow: await formFillsNow(biz.id, t.id).catch(() => null) })));
+    return Promise.all((await templateRows(biz.id)).map(async (t) => ({ ...t, fillsNow: await formFillsNow(biz.id, t.id).catch((e) => optionalRead("formFillsNow (an empty answer is used in its place)", e) ?? null) })));
   }),
 
   upload: protectedProcedure

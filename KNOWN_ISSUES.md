@@ -6,7 +6,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 ## Read these first
 
-1. **A failed read can look like "nothing there" in older code.** The ten main reads are proven not to: with their table made unreadable, each either fails loudly or says it could not be read (`failed-read-is-said.test.ts`). Elsewhere, 137 places still turn any error into an empty answer. A build check counts them and the count may only go down (`scripts/check-failed-read-count.mjs`). Open.
+1. **A failed read can look like "nothing there" in older code.** The ten main reads are proven not to: with their table made unreadable, each either fails loudly or says it could not be read (`failed-read-is-said.test.ts`). Elsewhere, 30 places still turn an error into an empty answer with nothing said, and 47 more now write the failure to the log but still hand back an empty answer. A build check counts the silent ones and the count may only go down (`scripts/check-failed-read-count.mjs`). Open.
 2. **A wrong "it is not there" is not caught.** The checks on a reply catch the app claiming it did something it did not do. Nothing catches it claiming something is absent when it is on file. Open.
 3. **The model can still make things up.** Figures, dates and links the turn did not read are cut from a reply by code, but invented wording has been seen in posts, letters and button labels. Check anything before you approve it. Open.
 4. **It is slow and costs money per turn with a real model.** Expect 20 to 130 seconds for an answer and several minutes for a new report layout. A turn has cost about 40 cents on average in past use. Open.
@@ -46,7 +46,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - File reading saves into the real estate module's tables only. It lives inside that module's folder. Moving it out is planned.
 - Form filling works for Word forms only. A PDF form cannot be filled.
 - About 100 of the 127 declared tools cannot be reached from the chat. They run from screens, schedules and approvals only.
-- Duplicate contacts by phone format or near-identical names are reported. Not re-checked.
+- Near-identical names can still make duplicate contacts. Not re-checked.
 - A season said as a date ("next spring") is stored with its precision, but turning it into a day is unreliable. Open.
 - Long chats lose track of which record is in focus. Open.
 
@@ -89,3 +89,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - On a phone, the side menu stayed open over the screen that was just picked. It now closes. Seen fixed in a browser at 375 pixels wide.
 - A sales chat bubble for a hosted service sat on the landing and sign-in pages. Removed.
 - A notification helper still called a retired hosting service. Team notices are now logged, and mailed to `SUPPORT_EMAIL` when email is set up.
+- One phone number written in different formats was reported to make duplicate contacts. A number already on a contact is recognised in other formats and the contact is named. Test: `same-number-other-format.test.ts`.

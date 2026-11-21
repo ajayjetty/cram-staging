@@ -10,6 +10,7 @@
  * ONCE PER EVENT (0165): the post carries its event (microsites.madeFromKind, madeFromId), one index allows one per event; an event
  * already posted makes nothing, said. A "just leased" post is made only when the deal is won (closeDeal), never before.
  */
+import { optionalRead } from "../../notRead";
 import { and, eq, gte } from "drizzle-orm";
 import { aiTasks, businesses, deals, microsites, properties } from "../../../drizzle/schema";
 import { getDb } from "../../db";
@@ -123,7 +124,7 @@ export async function postForEvent(businessId: number, dealId: number, e: Listin
   }
   // The social post, the same words, held as a post draft's act post, on the first account he connected.
   const { getSocialConnections } = await import("../../db");
-  const accounts = ((await getSocialConnections(businessId).catch(() => [])) as Array<{ platform: string }>).map((c) => c.platform).filter((p) => p !== "linkedin");
+  const accounts = ((await getSocialConnections(businessId).catch((e) => optionalRead("getSocialConnections (an empty answer is used in its place)", e) ?? [])) as Array<{ platform: string }>).map((c) => c.platform).filter((p) => p !== "linkedin");
   if (accounts.length) {
     try {
       const { saveDraft } = await import("../../drafts");

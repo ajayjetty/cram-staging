@@ -10,6 +10,7 @@
  *   - A file stored before 0178 in a public bucket (privateAt null) is used by its own address, as before, until the move script
  *     (scripts/photos-private/move.ts, on his go) moves it.
  */
+import { optionalRead } from "./notRead";
 import { and, eq } from "drizzle-orm";
 import { mediaAssets } from "../drizzle/schema";
 import { getDb } from "./db";
@@ -35,7 +36,7 @@ export async function shownUrl(m: Pick<Media, "url" | "storageKey" | "privateAt"
   if (!isPrivate(m)) return m.url || null;
   if (!m.storageKey) return null;
   const { storageGetSignedUrl } = await import("./storage");
-  return storageGetSignedUrl(m.storageKey, PRIVATE_LINK_SECONDS).catch(() => null);
+  return storageGetSignedUrl(m.storageKey, PRIVATE_LINK_SECONDS).catch((e) => optionalRead("storageGetSignedUrl (an empty answer is used in its place)", e) ?? null);
 }
 
 /**

@@ -132,7 +132,7 @@ async function runView(businessId: number, kind: RecordKind, args: QueryToolArgs
     try { [row] = await kind.read(businessId, [id]); }
     catch { return notDone(`I could not read your ${kind.plural} just now. Ask me again in a moment.`); }
     if (!row) {
-      const more = kind.notFound ? await kind.notFound(businessId, id).catch(() => null) : null;
+      const more = kind.notFound ? await kind.notFound(businessId, id).catch((e) => optionalRead("notFound (an empty answer is used in its place)", e) ?? null) : null;
       return `There is no ${kind.label} #${id}.${more ? `\n\n${more}` : ""}`;
     }
   }

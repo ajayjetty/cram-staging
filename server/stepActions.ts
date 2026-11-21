@@ -1,3 +1,4 @@
+import { optionalRead } from "./notRead";
 /**
  * A NEXT STEP'S BUTTON IS BUILT BY CODE (the owner 10-25: "code builds each label from a fixed action list + the record's name"; L143:
  * a button read "Send Maya the confirmation, she still has the old Tuesday time" and nothing had been sent). Claude names a step by a
@@ -60,10 +61,10 @@ export async function recordName(businessId: number, on: { type: string; id: num
   const c = (await allEntities()).get(on.type);
   if (!c) return null;
   const { storeOf } = await import("./entities/store");
-  const row = (await storeOf(c as never).get(businessId, on.id).catch(() => null)) as { label?: string | null } | null;
+  const row = (await storeOf(c as never).get(businessId, on.id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string | null } | null;
   if (!row) return null;
   const { shortNameFor } = await import("./verticalModule");
-  const short = await shortNameFor(businessId, on.type, on.id, opts).catch(() => null);
+  const short = await shortNameFor(businessId, on.type, on.id, opts).catch((e) => optionalRead("shortNameFor (an empty answer is used in its place)", e) ?? null);
   const name = String(short ?? row.label ?? "").trim();
   return name || null;
 }
@@ -88,7 +89,7 @@ async function emailCarrying(businessId: number, on: { type: string; id: number 
   const link = newest ? links.find((l) => l.draftId === newest.id) : undefined;
   const row = link ? { draftId: link.draftId, kind: String(docs.find((d) => d.id === link.documentId)?.kind ?? "") } : null;
   if (!row) return null;
-  const r = (await recipientsOf(businessId, row.draftId).catch(() => []))[0];
+  const r = (await recipientsOf(businessId, row.draftId).catch((e) => optionalRead("recipientsOf (an empty answer is used in its place)", e) ?? []))[0];
   const to = r?.contactId != null ? await recordName(businessId, { type: "contact", id: r.contactId }) : String(r?.name ?? r?.email ?? "").trim() || null;
   return to ? { draftId: row.draftId, kind: row.kind, to } : null;
 }
@@ -122,9 +123,9 @@ export async function sendWordsOf(businessId: number, on: { type: string; id: nu
   if (on.type === "contact") name = await recordName(businessId, on);
   else if (on.type === "draft") {
     const { draftOf, recipientsOf } = await import("./drafts");
-    const d = await draftOf(businessId, on.id).catch(() => null);
+    const d = await draftOf(businessId, on.id).catch((e) => optionalRead("draftOf (an empty answer is used in its place)", e) ?? null);
     if (!d || d.kind !== "email") return null;
-    const r = (await recipientsOf(businessId, on.id).catch(() => []))[0];
+    const r = (await recipientsOf(businessId, on.id).catch((e) => optionalRead("recipientsOf (an empty answer is used in its place)", e) ?? []))[0];
     name = r?.contactId != null ? await recordName(businessId, { type: "contact", id: r.contactId }) : String(r?.name ?? r?.email ?? "").trim() || null;
   }
   return name ? { label: `Email ${name}`, say: `Send the email to ${name}` } : null;

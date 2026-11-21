@@ -10,6 +10,7 @@
  *   next   the next steps Claude wrote for this chat's newest answer (nextSteps.ts, kept as its card), each sending its sentence.
  *   ahead  what Claude said he can do with the work this chat started once it lands (the answer's note, `ahead`).
  */
+import { optionalRead } from "./notRead";
 import { answerCards } from "../shared/answerCards";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { aiTasks, chatMessages, heldSends, recordChanges } from "../drizzle/schema";
@@ -323,10 +324,10 @@ export async function chatWorkspace(businessId: number, thread: number, kinds: R
     const on = a.on;
     if (!a.action) return null;
     if (on && (await recordOpenFor(businessId, on.type, on.id).catch(() => null)) === false) return null;
-    const words = stepWords(a.action, on ? await recordName(businessId, on, { person: actionNamesPerson(a.action) }).catch(() => null) : null);
+    const words = stepWords(a.action, on ? await recordName(businessId, on, { person: actionNamesPerson(a.action) }).catch((e) => optionalRead("recordName (an empty answer is used in its place)", e) ?? null) : null);
     if (!words) return null;
-    const sendW = a.action === "send" && on ? await (await import("./stepActions")).sendWordsOf(businessId, on).catch(() => null) : null; // L154
-    const why = on ? await stepReason(businessId, on).catch(() => null) : null;
+    const sendW = a.action === "send" && on ? await (await import("./stepActions")).sendWordsOf(businessId, on).catch((e) => optionalRead("sendWordsOf (an empty answer is used in its place)", e) ?? null) : null; // L154
+    const why = on ? await stepReason(businessId, on).catch((e) => optionalRead("stepReason (an empty answer is used in its place)", e) ?? null) : null;
     return { label: sendW?.label ?? words.label, say: sendW?.say ?? words.say, ...(a.look ? { look: a.look } : {}), parts: forAction(why, a.action) };
   }))).filter((s): s is NonNullable<typeof s> => !!s);
   // Each held message said on the first row that names it only (R1 P1 7), in the rows' order.

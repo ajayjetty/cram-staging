@@ -4,6 +4,7 @@
  * figures first, and what was flagged. For Claude, the draft's #id and how a change or an action is made.
  * Shared code: it names no trade.
  */
+import { optionalRead } from "./notRead";
 import type { CapabilityCtx, CapabilityOut } from "./capabilities/define";
 import { addTurnCard, addTurnPreview, draftsSavedThisTurn, noteDraftSaved, recordsReadThisTurn } from "./_core/turnPayload";
 import { resultText, type NextStep } from "./sendResult";
@@ -133,7 +134,7 @@ export async function execDraft(ctx: CapabilityCtx, input0: DraftToolInput): Pro
   const { storeFor } = await import("./entities/store");
   const STORES: Record<string, string[]> = { deal: ["deal", "listing"], listing: ["market_listing"], property: ["property"], contact: ["contact"], search: ["client_search"] };
   const nameOf = async (l: { kind: string; id: number }): Promise<string> => {
-    for (const s of STORES[l.kind] ?? []) { const r = await storeFor(s)?.get(ctx.biz.id, l.id).catch(() => null); if (r?.label) return `the ${(LINK_WORD[l.kind] ?? [l.kind])[0]} ${r.label}`; }
+    for (const s of STORES[l.kind] ?? []) { const r = await storeFor(s)?.get(ctx.biz.id, l.id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null); if (r?.label) return `the ${(LINK_WORD[l.kind] ?? [l.kind])[0]} ${r.label}`; }
     return `${(LINK_WORD[l.kind] ?? [l.kind])[0]} #${l.id}`;
   };
   const keptWith = await Promise.all(linked.filter((l) => l.kind !== "note").map(nameOf));

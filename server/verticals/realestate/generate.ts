@@ -10,6 +10,7 @@
  * Brokers put the saving at forty to forty five minutes per tenant, and that number is worth
  * holding on to, because it is the only measure of whether this was worth building.
  */
+import { optionalRead } from "../../notRead";
 import { RECORD_BLANK_FIELDS } from "./letterFields";
 import * as figuresOfText from "../../drafts";
 import { addTurnStated } from "../../_core/turnPayload";
@@ -232,9 +233,9 @@ export function mapAsItPrints(map: NonNullable<GeneratedLetter["mapToConfirm"]>,
 export type ForContact = { contactId: number; companyId?: number; listingId?: number };
 export async function contactDeal(businessId: number, f: ForContact): Promise<NonNullable<Awaited<ReturnType<typeof getDeal>>> | null> {
   const { CONTACT_STORE } = await import("../../entities/horizontal/index");
-  const person = (await CONTACT_STORE.get(businessId, f.contactId).catch(() => null)) as { label?: string | null } | null;
+  const person = (await CONTACT_STORE.get(businessId, f.contactId).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string | null } | null;
   if (!person) return null;
-  const listing = f.listingId ? await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, f.listingId).catch(() => null) : null;
+  const listing = f.listingId ? await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, f.listingId).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null) : null;
   const lf = (listing?.facts ?? {}) as { propertyId?: number | null; space?: string | null };
   return { id: 0, businessId, kind: "tenant_rep", side: "tenant", stage: "new", title: String(person.label ?? "the client"),
     propertyId: lf.propertyId ?? null, suite: lf.space ?? null, marketListingId: listing ? f.listingId : null } as never;
@@ -1659,7 +1660,7 @@ export function storedBlanksAsWritten(placeholders: MappedPlaceholder[], templat
 async function repDealSizeSf(businessId: number, deal: { spaceSf?: unknown } & Record<string, unknown>): Promise<number | null> {
   let size = Number(deal.spaceSf);
   if (!(Number.isFinite(size) && size > 0)) {
-    const space = await (await import("./spaceGone")).listingOfDealSpace(businessId, deal as never).catch(() => null);
+    const space = await (await import("./spaceGone")).listingOfDealSpace(businessId, deal as never).catch((e) => optionalRead("listingOfDealSpace (an empty answer is used in its place)", e) ?? null);
     if (space && "id" in space) {
       const db = await (await import("../../db")).getDb();
       const { listings } = await import("../../../drizzle/schema");

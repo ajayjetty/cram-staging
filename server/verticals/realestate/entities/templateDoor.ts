@@ -5,6 +5,7 @@
  * file, how many of its blanks fill from a deal); its ops (templateOps.ts) file an upload as his form, file one again as
  * another kind, rename it and name its blanks. A form is taken off on its own screen.
  */
+import { optionalRead } from "../../../notRead";
 import type { DoorOverlay } from "../../../records/doors";
 import type { ViewSpec } from "../../../records/types";
 import type { ListCard } from "../../../../shared/cards";
@@ -26,14 +27,14 @@ async function forms(businessId: number, tz: string): Promise<{ text: string }> 
   const all = await templatesOf(businessId);
   // What is true (A5 on the bridge, 10-06): a Word form he sends is filed once he says which kind it is.
   if (!all.length) return { text: `No forms on file yet. Send me your Word form in the conversation and say what kind it is (a letter of intent, a purchase offer, a notice, an estoppel), and I file it as your form; or add it on the Forms page.` };
-  const waiting = (await (await import("../docWork")).unfiledWordUploads(businessId).catch(() => null)) ?? [];
+  const waiting = (await (await import("../docWork")).unfiledWordUploads(businessId).catch((e) => optionalRead("unfiledWordUploads (an empty answer is used in its place)", e) ?? null)) ?? [];
   const card: ListCard = {
     kind: "list",
     title: `${all.length} form${all.length === 1 ? "" : "s"} on file`,
     rows: await Promise.all(all.map(async (t) => {
       const ph = Array.isArray(t.placeholders) ? (t.placeholders as Array<{ field?: string | null }>) : [];
       // HOW MANY HIS RECORDS FILL, BY THE FILL RUN DRY (L147): never the blanks merely placed on a field.
-      const fills = ph.length ? await (await import("../loiWork")).formFillsNow(businessId, t.id).catch(() => null) : null;
+      const fills = ph.length ? await (await import("../loiWork")).formFillsNow(businessId, t.id).catch((e) => optionalRead("formFillsNow (an empty answer is used in its place)", e) ?? null) : null;
       return {
         name: t.name,
         // What it is and when, in his words: never its file name (L137, rule 9).

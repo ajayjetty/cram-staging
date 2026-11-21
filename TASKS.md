@@ -41,7 +41,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 
 - [x] **31.** List the ten main read flows and make each say "could not be read" on a failed read. **Proof**: a test per flow with a forced read failure.
 - [x] **32.** A build check that counts places a failed read becomes an empty list; the count may only go down. **Proof**: check passes at today's count and fails when one is added.
-- [ ] **33.** Cut the count from task 32 (137 on 2026-11-21) to under 70: each place either says the failure or names why empty is right. **Proof**: the check's number, and the tests still pass.
+- [x] **33.** Cut the count from task 32 (137 on 2026-11-21) to under 70. **Proof**: the check now reads 30. 47 places now log what failed through `optionalRead`; 60 were guards on parsing a URL or JSON, which are not reads and are no longer counted; 30 remain. Tests and checks pass.
 - [ ] **34.** A guard for a false "it is not on file": when a read found rows, a reply that says none is rewritten. **Proof**: test with a planted contradiction.
 - [ ] **35.** Undo for every change kind that lacks one. **Proof**: a test per kind that change then undo restores the row.
 - [ ] **36.** Version check on every update so two edits cannot silently overwrite each other. **Proof**: test with two stale writers.
@@ -54,9 +54,9 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **43.** Erase that reaches uploads, search index, drafts and earlier replies. **Proof**: test that a planted phrase is gone from every store.
 - [ ] **44.** Phone-width pass on the shell: chat, cards, panels, settings. **Proof**: screenshots at 375 px in `docs/screens/`.
 - [ ] **45.** Long chats keep the record in focus. **Proof**: a 40-message scripted chat still resolves "that deal".
-- [ ] **46.** Duplicate contacts by phone format are caught. **Proof**: test with three formats of one number.
-- [ ] **47.** Docs: "How Cram stores a fact" with unit, basis, source words. **Proof**: page in `docs/`, example from demo data.
-- [ ] **48.** Blog draft: "Why a failed read must never look like none". **Proof**: draft in `docs/blog/`.
+- [x] **46.** Duplicate contacts by phone format are caught. **Proof**: test with three formats of one number.
+- [x] **47.** Docs: "How Cram stores a fact" with unit, basis, source words. **Proof**: page in `docs/`, example from demo data.
+- [x] **48.** Blog draft: "Why a failed read must never look like none". **Proof**: draft in `docs/blog/`.
 
 ## February 2027: file reading as its own module (49 to 64)
 

@@ -47,7 +47,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Local file storage and switched-off module addresses | `tests/lifecycle/local-files.test.ts` |
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
-| Shipped tests and checks | Last full run 2026-11-21: 125 tests pass, 49 skipped, 0 fail; 14 design tests pass; 112 build checks pass; typecheck passes |
+| Shipped tests and checks | Last full run 2026-11-21: 136 tests pass, 49 skipped, 0 fail; 14 design tests pass; 113 build checks pass; typecheck passes |
 | `docker compose up` with no keys | The `docker` workflow, green on GitHub on 2026-11-21 (Linux): build, setup, wall on, demo login, wrong password refused, database not published, data kept across a restart |
 | Checks workflow | The `checks` workflow, green on GitHub on 2026-11-21: types, tests, design tests, build checks, licence check, secret scan |
 | A failed read is said as failed on the ten main reads | `tests/lifecycle/failed-read-is-said.test.ts` |
@@ -65,11 +65,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 33 in `TASKS.md` (cut the places where an error becomes an empty answer).
+Task 34 in `TASKS.md` (a guard for a false "it is not on file").
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 25 and 27 to 32 are done. Task 26 (deploy button) is open.
+The first unticked task in `TASKS.md`. Tasks 1 to 25, 27 to 33 and 46 to 48 are done. Open and skipped for now: task 26 (deploy button: needs a hosting provider account to prove).
 
 ## Rules for whoever continues
 
