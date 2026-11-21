@@ -142,8 +142,6 @@ export const ENV = {
   // A direct Google Maps Platform key (GOOGLE_MAPS_API_KEY) hits Google directly.
   // Otherwise the Forge proxy is used. When neither is set, map.ts returns demo data.
   googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY ?? "",
-  forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
-  forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
 
   // ── Google Business Profile OAuth ─────────────────────────────────────────
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",

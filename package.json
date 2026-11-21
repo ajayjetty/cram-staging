@@ -20,7 +20,8 @@
     "demo": "tsx scripts/demo.ts",
     "test:design": "vitest run --root . --dir tests/design",
     "env:example": "tsx scripts/env-example.ts",
-    "checks": "node scripts/run-checks.mjs"
+    "checks": "node scripts/run-checks.mjs",
+    "names:check": "node scripts/check-name-guard.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",

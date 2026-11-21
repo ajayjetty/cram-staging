@@ -69,7 +69,6 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 - Comments describe past bugs by date and by number. The numbers refer to a private tracker and mean nothing here.
 - Some names in the code are from older designs: the email file is named for a provider that is no longer used, and the model client names one vendor throughout.
-- A notification helper for a retired hosting service is still called in a few places. It does nothing unless its two old settings are set.
 - The old labelled-value table `facts` is unread and unwritten.
 
 ## Fixed in this release
@@ -89,3 +88,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - 79 tests failed. The failing files are removed and listed in `tests/REMOVED.md`; what ships passes.
 - On a phone, the side menu stayed open over the screen that was just picked. It now closes. Seen fixed in a browser at 375 pixels wide.
 - A sales chat bubble for a hosted service sat on the landing and sign-in pages. Removed.
+- A notification helper still called a retired hosting service. Team notices are now logged, and mailed to `SUPPORT_EMAIL` when email is set up.

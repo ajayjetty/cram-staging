@@ -77,8 +77,6 @@ export const SETTINGS: Setting[] = [
   // ── The model ──
   S("LLM_CACHE_TTL", "choice", "\"1h\" keeps the stored prompt for an hour instead of five minutes.", { choices: ["1h", "5m"] }),
   S("CHAT_FIXED_CACHE_TTL", "choice", "The chat turn's fixed part (the tools sent up front, the rules and the index): kept an hour unless \"5m\" (the owner, 10-25). The conversation stays five minutes either way.", { choices: ["1h", "5m"] }),
-  S("BUILT_IN_FORGE_API_URL", "address", "The old hosted service still used by maps and notifications (never for words models since 10-05)."),
-  S("BUILT_IN_FORGE_API_KEY", "secret", "Its key."),
   S("ANTHROPIC_API_KEY", "secret", "Claude's own service: where every words model call goes, the brain and every other (10-05). Unset, the built-in stand-in answers (standInModel.ts): simple lookups only, for a demo."),
   S("MODEL_MODE", "choice", "Which model answers: live (the real one, needs ANTHROPIC_API_KEY) or stand-in (the built-in one, no key). Unset: live when a key is set, else stand-in.", { choices: ["live", "stand-in", "standin", "demo"] }),
   S("GENERAL_MODEL", "model", "The Claude model for calls that name none; the default is in server/_core/models.ts."),

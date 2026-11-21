@@ -28,7 +28,7 @@ pnpm test
 pnpm run licences:check
 ```
 
-All three must pass. The same checks, plus a secret scan, run on every pull request.
+All three must pass. Maintainers also run `pnpm run names:check` with a private word list, which fails the build if a real name slips in. The same checks, plus a secret scan, run on every pull request.
 
 ## Rules that are not negotiable
 

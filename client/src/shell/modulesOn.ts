@@ -40,5 +40,5 @@ export function moduleOfScreen(path: string): string | null {
 /** Whether a screen may be shown: a core screen always; a module's screen only while its module is on. Unknown yet: shown. Pure. */
 export function screenAllowed(path: string, on: string[] | null): boolean {
   const owner = moduleOfScreen(path);
-  return owner == null || on == null || on.includes(owner);
+  return owner == null || on == null || on.includes(owner); // parse-only: a module's name in the server's own list
 }

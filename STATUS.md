@@ -47,7 +47,9 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Local file storage and switched-off module addresses | `tests/lifecycle/local-files.test.ts` |
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
-| Shipped tests and checks | 36 test files pass, 112 build checks pass, typecheck passes |
+| Shipped tests and checks | Last full run 2026-11-21: 37 test files, 79 tests pass, 2 skipped; 14 design tests pass; 112 build checks pass; typecheck passes |
+| Demo data is what the documents say | `tests/lifecycle/demo-data.test.ts` |
+| Name guard | `pnpm run names:check`: passes with no terms, fails on a planted term, reports the term by number only |
 | Hand test walked at desktop and at 375 px wide | Browser run on 2026-11-21 on demo data: sign in, three lookups, add a contact, unknown question, side menu, sign out, second account sees only its own |
 | Screens of switched-off modules | Their addresses go to the app (browser run), and `tests/design/module-screens.test.ts` |
 | Research, roadmap, 200 tasks | `docs/STATE-OF-THE-ART.md`, `ROADMAP.md`, `TASKS.md` |
@@ -62,11 +64,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 21 in `TASKS.md` (a test for the demo data loader).
+Task 24 in `TASKS.md` (rename files named for old vendors).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 20 are done.
+The first unticked task in `TASKS.md`. Tasks 1 to 23 are done.
 
 ## Rules for whoever continues
 

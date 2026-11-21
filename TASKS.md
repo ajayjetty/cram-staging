@@ -26,9 +26,9 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [x] **18.** Use cases in the README for startups, enterprises and agencies. **Proof**: three sections, each with a concrete example on demo data.
 - [x] **19.** Worked example per module in `docs/examples/` (file reading, form filling, inbox, real estate). **Proof**: each example runs on demo data or says which key it needs.
 - [x] **20.** Draft launch post in the owner's voice in `docs/` (not published). **Proof**: file exists, no em dashes, known issues named.
-- [ ] **21.** A test that the demo data loader makes exactly the records the README and hand test claim. **Proof**: test passes on a throwaway database.
-- [ ] **22.** A name-guard check: the build fails if a term from a private list (given by setting) appears. **Proof**: check fails on a planted term, passes when empty.
-- [ ] **23.** Remove the retired hosting service's notification helper and its two settings. **Proof**: grep finds no caller; typecheck and tests pass.
+- [x] **21.** A test that the demo data loader makes exactly the records the README and hand test claim. **Proof**: test passes on a throwaway database.
+- [x] **22.** A name-guard check: the build fails if a term from a private list (given by setting) appears. **Proof**: check fails on a planted term, passes when empty.
+- [x] **23.** Replace the retired hosting service behind team notices (logged, and mailed to the team inbox when email is set up) and remove its two settings. **Proof**: grep finds no reference to the old service; typecheck and tests pass.
 - [ ] **24.** Rename files named for old vendors (the email file) and update imports. **Proof**: typecheck passes; no old name in `server/`.
 - [ ] **25.** Strip private tracker numbers and dates from comments in the 50 most-read files. **Proof**: a script counts them before and after.
 - [ ] **26.** A deploy button config for one hosting provider, with only the builder's own keys. **Proof**: config validates against the provider's schema; marked "not run" until tried.

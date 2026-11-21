@@ -35,6 +35,10 @@ jobs:
       - run: pnpm run test:design
       - run: pnpm run checks
       - run: pnpm run licences:check
+      # The private word list lives in a repository secret, never in the repo. With no secret set, the step says it checked nothing.
+      - run: pnpm run names:check
+        env:
+          NAME_GUARD_TERMS: ${{ secrets.NAME_GUARD_TERMS }}
 
   secret-scan:
     name: secret scan
