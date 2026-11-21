@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
@@ -38,13 +39,28 @@ async function planOf(user: { id: number; subscriptionStatus: string | null; tri
 }
 import { tellsLive } from "../watch";
 
+// A SERVER THAT TAKES REAL TRAFFIC MUST HAVE ITS OWN SIGN-IN SECRET. In production with none set, the server refuses to start:
+// a well-known default would let anyone sign in as anyone.
+if (process.env.NODE_ENV === "production" && !(process.env.JWT_SECRET ?? "").trim()) {
+  throw new Error("JWT_SECRET is not set. Set a long random value in .env (openssl rand -base64 48) before starting in production.");
+}
 const JWT_SECRET_KEY = new TextEncoder().encode(
   process.env.JWT_SECRET ?? "dev-secret-change-in-production"
 );
 const TOKEN_TTL = "30d";
 
+/**
+ * A SIGN-IN IS TIED TO THE PASSWORD IT WAS MADE WITH. Each session carries a short fingerprint of the login's password hash.
+ * When the password changes, the fingerprint no longer matches and every session made before, on every device, stops working
+ * at its next request. Nothing is stored for it and nothing needs clearing.
+ */
+export function passwordMark(passwordHash: string | null | undefined): string {
+  return createHash("sha256").update(String(passwordHash ?? "")).digest("hex").slice(0, 16);
+}
+
 async function signToken(userId: number, role: string): Promise<string> {
-  return new SignJWT({ userId, role })
+  const user = await getUserById(userId);
+  return new SignJWT({ userId, role, pv: passwordMark(user?.passwordHash) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(TOKEN_TTL)
@@ -54,7 +70,11 @@ async function signToken(userId: number, role: string): Promise<string> {
 export async function verifyToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET_KEY);
-    return payload as { userId: number; role: string };
+    const p = payload as { userId: number; role: string; pv?: string };
+    // The login as it is now: gone, or with another password than the one this session was made with, and the session is over.
+    const user = await getUserById(p.userId);
+    if (!user || p.pv !== passwordMark(user.passwordHash)) return null;
+    return p as { userId: number; role: string };
   } catch {
     return null;
   }
@@ -205,6 +225,30 @@ export function registerAuthRoutes(app: Express) {
       });
     } catch (err) {
       console.error("[Auth] Impersonate error:", err);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ── POST /api/auth/change-password: a signed-in person changes their own password ──
+  // The current password is asked again. Every other session of theirs ends (the session's password mark no longer matches);
+  // this one is given a new cookie, so they stay signed in here.
+  app.post("/api/auth/change-password", async (req: Request, res: Response) => {
+    try {
+      const token = req.cookies?.[COOKIE_NAME];
+      const payload = token ? await verifyToken(token) : null;
+      if (!payload) return res.status(401).json({ error: "Not signed in" });
+      const { currentPassword, newPassword } = req.body as { currentPassword?: string; newPassword?: string };
+      if (!currentPassword || !newPassword) return res.status(400).json({ error: "Your current password and a new one are needed" });
+      if (newPassword.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters" });
+      const user = await getUserById(payload.userId);
+      if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash ?? ""))) return res.status(403).json({ error: "The current password is not right" });
+      const db1 = await getDb();
+      if (!db1) return res.status(500).json({ error: "Database not available" });
+      await db1.update(users).set({ passwordHash: await bcrypt.hash(newPassword, 12) }).where(eq(users.id, user.id));
+      res.cookie(COOKIE_NAME, await signToken(user.id, user.role), { ...getSessionCookieOptions(req), maxAge: 30 * 24 * 60 * 60 * 1000 });
+      return res.json({ success: true });
+    } catch (err) {
+      console.error("[Auth] Change own password error:", err);
       return res.status(500).json({ error: "Internal server error" });
     }
   });

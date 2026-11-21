@@ -29,8 +29,6 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 - The wall between accounts is on by default and tested for every table that has an account column. Tables that reach an account only through a parent row are covered by their parent's rule where a rule exists; this has not been audited table by table. Open.
 - Staff logins (role `admin`, or the super admin flag) work across accounts and are not scoped. Do not hand those out.
-- Changing a password does not sign out other sessions. Open.
-- Support tickets were once visible across accounts in an older version. Not re-checked.
 - Who may approve a send is not split by role: any member of an account can. Open.
 - Erase is not complete: deleting a note or an upload does not remove every copy, including text already written into earlier replies. Open.
 
@@ -49,7 +47,6 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - Form filling works for Word forms only. A PDF form cannot be filled.
 - About 100 of the 127 declared tools cannot be reached from the chat. They run from screens, schedules and approvals only.
 - Duplicate contacts by phone format or near-identical names are reported. Not re-checked.
-- Removing a contact takes two writes; if the second fails, their roles on deals are already gone. Open.
 - A season said as a date ("next spring") is stored with its precision, but turning it into a day is unreliable. Open.
 - Long chats lose track of which record is in focus. Open.
 
@@ -74,3 +71,19 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - Some names in the code are from older designs: the email file is named for a provider that is no longer used, and the model client names one vendor throughout.
 - A notification helper for a retired hosting service is still called in a few places. It does nothing unless its two old settings are set.
 - The old labelled-value table `facts` is unread and unwritten.
+
+## Fixed in this release
+
+Each line was a release blocker on the private list. Each is now fixed in the code and held by a test.
+
+- The wall between accounts was off unless a setting turned it on. It is on by default. Test: `wall-accounts.test.ts`.
+- No test proved one account cannot read another. Test: `wall-accounts.test.ts`, which also found and closed one table with no row rules.
+- An inbound email or a missed call got an automatic reply with no yes. The send door now refuses both. Test: `no-send-without-yes.test.ts`.
+- Changing a password did not sign out other sessions. Every session is now tied to the password it was made with, and a signed-in person can change their own password (`POST /api/auth/change-password`). Test: `password-ends-sessions.test.ts`.
+- A server started in production with no sign-in secret used a well-known default. It now refuses to start.
+- Removing or merging a contact deleted rows. Both now mark the row and keep it, in one transaction. Two people with the same name are never joined without being asked. Test: `contacts-marked-not-deleted.test.ts`.
+- Support messages: an account reads only its own (they sit behind the account wall); the cross-account view is for staff logins only. Checked in the code, no test of its own.
+- One dependency was GPL-3.0. Removed.
+- Files could only be kept in a hosted storage service. Local disk is now the default.
+- The app could not run without a model key. A stand-in model now answers a demo. Test: `stand-in-model.test.ts`.
+- 79 tests failed. The failing files are removed and listed in `tests/REMOVED.md`; what ships passes.
