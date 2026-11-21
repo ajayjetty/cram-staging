@@ -1,0 +1,14 @@
+{
+ "no-special-casing.code": 0,
+ "no-special-casing.comments": 0,
+ "fixed-claims": 0,
+ "registry.unbound-columns": 0,
+ "registry.linked-kinds-without-required-link": 0,
+ "registry.view-fields-missing": 0,
+ "empty-unknown.substitute": 0,
+ "empty-unknown.default": 0,
+ "empty-unknown.met": 0,
+ "one-home.two-stores": 0,
+ "task-links.missing": 0,
+ "empty-unknown.zone": 0
+}

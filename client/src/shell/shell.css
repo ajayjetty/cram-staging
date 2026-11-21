@@ -1,0 +1,78 @@
+/**
+ * The shell's palette, as tokens.
+ *
+ * Defined here rather than inline so light and dark are two short lists instead of a
+ * hundred conditionals, and so changing the accent is one line rather than a search.
+ *
+ * The brand accent is unchanged. What changes is everything around it: almost no chrome,
+ * generous spacing, and one accent used sparingly on send, the active place and a link.
+ * The dashboard look came from borders and tinted boxes, not from the colours themselves.
+ *
+ * Type is the system stack. SF on Mac and iPhone, which is where these owners are, Segoe
+ * on Windows, Roboto on Android. Nothing downloads, nothing flashes, and it reads the way
+ * ChatGPT does. Inter only wins on looking identical across platforms, which does not
+ * matter yet, and it is one line to change here if it ever does.
+ */
+[data-shell] {
+  --shell-bg: #ffffff;
+  --shell-fg: #1a1a1a;
+  --shell-rail: #f7f7f6;
+  --shell-panel: #fbfbfa;
+  --shell-line: rgba(0, 0, 0, 0.08);
+  --shell-line-strong: rgba(0, 0, 0, 0.18);
+  --shell-hover: rgba(0, 0, 0, 0.05);
+  --shell-active: rgba(0, 0, 0, 0.07);
+  --shell-owner: #f0efed;
+  --shell-input: #ffffff;
+  --shell-send: #1a1a1a;
+  --shell-send-fg: #ffffff;
+
+  /**
+   * Category tints for the shelf. Colour says WHAT a thing is, never how it performed:
+   * a campaign is the same colour whether it did well or badly, because a shelf of green
+   * and red is a dashboard, and status belongs in words on the card.
+   */
+  --tint-aqua: #e3f1f4;      --tint-aqua-fg: #0f6e6e;
+  --tint-violet: #eeedfe;    --tint-violet-fg: #534ab7;
+  --tint-blue: #e6f1fb;      --tint-blue-fg: #185fa5;
+  --tint-magenta: #fbeaf0;   --tint-magenta-fg: #993556;
+  --tint-green: #eaf3de;     --tint-green-fg: #3b6d11;
+  --tint-orange: #faece7;    --tint-orange-fg: #993c1d;
+  /* A file's read, said by its state (#89, the owner 10-22, the phone's colours): reading amber, saved green, not saved red.
+     The word beside the colour says the state; the colour never stands alone. */
+  --state-working: #b45309;  --state-good: #3b6d11;  --state-gap: #b42318;
+
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/**
+ * Dark from day one, not later. Both of the products people are used to have it, and
+ * retrofitting a dark mode onto a light-only design means redoing every surface.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-shell] {
+    --shell-bg: #212121;
+    --shell-fg: #ececec;
+    --shell-rail: #181818;
+    --shell-panel: #1c1c1c;
+    --shell-line: rgba(255, 255, 255, 0.10);
+    --shell-line-strong: rgba(255, 255, 255, 0.22);
+    --shell-hover: rgba(255, 255, 255, 0.07);
+    --shell-active: rgba(255, 255, 255, 0.10);
+    --shell-owner: #303030;
+    --shell-input: #2a2a2a;
+    --shell-send: #ececec;
+    --shell-send-fg: #1a1a1a;
+
+    --tint-aqua: #123033;      --tint-aqua-fg: #7fcfcf;
+    --tint-violet: #211f3a;    --tint-violet-fg: #afa9ec;
+    --tint-blue: #12263a;      --tint-blue-fg: #85b7eb;
+    --tint-magenta: #2f1a23;   --tint-magenta-fg: #ed93b1;
+    --tint-green: #1c2a12;     --tint-green-fg: #97c459;
+    --tint-orange: #2f1d15;    --tint-orange-fg: #f0997b;
+    --state-working: #f5b544;  --state-good: #97c459;  --state-gap: #f97066;
+    color-scheme: dark;
+  }
+}

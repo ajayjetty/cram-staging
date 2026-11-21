@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Cram: the CRM you talk to</title>
+    <meta name="description" content="Cram is the open-source CRM you talk to: messy files in, typed records, answers from stored facts, actions with approval." />
+    <meta property="og:title" content="Cram" />
+    <meta property="og:description" content="Cram is the open-source CRM you talk to: messy files in, typed records, answers from stored facts, actions with approval." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/icon-512.png" />
+    <!-- The icon: an SVG for modern tabs, PNGs for the places that cannot draw one. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif&family=Sora:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <!--
+      The page body wears the shell's own ground BEFORE any script runs. The old theme's
+      body colour (the cyan) painted first on every reload and the shell covered it a
+      moment later: the owner saw the old design flash on every refresh (bug 30). Inline,
+      so it holds even while the stylesheet is still loading.
+    -->
+    <style>
+      body { background: #ffffff; }
+      @media (prefers-color-scheme: dark) { body { background: #212121; } }
+    </style>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!--
+      Umami analytics, loaded ONLY when it's actually configured.
+
+      This used to be a plain <script src="%VITE_ANALYTICS_ENDPOINT%/umami">. Vite only
+      substitutes %VAR% for variables that exist, so with the var unset the LITERAL text
+      shipped to the browser, which then requested "/%VITE_ANALYTICS_ENDPOINT%/umami".
+      Express cannot decode "%VI" as a percent-escape and threw
+      "URIError: Failed to decode param" on EVERY page load, leaving a request hanging
+      until it failed, which is what made the app feel slow to load.
+
+      Injecting from JS means an unset/placeholder value is simply skipped: no tag, no
+      request, no error. When the vars ARE set (production) this behaves exactly as before.
+    -->
+    <script>
+      (function () {
+        var endpoint = "%VITE_ANALYTICS_ENDPOINT%";
+        var websiteId = "%VITE_ANALYTICS_WEBSITE_ID%";
+        // Unsubstituted placeholders still look like "%VITE_…%", treat those as unset.
+        if (!endpoint || endpoint.charAt(0) === "%" || !websiteId || websiteId.charAt(0) === "%") return;
+        var s = document.createElement("script");
+        s.defer = true;
+        s.src = endpoint.replace(/\/+$/, "") + "/umami";
+        s.setAttribute("data-website-id", websiteId);
+        document.body.appendChild(s);
+      })();
+    </script>
+  </body>
+
+</html>

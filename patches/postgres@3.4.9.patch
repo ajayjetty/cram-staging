@@ -1,0 +1,40 @@
+diff --git a/cjs/src/connection.js b/cjs/src/connection.js
+index 07f6716..09766e8 100644
+--- a/cjs/src/connection.js
++++ b/cjs/src/connection.js
+@@ -157,6 +157,15 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     if (terminated)
+       return queryError(q, Errors.connection('CONNECTION_DESTROYED', options))
+ 
++    // A query sent on a connection the server already closed (closed() set socket to null), such as a transaction's
++    // ROLLBACK after its connection closed mid-statement, fails as CONNECTION_CLOSED. Queued, its write would meet the
++    // null socket in nextWrite's setImmediate, outside any promise, and throw uncaught. It returns true so the caller
++    // does not move the connection to the full queue: it stays closed, and the pool connects it again for the next query.
++    if (!socket) {
++      queryError(q, Errors.connection('CONNECTION_CLOSED', options))
++      return true
++    }
++
+     if (stream)
+       return queryError(q, Errors.generic('COPY_IN_PROGRESS', 'You cannot execute queries during copy'))
+ 
+diff --git a/src/connection.js b/src/connection.js
+index 1b1cccd..ce276d2 100644
+--- a/src/connection.js
++++ b/src/connection.js
+@@ -157,6 +157,15 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     if (terminated)
+       return queryError(q, Errors.connection('CONNECTION_DESTROYED', options))
+ 
++    // A query sent on a connection the server already closed (closed() set socket to null), such as a transaction's
++    // ROLLBACK after its connection closed mid-statement, fails as CONNECTION_CLOSED. Queued, its write would meet the
++    // null socket in nextWrite's setImmediate, outside any promise, and throw uncaught. It returns true so the caller
++    // does not move the connection to the full queue: it stays closed, and the pool connects it again for the next query.
++    if (!socket) {
++      queryError(q, Errors.connection('CONNECTION_CLOSED', options))
++      return true
++    }
++
+     if (stream)
+       return queryError(q, Errors.generic('COPY_IN_PROGRESS', 'You cannot execute queries during copy'))
+ 

@@ -1,0 +1,21 @@
+import { defineConfig } from "vitest/config";
+import path from "node:path";
+
+// The lifecycle regression tests (the owner's order, 10-20): one throwaway local Postgres for the run, one file at a time.
+// Run by scripts/lifecycle-tests.sh, never by `pnpm test`.
+const root = path.resolve(__dirname, "../..");
+export default defineConfig({
+  root,
+  resolve: { alias: { "@shared": path.resolve(root, "shared"), "@": path.resolve(root, "client/src") } },
+  test: {
+    include: ["tests/lifecycle/**/*.test.ts"],
+    globalSetup: ["tests/lifecycle/globalSetup.ts"],
+    setupFiles: ["tests/lifecycle/setup.ts"],
+    fileParallelism: false,
+    pool: "forks",
+    testTimeout: 180_000,
+    hookTimeout: 300_000,
+    environment: "node",
+    reporters: ["verbose"],
+  },
+});

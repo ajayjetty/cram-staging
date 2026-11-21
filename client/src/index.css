@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@theme inline {
+  --color-background: oklch(0.17 0.012 245);
+  --color-foreground: oklch(0.95 0.01 240);
+  --color-card: oklch(0.22 0.013 245);
+  --color-card-foreground: oklch(0.95 0.01 240);
+  --color-popover: oklch(0.22 0.013 245);
+  --color-popover-foreground: oklch(0.95 0.01 240);
+  --color-primary: oklch(0.65 0.18 250);
+  --color-primary-foreground: oklch(0.98 0.005 240);
+  --color-secondary: oklch(0.28 0.02 245);
+  --color-secondary-foreground: oklch(0.85 0.01 240);
+  --color-muted: oklch(0.27 0.012 245);
+  --color-muted-foreground: oklch(0.74 0.012 245);
+  --color-accent: oklch(0.65 0.18 250);
+  --color-accent-foreground: oklch(0.98 0.005 240);
+  --color-destructive: oklch(0.55 0.22 25);
+  --color-destructive-foreground: oklch(0.98 0.005 240);
+  --color-border: oklch(0.34 0.014 245);
+  --color-input: oklch(0.30 0.014 245);
+  --color-ring: oklch(0.65 0.18 250);
+  --color-success: oklch(0.60 0.18 145);
+  --color-warning: oklch(0.75 0.18 75);
+
+  /* Sidebar */
+  --color-sidebar: oklch(0.145 0.012 245);
+  --color-sidebar-foreground: oklch(0.90 0.01 245);
+  --color-sidebar-primary: oklch(0.65 0.18 250);
+  --color-sidebar-primary-foreground: oklch(0.98 0.005 240);
+  --color-sidebar-accent: oklch(0.25 0.013 245);
+  --color-sidebar-accent-foreground: oklch(0.85 0.01 240);
+  --color-sidebar-border: oklch(0.29 0.013 245);
+  --color-sidebar-ring: oklch(0.65 0.18 250);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius: 0.5rem;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .container {
+    @apply mx-auto px-4 sm:px-6 lg:px-8;
+    max-width: 1280px;
+  }
+  .flex {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Agent color badges */
+  .agent-receptionist { @apply bg-blue-500/15 text-blue-400 border border-blue-500/30; }
+  .agent-reputation { @apply bg-yellow-500/15 text-yellow-400 border border-yellow-500/30; }
+  .agent-marketer { @apply bg-purple-500/15 text-purple-400 border border-purple-500/30; }
+  .agent-social { @apply bg-pink-500/15 text-pink-400 border border-pink-500/30; }
+  .agent-geo_seo { @apply bg-green-500/15 text-green-400 border border-green-500/30; }
+  .agent-web_assistant { @apply bg-cyan-500/15 text-cyan-400 border border-cyan-500/30; }
+  .agent-system { @apply bg-slate-500/15 text-slate-400 border border-slate-500/30; }
+  .agent-user { @apply bg-primary/15 text-primary border border-primary/30; }
+  .agent-account_manager { @apply bg-orange-500/15 text-orange-400 border border-orange-500/30; }
+
+  /* Glowing card */
+  .glow-card {
+    box-shadow: 0 0 0 1px oklch(0.25 0.01 240), 0 4px 24px oklch(0.65 0.18 250 / 0.08);
+  }
+  .glow-card:hover {
+    box-shadow: 0 0 0 1px oklch(0.65 0.18 250 / 0.4), 0 4px 32px oklch(0.65 0.18 250 / 0.15);
+    transition: box-shadow 200ms var(--ease-out);
+  }
+
+  /* Score ring */
+  .score-ring {
+    background: conic-gradient(oklch(0.65 0.18 250) var(--score-pct, 0%), oklch(0.22 0.01 240) 0%);
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: oklch(0.30 0.01 240); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.40 0.01 240); }
+
+/* Button active press */
+button:active:not(:disabled) { transform: scale(0.97); transition: transform 160ms var(--ease-out); }
+
+/* Notification bell ring, wobbles when a new notification arrives */
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50%, 70% { transform: rotate(14deg); }
+  20%, 40%, 60%, 80% { transform: rotate(-14deg); }
+}
+.animate-bell-ring { animation: bell-ring 0.9s ease-in-out; transform-origin: 50% 4px; }
+@media (prefers-reduced-motion: reduce) { .animate-bell-ring { animation: none; } }
+
+/* Deep-link pinpoint, a feed "Review & approve" link flashes the exact target row.
+   Ramps up fast, HOLDS through the smooth-scroll settle, then fades, so the ring is
+   still visible once the row reaches the center of the viewport. */
+@keyframes focus-flash {
+  0%   { box-shadow: 0 0 0 0 oklch(0.55 0.20 275 / 0);    background-color: oklch(0.55 0.20 275 / 0); }
+  8%   { box-shadow: 0 0 0 3px oklch(0.55 0.20 275 / 0.7); background-color: oklch(0.55 0.20 275 / 0.08); }
+  65%  { box-shadow: 0 0 0 3px oklch(0.55 0.20 275 / 0.7); background-color: oklch(0.55 0.20 275 / 0.08); }
+  100% { box-shadow: 0 0 0 0 oklch(0.55 0.20 275 / 0);    background-color: oklch(0.55 0.20 275 / 0); }
+}
+.focus-flash { animation: focus-flash 2.8s var(--ease-out); border-radius: 0.75rem; scroll-margin-top: 80px; }
+@media (prefers-reduced-motion: reduce) { .focus-flash { animation: none; outline: 2px solid oklch(0.55 0.20 275 / 0.7); outline-offset: 2px; } }
+
+/* Crew Island, the Next Best Action pill fades/settles as it morphs between states */
+@keyframes oj-island-in {
+  from { opacity: 0; transform: translateY(-3px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+.oj-island-in { animation: oj-island-in 0.3s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .oj-island-in { animation: none; } }

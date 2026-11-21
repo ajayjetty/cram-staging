@@ -1,0 +1,14 @@
+{
+ "server/adCopy.ts": 3,
+ "server/businessAssets.ts": 2,
+ "server/eventRun.ts": 1,
+ "server/planComposer.ts": 1,
+ "server/verticals/realestate/approveSend.ts": 1,
+ "server/verticals/realestate/entities/repairOps.ts": 1,
+ "server/verticals/realestate/heldSend.ts": 2,
+ "server/verticals/realestate/render.ts": 1,
+ "server/verticals/realestate/rentLink.ts": 1,
+ "server/verticals/realestate/scoreWork.ts": 1,
+ "server/verticals/realestate/tenantOps.ts": 1,
+ "shared/noDashes.ts": 2
+}

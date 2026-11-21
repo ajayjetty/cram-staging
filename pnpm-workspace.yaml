@@ -1,0 +1,7 @@
+# pnpm settings (pnpm 10 reads them here, not from package.json).
+packages: []
+
+# puppeteer downloads its browser in a postinstall script, which pnpm blocks unless approved.
+# Without it, making a PDF from a document fails; everything else works.
+onlyBuiltDependencies:
+  - puppeteer
