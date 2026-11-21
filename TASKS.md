@@ -229,7 +229,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **188.** Upgrade from 0.1 to 1.0 on demo data. **Proof**: no row lost; test.
 - [ ] **189.** Backup and restore commands. **Proof**: restore test equals the source.
 - [ ] **190.** An admin screen: accounts, modules, keys, health. **Proof**: browser run.
-- [ ] **191.** Health and readiness addresses. **Proof**: test. *Progress 2026-11-21: the engine already had `GET /api/health` (ready: the database is reached) and a liveness address. The compose file now uses it as the container health check, and the `docker` workflow checks both.*
+- [x] **191.** Health and readiness addresses. **Proof**: `GET /api/health` (ready: the database is reached) and `GET /api/health/live` were already in the engine. The compose file uses the first as the container health check, and the `docker` workflow, green on 2026-11-21, checks the address answers ready and the container becomes healthy.
 - [ ] **192.** Security review of sign-in, files, API and MCP, with fixes. **Proof**: review file with each finding closed or listed.
 - [ ] **193.** Load test: 50 accounts, 20 chats at once on a recorded model. **Proof**: results in `docs/`.
 - [ ] **194.** Accessibility pass on the shell. **Proof**: an automated audit with no serious finding.
