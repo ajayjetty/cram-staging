@@ -1,0 +1,106 @@
+# Quality audit
+
+Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
+
+**Verdict: Cram does not hold level 1 yet.** 7 of the 19 level 1 checks pass with evidence, 4 pass in part, 3 fail, and 4 are not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
+
+A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
+
+## What this audit changed
+
+- **About 26,300 lines cut.** 109 files removed: the old duplicate screens (kept at "-old" addresses), sixteen front of house screens with no working path in this release, six server route groups nothing called, and every file nothing imported. Client code went from 51,264 lines to 26,677.
+- **Dependency advisories: from 29 high and 1 critical to 1 high.** Packages moved to patched versions. The one left has no patched release and is listed in KNOWN_ISSUES.md.
+- **Three deliberate breaks, three red tests.** The account wall, the approval rule and the session rule were each broken on purpose; a named test failed each time. See C4.
+- **A test that proved little was rewritten.** The screen reads in `failed-read-is-said.test.ts` could pass on an unexpected shape. Each now asserts the exact behaviour.
+- **A new check** that every setting the code reads is on the settings list and in `.env.example`. It found four unlisted settings and three dead ones; all fixed.
+- **One mislabel of my own corrected.** The stand-in model's word matching had been marked as format-only. It is not. It is now marked as open (A4).
+
+## Level 1: private build (19 checks)
+
+| Id | Check | State | Note |
+|---|---|---|---|
+| A2 | Module boundaries enforced by a check | **Part** | `server/modules/` may not import an industry or another module: enforced. The core importing the industry is NOT enforced, and 8 shared server files import the real estate folder today |
+| A4 | No regex or word matching decides meaning | **Fail** | The engine's own check passes (every pattern is on a marked list). But the built-in stand-in model decides what to run by matching the user's words. It runs only when no model key is set. This is the owner's rule, so it is his call: keep the stand-in as a marked exception, or replace it with fixed demo buttons |
+| A5 | A new path deletes the old one | **Part** | The old duplicate screens are gone. The engine still carries guarded calls to older upload readers; not counted in this audit |
+| A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
+| B1 | Type checker passes in strict mode | **Pass** | |
+| B3 | Every stored value has a real type | **Pass** | The start-up check fails the app when a table is neither typed by contract nor on the system list |
+| B5 | A failure is never shown as empty; nothing fails quietly | **Fail** | 4 empty catch blocks and 30 places that turn an error into an empty answer with nothing said. A ratchet stops the number rising. The ten main reads are proven to say a failure |
+| C2 | The suite is green on the default branch | **Pass** | CI link in the evidence file |
+| F3 | A tool the model was not offered cannot run | **Not proven** | The loop refuses a tool that is not on the turn's list; there is no test of it in this repo |
+| F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. Posts, pages and payments belong to modules that are switched off and are not proven. That a yes is tied to the exact content and recipient is not tested |
+| F5 | The same message cannot go twice | **Not proven** | The send ledger exists; there is no test of it in this repo |
+| H2 | Secrets come from the environment only | **Pass** | |
+| I3 | One lockfile, committed, and installs use it | **Pass** | |
+| J1 | Every change is in an audit log | **Pass** | Proven for a contact, a building and a task |
+| J2 | Every model call is recorded with size, time and cost | **Not proven** | The usage table exists and the spend cap reads it; no command prints the last calls |
+| J4 | Cost and size are warned, never used to cut work | **Part** | The spend cap is an operator setting and the user is told (pass). File reading has a hard limit of fix rounds and minutes that stops a read mid-task; that is against the rule as written and needs the owner's decision |
+| K1 | Every migration is additive or backfills | **Not proven** | No CI job migrates a previous release forward. A new database is built from the schema file, not the migrations |
+| K3 | Nothing deletes a user's rows | **Fail** | 94 delete statements in server code and no reviewed list saying which are system tables. Contacts and knowledge entries are proven to be marked, not deleted |
+| M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
+
+Level 1 count: 7 pass, 4 part, 3 fail, 4 not proven, 1 not applicable.
+
+## Level 2: public release (47 more checks)
+
+| Id | State | Note |
+|---|---|---|
+| A1 | **Fail** | No `ARCHITECTURE.md` at the root. `docs/ARCHITECTURE.md` predates the rebuild of the data core |
+| A3 | **Part** | No file is unreachable (checked by an import walk; 4 exceptions listed with reasons). Unused exports are not checked |
+| A7 | **Part** | Every setting is on one list and a check holds it. Files default to this machine's disk, which a strict reading of "no state on its own disk" does not allow; the hosted storage option exists |
+| B2 | **Pass** | Recorded: 478 lines. To be recorded again each release |
+| B4 | **Not proven** | Routes and tools have schemas. No test sends a malformed input to each |
+| B6 | **Not proven** | |
+| C1 | **Pass** | CI clones clean and runs with no keys |
+| C3 | **Part** | See quality/CLAIMS.md: each README flow with a test is named; some have none |
+| C4 | **Pass** | Three deliberate breaks, three red tests |
+| C5 | **Part** | The name guard exists and the demo data is tested to be made up. The owner's own word list has not been run |
+| C6 | **Fail** | No AI flow has a recorded real-model run. Everything proven here is proven without a model |
+| C7 | **Pass** | |
+| D1 to D6 | **Fail** | There is no eval set. This is the largest gap for an AI product |
+| D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
+| E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
+| E5 | **Not proven** | |
+| F1, F2, F6, F7 | **Not proven** | |
+| G1 | **Pass** | |
+| G2 | **Fail** | A query run outside any account scope sees every account's rows: the app's own login is not limited, by design, for staff pages and timed jobs. A forgotten scope therefore returns everything, not nothing |
+| H1 | **Pass** | Secret scan in CI over the whole history of this repo |
+| H4 | **Part** | Check exists; the owner's sweep with his list is not done |
+| I1 | **Pass, with one listed** | 0 critical, 1 high, listed in KNOWN_ISSUES.md with the reason |
+| I2 | **Pass** | |
+| J3 | **Fail** | No `PERFORMANCE.md`. Nothing was measured from this repo |
+| J5 | **Part** | Health address proven in the Docker workflow. No test of a hung model call |
+| K2, K5 | **Fail** | No `UPGRADING.md`, no rollback note |
+| L1 | **Part** | `quality/CLAIMS.md` maps each README claim; no check fails the build on an unmapped claim yet |
+| L2 | **Part** | Claims without proof were reworded or marked in this audit |
+| L3 | **Pass** | The Docker workflow and a fresh-clone run |
+| L4 | **Pass** | `scripts/check-settings-list.mjs` |
+| L5 | **Not run** | |
+| L6 | **Part** | All files present after this audit added `CHANGELOG.md`. No named maintainer yet: that is the owner's to add |
+| M1 | **Not run** | |
+| N1 | **Part** | KNOWN_ISSUES.md lists every failing check in this audit. The private tracker has not been reconciled line by line |
+| N2 | **Part** | |
+| N3 | **Not done** | The owner's read |
+| N4 | **Pass from now** | Fixed lines in KNOWN_ISSUES.md name their test |
+
+## Level 3: enterprise ready (18 more checks)
+
+None is claimed. Proven on the way: H6 for knowledge entries only (an erased entry's words are in no table of the account; an uploaded file is not erased). A8: three files are over 4,000 lines (`drizzle/schema.ts`, `server/routers.ts`, `server/chatRouter.ts`) with no split plan.
+
+## Worst first: the order of work
+
+1. **G2.** A forgotten account scope must return nothing. Today it returns everything.
+2. **B5.** Remove the 4 empty catches; work the 30 silent places down.
+3. **K3.** Review the 94 deletes; make the list; a check that holds it.
+4. **A2.** A check that the core does not import the industry; move the 8 imports behind the module contract.
+5. **F3 and F5.** Write the two tests.
+6. **A4.** The owner's decision on the stand-in model.
+7. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.
+8. **A1, K2, J3.** The three missing documents, each from measurement, not from memory.
+9. **More cuts.** The server is still 215,000 lines. Front of house server code is switched off and has no screens; removing it is a product decision for the owner.
+
+## What was not audited
+
+- The 921 server files were not read one by one. This audit ran checks and read the places the checks pointed at.
+- No accessibility run, no link check, no load test.
+- Nothing was run with a real model key.

@@ -51,7 +51,6 @@ export const SETTINGS: Setting[] = [
   S("MANY_SERVERS", "switch", "Set to 1 on every server once a second one takes requests: only one of them runs the timed jobs (a lease in the database), a Stop pressed on one is checked before each tool on the other, and the answer as it is written goes to the turn's row (Improvement 38)."),
   S("DISABLE_BRIEFING_JOB", "switch", "Stops the morning briefing job."),
   S("BRIEFING_EMAIL_OFF_BIZ", "list", "Accounts (by id) the briefing email is not sent to: test accounts."),
-  S("EVAL_SERVER", "address", "A server the tenant-ops evaluation script talks to. Scripts only."),
   S("NODE_ENV", "choice", "production, development or test.", { choices: ["production", "development", "test"], ambient: true }),
   S("PORT", "number", "The port to listen on.", { ambient: true }),
   S("TZ", "text", "The process time zone; the server sets UTC itself.", { ambient: true }),
@@ -62,6 +61,12 @@ export const SETTINGS: Setting[] = [
   S("RAILWAY_GIT_COMMIT_SHA", "text", "The commit this server was built from, shown on the health path.", { ambient: true }),
   S("RAILWAY_DEPLOYMENT_ID", "text", "Set by the host inside a deployment only (never by railway run): the environment's name is a deployment's place.", { ambient: true }),
   S("DEPLOY_HOOK_KEY", "secret", "The key in the address the host calls when a deploy fails, so our team is told (Improvement 41). Unset, that address is off."),
+
+  // ── Reading files ──
+  S("UPLOAD_STUCK_MS", "number", "How long a file read may hear nothing from the model before it is taken as stuck, in milliseconds. Unset: 600000 (ten minutes)."),
+  S("UPLOAD_FIX_MINUTES_MOST", "number", "The most minutes a file read may spend fixing its own parser. Unset: the built-in figure. Meant for tests of that limit."),
+  S("EMBEDDINGS_ALARM", "choice", "\"on\" tells the team when a search vector call fails. Unset: it is only written to the log.", { choices: ["on", "off"] }),
+  S("INDEXNOW_KEY", "secret", "The key for telling search engines a published page changed (IndexNow). Unset: they are not told."),
 
   // ── Scanning uploads ──
   S("FILE_SCAN_CMD", "text", "A command that scans one file for viruses: it gets the file's path as its last argument, exits 0 when clean and 1 when infected (for example: clamscan --no-summary). Unset: uploads are not scanned."),
@@ -117,7 +122,6 @@ export const SETTINGS: Setting[] = [
   S("VISITOR_CHAT_DAILY_USD", "number", "What the website's visitor chat may spend on model calls in one Pacific day (2); past it the visitor is offered a person."),
   S("MODEL_CREDIT_LOW_USD", "number", "We are warned when the model key has less than this left (10)."),
   S("AI_USAGE_OFF", "choice", "\"1\" stops usage rows being written.", { choices: ["1", "0"] }),
-  S("EXPORT_CACHE", "choice", "\"off\" reads a market export afresh each time.", { choices: ["on", "off"] }),
   S("GROWTH_LOOP", "choice", "\"on\" runs the growth loop that scores what to do next.", { choices: ["on", "off"] }),
   S("GROWTH_BRAIN", "choice", "\"off\" keeps the growth loop's scoring to arithmetic, with no model call.", { choices: ["on", "off"] }),
 
@@ -211,7 +215,6 @@ export const SETTINGS: Setting[] = [
   // ── Payments ──
   S("STRIPE_SECRET_KEY", "secret", "Payments."),
   S("STRIPE_WEBHOOK_SECRET", "secret", "Proves a payment report came from Stripe."),
-  S("STRIPE_PRICE_ID", "text", "The subscription's price."),
 
   // ── Switches for parts of the product ──
   S("VIC_DISABLED", "switch", "Stops the sales assistant."),

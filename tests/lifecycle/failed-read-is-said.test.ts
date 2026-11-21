@@ -48,27 +48,38 @@ describe("a failed read is said as failed", () => {
     });
   }
 
-  // The screens' own reads, called as the web app calls them (the signed-in owner's request).
-  const SCREENS: Array<{ name: string; table: string; call: (c: any) => Promise<unknown>; emptyIs: (out: any) => boolean }> = [
-    { name: "the Customers screen's list", table: "customers", call: (c) => c.retention.listContacts({}), emptyIs: (o) => Array.isArray(o) ? o.length === 0 : Array.isArray(o?.contacts ?? o?.items ?? o?.rows) && (o.contacts ?? o.items ?? o.rows).length === 0 },
-    { name: "the Customers screen's counts", table: "customers", call: (c) => c.retention.stats(), emptyIs: (o) => !!o && Number(o.total ?? o.customers ?? -1) === 0 },
-    { name: "the Deals screen's list", table: "deals", call: (c) => c.deals.list({}), emptyIs: (o) => Array.isArray(o) ? o.length === 0 : Array.isArray(o?.deals) && o.deals.length === 0 },
-    { name: "the Clients screen", table: "searches", call: (c) => c.deals.clientsParts(), emptyIs: (o) => !!o && !o.notRead && !JSON.stringify(o).includes("could not") && Array.isArray(o.clients ?? o.rows ?? o.searches) && (o.clients ?? o.rows ?? o.searches).length === 0 },
-    { name: "the Properties screen", table: "properties", call: (c) => c.deals.propertyOverview(), emptyIs: (o) => !!o && !JSON.stringify(o).includes("could not") && Array.isArray(o.properties ?? o.buildings ?? o.rows) && (o.properties ?? o.buildings ?? o.rows).length === 0 },
+  // The screens' own reads, called as the web app calls them (the signed-in owner's request). What each must do when its
+  // table cannot be read is stated exactly: fail the request (the screen shows its error state), or name what was not read.
+  const callerFor = async () => {
+    const { appRouter } = await import("../../server/routers");
+    const { getUserById } = await import("../../server/db");
+    return appRouter.createCaller({ req: { headers: {}, cookies: {} } as never, res: {} as never, user: (await getUserById(userId)) as never }) as any;
+  };
+  const MUST_FAIL: Array<{ name: string; table: string; call: (c: any) => Promise<unknown> }> = [
+    { name: "the Customers screen's list", table: "customers", call: (c) => c.retention.listContacts({}) },
+    { name: "the Customers screen's counts", table: "customers", call: (c) => c.retention.stats() },
+    { name: "the Deals screen's list", table: "deals", call: (c) => c.deals.list({}) },
+    { name: "the Properties screen", table: "properties", call: (c) => c.deals.propertyOverview() },
   ];
-  for (const sc of SCREENS) {
-    it(`${sc.name} does not answer an empty list when its table cannot be read`, async () => {
-      const { appRouter } = await import("../../server/routers");
-      const { getUserById } = await import("../../server/db");
-      const user = await getUserById(userId);
-      const caller = appRouter.createCaller({ req: { headers: {}, cookies: {} } as never, res: {} as never, user: user as never });
-      // With the table readable, the call works: so a failure below is the unreadable table, not a wrong call.
-      await sc.call(caller);
+  for (const sc of MUST_FAIL) {
+    it(`${sc.name} fails the request when its table cannot be read, and answers again once it can`, async () => {
+      const caller = await callerFor();
+      // Readable: the call answers. So the failure below is the unreadable table and nothing else.
+      await expect(sc.call(caller)).resolves.toBeDefined();
       const { threw, out } = await whileUnreadable(sc.table, () => sc.call(caller));
-      if (threw != null) return; // The request fails and the screen shows its error state.
-      expect(sc.emptyIs(out), `answered as if empty: ${JSON.stringify(out).slice(0, 300)}`).toBe(false);
+      expect(threw, `it answered instead of failing: ${JSON.stringify(out).slice(0, 200)}`).not.toBeNull();
+      await expect(sc.call(caller)).resolves.toBeDefined();
     });
   }
+
+  it("the Clients screen names what it could not read, instead of showing an empty list as the truth", async () => {
+    const caller = await callerFor();
+    const fine = await caller.deals.clientsParts();
+    expect(fine.notRead).toEqual([]);
+    const { threw, out } = await whileUnreadable("searches", () => caller.deals.clientsParts());
+    expect(threw).toBeNull();
+    expect((out as { notRead: string[] }).notRead).toContain("searches");
+  });
 
   it("the table is back afterwards, and the same read answers normally", async () => {
     const after = await tool(bizId, "query_records", { kind: "contact" });

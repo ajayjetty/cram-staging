@@ -4,6 +4,8 @@ These follow [ROADMAP.md](ROADMAP.md), month by month. Each task is one piece of
 
 Format: what to build, then **Proof**: how it is shown to be done.
 
+> **Quality comes before task count (owner, 2026-11-21).** A task is ticked only with evidence in `STATUS.md` or `quality/EVIDENCE.md`. Before new features, work the "worst first" list in `QUALITY-AUDIT.md`: G2, B5, K3, A2, F3 and F5, then the eval set.
+
 ## December 2026: first public release, honest and safe (1 to 30)
 
 - [x] **1.** Export the code with no history and remove every internal file. **Proof**: file manifest of kept, rewritten and removed files.

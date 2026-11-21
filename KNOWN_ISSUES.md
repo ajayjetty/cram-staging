@@ -13,6 +13,20 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 5. **Records can be mixed up.** Reports on file include a second person with the same name being merged or linked wrongly, a round of terms landing on the wrong deal, and a panel showing another chat's file inside the same account. Not re-checked.
 6. **A stored value can be replaced with no earlier version kept** in some paths: a lease amendment over the original terms, a newer file over an older one. The change log records changes made through the main change tool. Not re-checked.
 
+## Quality checks that fail today
+
+From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
+
+- **A query that forgets its account sees every account.** The wall holds inside an account's scope, which every signed-in request is given. Code that runs outside a scope (staff pages, timed jobs) uses the app's own database login, which is not limited. A new piece of code that forgets to set the scope would read everything. Open.
+- **Nothing here has been run with a real model.** There is no eval set and no recorded real-model run. File reading, form filling and answering are untested in this repo with a model. Open.
+- **94 delete statements in server code have not been reviewed** against the rule that a user's rows are never deleted. Contacts and knowledge entries are proven to be marked instead. Open.
+- **4 empty catch blocks and 30 silent empty answers** remain (see "Read these first"). Open.
+- **Shared code imports the real estate folder in 8 files.** Nothing checks it yet. Open.
+- **The stand-in model decides by matching words**, which the project's own rule forbids for product code. It runs only with no model key. Open, the owner's decision.
+- **File reading stops a read after a fixed number of fix rounds and minutes.** That cuts a user's work mid-task. Open, the owner's decision.
+- **One high advisory remains in a dependency**: `zod` 3.25.76, pulled in by the headless browser used only to make PDFs. There is no patched 3.x release. It parses the browser's own protocol messages, not user input. Open.
+- No architecture page that matches the current code, no upgrade guide, no measured performance figures. Open.
+
 ## Setup and running
 
 - **Docker is proven on Linux only.** `docker compose up` is run by a workflow on a clean Linux machine. It has not been tried on macOS or Windows.

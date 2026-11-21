@@ -69,7 +69,7 @@ If a step does not do what it says, stop and write down the step number and what
 
     The answer is `404` with "The inbox is switched off on this server."
 
-   Then open http://localhost:3000/marketer in the browser while signed in. It goes to the app, because front of house is switched off.
+   Then open http://localhost:3000/receptionist in the browser while signed in. It goes to the app, because phone answering is switched off.
 
 ## Part 5b: phone width
 

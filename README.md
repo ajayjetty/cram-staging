@@ -6,7 +6,7 @@ You upload messy files. Cram reads them and pulls out people, companies, places 
 
 It is a general tool with industry modules on top. Real estate is the first module and the worked example: Cram was proven with realtors.
 
-Status: first public release, version 0.1.0. It works on the main flows and has real open problems. They are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Read that file before you rely on it.
+Status: release candidate 0.1.0, not yet published. What is proven is proven without a real model: records, the account wall, approvals, setup and the demo. Nothing in this repo has been run with a real model key yet. Open problems are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [QUALITY-AUDIT.md](QUALITY-AUDIT.md) says which quality checks pass and which do not. Read both before you rely on it.
 
 ## Try the demo
 
@@ -80,7 +80,7 @@ Every model call goes to one model vendor, with your key. Other services (email,
 
 ## The promises in the code
 
-Three things are built in and tested, not left to configuration.
+Three things are built in, not left to configuration. The first two are held by tests. The third is in the code (`server/sendDoor.ts`) and does not have a test of its own yet.
 
 1. **The wall between accounts is on by default.** Every signed-in request runs inside its own account's scope, and the database itself refuses another account's rows. Only the exact setting `TENANT_RLS=off` turns it off. `tests/lifecycle/wall-accounts.test.ts` proves one account cannot read, change, remove or plant another account's rows.
 2. **Nothing is sent without a yes.** Every email or text to a contact goes through one door that needs a typed approval. An automatic reply is never a yes. `tests/lifecycle/no-send-without-yes.test.ts` proves it, and proves no other file can hand a message to the mail or text provider.
@@ -97,7 +97,7 @@ Cram is one product with modules inside. The core is always on: typed records, l
 | Real estate | The worked example of an industry module: deals, client searches, listings, letters, tenants, repairs | On |
 | Inbox | Website chat, email and text conversations in one list, with drafts that wait for your yes | Off, not yet proven |
 | Phone answering | Takes a message from an inbound call and writes a summary | Off, not yet proven |
-| Front of house | Website pages, campaigns, reviews, social posts | Off, not yet proven |
+| Front of house | Website pages, campaigns, reviews, social posts | Off, not yet proven. Server code only: it has no screens in this release |
 
 Switch modules with one setting, for example `CRAM_MODULES=file-reading,form-filling,real-estate,inbox`. A module that is off has no public address and posts nothing to any outside service.
 
@@ -110,8 +110,8 @@ Each example below runs on the demo data, so you can try it after `pnpm demo`. T
 You want an AI-first CRM you own, or a base to build an industry product on.
 
 - **Own your CRM.** No licence fee and no lock-in. Sign in to the demo, type `show my contacts`, then `add a contact Priya Nair, priya@example.com`. That is a typed record in your own Postgres, with a change log line saying who asked and in what words.
-- **Build an industry product.** The real estate module is the worked example: about 50 record kinds and about 40 tools in one folder (`server/verticals/realestate/`), added through one module object. Copy its shape for your own trade. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
-- **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall and cost tracking per model call are already here and tested.
+- **Build an industry product.** The real estate module is the worked example: 54 record kinds and 42 tools in one folder (`server/verticals/realestate/`), added through one module object. Copy its shape for your own trade. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
+- **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall and cost tracking per model call are already here. The account wall, the approval gate, undo and the change log are held by tests in this repo; the send-once ledger and cost tracking are in the code without tests of their own yet.
 - **Example (needs a model key):** ask `Which spaces fit Wrenfield Coffee?` The demo client needs 2,500 to 3,500 square feet of retail in San Carlos, and the answer names the demo spaces that fit, from records only.
 
 ### For enterprises

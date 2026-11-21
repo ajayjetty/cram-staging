@@ -1,0 +1,28 @@
+# Changelog
+
+Every release and what changed in it. Newest first. Nothing has been published yet; these are private release candidates.
+
+## 0.1.0-rc2 (2026-11-21, private)
+
+Quality pass against the OpenJetty quality standard. See `QUALITY-AUDIT.md`.
+
+- Removed 109 files and about 26,300 lines: old duplicate screens, front of house screens with no working path, route groups nothing called, and files nothing imported.
+- Dependencies moved to patched versions. High and critical advisories went from 30 to 1 (listed in `KNOWN_ISSUES.md`).
+- New checks: every setting the code reads is listed and documented; a module may not import an industry folder.
+- A password change ends every other session. A server in production refuses to start without a sign-in secret.
+- Contacts are marked, never deleted, on removal and merge.
+- `SEND_APPROVERS=owner` limits send approval to each account's owner.
+- `FILE_SCAN_CMD` adds an optional virus scan on uploads.
+- Team notices no longer call a retired hosting service.
+- README claims without proof were reworded; `quality/CLAIMS.md` maps each claim to its proof.
+
+## 0.1.0-rc1 (2026-11-21, private)
+
+First cleaned copy of the engine.
+
+- Exported with no history. Internal files removed; names, addresses, hosts and account ids rewritten to made-up values.
+- MIT licence. The GPL video package removed.
+- The account wall is on by default, with a test.
+- Nothing is sent without a yes; automatic replies are refused; inbox, phone answering and front of house are switched off.
+- One-command demo with no keys: a database that runs inside Node, made-up demo data, a stand-in model, files on disk.
+- `docker compose up` proven on Linux by a workflow.

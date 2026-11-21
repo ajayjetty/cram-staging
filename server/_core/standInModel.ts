@@ -50,7 +50,7 @@ export function emptyFor(schema: Record<string, unknown> | undefined): unknown {
   if (!schema) return {};
   if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
   const type = Array.isArray(schema.type) ? (schema.type as string[]).find((t) => t !== "null") : (schema.type as string | undefined);
-  if (Array.isArray(schema.type) && (schema.type as string[]).includes("null")) return null; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  if (Array.isArray(schema.type) && (schema.type as string[]).includes("null")) return null; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
   switch (type) {
     case "object": {
       const out: Record<string, unknown> = {};
@@ -76,22 +76,22 @@ function kindsOffered(params: InvokeParams, tool: string): Set<string> {
 
 /** What a plain request asks to see, as the read tool's kind. Small and literal on purpose. */
 const READS: Array<[RegExp, string[]]> = [
-  [/\b(search|searches|requirements?|looking for)\b/, ["client_search"]], // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  [/\b(search|searches|requirements?|looking for)\b/, ["client_search"]], // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
   // The spaces for lease are read one building or one search at a time by the real tools, so the stand-in shows the buildings.
-  [/\b(propert(y|ies)|buildings?|listings?|spaces?)\b/, ["property"]], // parse-only: the stand-in model reading a plain request; never runs once a model key is set
-  [/\b(contacts?|people|person|clients?|customers?|who)\b/, ["contact"]], // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  [/\b(propert(y|ies)|buildings?|listings?|spaces?)\b/, ["property"]], // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
+  [/\b(contacts?|people|person|clients?|customers?|who)\b/, ["contact"]], // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
 ];
 
 /** "add a contact Priya Nair, priya@example.com, 650-555-0142" read into the contact form's fields. Null when it is not that. */
 export function contactToAdd(said: string): { name: string; email?: string; phone?: string; stated: string[] } | null {
-  const m = said.match(/\b(?:add|new|create|save)\b(?:\s+(?:a|an|the|new))*\s+(?:contact|person|client|customer)\s*[:,]?\s*(?:named|called)?\s*(.+)$/i); // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  const m = said.match(/\b(?:add|new|create|save)\b(?:\s+(?:a|an|the|new))*\s+(?:contact|person|client|customer)\s*[:,]?\s*(?:named|called)?\s*(.+)$/i); // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
   if (!m) return null;
   let rest = m[1].trim();
-  const email = rest.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0]; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  const email = rest.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0]; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
   if (email) rest = rest.replace(email, " ");
-  const phone = rest.match(/\+?\d[\d\s().-]{8,}\d/)?.[0]?.trim(); // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  const phone = rest.match(/\+?\d[\d\s().-]{8,}\d/)?.[0]?.trim(); // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
   if (phone) rest = rest.replace(phone, " ");
-  const name = rest.split(/[,;]/)[0].replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim(); // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+  const name = rest.split(/[,;]/)[0].replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim(); // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
   if (!name || name.length > 120) return null;
   const stated = ["name", ...(email ? ["email"] : []), ...(phone ? ["phone"] : [])];
   return { name, ...(email ? { email } : {}), ...(phone ? { phone } : {}), stated };
@@ -111,7 +111,7 @@ export function standInCalls(said: string, params: InvokeParams): ToolCall[] {
   if (!tools.has("query_records")) return [];
   const offered = kindsOffered(params, "query_records");
   for (const [words, kinds] of READS) {
-    if (!words.test(text)) continue; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+    if (!words.test(text)) continue; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
     const kind = kinds.find((k) => offered.has(k));
     if (kind) return [call("query_records", { kind })];
   }
@@ -150,7 +150,7 @@ export function standInInvoke(params: InvokeParams): InvokeResult {
     // A contact just added with an email or a number: the second step, on the record number the tool answered with.
     const adding = contactToAdd(said);
     const facts: Record<string, string> = { ...(adding?.email ? { email: adding.email } : {}), ...(adding?.phone ? { phone: adding.phone } : {}) };
-    const id = results.length === 1 ? results[0].match(/in your contacts \(#(\d+)\)/)?.[1] : undefined; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
+    const id = results.length === 1 ? results[0].match(/in your contacts \(#(\d+)\)/)?.[1] : undefined; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
     if (adding && id && Object.keys(facts).length && (params.tools ?? []).some((t) => t.function?.name === "change_record")) {
       return say("", [{ id: `standin_${Math.random().toString(36).slice(2, 10)}`, type: "function",
         function: { name: "change_record", arguments: JSON.stringify({ kind: "contact", targetId: Number(id), op: "update", patch: { ...facts, stated: Object.keys(facts) } }) } }]);

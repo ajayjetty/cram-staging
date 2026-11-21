@@ -45,9 +45,9 @@ if (views.indexOf("wonSpaceSaid(businessId, d)") < 0) fails.push("a won deal's s
   if (String(dealFacts.marketListingId?.label ?? "").indexOf("on the market") >= 0) fails.push("a deal's listing is labelled as on the market");
   const line = displayLine(displayOf(DEAL as never, { facts: { id: 1, title: "x", kind: "tenant_rep", stage: "negotiating", spaceGoneAs: "leased" } } as never));
   if (line.indexOf("leased") < 0) fails.push(`a deal whose space was leased reads "${line}" on its card`);
-  const router = readFileSync("server/verticals/realestate/router.ts", "utf8"), panel = readFileSync("client/src/shell/dealPanel.tsx", "utf8"), page = readFileSync("client/src/pages/DealDetail.tsx", "utf8");
+  const router = readFileSync("server/verticals/realestate/router.ts", "utf8"), panel = readFileSync("client/src/shell/dealPanel.tsx", "utf8");
   if (router.indexOf("spaceGone: (deal as { spaceGoneAs?: string | null }).spaceGoneAs ?") < 0) fails.push("the deal's page is sent without its space's flag");
-  if (panel.indexOf("spaceGone ? [{ name: `Flag: ") < 0 || page.indexOf("spaceGone && <span") < 0) fails.push("the web deal page does not show its space's flag");
+  if (panel.indexOf("spaceGone ? [{ name: `Flag: ") < 0) fails.push("the web deal page does not show its space's flag");
 }
 if (fails.length) { console.error(`check-leased-mark: FAIL\n  ${fails.join("\n  ")}`); process.exit(1); }
 console.log("check-leased-mark: a leased space's mark reaches its reading, its option, a client page and a shortlist row; it is never given an available day");

@@ -38,7 +38,6 @@ import { fileRefusedByScan } from "./_core/fileScan";
 import { TRPCError } from "@trpc/server";
 import { executeVicTask, isVicTask } from "./vicSales";
 import { z } from "zod";
-import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { invokeLLM } from "./_core/llm";
 import { outputForm, outputFormWith } from "./_core/outputForms";
@@ -94,7 +93,6 @@ import { isEmailConfigured, extractSubject, personalizeEmail, personalizeVisit, 
 import { composeReviewRequestBody, lastServiceByCustomer } from "./routers/reviewRequests";
 import { weekProblem } from "./hoursEdit";
 import { reviewRequestsRouter } from "./routers/reviewRequests";
-import { segmentsRouter } from "./routers/segments";
 import { DEFAULT_LAPSE_DAYS, describeAudienceForCopy, filterBySegment, type SegmentCriteria } from "./segments";
 
 /** His lapse window (Settings), the one rule for "lapsed" (night #26). */
@@ -112,7 +110,6 @@ import { libraryRouter } from "./routers/library";
 import { mobileRouter } from "./routers/mobileApp";
 import { notesRouter } from "./routers/notes";
 import { knowledgeRouter } from "./routers/knowledge";
-import { customFieldsRouter } from "./routers/customFields";
 import { sendingRouter } from "./routers/sending";
 import { paidStrategyRouter, generateAdStrategy } from "./routers/paidStrategy";
 import { soft } from "./_core/soft";
@@ -243,14 +240,11 @@ import { analyzeWebsite, seoReadiness } from "./website";
 import { marketPositionFor } from "./marketPosition";
 import { demographicsFor, nationalBaseline, describeNeighbourhood, CENSUS_ATTRIBUTION } from "./demographics";
 import { resolveVertical } from "./verticals";
-import { offersRouter } from "./routers/offers";
 import { loyaltyRouter } from "./routers/loyalty";
 import { reviewAssistRouter } from "./routers/reviewAssist";
 import { autoRouter } from "./routers/auto";
 import { designRouter, generateDesignAsset, redrawDesignPicture } from "./routers/design";
-import { mediaRouter } from "./routers/media";
 import { appointmentsRouter } from "./routers/appointments";
-import { connectorsRouter } from "./routers/connectors";
 import { publishPost } from "./socialPublisher";
 import { notPostedHere } from "./socialConnector";
 import { DRAFTED_PLATFORMS, isDraftedPlatform } from "./socialPlatforms";
@@ -7444,7 +7438,6 @@ async function siteFor(businessId: number): Promise<{ slug: string; siteAddress:
 }
 
 export const appRouter = router({
-  system: systemRouter,
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -7529,19 +7522,16 @@ export const appRouter = router({
   mobile: mobileRouter,
   notes: notesRouter,
   knowledge: knowledgeRouter,
-  customFields: customFieldsRouter,
   // Every vertical module's routers, mounted under their own keys. Adding a trade adds
   // its routers here without this file naming any of them.
   ...MODULE_ROUTERS,
   sending: sendingRouter,
   paidStrategy: paidStrategyRouter,
   coMarketing: coMarketingRouter,
-  offers: offersRouter,
   loyalty: loyaltyRouter,
   reviewAssist: reviewAssistRouter,
   auto: autoRouter,
   design: designRouter,
-  media: mediaRouter,
   appointments: appointmentsRouter,
   dashboard: dashboardRouter,
   tasks: tasksRouter,
@@ -7554,9 +7544,7 @@ export const appRouter = router({
   webAssistant: webAssistantRouter,
   hitl: hitlRouter,
   reviewRequests: reviewRequestsRouter,
-  segments: segmentsRouter,
   scheduler: schedulerRouter,
-  connectors: connectorsRouter,
   superAdmin: superAdminRouter,
   staff: staffRouter,
   customerChats: customerChatsRouter,

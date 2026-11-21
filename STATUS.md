@@ -47,7 +47,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Local file storage and switched-off module addresses | `tests/lifecycle/local-files.test.ts` |
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
-| Shipped tests and checks | Last full run 2026-11-21: 156 tests pass, 47 skipped, 0 fail; 21 design tests pass; 114 build checks pass; typecheck passes. The same checks are green on GitHub (Linux) |
+| Shipped tests and checks | 2026-11-21: `npx tsc --noEmit` exit 0; `pnpm test` 156 pass, 47 skipped, 0 fail; `pnpm run test:design` 21 pass; `pnpm run checks` 115 of 115; `pnpm audit --prod --audit-level high` 1 high, 0 critical. CI run 44944824352 green on commit c049d48 |
 | `docker compose up` with no keys | The `docker` workflow, green on GitHub on 2026-11-21 (Linux): build, setup, health address ready and container healthy, wall on, demo login, wrong password refused, database not published, data kept across a restart |
 | Checks workflow | The `checks` workflow, green on GitHub on 2026-11-21: types, tests, design tests, build checks, licence check, secret scan |
 | A failed read is said as failed on the ten main reads | `tests/lifecycle/failed-read-is-said.test.ts` |
@@ -63,16 +63,19 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 - The owner has not walked `MANUAL_TEST.md` yet.
 - The owner's real-name sweep with his own word list has not been run.
 
+## Quality level
+
+Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (7 of 19 level 1 checks pass with evidence). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
+
 ## In progress
 
-Task 50 in `TASKS.md` (a save step and hand-back shape that work for any record kind, which unblocks the rest of task 49). Tasks 39 to 41 (rewriting skipped tests one by one) remain open alongside.
+The "worst first" list in `QUALITY-AUDIT.md`, in order: G2 (a forgotten account scope must return nothing), B5 (silent failures), K3 (review every delete), A2 (the core must not import the industry), F3 and F5 (two missing tests).
 
 ## Next
 
-The first unticked task in `TASKS.md` that is not on the skip list below.
+After those: an eval set with recorded real-model runs (needs a model key), then back to `TASKS.md` at the first unticked task.
 
-Done: tasks 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 161, 165, 185, 191.
-Part done: 35 (undo proven for a contact, a building and a task), 36 (stale write refused, proven for tasks), 39 (145 tests pass; the remaining skipped tests need rewriting one by one), 43 (erase proven for knowledge entries; uploads are kept on purpose and need the owner's decision), 49 (three of thirteen reader files moved into `server/modules/file-reading/`, with a boundary check), 89 (the spend cap is tested; showing a turn's cost is not).
+Ticked in `TASKS.md`: 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 161, 165, 185, 191. Part done, each with a note in `TASKS.md`: 35, 36, 39, 43, 49, 89, 104.
 
 ## Skipped for now, and why
 

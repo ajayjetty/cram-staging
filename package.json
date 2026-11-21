@@ -26,7 +26,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",
     "@electric-sql/pglite": "0.5.8",
-    "@modelcontextprotocol/sdk": "1.30.1",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/context-async-hooks": "2.11.0",
     "@opentelemetry/exporter-trace-otlp-http": "0.222.0",
@@ -59,9 +59,9 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@tanstack/react-query": "^5.90.2",
-    "@trpc/client": "^11.6.0",
-    "@trpc/react-query": "^11.6.0",
-    "@trpc/server": "^11.6.0",
+    "@trpc/client": "^11.8.0",
+    "@trpc/react-query": "^11.8.0",
+    "@trpc/server": "^11.8.0",
     "@types/cookie-parser": "^1.4.10",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
@@ -71,7 +71,7 @@
     "cookie-parser": "^1.4.7",
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.2",
-    "drizzle-orm": "^0.44.5",
+    "drizzle-orm": "^0.45.2",
     "embla-carousel-react": "^8.6.0",
     "exceljs": "^4.4.0",
     "express": "^4.21.2",
@@ -80,7 +80,7 @@
     "jose": "6.1.0",
     "lucide-react": "^0.453.0",
     "mammoth": "^1.12.3",
-    "nanoid": "^5.1.5",
+    "nanoid": "^5.1.16",
     "next-themes": "^0.4.6",
     "pdf-lib": "1.17.1",
     "pdf-parse": "^2.4.5",
@@ -102,7 +102,7 @@
     "vaul": "^1.1.2",
     "wouter": "^3.3.5",
     "zipcodes": "8.0.0",
-    "zod": "^4.1.12"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@electric-sql/pglite-pgvector": "0.0.9",
@@ -134,7 +134,18 @@
       "postgres@3.4.9": "patches/postgres@3.4.9.patch"
     },
     "overrides": {
-      "tailwindcss>nanoid": "3.3.7"
+      "tailwindcss>nanoid": "3.3.7",
+      "axios": ">=1.20.0",
+      "follow-redirects": ">=1.16.2",
+      "form-data": ">=4.0.6",
+      "proxy-addr": ">=2.0.8",
+      "path-to-regexp@<0.1.13": ">=0.1.13 <0.2.0",
+      "body-parser@<1.20.9": ">=1.20.9 <2.0.0",
+      "body-parser@>=2.0.0 <2.4.0": ">=2.4.0",
+      "lodash": ">=4.18.0",
+      "lodash-es": ">=4.18.0",
+      "brace-expansion@<1.1.20": ">=1.1.20 <2.0.0",
+      "brace-expansion@>=2.0.0 <2.1.6": ">=2.1.6 <3.0.0"
     },
     "onlyBuiltDependencies": [
       "puppeteer"

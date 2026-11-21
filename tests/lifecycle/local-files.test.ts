@@ -71,7 +71,9 @@ describe("files on this machine's disk", () => {
     expect(await ok.text()).toBe("for the owner only");
     // A changed signature, a changed expiry, no signature, and the public address: none opens it.
     const url = new URL(signed);
-    const tampered = new URL(signed); tampered.searchParams.set("token", `${url.searchParams.get("token")!.slice(0, -1)}0`);
+    // One character of the signature changed, whatever it was.
+    const token = url.searchParams.get("token")!;
+    const tampered = new URL(signed); tampered.searchParams.set("token", `${token.slice(0, -1)}${token.endsWith("0") ? "1" : "0"}`);
     const later = new URL(signed); later.searchParams.set("expires", String(Number(url.searchParams.get("expires")) + 3600));
     const bare = `${url.origin}${url.pathname}`;
     expect((await fetch(tampered)).status).toBe(403);
