@@ -37,6 +37,13 @@ services:
       APP_URL: ${APP_URL:-http://localhost:3000}
     ports:
       - "3000:3000"
+    # Ready means the server answers and can reach its database (GET /api/health).
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
     volumes:
       - cram-data:/data
 

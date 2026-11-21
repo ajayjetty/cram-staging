@@ -36,6 +36,17 @@ jobs:
             sleep 5
           done
           echo "the app did not answer in time"; docker compose logs --tail 200 app; exit 1
+      - name: The health address says ready, with the database reached
+        run: |
+          curl -fsS http://localhost:3000/api/health | tee health.json
+          grep -q '"ok":true' health.json
+          grep -q '"db":true' health.json
+          for i in $(seq 1 30); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q app)")
+            if [ "$state" = "healthy" ]; then echo "container is healthy"; exit 0; fi
+            sleep 5
+          done
+          echo "the container never became healthy: $state"; exit 1
       - name: The setup ran and the wall is on
         run: |
           docker compose logs app > app.log
