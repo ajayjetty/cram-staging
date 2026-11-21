@@ -41,7 +41,9 @@ With no model key, a small built-in stand-in answers the chat. It is plain code,
 docker compose up
 ```
 
-This builds the app image and starts it with a Postgres that has the vector extension. The demo logins are printed in the app's log on first start. This path is written and has not yet been run on a machine with Docker; see KNOWN_ISSUES.md.
+This builds the app image and starts it with a Postgres that has the vector extension. The demo logins are printed in the app's log on first start.
+
+**Plainly: the Docker path has not been run.** The compose file and the Dockerfile were written on a machine with no Docker. What has been run and proven, on 2026-11-20, is the path above: a fresh clone into an empty folder, `pnpm install --frozen-lockfile`, then `pnpm demo`, which built the database, loaded the demo data, started the server and accepted the demo login. The production build that the image runs (`vite build`, the server bundle, then `node dist/index.js`) was also run that way, without Docker. If you run `docker compose up` and it fails, please open an issue with the log.
 
 ## Set it up with your own keys
 
