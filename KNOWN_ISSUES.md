@@ -92,3 +92,5 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - One phone number written in different formats was reported to make duplicate contacts. A number already on a contact is recognised in other formats and the contact is named. Test: `same-number-other-format.test.ts`.
 - A stage change on a deal was reported to drop typed columns. A deal moved through three stages keeps every other column exactly as it was. Test: `deal-stage-keeps-facts.test.ts`.
 - The record of changes keeps the value before and after each change with the sentence that asked, and undo by a change's number restores it. Tests: `change-log-and-undo.test.ts`, `stale-write-refused.test.ts`.
+- Opt-outs: a person who said no to texts is left out even when a send is approved, whatever format their number is written in, and a failed read of the opt-out list sends nothing. Test: `opt-outs-are-kept.test.ts`.
+- The spend cap stops a turn at the cap. Test: `spend-cap.test.ts`. The standing is read at most once a minute, so an account can go slightly past its cap.

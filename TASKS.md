@@ -124,7 +124,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **101.** One list of conversations with channel, state and who has it. **Proof**: browser run.
 - [ ] **102.** Drafts answer only from the knowledge base and records, with the source shown. **Proof**: test that an unknown question says so.
 - [ ] **103.** Standing permission for one kind of reply, saved, listed and actually consulted. **Proof**: test on and off.
-- [ ] **104.** Opt-outs across channels. **Proof**: a stop word on text blocks email too when set.
+- [ ] **104.** Opt-outs across channels. **Proof**: a stop word on text blocks email too when set. *Progress 2026-11-21: per channel, opt-outs are proven in `opt-outs-are-kept.test.ts` (a person who said no to texts is left out even with a yes, in any number format; an unreadable opt-out list sends nothing). One opt-out covering both channels is not built.*
 - [ ] **105.** Hand off to a person with a note. **Proof**: test.
 - [ ] **106.** A conversation becomes a contact and a task. **Proof**: test.
 - [x] **107.** Spam and auto-replies never get a draft. **Proof**: `tests/design/mail-never-answered.test.ts`: automatic mail, bulk mail, a mailing list, a no-reply sender, a failed domain check and the owner's own address get no reply; a plain message from a person does.
