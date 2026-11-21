@@ -64,7 +64,7 @@ export const SETTINGS: Setting[] = [
   S("DEPLOY_HOOK_KEY", "secret", "The key in the address the host calls when a deploy fails, so our team is told (Improvement 41). Unset, that address is off."),
 
   // ── The account wall ──
-  S("TENANT_RLS", "choice", "The account wall in the database: on, audit (logs what it would change), or off.", { choices: ["on", "audit", "off"] }),
+  S("TENANT_RLS", "choice", "The account wall in the database: on (the default when unset), audit (logs what it would change), or off.", { choices: ["on", "audit", "off"] }),
   S("TENANT_RLS_DEBUG", "choice", "\"1\" logs one line for each scoped request.", { choices: ["1", "0"] }),
 
   // ── The model ──

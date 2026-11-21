@@ -30,13 +30,13 @@
  * notify) says so with `outsideScope`.
  *
  * Three settings (TENANT_RLS):
- *   unset / off   nothing here runs. Every call is a plain passthrough. This is today.
+ *   off           nothing here runs. Every call is a plain passthrough. Only for debugging on your own machine.
  *   audit         nothing is enforced and every answer is what it is today. Each scoped read is
  *                 also asked through the wall, and each write is first rehearsed through the
  *                 wall in a transaction that is rolled back; a difference or a refusal is
  *                 logged. Run this first: the log is the list of what `on` would change. Its
  *                 only trace is that a rehearsed insert uses up an id, so ids skip while it is on.
- *   on            enforced.
+ *   on / unset    enforced. This is the default: a server with no setting has the wall up.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -68,7 +68,8 @@ export type TenantMode = "off" | "audit" | "on";
 
 export function tenantMode(): TenantMode {
   const v = (process.env.TENANT_RLS ?? "").trim().toLowerCase();
-  return v === "on" ? "on" : v === "audit" ? "audit" : "off";
+  // ON UNLESS SOMEONE TURNS IT OFF: an unset or unknown value is "on". Only the exact word "off" (or "audit") changes that.
+  return v === "off" ? "off" : v === "audit" ? "audit" : "on";
 }
 
 /**

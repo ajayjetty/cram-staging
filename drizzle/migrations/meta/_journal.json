@@ -1429,6 +1429,13 @@
       "when": 1810400024000,
       "tag": "0236_page_sections",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1810400084000,
+      "tag": "0237_facts_wall",
+      "breakpoints": true
     }
   ]
 }
