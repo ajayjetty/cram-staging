@@ -2,6 +2,19 @@
 
 Updated after every finished task, so anyone can continue from this repo alone. Last update: 2026-11-21.
 
+## Progress by version
+
+See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked until the current gate passes.
+
+| Version | Tasks | Ticked and counted | Gate | State |
+|---|---|---|---|---|
+| **V1** runs, honest, safe | 1 to 30 | 29 of 30 (26 needs a hosting account) | Quality level 2 | **Current. Gate not passed.** Level 1: 10 of 19 pass. See `QUALITY-AUDIT.md` |
+| V2 trusted core, real inputs | 31 to 80 | 0 of 50 (13 done early, to re-verify) | Level 2 on real inputs | Not started |
+| V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
+| V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
+
+V1 gate items waiting on the owner: a model key and budget for evals; the stand-in model decision; the file-reading limits decision; his name list through the name guard; a hosting account for task 26; a named maintainer; his read; publishing.
+
 ## What this is
 
 Cram, the CRM you talk to. A cleaned, MIT copy of a private engine, being made ready for a first public release. This repo is a private staging backup. Nothing is public.
@@ -65,11 +78,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Quality level
 
-Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (7 of 19 level 1 checks pass with evidence). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
+Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (10 of 19 level 1 checks pass with evidence; A4 and B5 fail; J2 and K1 are not proven). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: G2 (a forgotten account scope must return nothing), B5 (silent failures), K3 (review every delete), A2 (the core must not import the industry), F3 and F5 (two missing tests).
+The "worst first" list in `QUALITY-AUDIT.md`, in order: G2 (a forgotten account scope must return nothing), B5 (30 silent failures), J2 and K1, then A2. A4 waits on the owner.
 
 ## Next
 

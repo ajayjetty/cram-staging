@@ -6,17 +6,17 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 
 | Id | State | Command or run | Output |
 |---|---|---|---|
-| A2 | Part | `node scripts/check-module-imports.mjs` | `3 module file(s); none imports an industry folder or another module` |
-| A2 | Part (the failing half) | `grep -rlE "verticals/realestate" server shared --include="*.ts" \| grep -v "^server/verticals/"` | 8 files: `quickQuestions.ts`, `taskRecord.ts`, `chatRouter.ts`, `emailPerson.ts`, `readFile.ts`, `contactCard.ts`, `nextFromRecords.ts`, `documentSendChecks.ts` |
+| A2 | Part | `node scripts/check-module-imports.mjs` | `3 module file(s), none imports an industry folder or another module; 6 core file(s) still import an industry folder directly (the list may only shrink)` |
+| A2 | Part (the failing half) | `cat quality/core-imports-industry.json` | 6 files: `_core/index.ts`, `chatRouter.ts`, `contactCard.ts`, `nameMarkers.ts`, `quickQuestions.ts`, `readFile.ts` |
 | A3 | Part | An import walk from the server start file, the web start file, every script in `package.json` and `scripts/checks.txt`, and every test | 4 files reachable from nothing, each kept on purpose: two type declaration files, `client/public/widget.js` (a public asset of the inbox module), `scripts/strip-tracker-refs.mjs` (a maintenance tool) |
 | A4 | Fail | `node scripts/no-word-code.mjs` | `every regex marked; 29 owner-held guard lines; 11 remaining`. Seven of the eleven are the stand-in model |
-| A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `115 of 115 checks passed` |
+| A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `116 of 116 checks passed` |
 | A7 | Part | `node scripts/check-settings-list.mjs` | `150 settings read by code, all on the list of 163; .env.example names every one that is yours to set` |
 | A8 | Recorded | `git ls-files '*.ts' '*.tsx' \| xargs wc -l \| sort -rn \| head` | `7986 drizzle/schema.ts`, `7557 server/routers.ts`, `4629 server/chatRouter.ts`, `3092 server/db.ts`, `2489 server/entities/store.ts`, `2162 .../dealOps.ts` |
 | B1 | Pass | `npx tsc --noEmit`; `grep '"strict"' tsconfig.json` | exit 0; `"strict": true` |
 | B2 | Recorded | `git grep -c -E '\bany\b\|@ts-ignore\|@ts-expect-error\|as unknown as' -- '*.ts' '*.tsx' \| awk -F: '{s+=$2} END{print s}'` | `478` (counted before this audit's cuts; count again at release) |
 | B3 | Pass | `npx tsx scripts/boot-check.ts` (in `pnpm run checks`) | passes |
-| B5 | Fail | `git grep -n -E 'catch *\(?[a-z_]*\)? *\{ *\}' -- '*.ts' '*.tsx' '*.mjs' \| wc -l`; `node scripts/check-failed-read-count.mjs` | `4`; `30 places turn an error into an empty answer (the most allowed is 30)` |
+| B5 | Fail | `git grep -n -E 'catch *\(?[a-z_]*\)? *\{ *\}' -- '*.ts' '*.tsx' '*.mjs' \| wc -l`; `node scripts/check-failed-read-count.mjs` | `0` (was 4: browser-side storage guards, each now states its reason); `30 places turn an error into an empty answer (the most allowed is 30)` |
 | B5 | Part (the proven half) | `tests/lifecycle/failed-read-is-said.test.ts` | 12 tests pass: the ten main reads fail loudly or name what was not read |
 | C1, C2 | Pass | CI run `44944824352` of the `checks` workflow, commit `c049d48` | success: type check, tests, design tests, build checks, licence check, secret scan. A run on this audit's commit follows the push |
 | C4 | Pass | Three deliberate breaks, each run against one test, then restored | 1. Wall off unless set (`server/tenant.ts`): `wall-accounts.test.ts` 2 failed. 2. Empty approval accepted (`server/sendDoor.ts`): `no-send-without-yes.test.ts` 3 failed. 3. Session not tied to its password (`server/_core/auth.ts`): `password-ends-sessions.test.ts` 1 failed |
@@ -24,6 +24,8 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | C7, G1 | Pass | `tests/lifecycle/wall-accounts.test.ts` | 3 tests pass, with default settings |
 | G2 | Fail | A read of `customers` through the app's own connection outside any account scope, in the test database | rows of 2 accounts came back |
 | F4 | Part | `tests/lifecycle/no-send-without-yes.test.ts`, `who-may-approve.test.ts`, `opt-outs-are-kept.test.ts` | 6, 1 and 1 tests pass |
+| F3 | Pass | `tests/lifecycle/unlisted-tool-refused.test.ts` | 1 test passes: both calls come back to the model as `not_offered`; no row changes |
+| F5 | Pass | `tests/lifecycle/same-message-once.test.ts` | 1 test passes |
 | H1 | Pass | The `secret scan` job of CI run `44944824352` | success |
 | H2 | Pass | `git ls-files \| grep -E '(^\|/)\.env($\|\.)' \| grep -v example \| wc -l` | `0` |
 | H6 | Part | `tests/lifecycle/erase-reaches-everywhere.test.ts` | 1 test passes, for a knowledge entry. Uploaded files are not erased |
@@ -33,7 +35,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | J1 | Pass | `tests/lifecycle/change-log-and-undo.test.ts` | 3 tests pass |
 | J4 | Part | `tests/lifecycle/spend-cap.test.ts` | 1 test passes: the cap is a setting, the user is told |
 | J5 | Part | The `docker` workflow, run `44944280379` | `GET /api/health` answers ready with the database reached; the container becomes healthy |
-| K3 | Fail | `git grep -n -i -E 'delete from\|\.delete\(' -- 'server/*.ts' 'server/**/*.ts' \| wc -l` | `94`, with no reviewed list |
+| K3 | Pass, with a note | `node scripts/check-row-deletes.mjs` | `15 row delete(s) in 12 place(s), each on the reviewed list` (`quality/row-deletes.json`) |
 | K3 | Part (the proven half) | `tests/lifecycle/contacts-marked-not-deleted.test.ts` | 3 tests pass |
 | L3 | Pass | The `docker` workflow, run `44944280379`; a fresh clone run on 2026-11-20 | success |
 | L4 | Pass | `node scripts/check-settings-list.mjs` | as A7 |
@@ -45,9 +47,9 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Command | Result |
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
-| `pnpm test` | 156 tests pass, 47 skipped, 0 fail (after one flaky test of this repo's own was fixed: it changed a signature to a value it could already have) |
+| `pnpm test` | 158 tests pass, 47 skipped, 0 fail (after one flaky test of this repo's own was fixed: it changed a signature to a value it could already have) |
 | `pnpm run test:design` | 21 pass |
-| `pnpm run checks` | 115 of 115 |
+| `pnpm run checks` | 116 of 116 |
 | `npx vite build` | built |
 | `pnpm run licences:check` | passes |
 

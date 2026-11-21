@@ -4,7 +4,7 @@ These follow [ROADMAP.md](ROADMAP.md), month by month. Each task is one piece of
 
 Format: what to build, then **Proof**: how it is shown to be done.
 
-> **Quality comes before task count (owner, 2026-11-21).** A task is ticked only with evidence in `STATUS.md` or `quality/EVIDENCE.md`. Before new features, work the "worst first" list in `QUALITY-AUDIT.md`: G2, B5, K3, A2, F3 and F5, then the eval set.
+> **One version at a time (owner, 2026-11-21).** See [VERSIONS.md](VERSIONS.md). V1 is tasks 1 to 30 and its gate is quality level 2. No task after 30 is worked until that gate passes. A task ticked before its version is marked early and does not count. A task is ticked only with evidence in `STATUS.md` or `quality/EVIDENCE.md`.
 
 ## December 2026: first public release, honest and safe (1 to 30)
 
@@ -41,24 +41,24 @@ Format: what to build, then **Proof**: how it is shown to be done.
 
 ## January 2027: core you can trust (31 to 48)
 
-- [x] **31.** List the ten main read flows and make each say "could not be read" on a failed read. **Proof**: a test per flow with a forced read failure.
-- [x] **32.** A build check that counts places a failed read becomes an empty list; the count may only go down. **Proof**: check passes at today's count and fails when one is added.
-- [x] **33.** Cut the count from task 32 (137 on 2026-11-21) to under 70. **Proof**: the check now reads 30. 47 places now log what failed through `optionalRead`; 60 were guards on parsing a URL or JSON, which are not reads and are no longer counted; 30 remain. Tests and checks pass.
-- [x] **34.** A guard for a false "it is not on file": a reply that says none is rejected unless a read of the same turn found none. **Proof**: the guard was already in the engine; it is now held by `tests/design/none-is-checked.test.ts` and by the last test in `failed-read-is-said.test.ts`.
+- [ ] **31.** *Early, re-verify at V2 (was ticked; does not count yet).* List the ten main read flows and make each say "could not be read" on a failed read. **Proof**: a test per flow with a forced read failure.
+- [ ] **32.** *Early, re-verify at V2 (was ticked; does not count yet).* A build check that counts places a failed read becomes an empty list; the count may only go down. **Proof**: check passes at today's count and fails when one is added.
+- [ ] **33.** *Early, re-verify at V2 (was ticked; does not count yet).* Cut the count from task 32 (137 on 2026-11-21) to under 70. **Proof**: the check now reads 30. 47 places now log what failed through `optionalRead`; 60 were guards on parsing a URL or JSON, which are not reads and are no longer counted; 30 remain. Tests and checks pass.
+- [ ] **34.** *Early, re-verify at V2 (was ticked; does not count yet).* A guard for a false "it is not on file": a reply that says none is rejected unless a read of the same turn found none. **Proof**: the guard was already in the engine; it is now held by `tests/design/none-is-checked.test.ts` and by the last test in `failed-read-is-said.test.ts`.
 - [ ] **35.** Undo for every change kind that lacks one. **Proof**: a test per kind that change then undo restores the row. *Progress 2026-11-21: proven for a contact, a building and a task in `change-log-and-undo.test.ts`; the other kinds are not yet tested.*
 - [ ] **36.** Version check on every update so two edits cannot silently overwrite each other. **Proof**: test with two stale writers. *Progress 2026-11-21: proven for tasks in `stale-write-refused.test.ts`. Kinds with a version column (tasks, notes, drafts, tenancies, closings) have the check; contacts, buildings, listings, searches and deals have no version column yet.*
-- [x] **37.** A stored value is never replaced without its earlier value kept. **Proof**: `change-log-and-undo.test.ts` shows the value before, the value after and the asking sentence on the record of changes for a contact and a building. (Lease terms and a re-uploaded file are covered by the engine's own tests `t-bug3-lease-all-or-nothing` and `b-two-reports`.)
-- [x] **38.** Stage writes on a deal keep every typed column. **Proof**: test that sets a stage and reads all columns back.
+- [ ] **37.** *Early, re-verify at V2 (was ticked; does not count yet).* A stored value is never replaced without its earlier value kept. **Proof**: `change-log-and-undo.test.ts` shows the value before, the value after and the asking sentence on the record of changes for a contact and a building. (Lease terms and a re-uploaded file are covered by the engine's own tests `t-bug3-lease-all-or-nothing` and `b-two-reports`.)
+- [ ] **38.** *Early, re-verify at V2 (was ticked; does not count yet).* Stage writes on a deal keep every typed column. **Proof**: test that sets a stage and reads all columns back.
 - [ ] **39.** Rewrite 15 more removed tests against current tools. **Proof**: they pass. *Progress 2026-11-21: the helper now also corrects a listing through the current tool; passing tests are at 145, with 45 still skipped and 44 files removed. The rest need a rewrite one by one.*
 - [ ] **40.** Rewrite 15 more removed tests. **Proof**: they pass.
 - [ ] **41.** Rewrite the remaining removed tests or delete each with a reason. **Proof**: `tests/REMOVED.md` is empty or explains every line.
-- [x] **42.** Who may approve a send, by role (owner, member). **Proof**: `who-may-approve.test.ts`: with `SEND_APPROVERS=owner` a member's yes is refused and the owner's sends. The setting is for the whole install; a per-account switch is later work.
+- [ ] **42.** *Early, re-verify at V2 (was ticked; does not count yet).* Who may approve a send, by role (owner, member). **Proof**: `who-may-approve.test.ts`: with `SEND_APPROVERS=owner` a member's yes is refused and the owner's sends. The setting is for the whole install; a per-account switch is later work.
 - [ ] **43.** Erase that reaches uploads, search index, drafts and earlier replies. **Proof**: test that a planted phrase is gone from every store. *Progress 2026-11-21: proven for a knowledge entry in `erase-reaches-everywhere.test.ts` (the phrase is in no table of the account afterwards). An uploaded file is only taken off the list: its bytes and text are kept on purpose, because typed values point back at them. A true erase for uploads needs the owner's decision on what happens to those values.*
 - [ ] **44.** Phone-width pass on the shell: chat, cards, panels, settings. **Proof**: screenshots at 375 px in `docs/screens/`.
 - [ ] **45.** Long chats keep the record in focus. **Proof**: a 40-message scripted chat still resolves "that deal".
-- [x] **46.** Duplicate contacts by phone format are caught. **Proof**: test with three formats of one number.
-- [x] **47.** Docs: "How Cram stores a fact" with unit, basis, source words. **Proof**: page in `docs/`, example from demo data.
-- [x] **48.** Blog draft: "Why a failed read must never look like none". **Proof**: draft in `docs/blog/`.
+- [ ] **46.** *Early, re-verify at V2 (was ticked; does not count yet).* Duplicate contacts by phone format are caught. **Proof**: test with three formats of one number.
+- [ ] **47.** *Early, re-verify at V2 (was ticked; does not count yet).* Docs: "How Cram stores a fact" with unit, basis, source words. **Proof**: page in `docs/`, example from demo data.
+- [ ] **48.** *Early, re-verify at V2 (was ticked; does not count yet).* Blog draft: "Why a failed read must never look like none". **Proof**: draft in `docs/blog/`.
 
 ## February 2027: file reading as its own module (49 to 64)
 
@@ -71,10 +71,10 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **55.** A review screen: each value with its source words and page before saving. **Proof**: browser run on a demo file.
 - [ ] **56.** Cost and time ceiling per upload, with a plain message when hit. **Proof**: test with a ceiling of one round.
 - [ ] **57.** Optional Docling adapter for layout and tables. **Proof**: adapter test behind a setting; licence noted.
-- [x] **58.** Spreadsheet import of contacts. **Proof**: `contact-file-import.test.ts`: 100 made-up contacts import; a duplicate by email, a duplicate by phone in another format, a bad email and a person taken off the list are each named with the reason. (The column-mapping step is on the Customers screen and was not walked in a browser.)
-- [x] **59.** Same file twice, and same text in different bytes, never doubles records. **Proof**: the engine's own tests, now running again: `f-failures.test.ts` F3 (the same file imported twice makes no duplicate listing) and F9 (two imports of one space at once make one listing), and `t-d1-same-text.test.ts` (the same text in other bytes marks the earlier reading off).
+- [ ] **58.** *Early, re-verify at V2 (was ticked; does not count yet).* Spreadsheet import of contacts. **Proof**: `contact-file-import.test.ts`: 100 made-up contacts import; a duplicate by email, a duplicate by phone in another format, a bad email and a person taken off the list are each named with the reason. (The column-mapping step is on the Customers screen and was not walked in a browser.)
+- [ ] **59.** *Early, re-verify at V2 (was ticked; does not count yet).* Same file twice, and same text in different bytes, never doubles records. **Proof**: the engine's own tests, now running again: `f-failures.test.ts` F3 (the same file imported twice makes no duplicate listing) and F9 (two imports of one space at once make one listing), and `t-d1-same-text.test.ts` (the same text in other bytes marks the earlier reading off).
 - [ ] **60.** A file that changes a stored value asks instead of overwriting. **Proof**: test with a conflicting second file.
-- [x] **61.** Virus scan hook (optional local scanner). **Proof**: a test file with the standard test signature is refused.
+- [ ] **61.** *Early, re-verify at V2 (was ticked; does not count yet).* Virus scan hook (optional local scanner). **Proof**: a test file with the standard test signature is refused.
 - [ ] **62.** Cut the module as a tool: its own README and example. **Proof**: example runs alone on a made-up file.
 - [ ] **63.** Docs: file reading guide with the three layouts. **Proof**: page in `docs/`.
 - [ ] **64.** Blog draft: "Every number with its unit and its page". **Proof**: draft in `docs/blog/`.
@@ -129,7 +129,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **104.** Opt-outs across channels. **Proof**: a stop word on text blocks email too when set. *Progress 2026-11-21: per channel, opt-outs are proven in `opt-outs-are-kept.test.ts` (a person who said no to texts is left out even with a yes, in any number format; an unreadable opt-out list sends nothing). One opt-out covering both channels is not built.*
 - [ ] **105.** Hand off to a person with a note. **Proof**: test.
 - [ ] **106.** A conversation becomes a contact and a task. **Proof**: test.
-- [x] **107.** Spam and auto-replies never get a draft. **Proof**: `tests/design/mail-never-answered.test.ts`: automatic mail, bulk mail, a mailing list, a no-reply sender, a failed domain check and the owner's own address get no reply; a plain message from a person does.
+- [ ] **107.** *Early, re-verify at V3 (was ticked; does not count yet).* Spam and auto-replies never get a draft. **Proof**: `tests/design/mail-never-answered.test.ts`: automatic mail, bulk mail, a mailing list, a no-reply sender, a failed domain check and the owner's own address get no reply; a plain message from a person does.
 - [ ] **108.** Confidential documents are never quoted in a reply. **Proof**: test with a flagged document.
 - [ ] **109.** Switch the module on in the demo behind a setting, with demo conversations. **Proof**: demo run.
 - [ ] **110.** Cut the approval gate and send-once ledger as a tool. **Proof**: example runs alone.
@@ -195,11 +195,11 @@ Format: what to build, then **Proof**: how it is shown to be done.
 
 - [ ] **159.** Move phone code into `server/modules/phone-answering/`. **Proof**: import check.
 - [ ] **160.** An inbound call end to end on a provider stub: message taken, summary written. **Proof**: test.
-- [x] **161.** A caller never hears a confidential document. **Proof**: `callers-never-hear-confidential.test.ts`: of four files, only the ordinary, named one kept in knowledge reaches the phone prompt; a confidential kind, an unnamed file and a file only sent with a message do not.
+- [ ] **161.** *Early, re-verify at V4 (was ticked; does not count yet).* A caller never hears a confidential document. **Proof**: `callers-never-hear-confidential.test.ts`: of four files, only the ordinary, named one kept in knowledge reaches the phone prompt; a confidential kind, an unnamed file and a file only sent with a message do not.
 - [ ] **162.** Booking a time from a call, held for a yes. **Proof**: test.
 - [ ] **163.** Move front of house into its module folder. **Proof**: import check.
 - [ ] **164.** Campaign from chat, held, sent once. **Proof**: test.
-- [x] **165.** A campaign whose audience is gone is not held for everyone. **Proof**: test.
+- [ ] **165.** *Early, re-verify at V4 (was ticked; does not count yet).* A campaign whose audience is gone is not held for everyone. **Proof**: test.
 - [ ] **166.** Review asks and replies, held. **Proof**: test.
 - [ ] **167.** Pages and a simple site from records, with figures bound to records. **Proof**: browser run.
 - [ ] **168.** Social posts by hand-off only until a connector is approved. **Proof**: test.
@@ -222,7 +222,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **182.** Usage and cost per client account. **Proof**: report test.
 - [ ] **183.** Roles: agency staff, client owner, client member. **Proof**: permission tests.
 - [ ] **184.** Use cases page for agencies and IT providers. **Proof**: page.
-- [x] **185.** Docs: "Build your own industry module". **Proof**: page that follows the template.
+- [ ] **185.** *Early, re-verify at V4 (was ticked; does not count yet).* Docs: "Build your own industry module". **Proof**: page that follows the template.
 - [ ] **186.** Blog draft: "A second industry in a week". **Proof**: draft.
 
 ## November 2027: version 1.0 (187 to 200)
@@ -231,7 +231,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **188.** Upgrade from 0.1 to 1.0 on demo data. **Proof**: no row lost; test.
 - [ ] **189.** Backup and restore commands. **Proof**: restore test equals the source.
 - [ ] **190.** An admin screen: accounts, modules, keys, health. **Proof**: browser run.
-- [x] **191.** Health and readiness addresses. **Proof**: `GET /api/health` (ready: the database is reached) and `GET /api/health/live` were already in the engine. The compose file uses the first as the container health check, and the `docker` workflow, green on 2026-11-21, checks the address answers ready and the container becomes healthy.
+- [ ] **191.** *Early, re-verify at V4 (was ticked; does not count yet).* Health and readiness addresses. **Proof**: `GET /api/health` (ready: the database is reached) and `GET /api/health/live` were already in the engine. The compose file uses the first as the container health check, and the `docker` workflow, green on 2026-11-21, checks the address answers ready and the container becomes healthy.
 - [ ] **192.** Security review of sign-in, files, API and MCP, with fixes. **Proof**: review file with each finding closed or listed.
 - [ ] **193.** Load test: 50 accounts, 20 chats at once on a recorded model. **Proof**: results in `docs/`.
 - [ ] **194.** Accessibility pass on the shell. **Proof**: an automated audit with no serious finding.

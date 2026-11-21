@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 7 of the 19 level 1 checks pass with evidence, 4 pass in part, 3 fail, and 4 are not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 4 pass in part, 2 fail, and 2 are not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -19,27 +19,27 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 
 | Id | Check | State | Note |
 |---|---|---|---|
-| A2 | Module boundaries enforced by a check | **Part** | `server/modules/` may not import an industry or another module: enforced. The core importing the industry is NOT enforced, and 8 shared server files import the real estate folder today |
+| A2 | Module boundaries enforced by a check | **Part** | Enforced both ways by `scripts/check-module-imports.mjs`: a module may not import an industry or another module, and no new core file may import an industry folder. 6 core files still do; they are listed and the list may only shrink |
 | A4 | No regex or word matching decides meaning | **Fail** | The engine's own check passes (every pattern is on a marked list). But the built-in stand-in model decides what to run by matching the user's words. It runs only when no model key is set. This is the owner's rule, so it is his call: keep the stand-in as a marked exception, or replace it with fixed demo buttons |
 | A5 | A new path deletes the old one | **Part** | The old duplicate screens are gone. The engine still carries guarded calls to older upload readers; not counted in this audit |
 | A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
 | B1 | Type checker passes in strict mode | **Pass** | |
 | B3 | Every stored value has a real type | **Pass** | The start-up check fails the app when a table is neither typed by contract nor on the system list |
-| B5 | A failure is never shown as empty; nothing fails quietly | **Fail** | 4 empty catch blocks and 30 places that turn an error into an empty answer with nothing said. A ratchet stops the number rising. The ten main reads are proven to say a failure |
+| B5 | A failure is never shown as empty; nothing fails quietly | **Fail** | No empty catch block is left. 30 places still turn an error into an empty answer with nothing said. A ratchet stops the number rising. The ten main reads are proven to say a failure |
 | C2 | The suite is green on the default branch | **Pass** | CI link in the evidence file |
-| F3 | A tool the model was not offered cannot run | **Not proven** | The loop refuses a tool that is not on the turn's list; there is no test of it in this repo |
+| F3 | A tool the model was not offered cannot run | **Pass** | A real chat turn with a scripted model asks for a made-up tool and for a real tool that is not on the list. Neither runs and the model is told |
 | F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. Posts, pages and payments belong to modules that are switched off and are not proven. That a yes is tied to the exact content and recipient is not tested |
-| F5 | The same message cannot go twice | **Not proven** | The send ledger exists; there is no test of it in this repo |
+| F5 | The same message cannot go twice | **Pass** | The claim in the send ledger: a second claim is refused, one of six racing claims wins |
 | H2 | Secrets come from the environment only | **Pass** | |
 | I3 | One lockfile, committed, and installs use it | **Pass** | |
 | J1 | Every change is in an audit log | **Pass** | Proven for a contact, a building and a task |
 | J2 | Every model call is recorded with size, time and cost | **Not proven** | The usage table exists and the spend cap reads it; no command prints the last calls |
 | J4 | Cost and size are warned, never used to cut work | **Part** | The spend cap is an operator setting and the user is told (pass). File reading has a hard limit of fix rounds and minutes that stops a read mid-task; that is against the rule as written and needs the owner's decision |
 | K1 | Every migration is additive or backfills | **Not proven** | No CI job migrates a previous release forward. A new database is built from the schema file, not the migrations |
-| K3 | Nothing deletes a user's rows | **Fail** | 94 delete statements in server code and no reviewed list saying which are system tables. Contacts and knowledge entries are proven to be marked, not deleted |
+| K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 7 pass, 4 part, 3 fail, 4 not proven, 1 not applicable.
+Level 1 count: 10 pass, 4 part, 2 fail (A4, B5), 2 not proven (J2, K1), 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -89,15 +89,16 @@ None is claimed. Proven on the way: H6 for knowledge entries only (an erased ent
 
 ## Worst first: the order of work
 
-1. **G2.** A forgotten account scope must return nothing. Today it returns everything.
-2. **B5.** Remove the 4 empty catches; work the 30 silent places down.
-3. **K3.** Review the 94 deletes; make the list; a check that holds it.
-4. **A2.** A check that the core does not import the industry; move the 8 imports behind the module contract.
-5. **F3 and F5.** Write the two tests.
-6. **A4.** The owner's decision on the stand-in model.
-7. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.
-8. **A1, K2, J3.** The three missing documents, each from measurement, not from memory.
-9. **More cuts.** The server is still 215,000 lines. Front of house server code is switched off and has no screens; removing it is a product decision for the owner.
+Done since the first pass of this audit: the empty catch blocks (B5, in part), the delete review (K3), the import ratchet (A2, in part), and the two missing tests (F3, F5).
+
+1. **G2.** A forgotten account scope must return nothing. Today it returns everything. This is a change to how every unscoped caller reaches the database, and needs its own careful pass.
+2. **B5.** Work the 30 silent places down to none.
+3. **A4.** The owner's decision on the stand-in model.
+4. **J2 and K1.** A command that prints the last model calls with size, time and cost; a CI job that migrates the previous release forward.
+5. **A2.** Move the 6 direct imports behind the module contract.
+6. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.
+7. **A1, K2, J3.** The three missing documents, each from measurement, not from memory.
+8. **More cuts.** The server is still about 215,000 lines. Front of house server code is switched off and has no screens; removing it is a product decision for the owner.
 
 ## What was not audited
 

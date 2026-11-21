@@ -90,17 +90,17 @@ export function renderSamWidget(businessId: number, bizName: string): string {
   // The conversation is kept (New feature 36): a random key in this browser names it, so the
   // owner's replies from Cram reach this page and a returning visitor carries on.
   var vk = 'sam-visitor-' + bizId, visitorKey = '';
-  try { visitorKey = localStorage.getItem(vk) || ''; } catch (e) {}
+  try { visitorKey = localStorage.getItem(vk) || ''; } catch (e) { /* the browser has storage switched off: the chat still works, it just does not remember across pages */ }
   // parse-only: our own visitor key format
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(visitorKey)) {
     visitorKey = '';
     var bytes = new Uint8Array(16);
     (window.crypto || window.msCrypto).getRandomValues(bytes);
     for (var i = 0; i < bytes.length; i++) visitorKey += ('0' + bytes[i].toString(16)).slice(-2);
-    try { localStorage.setItem(vk, visitorKey); } catch (e) {}
+    try { localStorage.setItem(vk, visitorKey); } catch (e) { /* the browser has storage switched off: the chat still works, it just does not remember across pages */ }
   }
   var lastKey = 'sam-last-' + bizId, lastId = 0;
-  try { lastId = Number(sessionStorage.getItem(lastKey) || 0) || 0; } catch (e) {}
+  try { lastId = Number(sessionStorage.getItem(lastKey) || 0) || 0; } catch (e) { /* the browser has storage switched off: the chat still works, it just does not remember across pages */ }
 
   function draw(m) {
     var d = document.createElement('div');
@@ -110,7 +110,7 @@ export function renderSamWidget(businessId: number, bizName: string): string {
     log.scrollTop = log.scrollHeight;
   }
   function save() {
-    try { sessionStorage.setItem(key, JSON.stringify(msgs.slice(-16))); sessionStorage.setItem(lastKey, String(lastId)); } catch (e) {}
+    try { sessionStorage.setItem(key, JSON.stringify(msgs.slice(-16))); sessionStorage.setItem(lastKey, String(lastId)); } catch (e) { /* the browser has storage switched off: the chat still works, it just does not remember across pages */ }
   }
   // The owner's replies, written in Cram.
   function poll() {

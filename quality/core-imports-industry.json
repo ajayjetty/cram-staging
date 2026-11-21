@@ -1,0 +1,8 @@
+[
+  "server/_core/index.ts",
+  "server/chatRouter.ts",
+  "server/contactCard.ts",
+  "server/nameMarkers.ts",
+  "server/quickQuestions.ts",
+  "server/readFile.ts"
+]

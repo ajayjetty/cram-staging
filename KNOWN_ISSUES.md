@@ -19,9 +19,8 @@ From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 
 - **A query that forgets its account sees every account.** The wall holds inside an account's scope, which every signed-in request is given. Code that runs outside a scope (staff pages, timed jobs) uses the app's own database login, which is not limited. A new piece of code that forgets to set the scope would read everything. Open.
 - **Nothing here has been run with a real model.** There is no eval set and no recorded real-model run. File reading, form filling and answering are untested in this repo with a model. Open.
-- **94 delete statements in server code have not been reviewed** against the rule that a user's rows are never deleted. Contacts and knowledge entries are proven to be marked instead. Open.
-- **4 empty catch blocks and 30 silent empty answers** remain (see "Read these first"). Open.
-- **Shared code imports the real estate folder in 8 files.** Nothing checks it yet. Open.
+- **30 silent empty answers** remain (see "Read these first"). Open.
+- **Shared code imports the real estate folder directly in 6 files.** A check stops a seventh. Open.
 - **The stand-in model decides by matching words**, which the project's own rule forbids for product code. It runs only with no model key. Open, the owner's decision.
 - **File reading stops a read after a fixed number of fix rounds and minutes.** That cuts a user's work mid-task. Open, the owner's decision.
 - **One high advisory remains in a dependency**: `zod` 3.25.76, pulled in by the headless browser used only to make PDFs. There is no patched 3.x release. It parses the browser's own protocol messages, not user input. Open.
@@ -110,3 +109,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - The spend cap stops a turn at the cap. Test: `spend-cap.test.ts`. The standing is read at most once a minute, so an account can go slightly past its cap.
 - A campaign whose audience had been deleted was reported to be held for every customer. Asked to send to an audience that is gone, the app now holds nothing and says there is no such audience. Test: `campaign-audience-gone.test.ts`.
 - The phone line was reported to be able to read confidential documents to callers. The text handed to it leaves out confidential kinds, files not yet named a kind, and files only sent with a message. Test: `callers-never-hear-confidential.test.ts`. (Phone answering is still switched off.)
+- Row deletes in server code were unreviewed. All 15 are now on a reviewed list with reasons, held by `scripts/check-row-deletes.mjs`.

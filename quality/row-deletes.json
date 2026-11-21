@@ -1,0 +1,14 @@
+[
+  { "file": "server/_core/auth.ts", "table": "users", "count": 2, "reason": "A staff login deletes a whole account on request: the account's logins go with it. Not a record a user works with." },
+  { "file": "server/_core/auth.ts", "table": "businesses", "count": 1, "reason": "The same staff action: the account row itself. Note: this path does not remove the account's other rows; the owner's own close-account path in server/routers.ts does." },
+  { "file": "server/routers.ts", "table": "users", "count": 2, "reason": "The owner closes their own account: its logins are removed at their request." },
+  { "file": "server/routers.ts", "table": "businesses", "count": 1, "reason": "The owner closes their own account. The same handler also deletes every row of that account from every table with an account column (a table name passed at run time, which this check cannot see): that is the erase the owner asked for." },
+  { "file": "server/people.ts", "table": "users", "count": 1, "reason": "The account's owner removes a person from the account: that person's login is removed. Their work stays on the account's records." },
+  { "file": "server/people.ts", "table": "pushTokens", "count": 1, "reason": "A removed person's phone notification tokens. Device tokens, not records." },
+  { "file": "server/db.ts", "table": "pushTokens", "count": 1, "reason": "A phone signs out or its token expires. A device token, not a record." },
+  { "file": "server/db.ts", "table": "sendingDomains", "count": 1, "reason": "The owner disconnects their own sending domain. A connection setting, set up again by connecting." },
+  { "file": "server/db.ts", "table": "adAccountConnections", "count": 1, "reason": "The owner disconnects an ad account. A stored token, removed on disconnect so it cannot be used." },
+  { "file": "server/db.ts", "table": "socialConnections", "count": 1, "reason": "The owner disconnects a social account. A stored token, removed on disconnect so it cannot be used." },
+  { "file": "server/conversationState.ts", "table": "conversationState", "count": 1, "reason": "What a chat remembers between turns is cleared when it is forgotten. Working memory of a chat, rebuilt from the conversation." },
+  { "file": "server/retrieval/index.ts", "table": "documentChunks", "count": 2, "reason": "The search index of a file or note. A cache of text that is rebuilt from its source; removed when the source is removed or re-read." }
+]

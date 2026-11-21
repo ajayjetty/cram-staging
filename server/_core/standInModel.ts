@@ -128,8 +128,29 @@ function reply(content: string, calls: ToolCall[] = []): InvokeResult {
   };
 }
 
+/**
+ * TESTS ONLY: a scripted model. A test hands in a function that is asked first on every model call; what it returns is the
+ * model's reply for that call (null leaves the call to the stand-in). This is how a test runs a real chat turn through the
+ * real loop, tools, approvals and guards, with the model's side written out by the test. Nothing in the app calls it.
+ */
+type Script = (params: InvokeParams) => InvokeResult | null;
+let script: Script | null = null;
+export function setModelScriptForTests(fn: Script | null): void { script = fn; }
+/** A model reply for a script: words, or tool calls by name and arguments. */
+export function scriptedReply(text: string, calls: Array<{ name: string; args: Record<string, unknown> }> = []): InvokeResult {
+  return reply(text, calls.map((c, i) => ({ id: `scripted_${Date.now().toString(36)}_${i}`, type: "function" as const, function: { name: c.name, arguments: JSON.stringify(c.args) } })));
+}
+
 /** One model call, answered by the stand-in. */
 export function standInInvoke(params: InvokeParams): InvokeResult {
+  if (script) {
+    const scripted = script(params);
+    if (scripted) {
+      const m = scripted.choices[0]?.message;
+      if (m?.tool_calls?.length) params.onToolCall?.(); else if (typeof m?.content === "string" && m.content) params.onText?.(m.content);
+      return scripted;
+    }
+  }
   const say = (text: string, calls: ToolCall[] = []) => { if (text && !calls.length) params.onText?.(text); if (calls.length) params.onToolCall?.(); return reply(text, calls); };
   const isChat = (params.tools ?? []).some((t) => t.function?.name === "query_records");
   if (!isChat) {
