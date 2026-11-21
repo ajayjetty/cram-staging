@@ -106,7 +106,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **86.** Send only the tools an account's modules need. **Proof**: tool count test per module set.
 - [ ] **87.** Answer simple lookups by code with no model call. **Proof**: ten demo questions answered with zero calls.
 - [ ] **88.** A timing test on ten demo questions with a target of 15 seconds on a recorded model. **Proof**: test.
-- [ ] **89.** Cost per turn shown to the owner, with a monthly cap. **Proof**: cap test stops chat at the cap.
+- [ ] **89.** Cost per turn shown to the owner, with a monthly cap. **Proof**: cap test stops chat at the cap. *Progress 2026-11-21: the cap is tested in `spend-cap.test.ts` (a turn is stopped at the cap, alert mode lets it run, another account's spending does not count). The standing is read at most once a minute, so an account can run slightly past its cap. Showing the cost of a turn to the owner is not checked yet.*
 - [ ] **90.** Embeddings from any vendor or a local model. **Proof**: search test with a local embedder stub.
 - [ ] **91.** Record fields in the search index, not only passages. **Proof**: search finds a contact by a field value.
 - [ ] **92.** Make the stand-in model answer counts and simple filters. **Proof**: stand-in test.
