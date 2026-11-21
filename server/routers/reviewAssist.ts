@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { publicProcedure, router } from "../_core/trpc";
+import { publicPageProcedure, router } from "../_core/trpc";
 import { getBusinessById, insertFeedItem, getReviewsByBusinessId, insertFeedback, getPublicFeedback, getReviewResponsesByBusinessId, markHelpful as markHelpfulDb } from "../db";
 import { invokeLLM } from "../_core/llm";
 import { industryLabel, locationHint, extractJsonObject } from "../businessContext";
@@ -41,7 +41,7 @@ async function tellOwnerItFailed(businessId: number, what: string, e: unknown): 
 // a review then sent to Google; unhappy ones are routed to PRIVATE feedback (never
 // pushed to a public review, standard, compliant reputation practice).
 export const reviewAssistRouter = router({
-  info: publicProcedure
+  info: publicPageProcedure
     // The platform the request was for (New feature 26): the page sends the customer there.
     .input(z.object({ businessId: z.number(), platform: z.string().max(24).optional() }))
     .query(async ({ input }) => {
@@ -62,7 +62,7 @@ export const reviewAssistRouter = router({
 
   // Assemble a natural, first-person review from what the customer TAPPED, never
   // inventing specifics they didn't indicate. They edit it before posting.
-  generate: publicProcedure
+  generate: publicPageProcedure
     .input(z.object({
       businessId: z.number(),
       rating: z.number().int().min(1).max(5),
@@ -98,7 +98,7 @@ Write 2–4 warm, natural sentences in the CUSTOMER'S voice (first person, "I").
 
   // The public REVIEW WALL: rating stats + reviews + live public feedback. Fast +
   // LLM-free so it can be polled every few seconds for real-time updates.
-  wall: publicProcedure
+  wall: publicPageProcedure
     .input(z.object({ businessId: z.number() }))
     .query(async ({ input }) => {
       const biz = await getBusinessById(input.businessId);
@@ -148,13 +148,13 @@ Write 2–4 warm, natural sentences in the CUSTOMER'S voice (first person, "I").
     }),
 
   // A visitor marks a review/feedback as helpful (client dedups via localStorage).
-  markHelpful: publicProcedure
+  markHelpful: publicPageProcedure
     .input(z.object({ kind: z.enum(["review", "feedback"]), id: z.number() }))
     .mutation(async ({ input }) => markHelpfulDb(input.kind, input.id)),
 
   // AI Q&A over the reviews, visitors ask anything and get an answer grounded
   // in what real customers said (the "advanced Trustpilot" differentiator).
-  ask: publicProcedure
+  ask: publicPageProcedure
     .input(z.object({ businessId: z.number(), question: z.string().min(2).max(200) }))
     .mutation(async ({ input }) => {
       const biz = await getBusinessById(input.businessId);
@@ -184,7 +184,7 @@ Write 2–4 warm, natural sentences in the CUSTOMER'S voice (first person, "I").
     }),
 
   // AI insights over the reviews (cached, not on the polled path).
-  insights: publicProcedure
+  insights: publicPageProcedure
     .input(z.object({ businessId: z.number() }))
     .query(async ({ input }) => {
       const biz = await getBusinessById(input.businessId);
@@ -256,7 +256,7 @@ Write 2–4 warm, natural sentences in the CUSTOMER'S voice (first person, "I").
     }),
 
   // Anyone can post PUBLIC feedback → streams onto the wall in real time.
-  postPublic: publicProcedure
+  postPublic: publicPageProcedure
     .input(z.object({
       businessId: z.number(), rating: z.number().int().min(1).max(5).optional(),
       body: z.string().max(1000).default(""), name: z.string().max(120).optional(),
@@ -278,7 +278,7 @@ Write 2–4 warm, natural sentences in the CUSTOMER'S voice (first person, "I").
     }),
 
   // Low ratings → private feedback to the owner, NOT a public review.
-  privateFeedback: publicProcedure
+  privateFeedback: publicPageProcedure
     .input(z.object({
       businessId: z.number(),
       rating: z.number().int().min(1).max(5),

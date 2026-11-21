@@ -200,3 +200,9 @@ async function listingSaved(bizId: number, patch: Record<string, unknown>, said:
   }, said);
   return leftOut.length ? `${out.text}\n(not passed on by the test helper: ${leftOut.join(", ")})` : out.text;
 }
+
+/** Run `fn` as one account's work, the way a signed-in request runs: inside that account's scope in the database. */
+export async function inAccount<T>(bizId: number, fn: () => Promise<T>): Promise<T> {
+  const { withBusinessScope } = await import("../../server/tenant");
+  return withBusinessScope(bizId, () => fn());
+}

@@ -1,5 +1,6 @@
 import { registerLocalFiles } from "./localFiles";
 import { moduleGate, modulesOn } from "./modules";
+import { entryPointGate } from "./entryPoints";
 import "./utcFirst";
 import "dotenv/config";
 import express from "express";
@@ -73,6 +74,7 @@ async function startServer() {
 
   // A MODULE THAT IS SWITCHED OFF HAS NO PUBLIC ADDRESS (modules.ts): its routes answer "not found" before anything reads the request.
   app.use(moduleGate);
+  app.use(entryPointGate);
 
   // ⚠️ Stripe webhook MUST use raw body BEFORE json middleware
   app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), handleStripeWebhook);

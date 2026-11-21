@@ -17,7 +17,6 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 
-- **A query that forgets its account sees every account.** The wall holds inside an account's scope, which every signed-in request is given. Code that runs outside a scope (staff pages, timed jobs) uses the app's own database login, which is not limited. A new piece of code that forgets to set the scope would read everything. Open.
 - **Nothing here has been run with a real model.** There is no eval set and no recorded real-model run. File reading, form filling and answering are untested in this repo with a model. Open.
 - **30 silent empty answers** remain (see "Read these first"). Open.
 - **Shared code imports the real estate folder directly in 6 files.** A check stops a seventh. Open.
@@ -84,6 +83,9 @@ From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 - Some names in the code are from older designs: the email file is named for a provider that is no longer used, and the model client names one vendor throughout.
 - The old labelled-value table `facts` is unread and unwritten.
 
+- **A switched-off module's public procedures can still be called.** The switch stops the plain web addresses of the inbox, phone answering and front of house. Their no-login procedures under `/api/trpc` (review pages, the shared inspection report, the website support chat, the invite page, the public audit tool) are not stopped yet. Open.
+- **Public pages, webhooks and timed jobs are declared as crossing accounts as a group.** A query that forgets its account reads nothing everywhere else. Inside these, it still reads every account. The list is in `server/_core/entryPoints.ts`. Open.
+
 ## Fixed in this release
 
 Each line was a release blocker on the private list. Each is now fixed in the code and held by a test.
@@ -110,3 +112,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - A campaign whose audience had been deleted was reported to be held for every customer. Asked to send to an audience that is gone, the app now holds nothing and says there is no such audience. Test: `campaign-audience-gone.test.ts`.
 - The phone line was reported to be able to read confidential documents to callers. The text handed to it leaves out confidential kinds, files not yet named a kind, and files only sent with a message. Test: `callers-never-hear-confidential.test.ts`. (Phone answering is still switched off.)
 - Row deletes in server code were unreviewed. All 15 are now on a reviewed list with reasons, held by `scripts/check-row-deletes.mjs`.
+- A query that named no account read every account's rows. It now reads none and cannot write, by default (`tests/lifecycle/forgotten-scope-sees-nothing.test.ts`).

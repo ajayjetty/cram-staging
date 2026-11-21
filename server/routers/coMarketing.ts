@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { draftCampaign, moveCampaignSend, reworkUnsentCampaign } from "../campaigns";
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { protectedProcedure, publicPageProcedure, router } from "../_core/trpc";
 import {
   getBusinessByUserId,
   getBusinessById,
@@ -1323,7 +1323,7 @@ export const coMarketingRouter = router({
 
   // PUBLIC: resolve an invite token → the inviting business + the drafted deal,
   // so the invited partner sees a branded "accept this deal" landing (no login).
-  getInvite: publicProcedure
+  getInvite: publicPageProcedure
     .input(z.object({ token: z.string().min(1) }))
     .query(async ({ input }) => {
       const p = await getPartnershipByInviteToken(input.token);

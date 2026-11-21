@@ -10,7 +10,7 @@
  *  - an upload of other text changes nothing.
  */
 import { describe, expect, it } from "vitest";
-import { newBusiness, one, rows } from "./helpers";
+import { newBusiness, one, rows, inAccount } from "./helpers";
 import { applySame, samePlan } from "../../server/verticals/realestate/sameTextUploads";
 
 describe("D1/D4: the same file uploaded again", () => {
@@ -32,12 +32,12 @@ describe("D1/D4: the same file uploaded again", () => {
     await reading(a.id, "15-17 W 43rd Ave#17-B", "15-17 W 43rd Ave", s17.id, 2.95, 3.5);
     await reading(b.id, "15-17 W 43rd Ave#17-B", "15-17 W 43rd Ave", s17.id, 2.95, 2.95);
 
-    expect((await samePlan(bizId, other.id)).readingsOff).toEqual([]);
-    const plan = await samePlan(bizId, b.id);
+    expect((await inAccount(bizId, () => samePlan(bizId, other.id))).readingsOff).toEqual([]);
+    const plan = await inAccount(bizId, () => samePlan(bizId, b.id));
     expect(plan.earlier.map((e) => e.id)).toEqual([a.id]);
     expect([plan.readingsOff.length, plan.listingsOff.map((l) => l.id), plan.valuesOff.map((v) => v.field).sort()]).toEqual([3, [bullet.id], ["rentMonthMax", "rentMonthMin"]]);
     expect(plan.valuesSet.map((v) => [v.listingId, v.field, v.from, v.to])).toEqual([[s17.id, "rentMonthMax", 3.5, 2.95]]);
-    expect(await applySame(bizId, plan)).toEqual({ readings: 3, listings: 1, values: 3 });
+    expect(await inAccount(bizId, () => applySame(bizId, plan))).toEqual({ readings: 3, listings: 1, values: 3 });
 
     const h = await rows<{ documentId: number; off: boolean }>(`select "documentId", "removedAt" is not null as off from "listingHistory" where "businessId" = $1 order by id`, [bizId]);
     expect(h).toEqual([{ documentId: a.id, off: true }, { documentId: a.id, off: true }, { documentId: b.id, off: false }, { documentId: a.id, off: true }, { documentId: b.id, off: false }]);
@@ -46,6 +46,6 @@ describe("D1/D4: the same file uploaded again", () => {
     // The rent taken off is kept on its line of the record of changes.
     const lines = await rows<{ kind: string; op: string; before: Record<string, unknown> | null }>(`select kind, op, before from "recordChanges" where "businessId" = $1 and "recordId" = $2 and kind = 'market_listing' order by id`, [bizId, suite.id]);
     expect(lines.some((x) => JSON.stringify(x.before ?? {}).includes("8.75")), JSON.stringify(lines)).toBe(true);
-    expect((await samePlan(bizId, b.id)).readingsOff).toEqual([]);
+    expect((await inAccount(bizId, () => samePlan(bizId, b.id))).readingsOff).toEqual([]);
   });
 });

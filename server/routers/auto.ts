@@ -3,7 +3,7 @@ import { isDuplicateRow } from "../_core/dbError";
 import { dayOccasion } from "../sendLedger";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { protectedProcedure, publicPageProcedure, router } from "../_core/trpc";
 import { getBusinessByUserId, getBusinessById, createVehicle, getVehiclesByBusinessId, getVehicleById, updateVehicle, deleteVehicle, getVehicleServices, insertVehicleService, getDeclinedServicesByBusiness, getCustomersByBusinessId, insertFeedItem, createInspection, getInspectionsByBusinessId, getInspectionByToken, updateInspection, addInspectionItem, getInspectionItems, updateInspectionItem, getInspectionItemById } from "../db";
 import { supportsAuto, extractJsonObject } from "../businessContext";
 import { predictNextService, draftServiceReminder, decodeVin } from "../autoService";
@@ -400,7 +400,7 @@ export const autoRouter = router({
     }),
 
   // PUBLIC, the customer-facing inspection report.
-  publicInspection: publicProcedure
+  publicInspection: publicPageProcedure
     .input(z.object({ token: z.string().min(1) }))
     .query(async ({ input }) => {
       const insp = await getInspectionByToken(input.token);
@@ -416,7 +416,7 @@ export const autoRouter = router({
     }),
 
   // PUBLIC, customer approves/declines a line item.
-  decideItem: publicProcedure
+  decideItem: publicPageProcedure
     .input(z.object({ token: z.string().min(1), itemId: z.number(), decision: z.enum(["approved", "declined"]) }))
     .mutation(async ({ input }) => {
       const insp = await getInspectionByToken(input.token);

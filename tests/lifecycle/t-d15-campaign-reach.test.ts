@@ -5,7 +5,7 @@
  * no send held has no known reach (none, never every contact).
  */
 import { describe, expect, it } from "vitest";
-import { newBusiness, one, rows } from "./helpers";
+import { newBusiness, one, rows, inAccount } from "./helpers";
 import { campaignReach } from "../../server/campaignHold";
 
 describe("D15: the campaign card's count", () => {
@@ -20,7 +20,7 @@ describe("D15: the campaign card's count", () => {
     const seg = await one<{ id: number }>(`insert into "customerSegments" ("businessId", name, tags) values ($1, 'Past clients', $2) returning id`, [bizId, ["past client"]]);
     const onSeg = await one<{ id: number }>(`insert into campaigns ("businessId", "campaignType", title, "segmentId") values ($1, 'email', 'Our new listings', $2) returning id`, [bizId, seg.id]);
     const none = await one<{ id: number }>(`insert into campaigns ("businessId", "campaignType", title) values ($1, 'email', 'Hello') returning id`, [bizId]);
-    expect(await campaignReach(bizId, { id: onSeg.id, segmentId: seg.id })).toBe(2);
-    expect(await campaignReach(bizId, { id: none.id, segmentId: null })).toBeNull();
+    expect(await inAccount(bizId, () => campaignReach(bizId, { id: onSeg.id, segmentId: seg.id }))).toBe(2);
+    expect(await inAccount(bizId, () => campaignReach(bizId, { id: none.id, segmentId: null }))).toBeNull();
   });
 });

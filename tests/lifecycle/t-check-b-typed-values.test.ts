@@ -7,7 +7,7 @@
  *  - the check reads every contract's table on this database without failing.
  */
 import { describe, expect, it } from "vitest";
-import { newBusiness, one, rows } from "./helpers";
+import { newBusiness, one, rows, inAccount } from "./helpers";
 import { valuesAsWords } from "../../server/typedValuesCheck";
 
 describe("check B: values kept as words", () => {
@@ -18,7 +18,7 @@ describe("check B: values kept as words", () => {
     const [height] = await rows<{ id: number }>(`insert into "entityAttributeDefs" ("businessId", entity, key, label, type) values ($1, 'market_listing', 'clearHeightSaid', 'clear height', 'text') returning id`, [bizId]);
     await rows(`insert into "entityAttributeValues" ("businessId", entity, "recordId", "defId", "valueText") values ($1, 'market_listing', $2, $3, '18 ext'), ($1, 'market_listing', $2, $4, '24''')`, [bizId, listing.id, docks.id, height.id]);
     const contact = await one<{ id: number }>(`insert into customers ("businessId", name, address) values ($1, 'Pat Lee', '$3,800 a month') returning id`, [bizId]);
-    const found = await valuesAsWords(bizId);
+    const found = await inAccount(bizId, () => valuesAsWords(bizId));
     const at = found.map((f) => `${f.entity}#${f.recordId}.${f.field}=${f.value}:${f.kind}`).sort();
     expect(at).toEqual([
       `contact#${contact.id}.address=$3,800 a month:money`,

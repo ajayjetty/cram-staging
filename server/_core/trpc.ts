@@ -4,7 +4,7 @@ import superjson from "superjson";
 import { randomUUID } from "node:crypto";
 import { ZodError } from "zod";
 import type { TrpcContext } from "./context";
-import { tenantMode, withBusinessScope } from "../tenant";
+import { outsideScope, tenantMode, withBusinessScope } from "../tenant";
 import { NOT_LOADED, NOT_SAVED, databaseFailureLog, faultLog, isDatabaseFailure, isDatabaseText, isFaultNotOurs } from "./dbError";
 import { withLogin, type Login } from "./loginScope";
 
@@ -77,6 +77,13 @@ export const router = t.router;
 export const publicProcedure = t.procedure;
 
 /**
+ * A procedure a public page calls with no login: a review page, a shared report, an invite. It
+ * finds its account by the link it was given, which is a lookup across accounts, and says so
+ * (TENANT_UNSCOPED in server/tenant.ts). A plain publicProcedure does not: a query it runs reads no rows.
+ */
+export const publicPageProcedure = t.procedure.use(({ next }) => outsideScope(() => next()));
+
+/**
  * Every signed-in request runs inside its own business's scope (Improvement 36): the database
  * itself then refuses another account's rows, whatever a query's WHERE clause says.
  *
@@ -91,7 +98,8 @@ const REMEMBER_MS = 60_000;
 export async function inBusinessScope<T>(user: { id: number; role?: string | null; isSuperAdmin?: boolean | null }, run: () => Promise<T>): Promise<T> {
   const mode = tenantMode();
   if (mode === "off") return run();
-  if (user.isSuperAdmin === true || user.role === "admin") return run();
+  // Our own staff work across accounts on purpose, and that is said (TENANT_UNSCOPED).
+  if (user.isSuperAdmin === true || user.role === "admin") return outsideScope(run);
   const known = businessOf.get(user.id);
   let businessId = known && Date.now() - known.at < REMEMBER_MS ? known.id : null;
   if (businessId == null) {
@@ -107,7 +115,8 @@ export async function inBusinessScope<T>(user: { id: number; role?: string | nul
       return run();
     }
     // No business yet: onboarding, which makes one. Not remembered, so the next call sees it.
-    if (!biz) return run();
+    // It has no account to be walled into, so it runs as the app, and says so.
+    if (!biz) return outsideScope(run);
     businessId = biz.id;
     if (businessOf.size > 5_000) businessOf.clear();
     businessOf.set(user.id, { id: businessId, at: Date.now() });

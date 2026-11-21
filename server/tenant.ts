@@ -39,6 +39,7 @@
  *   on / unset    enforced. This is the default: a server with no setting has the wall up.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
+import { appendFileSync } from "node:fs";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { TENANT_ROLE } from "./tenantPolicies";
 
@@ -70,6 +71,45 @@ export function tenantMode(): TenantMode {
   const v = (process.env.TENANT_RLS ?? "").trim().toLowerCase();
   // ON UNLESS SOMEONE TURNS IT OFF: an unset or unknown value is "on". Only the exact word "off" (or "audit") changes that.
   return v === "off" ? "off" : v === "audit" ? "audit" : "on";
+}
+
+/**
+ * WHAT A QUERY SEES WHEN NOBODY SAID WHOSE IT IS (TENANT_UNSCOPED).
+ *
+ * A query is in one of three states: inside an account's scope, declared to cross accounts on
+ * purpose (outsideScope), or neither. "Neither" is a forgotten scope.
+ *   nothing   a forgotten scope runs as the restricted role with no account, so it reads no
+ *             rows and its writes are refused by the database.
+ *   log       it runs as the app, as before, and each caller is written down once.
+ *   all       it runs as the app. The behaviour before this setting existed.
+ */
+export type UnscopedMode = "all" | "log" | "nothing";
+
+export function unscopedMode(): UnscopedMode {
+  const v = (process.env.TENANT_UNSCOPED ?? "").trim().toLowerCase();
+  // NOTHING UNLESS SOMEONE SAYS OTHERWISE: an unset or unknown value is "nothing".
+  return v === "all" ? "all" : v === "log" ? "log" : "nothing";
+}
+
+/** True inside an account's scope or inside outsideScope. False is a forgotten scope. */
+export function scopeDeclared(): boolean {
+  return storage.getStore() !== undefined;
+}
+
+const seenUndeclared = new Set<string>();
+
+/** Write down, once per caller, a query that ran with no scope and no declaration. */
+export function noteUndeclared(): void {
+  const frames = (new Error().stack ?? "").split("\n").slice(2)
+    .map((l) => l.trim().replace(/^at /, "")) // parse-only: a stack trace line of this program, cut to its file and line
+    .filter((l) => !l.includes("node_modules") && !l.includes("node:") && !/server\/(db|tenant)\.ts/.test(l)) // parse-only: a stack trace line of this program, cut to its file and line
+    .slice(0, 3).map((l) => l.replace(process.cwd() + "/", "").replace(/^.*\((.*)\)$/, "$1")); // parse-only: a stack trace line of this program, cut to its file and line
+  const key = frames.join(" < ");
+  if (!key || seenUndeclared.has(key)) return;
+  seenUndeclared.add(key);
+  const file = process.env.TENANT_UNSCOPED_LOG;
+  if (file) appendFileSync(file, key + "\n");
+  else console.warn(`[Tenant] a query ran with no account scope and no outsideScope: ${key}`);
 }
 
 /**
@@ -111,7 +151,9 @@ export type Client = Tx & {
  * reaches here; nothing else is ever put in this text. SET LOCAL takes no snapshot, so a
  * transaction that sets its own isolation level can still do so after it.
  */
-export function scopeSql(businessId: number): string {
+export function scopeSql(businessId: number | null): string {
+  // No account at all: the restricted role alone. Every policy compares against an account that is not there.
+  if (businessId === null) return `SET LOCAL ROLE ${TENANT_ROLE}`;
   if (!usableBusinessId(businessId)) throw new Error(`Refusing to scope the database to ${JSON.stringify(businessId)}`);
   return `SET LOCAL ROLE ${TENANT_ROLE}; SET LOCAL app.business_id = '${businessId}'`;
 }
@@ -122,7 +164,7 @@ export function scopeSql(businessId: number): string {
  * (the role is missing), that is the error reported, not the "transaction is aborted" the work
  * then gets.
  */
-function inScopedTx<T>(real: Client, businessId: number, work: (tx: Tx) => PromiseLike<T>): Promise<T> {
+function inScopedTx<T>(real: Client, businessId: number | null, work: (tx: Tx) => PromiseLike<T>): Promise<T> {
   return real.begin(async (tx) => {
     // The driver sends a query when it is first awaited, so the scope is awaited HERE, before
     // the work is even built: whatever the work does, the scope reaches the database first.
@@ -147,7 +189,7 @@ export function statementKind(query: string): "read" | "write" | "other" {
 }
 export const isRead = (query: string): boolean => statementKind(query) === "read";
 
-export type AuditNote = (line: { businessId: number; query: string; today: number; walled: number | null; error?: string }) => void;
+export type AuditNote = (line: { businessId: number | null; query: string; today: number; walled: number | null; error?: string }) => void;
 
 /** The same line once an hour at most: an audit that repeats itself buries what it found. */
 const said = new Map<string, number>();
@@ -184,8 +226,8 @@ const rowsOf = (v: unknown): number => {
  * `audit`: the query runs on the real client and its answer is returned unchanged; a read is
  * then also run through the wall and a different row count is noted.
  */
-export function scopedClient(real: Client, businessId: number, opts: { audit?: boolean; note?: AuditNote } = {}): Client {
-  if (!usableBusinessId(businessId)) throw new Error(`Refusing to scope the database to ${JSON.stringify(businessId)}`);
+export function scopedClient(real: Client, businessId: number | null, opts: { audit?: boolean; note?: AuditNote } = {}): Client {
+  if (businessId !== null && !usableBusinessId(businessId)) throw new Error(`Refusing to scope the database to ${JSON.stringify(businessId)}`);
   const note = opts.note ?? logAudit;
 
   const why = (e: unknown) => String((e as Error)?.message ?? e).slice(0, 200);
@@ -362,8 +404,17 @@ export function announceTenantMode(): void {
  * Each use is a decision, so each has a comment saying why. A passthrough while the wall is off.
  */
 export function outsideScope<T>(fn: () => Promise<T>): Promise<T> {
-  if (storage.getStore() == null) return fn();
+  if (storage.getStore() === null) return fn();
   return storage.run(null, fn);
+}
+
+/**
+ * A timed job: it looks across every account for work that is due, on purpose. Said once, where
+ * the timer fires, so a job is never mistaken for a forgotten scope (TENANT_UNSCOPED). Work it
+ * then does for one account should still enter that account's scope.
+ */
+export function timedJob<T>(fn: () => Promise<T>): Promise<T> {
+  return outsideScope(fn);
 }
 
 // ── One transaction for several writes ───────────────────────────────────────────

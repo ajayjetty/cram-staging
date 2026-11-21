@@ -63,7 +63,7 @@ Level 1 count: 10 pass, 4 part, 2 fail (A4, B5), 2 not proven (J2, K1), 1 not ap
 | E5 | **Not proven** | |
 | F1, F2, F6, F7 | **Not proven** | |
 | G1 | **Pass** | |
-| G2 | **Fail** | A query run outside any account scope sees every account's rows: the app's own login is not limited, by design, for staff pages and timed jobs. A forgotten scope therefore returns everything, not nothing |
+| G2 | **Part** | A query that names no account and is not declared as crossing accounts now reads no rows, and its writes are refused by the database. That is the default and it is tested. What is left: sign-in, timed jobs, public pages and webhooks are declared as crossing accounts as a group (the list is in `server/_core/entryPoints.ts` and may only shrink). A missing scope inside one of those still sees every account |
 | H1 | **Pass** | Secret scan in CI over the whole history of this repo |
 | H4 | **Part** | Check exists; the owner's sweep with his list is not done |
 | I1 | **Pass, with one listed** | 0 critical, 1 high, listed in KNOWN_ISSUES.md with the reason |
@@ -89,9 +89,9 @@ None is claimed. Proven on the way: H6 for knowledge entries only (an erased ent
 
 ## Worst first: the order of work
 
-Done since the first pass of this audit: the empty catch blocks (B5, in part), the delete review (K3), the import ratchet (A2, in part), and the two missing tests (F3, F5).
+Done since the first pass of this audit: the empty catch blocks (B5, in part), the delete review (K3), the import ratchet (A2, in part), the two missing tests (F3, F5), and the forgotten scope (G2, in part).
 
-1. **G2.** A forgotten account scope must return nothing. Today it returns everything. This is a change to how every unscoped caller reaches the database, and needs its own careful pass.
+1. **G2, the rest.** Move each declared entry point to "find the account with one lookup, then enter its scope", starting with the timed jobs and the public share pages.
 2. **B5.** Work the 30 silent places down to none.
 3. **A4.** The owner's decision on the stand-in model.
 4. **J2 and K1.** A command that prints the last model calls with size, time and cost; a CI job that migrates the previous release forward.
@@ -105,3 +105,9 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 - The 921 server files were not read one by one. This audit ran checks and read the places the checks pointed at.
 - No accessibility run, no link check, no load test.
 - Nothing was run with a real model key.
+
+## Found on the way, not yet fixed
+
+- Public procedures of switched-off modules (review pages, the shared inspection report, the website support chat, the invite page, the public audit tool) can still be called through `/api/trpc` with no login. The module switch stops their plain web addresses only. To fix: the module gate must also cover these procedures.
+- A login with no account yet runs as the app's own login, declared, until onboarding makes its account.
+- 33 comments in the code still point at internal planning files by path.

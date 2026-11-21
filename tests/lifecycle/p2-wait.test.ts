@@ -6,7 +6,7 @@
  *  - chat 5 asked again: none (the earlier answer's lines are about the earlier work).
  */
 import { describe, expect, it } from "vitest";
-import { newBusiness } from "./helpers";
+import { newBusiness, inAccount } from "./helpers";
 
 describe("p2: while you wait", () => {
   it("reads the note's ahead and says this chat's lines only", async () => {
@@ -21,7 +21,7 @@ describe("p2: while you wait", () => {
     const { withBusinessScope } = await import("../../server/tenant");
     const { chatWorkspace } = await import("../../server/workspace");
     const say = (thread: number, role: "user" | "assistant", content: string, ahead?: string[]) =>
-      withThread(thread, () => insertChatMessage({ businessId: bizId, role, content, ...(ahead ? { metadata: { ahead } } : {}) } as never));
+      inAccount(bizId, () => withThread(thread, () => insertChatMessage({ businessId: bizId, role, content, ...(ahead ? { metadata: { ahead } } : {}) } as never)));
     const read = () => withBusinessScope(bizId, () => chatWorkspace(bizId, 5, [], "America/Los_Angeles"));
 
     await say(5, "user", "Read this survey");

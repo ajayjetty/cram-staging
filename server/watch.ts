@@ -6,9 +6,8 @@
  * team, and a failed deploy that tells our team. The telling is server/modelCredit.ts's
  * tellTeam (a push to our own people's phones, an email to support, once per window, kept in
  * the activity log so a restart does not repeat it).
- *
- * Plan: Next Phase - Planning Phase/PLAN-improvement-41-health-alarms-login-limit.md
  */
+import { outsideScope } from "./tenant";
 import type { Express, Request, Response } from "express";
 import { createHash, timingSafeEqual } from "crypto";
 import { getSql } from "./db";
@@ -41,7 +40,8 @@ let kept: { at: number; db: boolean } | null = null;
 let checking: Promise<boolean> | null = null;
 
 async function pingDb(): Promise<boolean> {
-  const sql = await getSql();
+  // Asks the database nothing about any account: it only checks that it answers.
+  const sql = await outsideScope(() => getSql());
   if (!sql) return false;
   await sql`select 1`;
   return true;

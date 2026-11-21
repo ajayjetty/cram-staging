@@ -38,7 +38,7 @@ import { fileRefusedByScan } from "./_core/fileScan";
 import { TRPCError } from "@trpc/server";
 import { executeVicTask, isVicTask } from "./vicSales";
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicPageProcedure, publicProcedure, router } from "./_core/trpc";
 import { invokeLLM } from "./_core/llm";
 import { outputForm, outputFormWith } from "./_core/outputForms";
 import { makePicture } from "./pictureMaker";
@@ -7052,7 +7052,7 @@ const geoRouter = router({
   }),
 
   // Public audit tool (no auth required)
-  publicAudit: publicProcedure
+  publicAudit: publicPageProcedure
     .input(
       z.object({
         businessName: z.string().min(1),

@@ -7,7 +7,7 @@
  *  - the page kept has no em dash in its words; a dash between words is a comma.
  */
 import { describe, expect, it, vi } from "vitest";
-import { newBusiness } from "./helpers";
+import { newBusiness, inAccount } from "./helpers";
 
 const told: string[] = [];
 vi.mock("../../server/_core/llm", async (o) => ({
@@ -27,7 +27,7 @@ describe("N11: a page's words", () => {
     const { getBusinessById } = await import("../../server/db");
     const { withBusinessScope } = await import("../../server/tenant");
     const { generateMicrosite } = await import("../../server/routers/microsites");
-    const biz = await getBusinessById(bizId);
+    const biz = await inAccount(bizId, () => getBusinessById(bizId));
     const site = await withBusinessScope(bizId, () => generateMicrosite(biz, "event", "282 Foundry Road, Suite 100C, San Carlos", "a page for the suite",
       { keyFacts: [{ label: "Size", value: "2,868 SF" }, { label: "Lease", value: "Full Service" }, { label: "Available", value: "January 1, 2027" }] } as never));
     expect(told[0]).toContain("THE PLACE AND THE OFFER ARE ONLY AS STATED");

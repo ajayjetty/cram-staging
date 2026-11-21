@@ -8,7 +8,7 @@
  *  - a step held from another upload still waits.
  */
 import { describe, expect, it } from "vitest";
-import { newBusiness, one, rows } from "./helpers";
+import { newBusiness, one, rows, inAccount } from "./helpers";
 import { conversationWroteFrom, saveHeldStep } from "../../server/heldSteps";
 
 describe("D2: one writer per upload", () => {
@@ -16,11 +16,11 @@ describe("D2: one writer per upload", () => {
     const { bizId } = await newBusiness("d2");
     const doc = (name: string) => one<{ id: number }>(`insert into "businessDocuments" ("businessId", "fileName", "extractedText") values ($1, $2, 'Name,Email\nMira Holt,mira@example.com') returning id`, [bizId, name]);
     const contacts = await doc("contacts.csv"), roll = await doc("rent-roll.xlsx");
-    const hold = (uploadId: number, name: string, who: string) => saveHeldStep(bizId, { tool: "change_record", args: { kind: "contact", op: "add", patch: { name: who } }, said: "the file", why: `read from ${name}`, shown: `Add ${who} (from ${name})`, fromConversation: false, fromFile: name, fromUploadId: uploadId });
+    const hold = (uploadId: number, name: string, who: string) => inAccount(bizId, () => saveHeldStep(bizId, { tool: "change_record", args: { kind: "contact", op: "add", patch: { name: who } }, said: "the file", why: `read from ${name}`, shown: `Add ${who} (from ${name})`, fromConversation: false, fromFile: name, fromUploadId: uploadId }));
     const a = await hold(contacts.id, "contacts.csv", "Mira Holt");
     const b = await hold(roll.id, "rent-roll.xlsx", "Tenant B");
     expect((await rows<{ id: number; fromUploadId: number }>(`select id, "fromUploadId" from "aiTasks" where "businessId" = $1 order by id`, [bizId])).map((r) => [r.id, r.fromUploadId])).toEqual([[a, contacts.id], [b, roll.id]]);
-    expect(await conversationWroteFrom(bizId, [contacts.id])).toEqual([a]);
+    expect(await inAccount(bizId, () => conversationWroteFrom(bizId, [contacts.id]))).toEqual([a]);
     const now = await rows<{ id: number; status: string; resolvedNote: string | null }>(`select id, status, "resolvedNote" from "aiTasks" where "businessId" = $1 order by id`, [bizId]);
     expect(now.map((r) => [r.id, r.status])).toEqual([[a, "rejected"], [b, "awaiting_approval"]]);
     expect(now[0].resolvedNote).toContain("a conversation of his wrote from the same file");

@@ -1,7 +1,7 @@
 import { backgroundWriteFailed } from "../notRead";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { protectedProcedure, publicPageProcedure, router } from "../_core/trpc";
 import { invokeLLM } from "../_core/llm";
 import { notifyOwner } from "../_core/notification";
 import { ENV } from "../_core/env";
@@ -73,7 +73,7 @@ async function sessionFor(sessionId: number, key: string | undefined) {
 
 export const supportChatRouter = router({
   // ─── Start a new chat session (public) ────────────────────────────────────
-  startSession: publicProcedure
+  startSession: publicPageProcedure
     .input(z.object({ visitorName: NAME, visitorEmail: EMAIL, initialMessage: MESSAGE }))
     .mutation(async ({ ctx, input }) => {
       if (!mayStart(addressOf(ctx.req))) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
@@ -110,7 +110,7 @@ export const supportChatRouter = router({
     }),
 
   // ─── Send a message in an existing session (public, by the session's key) ──
-  sendMessage: publicProcedure
+  sendMessage: publicPageProcedure
     .input(z.object({ sessionId: z.number(), key: KEY, message: MESSAGE, visitorName: NAME, visitorEmail: EMAIL }))
     .mutation(async ({ ctx, input }) => {
       const session = await sessionFor(input.sessionId, input.key);
@@ -164,7 +164,7 @@ export const supportChatRouter = router({
     }),
 
   // ─── Get messages for a session (public, by the session's key; the visitor polls this) ─
-  getMessages: publicProcedure
+  getMessages: publicPageProcedure
     .input(z.object({ sessionId: z.number(), key: KEY }))
     .query(async ({ input }) => {
       const session = await sessionFor(input.sessionId, input.key);
@@ -173,7 +173,7 @@ export const supportChatRouter = router({
     }),
 
   // ─── Escalate to human (public, by the session's key) ─────────────────────
-  escalateToHuman: publicProcedure
+  escalateToHuman: publicPageProcedure
     .input(z.object({ sessionId: z.number(), key: KEY, visitorName: NAME, visitorEmail: EMAIL }))
     .mutation(async ({ ctx, input }) => {
       const session = await sessionFor(input.sessionId, input.key);

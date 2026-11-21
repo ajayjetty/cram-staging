@@ -6,7 +6,7 @@
  * the turn runs. The cap is per account: another account's spending does not count.
  */
 import { afterAll, describe, expect, it } from "vitest";
-import { newBusiness, rawSql, rows } from "./helpers";
+import { newBusiness, rawSql, rows, inAccount } from "./helpers";
 
 afterAll(async () => { await rawSql().end({ timeout: 2 }); });
 
@@ -23,26 +23,26 @@ describe("the spend cap", () => {
       const spend = (bizId: number, usd: number) => rows(`insert into "aiUsage" ("businessId", feature, model, "costMicros") values ($1, 'chat', 'a-model', $2)`, [bizId, Math.round(usd * 1_000_000)]);
 
       await spend(a.bizId, 2);
-      expect(await turnAllowed({ id: a.bizId, name: a.name })).toEqual({ allowed: true });
+      expect(await inAccount(a.bizId, () => turnAllowed({ id: a.bizId, name: a.name }))).toEqual({ allowed: true });
       const under = await capState(a.bizId);
       expect(under?.over).toBe(false);
 
       // Another account's spending is its own.
       await spend(b.bizId, 50);
-      expect(await turnAllowed({ id: a.bizId, name: a.name })).toEqual({ allowed: true });
+      expect(await inAccount(a.bizId, () => turnAllowed({ id: a.bizId, name: a.name }))).toEqual({ allowed: true });
 
       // The standing is read at most once a minute for an account, so the account at its cap is one not asked about yet.
       const c = await newBusiness("cap-c");
       await spend(c.bizId, 2); await spend(c.bizId, 3.5);
-      const at = await capState(c.bizId);
+      const at = await inAccount(c.bizId, () => capState(c.bizId));
       expect(at?.over).toBe(true);
-      const stopped = await turnAllowed({ id: c.bizId, name: c.name });
+      const stopped = await inAccount(c.bizId, () => turnAllowed({ id: c.bizId, name: c.name }));
       expect(stopped.allowed).toBe(false);
       expect((stopped as { reply: string }).reply).toContain("limit");
 
       // Alert only: the team is told, the turn runs.
       process.env.MODEL_CAP_MODE = "alert";
-      expect((await turnAllowed({ id: c.bizId, name: c.name })).allowed).toBe(true);
+      expect((await inAccount(c.bizId, () => turnAllowed({ id: c.bizId, name: c.name }))).allowed).toBe(true);
     } finally {
       for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
     }

@@ -15,7 +15,7 @@
  */
 import { and, Column, eq, is, type SQL } from "drizzle-orm";
 import type { SelectResultFields } from "drizzle-orm/query-builders/select.types";
-import { getDb } from "../db";
+import { crossAccountDb, getDb } from "../db";
 import type { EntityContract } from "./defineEntity";
 import type { Col } from "./facts";
 
@@ -42,8 +42,9 @@ export function entityView<S extends Selection, T>(c: EntityContract, spec: View
   }
   const table = c.table as never;
 
-  async function read(conds: Array<SQL | undefined>, limit?: number): Promise<T[]> {
-    const db = await getDb();
+  async function read(conds: Array<SQL | undefined>, limit?: number, across = false): Promise<T[]> {
+    // A read across accounts is declared as one (crossAccountReads.ts), so it is not a forgotten scope.
+    const db = across ? await crossAccountDb() : await getDb();
     if (!db) throw new Error("Database not available");
     const base = db.select(spec.select as never).from(table).where(and(...conds));
     const ordered = spec.order ? base.orderBy(...spec.order()) : base;
@@ -59,9 +60,9 @@ export function entityView<S extends Selection, T>(c: EntityContract, spec: View
     /** This business's first record in the view; undefined when none is on file. */
     first: async (businessId: number, where: SQL[] = []): Promise<T | undefined> => (await read([eq(c.tenantColumn, businessId), c.where(), ...where], 1))[0],
     /** Records of every account matching the caller's conditions. Only in a function declared in crossAccountReads.ts. */
-    acrossAccounts: (where: SQL[] = []): Promise<T[]> => read([c.where(), ...where]),
+    acrossAccounts: (where: SQL[] = []): Promise<T[]> => read([c.where(), ...where], undefined, true),
     /** The first record of any account matching the caller's conditions. Only in a function declared in crossAccountReads.ts. */
-    firstAcrossAccounts: async (where: SQL[]): Promise<T | undefined> => (await read([c.where(), ...where], 1))[0],
+    firstAcrossAccounts: async (where: SQL[]): Promise<T | undefined> => (await read([c.where(), ...where], 1, true))[0],
   };
 }
 

@@ -1,6 +1,6 @@
 import { and, desc, eq, getTableColumns, gte, inArray, isNotNull, isNull, lte, ne, or, sql as sqlRaw, notInArray, ilike, type SQL } from "drizzle-orm";
 import { inList } from "./inList";
-import { currentScope, inOneTransaction, outsideScope } from "./tenant";
+import { currentScope, inOneTransaction, noteUndeclared, outsideScope, scopeDeclared, scopedClient, tenantMode, unscopedMode } from "./tenant";
 import { sameLine } from "./phoneFormat";
 import { ENV } from "./_core/env";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -120,6 +120,27 @@ import { nullsStated } from "./entities/stated";
 let _db: ReturnType<typeof drizzle> | null = null;
 let _client: ReturnType<typeof postgres> | null = null;
 
+let _nothing: { db: ReturnType<typeof drizzle>; sql: unknown } | null = null;
+
+/**
+ * A query that nobody scoped and nobody declared as crossing accounts (server/tenant.ts,
+ * TENANT_UNSCOPED). Returns the handle that sees nothing when the setting says so; otherwise
+ * null, after writing the caller down when the setting is "log".
+ */
+function forgottenScope(): { db: ReturnType<typeof drizzle>; sql: unknown } | null {
+  if (!_client || scopeDeclared() || tenantMode() !== "on") return null;
+  const mode = unscopedMode();
+  if (mode === "all") return null;
+  // Said in both settings: a read that comes back empty for this reason must never be a silent one.
+  noteUndeclared();
+  if (mode === "log") return null;
+  if (!_nothing) {
+    const sql = scopedClient(_client as never, null);
+    _nothing = { db: drizzle(sql as never), sql };
+  }
+  return _nothing;
+}
+
 /**
  * The raw postgres client, for the two places that need SQL drizzle cannot express:
  * pgvector similarity ordering and Postgres full-text ranking (server/retrieval/*).
@@ -128,8 +149,20 @@ let _client: ReturnType<typeof postgres> | null = null;
 export async function getSql() {
   const scoped = currentScope();
   if (scoped) return scoped.sql as typeof _client;
-  await getDb();
+  await outsideScope(() => getDb());
+  const forgotten = forgottenScope();
+  if (forgotten) return forgotten.sql as typeof _client;
   return _client;
+}
+
+/**
+ * The handle for work that crosses accounts ON PURPOSE and may run before anyone knows whose
+ * request this is: sign-in, finding a login's account, a declared cross-account read. Inside an
+ * account's scope it is that scope's handle, so the wall still holds. Outside one, it says so
+ * (outsideScope), which is what tells it apart from a forgotten scope (TENANT_UNSCOPED).
+ */
+export async function crossAccountDb() {
+  return currentScope() ? getDb() : outsideScope(() => getDb());
 }
 
 export async function getDb() {
@@ -206,13 +239,15 @@ export async function getDb() {
       _db = null;
     }
   }
+  const forgotten = forgottenScope();
+  if (forgotten) return forgotten.db;
   return _db;
 }
 
 // ─── User helpers ─────────────────────────────────────────────────────────────
 
 export async function createUser(data: { email: string; passwordHash: string; name?: string }): Promise<void> {
-  const db = await getDb();
+  const db = await crossAccountDb();
   if (!db) throw new Error("Database not available");
   const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000); // 14 days from now
   await db.insert(users).values({
@@ -225,21 +260,21 @@ export async function createUser(data: { email: string; passwordHash: string; na
 }
 
 export async function getUserByEmail(email: string) {
-  const db = await getDb();
+  const db = await crossAccountDb();
   if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
   return result[0] ?? undefined;
 }
 
 export async function getUserById(id: number) {
-  const db = await getDb();
+  const db = await crossAccountDb();
   if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
   return result[0] ?? undefined;
 }
 
 export async function updateUserLastSignedIn(id: number): Promise<void> {
-  const db = await getDb();
+  const db = await crossAccountDb();
   if (!db) return;
   await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, id));
 }
@@ -279,7 +314,7 @@ async function accountView() {
  * Before migration 0018 has run there is no such table, and no login is on another's account.
  */
 export async function activeMembership(userId: number): Promise<{ businessId: number; role: string; name: string } | undefined> {
-  const db = await getDb();
+  const db = await crossAccountDb();
   if (!db) return undefined;
   try {
     const [row] = await db.select({ businessId: accountMembers.businessId, role: accountMembers.role, name: accountMembers.name })

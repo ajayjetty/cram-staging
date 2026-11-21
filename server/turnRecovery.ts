@@ -38,7 +38,7 @@ import { inList } from "./inList";
 import { chatMessages, jobs } from "../drizzle/schema";
 import { getBusinessByUserId, getDb, getUserById, insertChatMessage, insertFeedItem, newestThreadId } from "./db";
 import { withThread } from "./_core/threadScope";
-import { outsideScope } from "./tenant";
+import { outsideScope, timedJob } from "./tenant";
 import { resumable, type LedgerEntry } from "./turnSteps";
 import { storable } from "./jobs";
 import { backgroundWriteFailed, optionalRead } from "./notRead";
@@ -381,8 +381,8 @@ let firstLook: ReturnType<typeof setTimeout> | null = null;
 /** Start looking for caught turns. Off wherever the scheduler is off (a laptop on the shared database). */
 export function startTurnRecovery(run: Runner): void {
   if (process.env.SCHEDULER_DISABLED === "1") return;
-  firstLook = setTimeout(() => { void recoverCaughtTurns(run); }, 20_000);
-  lookTimer = setInterval(() => { void recoverCaughtTurns(run); }, LOOK_EVERY_MS);
+  firstLook = setTimeout(() => { void timedJob(() => recoverCaughtTurns(run)); }, 20_000);
+  lookTimer = setInterval(() => { void timedJob(() => recoverCaughtTurns(run)); }, LOOK_EVERY_MS);
   firstLook.unref?.();
   lookTimer.unref?.();
 }

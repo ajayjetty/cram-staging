@@ -6,7 +6,7 @@
  *    current); a field that differs and is not named stays.
  */
 import { describe, expect, it } from "vitest";
-import { newBusiness, one, rows } from "./helpers";
+import { newBusiness, one, rows, inAccount } from "./helpers";
 import { spacesOfRead } from "../../server/verticals/realestate/reportSpaces";
 import { applyNotes, notesPlan } from "../../server/verticals/realestate/noteFields";
 
@@ -37,9 +37,9 @@ describe("M7: notes are not fields", () => {
       for (const [d, text] of [[note.id, NOTE], [overview.id, `Overview of suite ${s}`], [zoning.id, s === "A" ? "retail-only" : "C-2"]] as const)
         await rows(`insert into "entityAttributeValues" ("businessId", entity, "recordId", "defId", "valueText") values ($1, 'market_listing', $2, $3, $4)`, [bizId, l.id, d, text]);
     }
-    const plan = await notesPlan(bizId, doc.id, ["propertyOverview"]);
+    const plan = await inAccount(bizId, () => notesPlan(bizId, doc.id, ["propertyOverview"]));
     expect(plan.fields.map((f) => [f.key, f.why]).sort()).toEqual([["leasingCompanyNote", "the same on every listing"], ["propertyOverview", "named"]]);
-    expect(await applyNotes(bizId, plan)).toBe(4);
+    expect(await inAccount(bizId, () => applyNotes(bizId, plan))).toBe(4);
     const now = await rows<{ key: string }>(`select d.key from "entityAttributeValues" v join "entityAttributeDefs" d on d.id = v."defId" where v."businessId" = $1 and v.current order by v.id`, [bizId]);
     expect(now.map((r) => r.key)).toEqual(["zoning", "zoning"]);
     expect((await rows(`select id from "entityAttributeValues" where "businessId" = $1`, [bizId])).length).toBe(6);

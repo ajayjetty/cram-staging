@@ -44,7 +44,7 @@ import { checkPendingDomains } from "../sendingDomain";
 import { budgetUsedUp, creditTick } from "../modelCredit";
 import { runSiteGrowthTick } from "../siteGrowth";
 import { giveUpTicker, keepLease, mayTick, stillTicker } from "./tickerLease";
-import { withBusinessScope } from "../tenant";
+import { timedJob, withBusinessScope } from "../tenant";
 import { backgroundWriteFailed, optionalRead } from "../notRead";
 
 /**
@@ -654,8 +654,8 @@ export function startScheduler(): void {
   }
   console.log(`[Scheduler] Starting in-process scheduler (every ${POLL_INTERVAL_MS / 1000}s).`);
   // Fire once shortly after boot, then on the interval.
-  bootTick = setTimeout(() => { void tick(); }, 5_000);
-  everyTick = setInterval(() => { void tick(); }, POLL_INTERVAL_MS);
+  bootTick = setTimeout(() => { void timedJob(tick); }, 5_000);
+  everyTick = setInterval(() => { void timedJob(tick); }, POLL_INTERVAL_MS);
 }
 
 /** This process was told to stop ticking (a deploy). */

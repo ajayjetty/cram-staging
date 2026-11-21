@@ -36,7 +36,7 @@ import { inList } from "./inList";
 import { jobs } from "../drizzle/schema";
 import { getDb, insertFeedItem } from "./db";
 import { sendPush } from "./push";
-import { outsideScope, outsideTransaction, withBusinessScope } from "./tenant";
+import { outsideScope, outsideTransaction, timedJob, withBusinessScope } from "./tenant";
 import { logDone, plainLine } from "./today";
 import { agentTypeFor } from "../shared/workOwners";
 import { backgroundWriteFailed, optionalRead } from "./notRead";
@@ -669,8 +669,8 @@ let firstLook: ReturnType<typeof setTimeout> | null = null;
 /** Start looking for cut jobs. Off wherever the scheduler is off (a laptop on the shared database). */
 export function startJobRecovery(): void {
   if (process.env.SCHEDULER_DISABLED === "1") return;
-  firstLook = setTimeout(() => { void recoverCutJobs(); }, 25_000);
-  lookTimer = setInterval(() => { void recoverCutJobs(); }, LOOK_EVERY_MS);
+  firstLook = setTimeout(() => { void timedJob(recoverCutJobs); }, 25_000);
+  lookTimer = setInterval(() => { void timedJob(recoverCutJobs); }, LOOK_EVERY_MS);
   firstLook.unref?.();
   lookTimer.unref?.();
 }

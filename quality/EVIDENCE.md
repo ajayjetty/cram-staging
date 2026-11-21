@@ -18,11 +18,11 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | B3 | Pass | `npx tsx scripts/boot-check.ts` (in `pnpm run checks`) | passes |
 | B5 | Fail | `git grep -n -E 'catch *\(?[a-z_]*\)? *\{ *\}' -- '*.ts' '*.tsx' '*.mjs' \| wc -l`; `node scripts/check-failed-read-count.mjs` | `0` (was 4: browser-side storage guards, each now states its reason); `30 places turn an error into an empty answer (the most allowed is 30)` |
 | B5 | Part (the proven half) | `tests/lifecycle/failed-read-is-said.test.ts` | 12 tests pass: the ten main reads fail loudly or name what was not read |
-| C1, C2 | Pass | CI run `44944824352` of the `checks` workflow, commit `c049d48` | success: type check, tests, design tests, build checks, licence check, secret scan. A run on this audit's commit follows the push |
+| C1, C2 | Pass | CI run `44955199062` of the `checks` workflow, commit `870aeca` | success: type check, tests, design tests, build checks, licence check, secret scan |
 | C4 | Pass | Three deliberate breaks, each run against one test, then restored | 1. Wall off unless set (`server/tenant.ts`): `wall-accounts.test.ts` 2 failed. 2. Empty approval accepted (`server/sendDoor.ts`): `no-send-without-yes.test.ts` 3 failed. 3. Session not tied to its password (`server/_core/auth.ts`): `password-ends-sessions.test.ts` 1 failed |
 | C5 | Part | `tests/lifecycle/demo-data.test.ts`; `NAME_GUARD_TERMS="<a planted name>" node scripts/check-name-guard.mjs` | 4 tests pass; the guard fails on a planted term and passes with none. The owner's list has not been run |
 | C7, G1 | Pass | `tests/lifecycle/wall-accounts.test.ts` | 3 tests pass, with default settings |
-| G2 | Fail | A read of `customers` through the app's own connection outside any account scope, in the test database | rows of 2 accounts came back |
+| G2 | Part | `tests/lifecycle/forgotten-scope-sees-nothing.test.ts`; a demo server run for 90 seconds on default settings with `TENANT_UNSCOPED_LOG` set | 3 tests pass: with nothing said, 0 rows of 2 come back and an insert is refused with a row-level security error; in one account's scope 1 row; declared as crossing, 2 rows. The log file stayed empty: no caller ran unscoped |
 | F4 | Part | `tests/lifecycle/no-send-without-yes.test.ts`, `who-may-approve.test.ts`, `opt-outs-are-kept.test.ts` | 6, 1 and 1 tests pass |
 | F3 | Pass | `tests/lifecycle/unlisted-tool-refused.test.ts` | 1 test passes: both calls come back to the model as `not_offered`; no row changes |
 | F5 | Pass | `tests/lifecycle/same-message-once.test.ts` | 1 test passes |
@@ -47,7 +47,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Command | Result |
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
-| `pnpm test` | 158 tests pass, 47 skipped, 0 fail (after one flaky test of this repo's own was fixed: it changed a signature to a value it could already have) |
+| `pnpm test` | 161 tests pass, 47 skipped, 0 fail (after one flaky test of this repo's own was fixed: it changed a signature to a value it could already have) |
 | `pnpm run test:design` | 21 pass |
 | `pnpm run checks` | 116 of 116 |
 | `npx vite build` | built |

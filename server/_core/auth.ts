@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import { createUser, getUserByEmail, getUserById, updateUserLastSignedIn, getDb } from "../db";
+import { createUser, getUserByEmail, getUserById, updateUserLastSignedIn, crossAccountDb } from "../db";
 import { users, businesses, accountMembers } from "../../drizzle/schema";
 import { ACCOUNT_KEYS } from "../entities/horizontal/business";
 import { and, eq, isNull, ne } from "drizzle-orm";
@@ -28,7 +28,7 @@ async function planOf(user: { id: number; subscriptionStatus: string | null; tri
   const own = { subscriptionStatus: user.subscriptionStatus ?? "trialing", trialEndsAt: user.trialEndsAt ? user.trialEndsAt.getTime() : null, accountRole: "owner" as string };
   const member = await activeMembership(user.id);
   if (!member) return own;
-  const db = await getDb();
+  const db = await crossAccountDb();
   const [holder] = db ? await db.select({ subscriptionStatus: users.subscriptionStatus, trialEndsAt: users.trialEndsAt })
     .from(users).innerJoin(businesses, eq(businesses.userId, users.id)).where(eq(businesses.id, member.businessId)).limit(1) : [];
   return {
@@ -242,7 +242,7 @@ export function registerAuthRoutes(app: Express) {
       if (newPassword.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters" });
       const user = await getUserById(payload.userId);
       if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash ?? ""))) return res.status(403).json({ error: "The current password is not right" });
-      const db1 = await getDb();
+      const db1 = await crossAccountDb();
       if (!db1) return res.status(500).json({ error: "Database not available" });
       await db1.update(users).set({ passwordHash: await bcrypt.hash(newPassword, 12) }).where(eq(users.id, user.id));
       res.cookie(COOKIE_NAME, await signToken(user.id, user.role), { ...getSessionCookieOptions(req), maxAge: 30 * 24 * 60 * 60 * 1000 });
@@ -268,7 +268,7 @@ export function registerAuthRoutes(app: Express) {
       if (newPassword.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters" });
 
       const passwordHash = await bcrypt.hash(newPassword, 12);
-      const db1 = await getDb();
+      const db1 = await crossAccountDb();
       if (!db1) return res.status(500).json({ error: "Database not available" });
       await db1.update(users).set({ passwordHash }).where(eq(users.id, userId));
       return res.json({ success: true });
@@ -291,7 +291,7 @@ export function registerAuthRoutes(app: Express) {
       const { userId, pause } = req.body as { userId?: number; pause?: boolean };
       if (userId === undefined || pause === undefined) return res.status(400).json({ error: "userId and pause required" });
 
-      const db2 = await getDb();
+      const db2 = await crossAccountDb();
       if (!db2) return res.status(500).json({ error: "Database not available" });
       await db2.update(users)
         .set({ subscriptionStatus: pause ? "cancelled" : "active" })
@@ -322,7 +322,7 @@ export function registerAuthRoutes(app: Express) {
       if (userId === caller.id) return res.status(400).json({ error: "Cannot delete your own account" });
 
       // Delete business first (FK constraint), then user
-      const db3 = await getDb();
+      const db3 = await crossAccountDb();
       if (!db3) return res.status(500).json({ error: "Database not available" });
       // The people added to that account (New feature 83) lose their logins with it: a login
       // left with no account would land in onboarding and make a new one.
