@@ -23,7 +23,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - **Fonts load from Google Fonts** at run time. Remove the two link tags in `client/index.html` to stop that.
 - **Search by meaning needs an embeddings key** (`OPENAI_API_KEY`). Without it, search uses words only.
 - **The stand-in model is not a model.** It runs a handful of lookups and adds a contact. Everything else needs your own model key.
-- **No virus scanning** of uploaded files, anywhere.
+- **No virus scanner is included.** Uploads are scanned only if you set `FILE_SCAN_CMD` to a scanner on your machine (for example ClamAV). With it set, an infected file and a file that could not be scanned are both refused.
 
 ## Accounts and security
 

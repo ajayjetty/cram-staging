@@ -72,7 +72,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [x] **58.** Spreadsheet import of contacts. **Proof**: `contact-file-import.test.ts`: 100 made-up contacts import; a duplicate by email, a duplicate by phone in another format, a bad email and a person taken off the list are each named with the reason. (The column-mapping step is on the Customers screen and was not walked in a browser.)
 - [x] **59.** Same file twice, and same text in different bytes, never doubles records. **Proof**: the engine's own tests, now running again: `f-failures.test.ts` F3 (the same file imported twice makes no duplicate listing) and F9 (two imports of one space at once make one listing), and `t-d1-same-text.test.ts` (the same text in other bytes marks the earlier reading off).
 - [ ] **60.** A file that changes a stored value asks instead of overwriting. **Proof**: test with a conflicting second file.
-- [ ] **61.** Virus scan hook (optional local scanner). **Proof**: a test file with the standard test signature is refused.
+- [x] **61.** Virus scan hook (optional local scanner). **Proof**: a test file with the standard test signature is refused.
 - [ ] **62.** Cut the module as a tool: its own README and example. **Proof**: example runs alone on a made-up file.
 - [ ] **63.** Docs: file reading guide with the three layouts. **Proof**: page in `docs/`.
 - [ ] **64.** Blog draft: "Every number with its unit and its page". **Proof**: draft in `docs/blog/`.

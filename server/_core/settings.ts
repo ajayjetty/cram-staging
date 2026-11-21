@@ -63,6 +63,9 @@ export const SETTINGS: Setting[] = [
   S("RAILWAY_DEPLOYMENT_ID", "text", "Set by the host inside a deployment only (never by railway run): the environment's name is a deployment's place.", { ambient: true }),
   S("DEPLOY_HOOK_KEY", "secret", "The key in the address the host calls when a deploy fails, so our team is told (Improvement 41). Unset, that address is off."),
 
+  // ── Scanning uploads ──
+  S("FILE_SCAN_CMD", "text", "A command that scans one file for viruses: it gets the file's path as its last argument, exits 0 when clean and 1 when infected (for example: clamscan --no-summary). Unset: uploads are not scanned."),
+
   // ── Who may approve a send ──
   S("SEND_APPROVERS", "choice", "Who may say yes to a send: everyone (any signed-in person of the account, the default) or owner (only the account's owner).", { choices: ["everyone", "owner"] }),
 

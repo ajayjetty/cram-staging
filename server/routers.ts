@@ -34,6 +34,7 @@ import { claimHeldStep, closeHeldStep, HELD_NOT_MARKED, heldStepOf, releaseHeldS
 import { receivedLine, stepLabel, stepLine } from "../shared/stepLabels";
 import { decideSiteVideoReview, isSiteVideoReviewTask } from "./siteRoutes";
 import { currentUsage, enterUsage, withUsage } from "./_core/usageScope";
+import { fileRefusedByScan } from "./_core/fileScan";
 import { TRPCError } from "@trpc/server";
 import { executeVicTask, isVicTask } from "./vicSales";
 import { z } from "zod";
@@ -3172,6 +3173,7 @@ const businessRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: "Could not read the uploaded file." });
       }
       if (buffer.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "The file is empty." });
+      { const infected = await fileRefusedByScan(buffer); if (infected) throw new TRPCError({ code: "BAD_REQUEST", message: infected }); }
       // The limit is checked HERE too, with the file's name and size in the words: a
       // screen that does not check, or checks another number, cannot let a larger one through.
       if (buffer.length > MAX_DOCUMENT_MB * 1024 * 1024) {
@@ -3370,6 +3372,7 @@ const businessRouter = router({
       try { buffer = Buffer.from(input.contentBase64, "base64"); }
       catch { throw new TRPCError({ code: "BAD_REQUEST", message: "Could not read the uploaded file." }); }
       if (buffer.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "The file is empty." });
+      { const infected = await fileRefusedByScan(buffer); if (infected) throw new TRPCError({ code: "BAD_REQUEST", message: infected }); }
       // ⚠️ These caps only mean anything if the raw HTTP body limit clears them.
       // Uploads arrive here as BASE64 inside a JSON body, and base64 inflates by 4/3
       //, so a 50 MB video is a ~67 MB request. With express.json capped at 50mb the
