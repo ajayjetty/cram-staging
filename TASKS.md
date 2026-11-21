@@ -32,7 +32,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [x] **24.** Rename files named for old vendors (the email file) and update imports. **Proof**: typecheck passes; no old name in `server/`.
 - [x] **25.** Strip private tracker numbers and dates from comments in the 50 most-read files. **Proof**: a script counts them before and after.
 - [ ] **26.** A deploy button config for one hosting provider, with only the builder's own keys. **Proof**: config validates against the provider's schema; marked "not run" until tried.
-- [ ] **27.** Run `docker compose up` on a machine with Docker. **Proof**: the owner or a CI job reaches the sign-in page; README updated.
+- [x] **27.** Run `docker compose up` on a machine with Docker. **Proof**: the owner or a CI job reaches the sign-in page; README updated.
 - [x] **28.** CI workflow runs on the private repo. **Proof**: one green run of types, tests, checks, licence check and secret scan.
 - [ ] **29.** Rewrite the ten most valuable removed tests against the current tools (deal, letter, upload). **Proof**: they pass and leave `tests/REMOVED.md`.
 - [ ] **30.** Release checklist file and a tagged `v0.1.0` on the private repo. **Proof**: checklist filled in; tag exists.

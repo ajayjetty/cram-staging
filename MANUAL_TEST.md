@@ -119,4 +119,4 @@ This part costs a little money on your own key.
 
 ## What this test does not cover
 
-Docker (`docker compose up`), a real Postgres of your own, sending real email or texts, the inbox, phone answering and front of house modules, and PDF making. See KNOWN_ISSUES.md.
+Docker on your own machine (a workflow proves `docker compose up` on Linux), a real Postgres of your own, sending real email or texts, the inbox, phone answering and front of house modules, and PDF making. See KNOWN_ISSUES.md.

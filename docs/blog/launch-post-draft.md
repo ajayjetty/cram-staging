@@ -42,7 +42,6 @@ I would rather tell you than have you find out.
 - It is slow with a real model. Answers have taken 20 seconds to two minutes, and reading a new report layout takes several minutes.
 - In older parts of the code, a failed read can still look like "nothing on file".
 - The inbox, phone answering and front of house modules are in the repo and switched off. I have not proven them, so they do not run until you switch them on.
-- The Docker setup is written and I have not run it yet. [Remove this line once it has been run.]
 - I removed 59 test files that did not pass on the cleaned code, and listed them. Rewriting them is open work.
 
 The full list is in KNOWN_ISSUES.md. It is long, and it is honest.

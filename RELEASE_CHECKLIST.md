@@ -25,10 +25,10 @@ Release: **0.1.0** (first public release). State on 2026-11-21: not published.
 
 | Check | How | State |
 |---|---|---|
-| Docker path | `docker compose up` on a machine with Docker, reach the sign-in page | Not done (no Docker on the build machine) |
-| Checks workflow | One green run on GitHub | Not done |
+| Docker path | The `docker` workflow | Done 2026-11-21 on Linux, green |
+| Checks workflow | One green run on GitHub | Done 2026-11-21 |
 | A run with a real model key | Part 7 of `MANUAL_TEST.md` | Not done |
-| Second machine | The one-command path on a different computer | Not done |
+| Second machine | The one-command path on a different computer | Done in part: install, tests and the Docker path ran on GitHub's Linux machines |
 | README read by someone new | They get to a signed-in demo with no help | Not done |
 
 ## On the day

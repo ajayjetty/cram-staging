@@ -48,6 +48,8 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
 | Shipped tests and checks | Last full run 2026-11-21: 37 test files, 79 tests pass, 2 skipped; 14 design tests pass; 112 build checks pass; typecheck passes |
+| `docker compose up` with no keys | The `docker` workflow, green on GitHub on 2026-11-21 (Linux): build, setup, wall on, demo login, wrong password refused, database not published, data kept across a restart |
+| Checks workflow | The `checks` workflow, green on GitHub on 2026-11-21: types, tests, design tests, build checks, licence check, secret scan |
 | Demo data is what the documents say | `tests/lifecycle/demo-data.test.ts` |
 | Name guard | `pnpm run names:check`: passes with no terms, fails on a planted term, reports the term by number only |
 | Hand test walked at desktop and at 375 px wide | Browser run on 2026-11-21 on demo data: sign in, three lookups, add a contact, unknown question, side menu, sign out, second account sees only its own |
@@ -56,19 +58,17 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Not proven
 
-- `docker compose up` has never been run (no Docker on the build machine). Task 27.
 - Nothing has been run with a real model key from this repo.
 - The owner has not walked `MANUAL_TEST.md` yet.
 - The owner's real-name sweep with his own word list has not been run.
-- The CI workflow has never run on GitHub. Task 28.
 
 ## In progress
 
-Task 26 in `TASKS.md` (a deploy button config).
+Task 29 in `TASKS.md` (bring back removed tests).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 25 are done.
+The first unticked task in `TASKS.md`. Tasks 1 to 25, 27 and 28 are done. Task 26 (deploy button) is open.
 
 ## Rules for whoever continues
 

@@ -15,7 +15,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 ## Setup and running
 
-- **The Docker path has not been run.** `docker-compose.yml` and `Dockerfile` are written and reviewed, and the same production build was run without Docker. Nobody has yet run `docker compose up` on a machine with Docker. Open.
+- **Docker is proven on Linux only.** `docker compose up` is run by a workflow on a clean Linux machine. It has not been tried on macOS or Windows.
 - **The built-in database is for demos and tests.** `pnpm demo` uses Postgres compiled to run inside Node. Use a real Postgres for real work.
 - **A new database is built from the schema file, not from the migration files.** The migrations describe an older database's history and cannot build a new one in order. `pnpm run setup` builds from `drizzle/schema.ts`, applies the account wall, and marks the migrations as applied. The read-only views are then applied from the migration files in order; a statement that no longer fits the schema is passed over and counted in the setup log. The model-written SQL reader (`query_sql`) has not been tried on a new install. Open.
 - **Making a PDF needs a browser download.** Run `pnpm run browser:install` once. Without it, every PDF link answers with an error and Word documents still work. Word to PDF also needs a converter service or a local office suite.

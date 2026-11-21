@@ -43,7 +43,7 @@ docker compose up
 
 This builds the app image and starts it with a Postgres that has the vector extension. The demo logins are printed in the app's log on first start.
 
-**Plainly: the Docker path has not been run.** The compose file and the Dockerfile were written on a machine with no Docker. What has been run and proven, on 2026-11-20, is the path above: a fresh clone into an empty folder, `pnpm install --frozen-lockfile`, then `pnpm demo`, which built the database, loaded the demo data, started the server and accepted the demo login. The production build that the image runs (`vite build`, the server bundle, then `node dist/index.js`) was also run that way, without Docker. If you run `docker compose up` and it fails, please open an issue with the log.
+This path is proven on a clean Linux machine by the `docker` workflow in this repo (`.github/workflows/docker.yml`): it builds the image, starts both containers with no keys, checks that the tables were made and the wall is on, signs in with the demo login, refuses a wrong password, confirms the database port is not published, and restarts to confirm the data is kept. It has not been run on macOS or Windows. The path without Docker, above, was run on macOS from a fresh clone.
 
 ## Set it up with your own keys
 
