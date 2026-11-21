@@ -23,9 +23,9 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [x] **15.** A test that a module switched off answers 404 on its addresses through the real server routes. **Proof**: test passes.
 - [x] **16.** Walk `MANUAL_TEST.md` at desktop and 375 px width; fix what breaks. **Proof**: every box checked in a browser run, noted in `STATUS.md`.
 - [x] **17.** Hide or remove the older standalone pages of switched-off modules. **Proof**: their addresses redirect to the app; test on the route list.
-- [ ] **18.** Use cases in the README for startups, enterprises and agencies. **Proof**: three sections, each with a concrete example on demo data.
-- [ ] **19.** Worked example per module in `docs/examples/` (file reading, form filling, inbox, real estate). **Proof**: each example runs on demo data or says which key it needs.
-- [ ] **20.** Draft launch post in the owner's voice in `docs/` (not published). **Proof**: file exists, no em dashes, known issues named.
+- [x] **18.** Use cases in the README for startups, enterprises and agencies. **Proof**: three sections, each with a concrete example on demo data.
+- [x] **19.** Worked example per module in `docs/examples/` (file reading, form filling, inbox, real estate). **Proof**: each example runs on demo data or says which key it needs.
+- [x] **20.** Draft launch post in the owner's voice in `docs/` (not published). **Proof**: file exists, no em dashes, known issues named.
 - [ ] **21.** A test that the demo data loader makes exactly the records the README and hand test claim. **Proof**: test passes on a throwaway database.
 - [ ] **22.** A name-guard check: the build fails if a term from a private list (given by setting) appears. **Proof**: check fails on a planted term, passes when empty.
 - [ ] **23.** Remove the retired hosting service's notification helper and its two settings. **Proof**: grep finds no caller; typecheck and tests pass.

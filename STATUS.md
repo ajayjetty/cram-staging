@@ -62,11 +62,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 18 in `TASKS.md` (use cases in the README).
+Task 21 in `TASKS.md` (a test for the demo data loader).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 17 are done.
+The first unticked task in `TASKS.md`. Tasks 1 to 20 are done.
 
 ## Rules for whoever continues
 

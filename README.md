@@ -101,19 +101,46 @@ Cram is one product with modules inside. The core is always on: typed records, l
 
 Switch modules with one setting, for example `CRAM_MODULES=file-reading,form-filling,real-estate,inbox`. A module that is off has no public address and posts nothing to any outside service.
 
-## For startups
+## Use cases
 
-- A working AI-first CRM you own and can change, with no licence fee and no lock-in.
-- A base for an industry product: copy the real estate module's shape (`server/verticals/`) and add your own record kinds and tools.
-- The parts you would otherwise spend months on are here: typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall, cost tracking per model call.
+Each example below runs on the demo data, so you can try it after `pnpm demo`. The ones marked "needs a model key" need your own key in `.env`; the others work with the built-in stand-in.
 
-## For enterprises
+### For startups
 
-- A working pattern for typed records, links, approvals and audit trails behind a chat, on your own servers and your own database.
-- Account isolation enforced by the database (row rules per account), not by application code alone.
-- Every change is logged with before, after, who asked and the sentence that asked for it.
-- One model vendor, your own key, and a per-account spend cap.
-- A read-only connector (MCP) so an outside AI assistant can read an account's records.
+You want an AI-first CRM you own, or a base to build an industry product on.
+
+- **Own your CRM.** No licence fee and no lock-in. Sign in to the demo, type `show my contacts`, then `add a contact Priya Nair, priya@example.com`. That is a typed record in your own Postgres, with a change log line saying who asked and in what words.
+- **Build an industry product.** The real estate module is the worked example: about 50 record kinds and about 40 tools in one folder (`server/verticals/realestate/`), added through one module object. Copy its shape for your own trade. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
+- **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall and cost tracking per model call are already here and tested.
+- **Example (needs a model key):** ask `Which spaces fit Wrenfield Coffee?` The demo client needs 2,500 to 3,500 square feet of retail in San Carlos, and the answer names the demo spaces that fit, from records only.
+
+### For enterprises
+
+You want a pattern you can run on your own servers and defend in a review.
+
+- **Isolation you can test.** Sign in as `demo@example.com`, then as `second@example.com`. The second account sees one contact and none of the first account's ten. The database enforces that, not the application: `pnpm test` runs the proof.
+- **Nothing leaves without approval.** Every email and text to a contact needs a typed approval, an automatic reply is never an approval, and a server not marked live sends only to your own inbox.
+- **An audit trail.** Every change is logged with before, after, who asked and the sentence that asked for it, and can be undone.
+- **Your own keys and your own data.** One model vendor today, with your key and a spend cap per account. Files stay on your disk by default.
+- **Example:** fill your own Word form from records with no model in the loop. See [docs/examples/form-filling.md](docs/examples/form-filling.md).
+
+### For agencies and IT providers
+
+You run software for several clients and want one install.
+
+- **One install, many client accounts.** Each client is an account behind the wall. The demo's two accounts show the pattern.
+- **Switch modules per install.** `CRAM_MODULES` decides what runs. A client who only needs records, file reading and form filling gets exactly that.
+- **Hand over safely.** A client's staff sign in to their own account only. Your staff logins work across accounts, so keep them few.
+- **Not there yet:** a switcher for one login across many client accounts, and per-client branding. Both are on the roadmap for October 2027.
+
+### Worked examples by module
+
+| Module | Example | Runs with |
+|---|---|---|
+| File reading | [docs/examples/file-reading.md](docs/examples/file-reading.md) | A model key |
+| Form filling | [docs/examples/form-filling.md](docs/examples/form-filling.md) | A model key to link blanks once; filling needs none |
+| Inbox | [docs/examples/inbox.md](docs/examples/inbox.md) | Switched off by default; the example shows the approval path in a test |
+| Real estate | [docs/examples/real-estate.md](docs/examples/real-estate.md) | The stand-in for lookups; a model key for matching |
 
 ## Tests
 
