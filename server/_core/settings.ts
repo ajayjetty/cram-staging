@@ -63,6 +63,9 @@ export const SETTINGS: Setting[] = [
   S("RAILWAY_DEPLOYMENT_ID", "text", "Set by the host inside a deployment only (never by railway run): the environment's name is a deployment's place.", { ambient: true }),
   S("DEPLOY_HOOK_KEY", "secret", "The key in the address the host calls when a deploy fails, so our team is told (Improvement 41). Unset, that address is off."),
 
+  // ── The modules ──
+  S("CRAM_MODULES", "list", "The modules switched on, by name with commas between: file-reading, form-filling, real-estate, inbox, phone-answering, front-of-house. Unset: file-reading, form-filling and real-estate."),
+
   // ── The account wall ──
   S("TENANT_RLS", "choice", "The account wall in the database: on (the default when unset), audit (logs what it would change), or off.", { choices: ["on", "audit", "off"] }),
   S("TENANT_RLS_DEBUG", "choice", "\"1\" logs one line for each scoped request.", { choices: ["1", "0"] }),

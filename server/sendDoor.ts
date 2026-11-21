@@ -83,8 +83,11 @@ export function approvalRefused(a: SendApproval | null | undefined): string | nu
     case "held_yes": return String(a.stepId ?? "").trim() ? null : "Nothing was sent: it goes only on your yes to it.";
     case "enrolled": return Number.isInteger(a.enrolmentId) && a.enrolmentId > 0 ? null : "Nothing was sent: nobody was enrolled for it.";
     case "booked": return Number.isInteger(a.appointmentId) && a.appointmentId > 0 ? null : "Nothing was sent: no appointment on your book asked for it.";
-    case "called_in": return typeof a.callSid === "string" && a.callSid.trim() ? null : "Nothing was sent: no call to your line asked for it.";
-    case "wrote_in": return typeof a.emailId === "string" && a.emailId.trim() ? null : "Nothing was sent: no email to your inbox asked for it.";
+    // AN AUTOMATIC REPLY IS NOT A YES. A call that rang or an email that arrived is not the owner saying "send this": the text back
+    // to a missed caller and the assistant's answer to an inbound email are refused here, whatever id they carry. The caller keeps
+    // the words as a draft for the owner, who sends them with a yes of his own (pressed, said or held_yes).
+    case "called_in": return "Nothing was sent: a reply to a missed call goes only on your yes.";
+    case "wrote_in": return "Nothing was sent: a reply to an email in your inbox goes only on your yes.";
     default: return "Nothing was sent: it goes only on your yes.";
   }
 }
@@ -193,7 +196,7 @@ export type OwnMailTo =
   | { kind: "owner"; businessId: number }
   | { kind: "owner_support_reply"; businessId: number };
 
-export const TEAM_INBOX = "support@example.com";
+export const TEAM_INBOX = (process.env.SUPPORT_EMAIL ?? "").trim() || "support@example.com";
 
 /** Live is this server's place being production (place.ts placeOf); every other place is not live and sends only to the owner's inbox. */
 export async function isLiveApp(): Promise<boolean> {

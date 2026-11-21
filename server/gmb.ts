@@ -3,6 +3,7 @@
  * Handles the OAuth2 flow to connect a business's Google Business Profile,
  * fetches reviews, and manages token refresh.
  */
+import { moduleOff } from "./_core/modules";
 import { Request, Response } from "express";
 import { ENV } from "./_core/env";
 import { getBusinessByUserId, getDb } from "./db";
@@ -323,6 +324,9 @@ export function gmbConnected(biz: GmbBiz): boolean {
 /** One authed call with a single refresh-and-retry, mapping Google's statuses onto the
  *  reasons above. Shared by all three writers so they cannot disagree about what a 403 means. */
 async function gmbFetch(biz: GmbBiz, url: string, init: RequestInit): Promise<GmbWriteResult & { body?: unknown }> {
+  // A write to the Google profile (a post, a reply, an answer) is front of house: refused while that module is off.
+  const off = (init.method ?? "GET").toUpperCase() === "GET" ? null : moduleOff("front-of-house");
+  if (off) return { ok: false, reason: "error", detail: off };
   if (!gmbConnected(biz)) return { ok: false, reason: "not_connected", detail: "no token or location on file" };
   const call = (token: string) => fetch(url, {
     ...init,

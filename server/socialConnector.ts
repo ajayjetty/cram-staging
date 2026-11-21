@@ -31,6 +31,7 @@
  *
  * API reference: https://docs.zernio.com
  */
+import { moduleOff } from "./_core/modules";
 import { ENV } from "./_core/env";
 import { getBusinessById, updateBusiness, getSocialConnection, upsertSocialConnection } from "./db";
 import { optionalRead } from "./notRead";
@@ -542,6 +543,8 @@ export async function publishForBusiness(opts: {
   content: string;
   imageUrl?: string | null;
 }): Promise<ConnectorResult> {
+  const off = moduleOff("front-of-house");
+  if (off) return { mode: "assisted", error: off };
   const conn = await getSocialConnection(opts.businessId, opts.platform);
   const accountId = (conn as any)?.providerProfileKey as string | null | undefined;
 

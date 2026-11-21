@@ -74,7 +74,7 @@ const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 });
 
 /** Where every message lands so a human reads it without opening the app. */
-const SUPPORT_INBOX = "support@example.com";
+const SUPPORT_INBOX = (process.env.SUPPORT_EMAIL ?? "").trim() || "support@example.com";
 const SUPPORT_SUBJECT = "support thread";
 /** The marker on OUR rows. Same subjectType, same status; only the label differs. */
 const REPLY_SUBJECT = "support reply";

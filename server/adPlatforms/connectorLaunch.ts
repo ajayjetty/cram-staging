@@ -49,6 +49,7 @@
  *
  * API reference: https://docs.zernio.com (POST /v1/ads/create)
  */
+import { moduleOff } from "../_core/modules";
 import { optionalRead } from "../notRead";
 import { ENV } from "../_core/env";
 import { listAdAccounts } from "../socialConnector";
@@ -440,7 +441,7 @@ export async function launchViaConnector(
   platform: AdPlatform,
   ctx: LaunchContext,
 ): Promise<ConnectorLaunchOutcome> {
-  const blocked = connectorLaunchUnavailable(platform);
+  const blocked = moduleOff("front-of-house") ?? connectorLaunchUnavailable(platform);
   if (blocked) return { ok: false, error: blocked, payloads: {} };
 
   // ⚠️ BEFORE the account lookup, so a launch with no picture costs ZERO network calls.

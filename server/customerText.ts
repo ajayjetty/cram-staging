@@ -131,6 +131,8 @@ export type Texter = (to: string, body: string, businessId: number) => Promise<{
 let texter: Texter | null = null;
 /** The test's stand-in, when one is set. */
 export function customerTexterForTests(): Texter | null { return texter; }
+/** Tests only: put a stand-in in place of the text provider (null takes it away). Nothing in the app calls this. */
+export function setCustomerTexterForTests(t: Texter | null): void { texter = t; }
 
 /** On his yes. Every refusal is said; nothing is reported as sent that did not go. */
 export async function execTextCustomer(biz: Biz, args: TextArgs, said: string): Promise<{ text: string; sent: boolean }> {
