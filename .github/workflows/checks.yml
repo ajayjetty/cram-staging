@@ -5,6 +5,8 @@ name: checks
 on:
   push:
     branches: [main]
+    # A change to documents only does not need the full run.
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
     branches: [main]
 

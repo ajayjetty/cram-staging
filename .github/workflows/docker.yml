@@ -1,0 +1,68 @@
+# Proves the Docker path: `docker compose up` from a clean checkout, with no keys, reaches a working sign-in.
+# Runs when the Docker files change, and by hand from the Actions tab.
+name: docker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - docker-compose.yml
+      - .dockerignore
+      - scripts/docker-entrypoint.sh
+      - .github/workflows/docker.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose-up:
+    name: docker compose up, no keys
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up -d --build
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS -o /dev/null http://localhost:3000/; then echo "up after $((i * 5)) seconds"; exit 0; fi
+            sleep 5
+          done
+          echo "the app did not answer in time"; docker compose logs --tail 200 app; exit 1
+      - name: The setup ran and the wall is on
+        run: |
+          docker compose logs app > app.log
+          grep -q "tables made: " app.log
+          grep -q "the wall is ON" app.log
+          grep -q "demo@example.com" app.log
+      - name: The demo login is accepted and a wrong password is not
+        run: |
+          PW=$(docker compose exec -T app sh -c 'grep -m1 "password:" /data/demo-login.txt' | awk '{print $2}')
+          test -n "$PW"
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H 'content-type: application/json' -d "{\"email\":\"demo@example.com\",\"password\":\"$PW\"}" http://localhost:3000/api/auth/login)
+          echo "demo login: $code"; test "$code" = "200"
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H 'content-type: application/json' -d '{"email":"demo@example.com","password":"not-the-password"}' http://localhost:3000/api/auth/login)
+          echo "wrong password: $code"; test "$code" = "401"
+      - name: Switched-off modules have no address, and the database is not published
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3000/api/twilio/voice)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3000/api/email/inbound)" = "404"
+          if nc -z localhost 5432; then echo "the database port is published"; exit 1; fi
+      - name: A restart keeps the data
+        run: |
+          docker compose restart app
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && break; sleep 5; done
+          docker compose logs --tail 60 app | grep -q "already has Cram's tables"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 300
+      - name: Stop
+        if: always()
+        run: docker compose down -v
