@@ -18,7 +18,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | B3 | Pass | `npx tsx scripts/boot-check.ts` (in `pnpm run checks`) | passes |
 | B5 | Part | `node scripts/check-failed-read-count.mjs` | `3 places turn an error into an empty answer (the most allowed is 3)`. Was 30. Empty catch blocks: 0 |
 | B5 | Part (the proven half) | `tests/lifecycle/failed-read-is-said.test.ts` | 12 tests pass: the ten main reads fail loudly or name what was not read |
-| C1, C2 | Pass | CI run `44955199062` of the `checks` workflow, commit `870aeca` | success: type check, tests, design tests, build checks, licence check, secret scan |
+| C1, C2 | Pass | CI run `44958632558` of the `checks` workflow, commit `bfbdfa0` | success: type check, tests, design tests, build checks, licence check, secret scan |
 | C4 | Pass | Three deliberate breaks, each run against one test, then restored | 1. Wall off unless set (`server/tenant.ts`): `wall-accounts.test.ts` 2 failed. 2. Empty approval accepted (`server/sendDoor.ts`): `no-send-without-yes.test.ts` 3 failed. 3. Session not tied to its password (`server/_core/auth.ts`): `password-ends-sessions.test.ts` 1 failed |
 | C5 | Part | `tests/lifecycle/demo-data.test.ts`; `NAME_GUARD_TERMS="<a planted name>" node scripts/check-name-guard.mjs` | 4 tests pass; the guard fails on a planted term and passes with none. The owner's list has not been run |
 | C7, G1 | Pass | `tests/lifecycle/wall-accounts.test.ts` | 3 tests pass, with default settings |
@@ -26,7 +26,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | F4 | Part | `tests/lifecycle/no-send-without-yes.test.ts`, `who-may-approve.test.ts`, `opt-outs-are-kept.test.ts` | 6, 1 and 1 tests pass |
 | F3 | Pass | `tests/lifecycle/unlisted-tool-refused.test.ts` | 1 test passes: both calls come back to the model as `not_offered`; no row changes |
 | F5 | Pass | `tests/lifecycle/same-message-once.test.ts` | 1 test passes |
-| H1 | Pass | The `secret scan` job of CI run `44944824352` | success |
+| H1 | Pass | The `secret scan` job of CI run `44958632558` | success |
 | H2 | Pass | `git ls-files \| grep -E '(^\|/)\.env($\|\.)' \| grep -v example \| wc -l` | `0` |
 | H6 | Part | `tests/lifecycle/erase-reaches-everywhere.test.ts` | 1 test passes, for a knowledge entry. Uploaded files are not erased |
 | I1 | Pass, one listed | `pnpm audit --prod --audit-level high` | Before: `105 vulnerabilities, 29 high, 1 critical`. After: `55 vulnerabilities: 13 low, 41 moderate, 1 high`. The one high is `zod@3.25.76` under `puppeteer > chromium-bidi`, with no patched 3.x release |
