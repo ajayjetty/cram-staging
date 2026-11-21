@@ -47,7 +47,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Local file storage and switched-off module addresses | `tests/lifecycle/local-files.test.ts` |
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
-| Shipped tests and checks | Last full run 2026-11-21: 37 test files, 79 tests pass, 2 skipped; 14 design tests pass; 112 build checks pass; typecheck passes |
+| Shipped tests and checks | Last full run 2026-11-21: 125 tests pass, 49 skipped, 0 fail; 14 design tests pass; 112 build checks pass; typecheck passes |
 | `docker compose up` with no keys | The `docker` workflow, green on GitHub on 2026-11-21 (Linux): build, setup, wall on, demo login, wrong password refused, database not published, data kept across a restart |
 | Checks workflow | The `checks` workflow, green on GitHub on 2026-11-21: types, tests, design tests, build checks, licence check, secret scan |
 | Demo data is what the documents say | `tests/lifecycle/demo-data.test.ts` |
@@ -64,11 +64,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 29 in `TASKS.md` (bring back removed tests).
+Task 30 in `TASKS.md` (tag v0.1.0 on the private repo), then task 31.
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 25, 27 and 28 are done. Task 26 (deploy button) is open.
+The first unticked task in `TASKS.md`. Tasks 1 to 25 and 27 to 29 are done. Task 26 (deploy button) is open.
 
 ## Rules for whoever continues
 

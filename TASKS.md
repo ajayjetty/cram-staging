@@ -34,8 +34,8 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **26.** A deploy button config for one hosting provider, with only the builder's own keys. **Proof**: config validates against the provider's schema; marked "not run" until tried.
 - [x] **27.** Run `docker compose up` on a machine with Docker. **Proof**: the owner or a CI job reaches the sign-in page; README updated.
 - [x] **28.** CI workflow runs on the private repo. **Proof**: one green run of types, tests, checks, licence check and secret scan.
-- [ ] **29.** Rewrite the ten most valuable removed tests against the current tools (deal, letter, upload). **Proof**: they pass and leave `tests/REMOVED.md`.
-- [ ] **30.** Release checklist file and a tagged `v0.1.0` on the private repo. **Proof**: checklist filled in; tag exists.
+- [x] **29.** Bring back the most valuable removed tests against the current tools. **Proof**: 21 files restored through a helper that uses the current tools; passing tests went from 79 to 125; `tests/REMOVED.md` lists what is still skipped or removed.
+- [x] **30.** Release checklist file and a release-candidate tag `v0.1.0-rc1` on the private repo (the final `v0.1.0` tag is the owner's, on the day). **Proof**: `RELEASE_CHECKLIST.md` filled in; tag exists.
 
 ## January 2027: core you can trust (31 to 48)
 

@@ -51,9 +51,13 @@ export async function tool(bizId: number, name: string, args: Record<string, unk
       const { runQueryRecords } = await import("../../server/records/queryTool");
       return runQueryRecords(bizId, args as never, kinds, tz);
     }
+    if (name === "change_record" && args.kind === "market_listing" && args.op === "create") return { text: await listingByItsTool(bizId, (args.patch ?? {}) as Record<string, unknown>, said) };
     if (name === "change_record") {
       const { execChangeRecord } = await import("../../server/records/change");
-      const out = await execChangeRecord(bizId, args as never, said, kinds);
+      // AN OP ITS OWN SAVE TOOL RUNS (a new contact by new_client, a listing by save_listing) is run here as that tool runs
+      // it: the same op code, named by the tool the op itself declares. The chat cannot call it; the tool can.
+      const ownTool = (kinds.find((k) => k.kind === args.kind) as { ops?: Record<string, { tool?: string; internal?: boolean }> } | undefined)?.ops?.[String(args.op ?? "")];
+      const out = await execChangeRecord(bizId, args as never, said, kinds, ownTool?.internal && ownTool.tool ? { byTool: ownTool.tool } : {});
       if ("via" in out) return { ...(await tool(bizId, out.via, out.args ?? {}, said)), via: out.via };
       return { text: out.text, ...(out.held ? { held: true } : {}), ...((out as { refused?: boolean }).refused ? { refused: true } : {}) };
     }
@@ -148,4 +152,43 @@ export async function docx(lines: string[]): Promise<Buffer> {
   zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
   zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${lines.map((l) => `<w:p><w:r><w:t xml:space="preserve">${esc(l)}</w:t></w:r></w:p>`).join("")}</w:body></w:document>`);
   return zip.generate({ type: "nodebuffer" }) as Buffer;
+}
+
+/**
+ * A LISTING STATED IN A TEST, MADE THE WAY THE APP MAKES ONE TODAY: its building first (the property door's add), then the
+ * space by the listing tool (save_listing) with every part typed. Tests written before that tool said it as one "create"
+ * on the listing; this is the same facts through the current path. A fact the tool has no slot for is left out and named.
+ */
+async function listingByItsTool(bizId: number, patch: Record<string, unknown>, said: string): Promise<string> {
+  const address = String(patch.address ?? "").trim(), town = String(patch.town ?? "").trim();
+  if (!address) return "Nothing was saved: a listing needs its building's address.";
+  const found = await rows<{ id: number }>(`select id from properties where "businessId" = $1 and lower(address) = lower($2) order by id limit 1`, [bizId, address]);
+  let buildingId = found[0]?.id;
+  if (buildingId == null) {
+    const made = await tool(bizId, "change_record", { kind: "property", op: "add", patch: { address, ...(town ? { city: town } : {}), ...(patch.zip ? { postalCode: String(patch.zip) } : {}), stated: ["address", ...(town ? ["city"] : [])] } }, `a building at ${address}`);
+    buildingId = Number(made.text.match(/#(\d+)/)?.[1]);
+    if (!Number.isInteger(buildingId)) return made.text;
+  }
+  const { LISTING_FACT_NAMES } = await import("../../server/verticals/realestate/capabilities/saveListing");
+  const facts: Record<string, unknown[]> = Object.fromEntries(LISTING_FACT_NAMES.map((k) => [k, []]));
+  const own = new Set(["address", "town", "zip", "space", "spaceUseKinds", "sfMin", "sfMax", "divisible", "rentMonthMin", "rentMonthMax", "leaseBasis", "availableBy", "availability", "stated", "inferred"]);
+  const leftOut: string[] = [];
+  for (const [k, v] of Object.entries(patch)) {
+    if (own.has(k) || v == null) continue;
+    if (k in facts) facts[k] = [v]; else leftOut.push(k);
+  }
+  const sfMax = Number(patch.sfMax ?? patch.sfMin), sfMin = Number(patch.sfMin ?? patch.sfMax);
+  const sizes = [
+    ...(Number.isFinite(sfMax) && sfMax > 0 ? [{ measure: "size", figure: sfMax }] : []),
+    ...(Number.isFinite(sfMin) && sfMin > 0 && sfMin !== sfMax ? [{ measure: "divisible_to", figure: sfMin }] : []),
+  ];
+  const basis = typeof patch.leaseBasis === "string" && patch.leaseBasis ? [patch.leaseBasis] : [];
+  const rent = [patch.rentMonthMin, patch.rentMonthMax].filter((r, i, a) => typeof r === "number" && r > 0 && a.indexOf(r) === i)
+    .map((figure) => ({ figure, unit: "usd_per_sf_per_month", basis }));
+  const kinds = Array.isArray(patch.spaceUseKinds) ? patch.spaceUseKinds : [];
+  const out = await tool(bizId, "save_listing", {
+    listingIds: [], buildingIds: [buildingId], suite: patch.space != null && String(patch.space).trim() ? [String(patch.space)] : [], kinds, sizes, rent,
+    available: [], availableNow: /^available now$/i.test(String(patch.availability ?? "")), source: [], relayedBy: [], facts,
+  }, said);
+  return leftOut.length ? `${out.text}\n(not passed on by the test helper: ${leftOut.join(", ")})` : out.text;
 }
