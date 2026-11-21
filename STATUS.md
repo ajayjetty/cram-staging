@@ -65,11 +65,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 34 in `TASKS.md` (a guard for a false "it is not on file").
+Task 35 in `TASKS.md` (undo for every kind of change).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 25, 27 to 33 and 46 to 48 are done. Open and skipped for now: task 26 (deploy button: needs a hosting provider account to prove).
+The first unticked task in `TASKS.md`. Tasks 1 to 25, 27 to 34 and 46 to 48 are done. Open and skipped for now: task 26 (deploy button: needs a hosting provider account to prove).
 
 ## Rules for whoever continues
 
