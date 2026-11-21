@@ -12,6 +12,7 @@ import type { MappedPlaceholder } from "../../templates/mapping";
 import { OPTIONAL_BLANK } from "../../templates/mapping";
 import type { LETTER_FORM_KINDS } from "./capabilities/fillLetter";
 import { forClaude as noteForClaude } from "../../whichOne";
+import { backgroundWriteFailed } from "../../notRead";
 
 type Biz = { id: number; name: string };
 
@@ -53,7 +54,7 @@ export async function linkFormBlanks(biz: Biz, input: LinkInput, _said: string):
     // His yes stamps the map (D4); links that changed without it are his to confirm again.
     ...(input.confirmed ? { mapConfirmedAt: new Date(), mapConfirmedBy: loginColumn() } : changed ? { mapConfirmedAt: null, mapConfirmedBy: null } : {}),
   } as never);
-  if (input.confirmed) await markProposalPromoted(biz.id, tpl.id).catch(() => undefined);
+  if (input.confirmed) await markProposalPromoted(biz.id, tpl.id).catch((e) => backgroundWriteFailed("marking a form proposal as confirmed", e));
   const linked = next.filter((p) => p.field).length;
   const left = next.length - linked;
   return [

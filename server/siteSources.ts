@@ -100,7 +100,7 @@ export function socialOf(href: string): [SourceSocialKey, string] | null {
     u.protocol = "https:";
     u.hash = "";
     return [hit[1], u.toString()];
-  } catch { return null; }
+  } catch { return null; } // parse-only: text that is not a web address
 }
 
 const attr = (tag: string, name: string): string => {
@@ -136,7 +136,7 @@ const absolute = (src: string, page: string): string => {
     const u = new URL(src.trim(), page);
     if (u.protocol === "http:") u.protocol = "https:";
     return u.protocol === "https:" ? u.toString() : "";
-  } catch { return ""; }
+  } catch { return ""; } // parse-only: text that is not a web address
 };
 
 /** The largest picture a srcset offers. */
@@ -152,7 +152,7 @@ const largestOf = (srcset: string): string => {
 const isPageAddress = (p: string, pageUrl: string) => {
   // parse-only: URL path and host comparison
   try { const a = new URL(p), b = new URL(pageUrl); return a.pathname.replace(/\/+$/, "") === b.pathname.replace(/\/+$/, "") && a.hostname.replace(/^www\./, "") === b.hostname.replace(/^www\./, ""); }
-  catch { return false; }
+  catch { return false; } // parse-only: text that is not a web address
 };
 
 /**

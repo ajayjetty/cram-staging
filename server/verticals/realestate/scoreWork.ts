@@ -41,6 +41,7 @@ import { needsNote } from "./typedArgs";
 import { propertyKey } from "./exportInventory";
 import { sayUnit } from "./units";
 import { notDone } from "../../_core/notDone";
+import { optionalRead } from "../../notRead";
 
 
 /** How many of the ranked options are written out. The rest are in the survey. */
@@ -1623,7 +1624,7 @@ async function stillReading(businessId: number): Promise<Array<{ fileName: strin
     const m = (await import("./marketReportReader")) as unknown as { readsInProgress?: (id: number) => unknown };
     const out = await m.readsInProgress?.(businessId);
     return Array.isArray(out) ? out.filter((r) => r && typeof r.fileName === "string").map((r) => ({ fileName: String(r.fileName), kept: Number(r.kept) || 0 })) : [];
-  } catch { return []; }
+  } catch (e) { optionalRead("the reports still being read", e); return []; }
 }
 
 

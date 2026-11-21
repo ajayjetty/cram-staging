@@ -21,7 +21,7 @@
  * A prospect is not added to Customers: a stranger asking about a suite is not a marketing
  * contact, and a campaign to "all customers" must never reach them.
  */
-import { backgroundWriteFailed } from "../../notRead";
+import { backgroundWriteFailed, optionalRead } from "../../notRead";
 import { zoneOf as zoneOfBiz } from "./zone";
 import { forClaude } from "../../whichOne";
 import { randomUUID } from "node:crypto";
@@ -343,7 +343,7 @@ export async function newVacancy(businessId: number, fresh: Leasing): Promise<Op
  */
 export async function openVacancy(businessId: number, p: { id: number; address: string }, unit: string): Promise<{ taskId: number; recordId?: number; label: string; fresh: boolean; /** The one found is the building's, with no suite on it. */ wholeBuilding?: boolean } | null> {
   let all: OpenLeasing[];
-  try { all = await leasings(businessId, true); } catch { return null; }
+  try { all = await leasings(businessId, true); } catch (e) { optionalRead("the open vacancies (the caller says it could not be read)", e); return null; }
   const inBuilding = all.filter((x) => !x.closed && x.propertyId === p.id);
   // "Suite 100", "suite 100" and "100" are one unit (units.ts), so a turn never opens a second vacancy for it.
   const here = inBuilding.find((x) => same(x.unit, unit) || unitKey(x.unit) === unitKey(unit));

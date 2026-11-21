@@ -23,7 +23,7 @@
  *     names by its #id (heldId); no words of his are scored to pick one, and without an
  *     id the held records are listed and nothing goes (the owner's rule, 10-05).
  */
-import { backgroundWriteFailed } from "../../notRead";
+import { backgroundWriteFailed, optionalRead } from "../../notRead";
 import { insertFeedItem } from "../../db";
 import { completeTask } from "../../taskStore";
 import { stampIn, zoneOf } from "./zone";
@@ -113,7 +113,7 @@ export async function execApproveSend(biz: Biz, _args: Record<string, unknown>, 
   // for the yes, says it could not be read and runs nothing (chatRouter.ts HELD_NOT_READ).
   if (!records.length) {
     let stepsWait: boolean;
-    try { stepsWait = (await heldStepsInLastTurn(biz.id)).length > 0; } catch { return ""; }
+    try { stepsWait = (await heldStepsInLastTurn(biz.id)).length > 0; } catch (e) { optionalRead("the steps held in the last turn (the chat's door reads them again and says so)", e); return ""; }
     return stepsWait ? "" : nothingHeld(biz.id);
   }
   const heldId = _args?.heldId;

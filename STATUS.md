@@ -78,11 +78,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Quality level
 
-Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (10 of 19 level 1 checks pass with evidence; A4 and B5 fail; J2 and K1 are not proven). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
+Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (10 of 19 level 1 checks pass with evidence; A4 fails and waits on the owner; J2 and K1 are not proven). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), B5 (30 silent failures), J2 and K1, then A2. A4 waits on the owner.
+The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the rest of B5, J2 and K1, then A2. A4 waits on the owner.
 
 ## Next
 

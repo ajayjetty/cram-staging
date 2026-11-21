@@ -585,7 +585,7 @@ export const REAL_ESTATE_MODULE: VerticalModule = {
     const tonight = reads ? import("../../readTonight").then((m) => m.holdForTonight(reads.businessId, reads.documentId)) : Promise.resolve(null);
     if (reads) {
       afterCommit(() => void (async () => {
-        if (await tonight.catch(() => null)) return;
+        if (await tonight.catch((e) => optionalRead("whether this report waits for tonight (it is read now)", e) ?? null)) return;
         await (await import("./marketReportReader")).readReportInBackground(reads.businessId, reads.documentId, reads.fileName);
       })().catch((e) => console.error("[market export] the read could not start:", (e as Error)?.message)));
     }

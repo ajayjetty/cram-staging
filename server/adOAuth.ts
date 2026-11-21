@@ -37,7 +37,7 @@ async function readState(state: string) {
     const { payload } = await jwtVerify(state, KEY);
     if (payload.kind !== "ads_oauth") return null;
     return payload as unknown as { businessId: number; platform: string };
-  } catch { return null; }
+  } catch { return null; } // parse-only: a state that does not verify is not one of ours
 }
 
 const page = (title: string, body: string) => `<!doctype html><meta charset="utf-8">

@@ -18,7 +18,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 
 - **Nothing here has been run with a real model.** There is no eval set and no recorded real-model run. File reading, form filling and answering are untested in this repo with a model. Open.
-- **30 silent empty answers** remain (see "Read these first"). Open.
+- **Ten optional reads log a failure but still show an empty answer.** Three more places are counted by the check and listed in the audit. Open.
 - **Shared code imports the real estate folder directly in 6 files.** A check stops a seventh. Open.
 - **The stand-in model decides by matching words**, which the project's own rule forbids for product code. It runs only with no model key. Open, the owner's decision.
 - **File reading stops a read after a fixed number of fix rounds and minutes.** That cuts a user's work mid-task. Open, the owner's decision.

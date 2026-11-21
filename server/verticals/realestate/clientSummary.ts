@@ -149,7 +149,7 @@ export async function clientSummary(businessId: number, contactId: number, tz: s
   const emailsWaiting: SummaryEmail[] = [];
   for (const id of dealIds) {
     for (const e of await emailsCarryingLettersOf(businessId, id)) {
-      const holds = await rowsOf<{ draftId: string | number | null; status: string }>(HELD_SEND as never, businessId, { draftId: [String(e.draftId)] } as never).catch(() => []);
+      const holds = await rowsOf<{ draftId: string | number | null; status: string }>(HELD_SEND as never, businessId, { draftId: [String(e.draftId)] } as never);
       const held = holds.some((h) => h.status === "held");
       for (const doc of e.letters) emailsWaiting.push({ to: e.to, draftId: e.draftId, documentId: doc, state: held ? "held" : "not held" });
     }

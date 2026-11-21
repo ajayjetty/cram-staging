@@ -55,7 +55,7 @@ async function partnerProfile(bizId: number): Promise<string> {
     const stars = averageStars(reviews);
     const avg = stars == null ? null : stars.toFixed(1);
     return `~${custs.length} customers${avg ? `, ${avg}★ (${starred(reviews).length} reviews)` : ""}`;
-  } catch { return ""; }
+  } catch (e) { optionalRead("a partner's size", e); return ""; }
 }
 import { nanoid } from "nanoid";
 import { ENV } from "../_core/env";
@@ -64,6 +64,7 @@ import { FAIR_HOUSING_RULES } from "../fairHousing";
 import { namePossessive } from "../../shared/possessive";
 
 import { averageStars, starred } from "../../shared/reviewWords";
+import { optionalRead } from "../notRead";
 
 /** Draft the PITCH sent TO a prospective partner business, partner-facing
  *  outreach ("I run X nearby, want to team up on…"), NOT a customer message.

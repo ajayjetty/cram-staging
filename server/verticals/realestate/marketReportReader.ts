@@ -117,7 +117,7 @@ async function earlierReadOf(businessId: number, documentId: number): Promise<Ea
     if (!readings.length) return null;
     const columns = (await (await import("./columnMaps")).columnMapsOf(businessId)).get(documentId) ?? null;
     return { readings, columns, rows: readings.length };
-  } catch { return null; }
+  } catch (e) { optionalRead("an earlier read of this report", e); return null; }
 }
 /** The report's readings as one comparable value: each one's key and fields, in key order. Pure. */
 const readingsKey = (readings: Array<{ propertyKey: string; fields: unknown }>): string =>

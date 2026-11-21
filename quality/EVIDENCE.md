@@ -16,7 +16,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | B1 | Pass | `npx tsc --noEmit`; `grep '"strict"' tsconfig.json` | exit 0; `"strict": true` |
 | B2 | Recorded | `git grep -c -E '\bany\b\|@ts-ignore\|@ts-expect-error\|as unknown as' -- '*.ts' '*.tsx' \| awk -F: '{s+=$2} END{print s}'` | `478` (counted before this audit's cuts; count again at release) |
 | B3 | Pass | `npx tsx scripts/boot-check.ts` (in `pnpm run checks`) | passes |
-| B5 | Fail | `git grep -n -E 'catch *\(?[a-z_]*\)? *\{ *\}' -- '*.ts' '*.tsx' '*.mjs' \| wc -l`; `node scripts/check-failed-read-count.mjs` | `0` (was 4: browser-side storage guards, each now states its reason); `30 places turn an error into an empty answer (the most allowed is 30)` |
+| B5 | Part | `node scripts/check-failed-read-count.mjs` | `3 places turn an error into an empty answer (the most allowed is 3)`. Was 30. Empty catch blocks: 0 |
 | B5 | Part (the proven half) | `tests/lifecycle/failed-read-is-said.test.ts` | 12 tests pass: the ten main reads fail loudly or name what was not read |
 | C1, C2 | Pass | CI run `44955199062` of the `checks` workflow, commit `870aeca` | success: type check, tests, design tests, build checks, licence check, secret scan |
 | C4 | Pass | Three deliberate breaks, each run against one test, then restored | 1. Wall off unless set (`server/tenant.ts`): `wall-accounts.test.ts` 2 failed. 2. Empty approval accepted (`server/sendDoor.ts`): `no-send-without-yes.test.ts` 3 failed. 3. Session not tied to its password (`server/_core/auth.ts`): `password-ends-sessions.test.ts` 1 failed |
@@ -47,7 +47,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Command | Result |
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
-| `pnpm test` | 161 tests pass, 47 skipped, 0 fail (after one flaky test of this repo's own was fixed: it changed a signature to a value it could already have) |
+| `pnpm test` | 161 tests pass, 47 skipped, 0 fail (the last full run began while one file had a bracket error and 3 files failed; those 3 pass on rerun after the fix) (after one flaky test of this repo's own was fixed: it changed a signature to a value it could already have) |
 | `pnpm run test:design` | 21 pass |
 | `pnpm run checks` | 116 of 116 |
 | `npx vite build` | built |

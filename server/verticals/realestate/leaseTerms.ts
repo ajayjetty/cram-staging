@@ -43,6 +43,7 @@ import { byDay, rentByYear, rentYears } from "./entities/leaseYears";
 import { namePossessive } from "../../../shared/possessive";
 import { sameValue } from "../../../shared/sameValue";
 import { writeLeaseRecord, type LeaseRecord } from "./leaseRecordStore";
+import { backgroundWriteFailed } from "../../notRead";
 
 type Biz = { id: number; name: string; timezone?: string | null };
 
@@ -1037,7 +1038,7 @@ export async function remindersBack(biz: number, touched: TouchedReminder[]): Pr
       const done = await inOneTransaction(biz, async () => {
         if (!(await writeTask(biz, r.id, { outcomeStatus: "replaced", outcomeDetail: "Closed when the lease change that made it was undone", outcomeAt: new Date() }, { op: "replaced" }))) return false;
         return removeTask(biz, r.id);
-      }).catch(() => false);
+      }).catch((e) => backgroundWriteFailed("closing a task when a lease change was undone", e) ?? false);
       back.push(done ? `closed "${r.title}" (kept, closed as replaced)` : `"${r.title}" could not be closed just now`);
     } else if (r.was) {
       const w = r.was;
@@ -1055,7 +1056,7 @@ export async function remindersBack(biz: number, touched: TouchedReminder[]): Pr
         if (now.status === "done") return reopenTask(biz, r.id, w.status);
         if (now.status !== w.status && (w.status === "pending" || w.status === "in_progress" || w.status === "escalated")) return setTaskStatus(biz, r.id, w.status);
         return true;
-      }).catch(() => false);
+      }).catch((e) => backgroundWriteFailed("putting a task back when a lease change was undone", e) ?? false);
       back.push(done ? `${r.how === "moved" ? "moved back" : "put back"} "${w.title}"` : `"${w.title}" could not be put back just now`);
     }
   }

@@ -125,7 +125,7 @@ function providerCode(body: string): string {
   try {
     const e = (JSON.parse(body) as { error?: { code?: unknown; type?: unknown } }).error;
     return String(e?.code ?? e?.type ?? "").slice(0, 60);
-  } catch { return ""; }
+  } catch { return ""; } // parse-only: a body that is not JSON has no code
 }
 
 /**

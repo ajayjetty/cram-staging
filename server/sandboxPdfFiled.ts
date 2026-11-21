@@ -20,6 +20,7 @@ import { insertBusinessDocument, insertDeliverable, insertMediaAsset } from "./d
 import { downloadSandboxFile, fileIdsWritten, sandboxFileName } from "./sandboxFiles";
 import { storagePut } from "./storage";
 import type { ListCard, MediaCard } from "../shared/cards";
+import { backgroundWriteFailed } from "./notRead";
 
 /** A kept file's type by its ending, for its download (the upload route's own types). */
 const MIME_OF: Record<string, string> = {
@@ -128,7 +129,7 @@ export async function fileWrittenPdfs(businessId: number, replies: unknown[], de
           businessId, fileName: name, mimeType, charCount: text.length, extractedText: text, fileKey: key, fileSize: got.bytes.length, uploadedVia: "chat",
         } as never) as { id?: number } | undefined;
         if (!doc?.id) throw new Error("no file row back");
-        if (text) void import("./retrieval/fileIndex").then((m) => m.indexDocument(businessId, { id: doc.id!, fileName: name, extractedText: text })).catch(() => undefined);
+        if (text) void import("./retrieval/fileIndex").then((m) => m.indexDocument(businessId, { id: doc.id!, fileName: name, extractedText: text })).catch((e) => backgroundWriteFailed("indexing a filed document for search", e));
         rows.push({ name, right: "in your files" });
         links.push({ label: `Download ${name}`, url: absolute(`/api/business-file/${doc.id}?download=1`), primary: links.length === 0, icon: "download" });
         kept += 1;

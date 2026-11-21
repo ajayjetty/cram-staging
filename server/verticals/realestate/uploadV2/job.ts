@@ -14,6 +14,7 @@ import { checkAfterSave, extraKeysOf, patchRun, RUN_REVIEW, RUN_SAVED, startRun 
 import { REVIEW_LINE } from "../../../../shared/uploadReview";
 import { PIPELINE } from "./handback";
 import { unplacedLines, unplacedOf } from "./unplaced";
+import { backgroundWriteFailed } from "../../../notRead";
 
 /** The model's part, replaceable by a test's stand-in (the real calls otherwise). */
 export const modelPart: { sandbox?: SandboxCall; page?: PageCall } = {};
@@ -32,7 +33,7 @@ export async function runUploadV2(a: { businessId: number; docId: number; fileNa
     const fail = async (e: unknown): Promise<never> => {
       const pages = e instanceof ExtractionFailed ? e.pages : [];
       const why = `${(e as Error)?.message ?? String(e)}${pages.length ? ` (pages ${pages.join(", ")})` : ""}`;
-      await patchRun(runId, { status: "failed", failedWhy: why.slice(0, 4000), totalMs: Date.now() - t0, finishedAt: new Date(), flags: oldCallsNow().map((f) => `old upload path called: ${f}`) }).catch(() => undefined);
+      await patchRun(runId, { status: "failed", failedWhy: why.slice(0, 4000), totalMs: Date.now() - t0, finishedAt: new Date(), flags: oldCallsNow().map((f) => `old upload path called: ${f}`) }).catch((e) => backgroundWriteFailed("marking an upload run as failed", e));
       throw new Error(`${a.name} was not read: ${why}. Nothing of it was stored.`);
     };
     try {
@@ -128,7 +129,7 @@ export async function runUploadV2(a: { businessId: number; docId: number; fileNa
       // the review line, as for a read held for review; there is no hand-back to release, so the owner reads it again.
       if (e instanceof NoRoundInTime) {
         const totalMs = Date.now() - t0;
-        await patchRun(runId, { status: RUN_REVIEW, storedSpaces: 0, storedProperties: 0, totalMs, finishedAt: new Date(), statusLine: REVIEW_LINE, failedWhy: e.message, flags: [e.message] }).catch(() => undefined);
+        await patchRun(runId, { status: RUN_REVIEW, storedSpaces: 0, storedProperties: 0, totalMs, finishedAt: new Date(), statusLine: REVIEW_LINE, failedWhy: e.message, flags: [e.message] }).catch((e) => backgroundWriteFailed("marking an upload run for review", e));
         console.error(`[upload_v2] NEEDS REVIEW biz=${a.businessId} doc=${a.docId} "${a.fileName}": no round came back in ${e.minutes} minutes; the parser call was ended, nothing saved (run ${runId})`);
         return { message: REVIEW_LINE, result: { documentId: a.docId, review: true, listings: 0, spaces: 0, properties: 0, pipeline: PIPELINE, runId, handBackKept: null, stagesMs: { total: totalMs }, finished: true, deliveredToChat: true } };
       }

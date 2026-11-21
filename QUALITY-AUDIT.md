@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 4 pass in part, 2 fail, and 2 are not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 5 pass in part, 1 fails, and 2 are not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -25,7 +25,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
 | B1 | Type checker passes in strict mode | **Pass** | |
 | B3 | Every stored value has a real type | **Pass** | The start-up check fails the app when a table is neither typed by contract nor on the system list |
-| B5 | A failure is never shown as empty; nothing fails quietly | **Fail** | No empty catch block is left. 30 places still turn an error into an empty answer with nothing said. A ratchet stops the number rising. The ten main reads are proven to say a failure |
+| B5 | A failure is never shown as empty; nothing fails quietly | **Part** | No empty catch block is left. The places that turn an error into an empty answer went from 30 to 3: nine were parse guards and are marked, seven background writes now log their failure, two that showed a wrong state now fail the request. Ten optional reads now log the failure, but the user still sees the empty answer; that is what keeps this at part. The 3 left: two in the answer delivery poll, where the user is told, and one a build check pins by its exact text. The ten main reads are proven to say a failure |
 | C2 | The suite is green on the default branch | **Pass** | CI link in the evidence file |
 | F3 | A tool the model was not offered cannot run | **Pass** | A real chat turn with a scripted model asks for a made-up tool and for a real tool that is not on the list. Neither runs and the model is told |
 | F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. Posts, pages and payments belong to modules that are switched off and are not proven. That a yes is tied to the exact content and recipient is not tested |
@@ -39,7 +39,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 10 pass, 4 part, 2 fail (A4, B5), 2 not proven (J2, K1), 1 not applicable.
+Level 1 count: 10 pass, 5 part, 1 fail (A4), 2 not proven (J2, K1), 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -92,7 +92,7 @@ None is claimed. Proven on the way: H6 for knowledge entries only (an erased ent
 Done since the first pass of this audit: the empty catch blocks (B5, in part), the delete review (K3), the import ratchet (A2, in part), the two missing tests (F3, F5), and the forgotten scope (G2, in part).
 
 1. **G2, the rest.** Move each declared entry point to "find the account with one lookup, then enter its scope", starting with the timed jobs and the public share pages.
-2. **B5.** Work the 30 silent places down to none.
+2. **B5, the rest.** Ten optional reads log a failure but still show an empty answer. Each needs its screen or reply to say what was not read.
 3. **A4.** The owner's decision on the stand-in model.
 4. **J2 and K1.** A command that prints the last model calls with size, time and cost; a CI job that migrates the previous release forward.
 5. **A2.** Move the 6 direct imports behind the module contract.

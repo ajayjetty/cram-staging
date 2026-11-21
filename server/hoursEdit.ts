@@ -279,7 +279,7 @@ export function isOpenAt(hours: unknown, at: Date, tz?: string | null): boolean 
   let p: Intl.DateTimeFormatPart[];
   try {
     p = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(at);
-  } catch { return null; }
+  } catch { return null; } // parse-only: a time zone name the runtime does not know
   const get = (t: string) => p.find((x) => x.type === t)?.value ?? "";
   const day = DAYS.find((d) => d === get("weekday")) ?? null;
   if (!day) return null;

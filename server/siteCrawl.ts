@@ -312,7 +312,7 @@ export function makeRenderer(): { render: (url: string) => Promise<string | null
         await page.goto(url, { waitUntil: "networkidle2", timeout: 15_000 });
         const text = await page.evaluate("document.body ? document.body.innerText : ''");
         return typeof text === "string" ? text : null;
-      } catch { return null; } finally { await page.close().catch((e) => backgroundWriteFailed("closing the crawl page", e)); }
+      } catch (e) { optionalRead("a page drawn in the browser", e); return null; } finally { await page.close().catch((e) => backgroundWriteFailed("closing the crawl page", e)); }
     },
     close: async () => { await browser?.close().catch((e) => backgroundWriteFailed("closing the crawl browser", e)); browser = null; },
   };

@@ -918,7 +918,7 @@ export async function generateLetter(
   // THE LISTING BROKER ON FILE stays the letter's addressee (To and Dear) on a tenant's or buyer's deal opened on a listing with no principal
   // or co-broker on it.
   const onListing = !forOwner && !nameOf("co_broker") && (deal as { marketListingId?: number | null }).marketListingId
-    ? (((await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, Number((deal as { marketListingId?: number }).marketListingId)).catch(() => null))?.facts ?? {}) as { contact?: string | null; leasingCompany?: string | null })
+    ? (((await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, Number((deal as { marketListingId?: number }).marketListingId)))?.facts ?? {}) as { contact?: string | null; leasingCompany?: string | null })
     : null;
   const listingBroker = String(onListing?.contact ?? "").trim() || undefined;
   const otherBroker = nameOf("co_broker");

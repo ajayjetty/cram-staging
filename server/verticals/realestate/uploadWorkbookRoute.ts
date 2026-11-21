@@ -28,7 +28,7 @@ async function keyHolder(key: string, documentId: number): Promise<number | null
   try {
     const { payload } = await jwtVerify(key, KEY);
     return payload.use === USE && payload.doc === documentId && typeof payload.userId === "number" ? payload.userId : null;
-  } catch { return null; }
+  } catch { return null; } // parse-only: a key that does not verify is not a key
 }
 
 export function registerUploadWorkbookRoute(app: Express): void {

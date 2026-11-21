@@ -17,7 +17,7 @@ export function sameOrigin(base: string, href: string): string | null {
     if (/\.(png|jpe?g|gif|svg|webp|css|js|ico|pdf|zip|mp4|mp3)$/i.test(u.pathname)) return null; // parse-only: a file name's extension
     u.hash = "";
     return u.toString();
-  } catch { return null; }
+  } catch { return null; } // parse-only: text that is not a web address
 }
 
 export function stripHtml(html: string): string {
@@ -53,7 +53,7 @@ export async function fetchPage(url: string): Promise<string> {
       }
       return "";
     } finally { clearTimeout(timer); }
-  } catch { return ""; }
+  } catch (e) { optionalRead("a page of the business's own website", e); return ""; }
 }
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;

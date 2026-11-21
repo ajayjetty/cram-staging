@@ -8,6 +8,7 @@ import { extractionRuns, listingHistory } from "../../../../drizzle/schema";
 import { getDb } from "../../../db";
 import { PIPELINE } from "./handback";
 import type { ExtraKey } from "./prompt";
+import { backgroundWriteFailed } from "../../../notRead";
 
 type RunPatch = Partial<typeof extractionRuns.$inferInsert>;
 
@@ -90,7 +91,7 @@ export async function checkAfterSave(a: { businessId: number; docId: number; fil
     return { statusLine, flags };
   } catch (e) {
     console.error(`[upload_v2] biz=${a.businessId} doc=${a.docId} the checks after the save could not run: ${(e as Error)?.message ?? e}`);
-    await patchRun(a.runId, { flags: [`the checks after the save could not run: ${String((e as Error)?.message ?? e).slice(0, 300)}`], checkMs: Date.now() - t0 }).catch(() => undefined);
+    await patchRun(a.runId, { flags: [`the checks after the save could not run: ${String((e as Error)?.message ?? e).slice(0, 300)}`], checkMs: Date.now() - t0 }).catch((e) => backgroundWriteFailed("noting that the checks after a save could not run", e));
     return null;
   }
 }

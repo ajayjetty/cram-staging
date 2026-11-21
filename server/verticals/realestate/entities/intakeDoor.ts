@@ -24,6 +24,7 @@ import { turnActedOnDeal, workedOnDeal } from "../lastList";
 import { INTAKE, INTAKE_ITEM } from "./intake";
 import { safeZone } from "../../../timezone";
 import { inputId } from "../../../records/inputId";
+import { optionalRead } from "../../../notRead";
 
 const refuse = (words: string): never => { throw new RefusedWrite(words); };
 // parse-only: an item's whole name, its case and outer spaces aside, against the names the list itself shows
@@ -201,7 +202,7 @@ const INTAKE_VIEWS: Record<string, ViewSpec> = {
       let r: IntakeRow;
       try { r = await listOf(biz, row!.id); } catch (e) { return { text: (e as Error).message }; }
       workedOnDeal(biz, r.dealId);
-      const facts = await factsOf(await bizOf(biz), r).catch(() => undefined);
+      const facts = await factsOf(await bizOf(biz), r).catch((e) => optionalRead("the building's facts on file", e));
       const left = missing(r).length;
       return { text: [`${header(r)}: ${r.items.length - left} of ${r.items.length} in from the owner.`, ...sayIntake(r, facts)].join("\n") };
     },

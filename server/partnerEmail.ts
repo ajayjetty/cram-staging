@@ -104,7 +104,7 @@ function isPublicHttpUrl(url: string): boolean {
     if (/^169\.254\./.test(h)) return false; // parse-only: link-local IP range
     if (h === "[::1]" || h === "::1") return false;
     return true;
-  } catch { return false; }
+  } catch { return false; } // parse-only: text that is not a web address
 }
 
 async function fetchHtml(url: string): Promise<string | null> {
