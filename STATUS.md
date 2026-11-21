@@ -44,7 +44,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Nothing sent without a yes | `tests/lifecycle/no-send-without-yes.test.ts` |
 | One-command demo with no keys | Fresh clone, `pnpm install --frozen-lockfile`, `pnpm demo`, demo login accepted |
 | Stand-in model | `tests/lifecycle/stand-in-model.test.ts`, and a browser check |
-| Local file storage | Demo runs with no storage key (no test of its own yet: task 14) |
+| Local file storage and switched-off module addresses | `tests/lifecycle/local-files.test.ts` |
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
 | Shipped tests and checks | 36 test files pass, 112 build checks pass, typecheck passes |
@@ -60,11 +60,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 14 in `TASKS.md`.
+Task 16 in `TASKS.md` (walk the hand test at desktop and phone width).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 13 are done.
+The first unticked task in `TASKS.md`. Tasks 1 to 15 are done.
 
 ## Rules for whoever continues
 

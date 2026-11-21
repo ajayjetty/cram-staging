@@ -60,3 +60,13 @@ export function moduleOfPath(path: string): ModuleName | null {
   for (const [prefix, name] of PATHS) if (p === prefix || p.startsWith(`${prefix}/`)) return name;
   return null;
 }
+
+/**
+ * The gate the server puts in front of every route (index.ts): a request to a switched-off module's address is answered
+ * "not found" before anything reads it. Typed loosely so this file still imports nothing.
+ */
+export function moduleGate(req: { path: string }, res: { status: (code: number) => { json: (body: unknown) => unknown } }, next: () => void): void {
+  const owner = moduleOfPath(req.path);
+  if (owner && !moduleOn(owner)) { res.status(404).json({ error: `${MODULE_WORDS[owner]} is switched off on this server.` }); return; }
+  next();
+}

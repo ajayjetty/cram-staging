@@ -1,5 +1,5 @@
 import { registerLocalFiles } from "./localFiles";
-import { MODULE_WORDS, moduleOfPath, moduleOn, modulesOn } from "./modules";
+import { moduleGate, modulesOn } from "./modules";
 import "./utcFirst";
 import "dotenv/config";
 import express from "express";
@@ -72,11 +72,7 @@ async function startServer() {
   const server = createServer(app);
 
   // A MODULE THAT IS SWITCHED OFF HAS NO PUBLIC ADDRESS (modules.ts): its routes answer "not found" before anything reads the request.
-  app.use((req: Request, res: Response, next: () => void) => {
-    const owner = moduleOfPath(req.path);
-    if (owner && !moduleOn(owner)) { res.status(404).json({ error: `${MODULE_WORDS[owner]} is switched off on this server.` }); return; }
-    next();
-  });
+  app.use(moduleGate);
 
   // ⚠️ Stripe webhook MUST use raw body BEFORE json middleware
   app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), handleStripeWebhook);

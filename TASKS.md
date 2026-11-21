@@ -19,8 +19,8 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [x] **11.** Contacts are marked, never deleted, and same-name people are never joined unasked. **Proof**: `contacts-marked-not-deleted.test.ts`.
 - [x] **12.** State-of-the-art research, 12-month roadmap and this task list. **Proof**: the three files, every research fact sourced.
 - [x] **13.** `STATUS.md` at the root, updated after every task. **Proof**: file exists and names the next task.
-- [ ] **14.** A test for local file storage: put, read back, signed address, expired address refused, path escape refused, private bucket never public. **Proof**: test passes.
-- [ ] **15.** A test that a module switched off answers 404 on its addresses through the real server routes. **Proof**: test passes.
+- [x] **14.** A test for local file storage: put, read back, signed address, expired address refused, path escape refused, private bucket never public. **Proof**: test passes.
+- [x] **15.** A test that a module switched off answers 404 on its addresses through the real server routes. **Proof**: test passes.
 - [ ] **16.** Walk `MANUAL_TEST.md` at desktop and 375 px width; fix what breaks. **Proof**: every box checked in a browser run, noted in `STATUS.md`.
 - [ ] **17.** Hide or remove the older standalone pages of switched-off modules. **Proof**: their addresses redirect to the app; test on the route list.
 - [ ] **18.** Use cases in the README for startups, enterprises and agencies. **Proof**: three sections, each with a concrete example on demo data.
