@@ -30,7 +30,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - The wall between accounts is on by default and tested for every table that has an account column. Tables that reach an account only through a parent row are covered by their parent's rule where a rule exists; this has not been audited table by table. Open.
 - Staff logins (role `admin`, or the super admin flag) work across accounts and are not scoped. Do not hand those out.
 - Who may approve a send is set for the whole install (`SEND_APPROVERS=owner` limits it to each account's owner). There is no per-account switch yet. Open.
-- Erase is not complete: deleting a note or an upload does not remove every copy, including text already written into earlier replies. Open.
+- Erase is complete for a knowledge entry: after it is deleted, its words are in no table of the account (`erase-reaches-everywhere.test.ts`). It is not an erase for an uploaded file: removing a file takes it off every list and out of search, but its bytes and its text are kept, because the typed values read from it point back at it. Do not tell a user an upload is "erased". Open.
 
 ## Sending and approvals
 

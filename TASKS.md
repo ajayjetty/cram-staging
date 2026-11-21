@@ -51,7 +51,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **40.** Rewrite 15 more removed tests. **Proof**: they pass.
 - [ ] **41.** Rewrite the remaining removed tests or delete each with a reason. **Proof**: `tests/REMOVED.md` is empty or explains every line.
 - [x] **42.** Who may approve a send, by role (owner, member). **Proof**: `who-may-approve.test.ts`: with `SEND_APPROVERS=owner` a member's yes is refused and the owner's sends. The setting is for the whole install; a per-account switch is later work.
-- [ ] **43.** Erase that reaches uploads, search index, drafts and earlier replies. **Proof**: test that a planted phrase is gone from every store.
+- [ ] **43.** Erase that reaches uploads, search index, drafts and earlier replies. **Proof**: test that a planted phrase is gone from every store. *Progress 2026-11-21: proven for a knowledge entry in `erase-reaches-everywhere.test.ts` (the phrase is in no table of the account afterwards). An uploaded file is only taken off the list: its bytes and text are kept on purpose, because typed values point back at them. A true erase for uploads needs the owner's decision on what happens to those values.*
 - [ ] **44.** Phone-width pass on the shell: chat, cards, panels, settings. **Proof**: screenshots at 375 px in `docs/screens/`.
 - [ ] **45.** Long chats keep the record in focus. **Proof**: a 40-message scripted chat still resolves "that deal".
 - [x] **46.** Duplicate contacts by phone format are caught. **Proof**: test with three formats of one number.

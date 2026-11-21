@@ -65,14 +65,14 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 43 in `TASKS.md` (erase that reaches every store).
+Task 49 in `TASKS.md` (file reading as its own module). Tasks 39 to 41 (rewriting skipped tests one by one) remain open alongside.
 
 ## Next
 
 The first unticked task in `TASKS.md` that is not on the skip list below.
 
 Done: tasks 1 to 25, 27 to 34, 37, 38, 42, 46 to 48.
-Part done: 35 (undo proven for a contact and a building), 36 (stale write refused, proven for tasks), 39 (145 tests pass; the remaining skipped tests need rewriting one by one).
+Part done: 35 (undo proven for a contact and a building), 36 (stale write refused, proven for tasks), 39 (145 tests pass; the remaining skipped tests need rewriting one by one), 43 (erase proven for knowledge entries; uploads are kept on purpose and need the owner's decision).
 
 ## Skipped for now, and why
 
@@ -84,6 +84,7 @@ Part done: 35 (undo proven for a contact and a building), 36 (stale write refuse
 | Part 7 of `MANUAL_TEST.md` | Needs a real model key |
 | The real-name sweep | Only the owner holds the word list: `NAME_GUARD_FILE=<list> pnpm run names:check` |
 | The owner's hand test and the final `v0.1.0` tag | The owner's yes |
+| 43, a true erase for uploaded files | The owner's decision: erasing a file would remove the source of typed values read from it |
 
 ## Rules for whoever continues
 
