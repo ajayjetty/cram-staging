@@ -85,7 +85,18 @@ const firstSet = (...vals: Array<string | undefined>): string =>
  * So production stops at a known public host instead of guessing. APP_URL still overrides
  * everything, which is how a staging deploy names itself.
  */
-const PROD_APP_URL = "https://app.example.com";
+const PROD_APP_URL = `http://localhost:${process.env.PORT || "3000"}`;
+
+/** Where files are kept: on this machine's disk ("local"), or in the hosted storage service ("supabase"). */
+function fileStorageMode(): "local" | "supabase" {
+  const v = (process.env.FILE_STORAGE ?? "").trim().toLowerCase();
+  if (v === "local" || v === "supabase") return v;
+  return (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim() ? "supabase" : "local";
+}
+/** This server's own address, for the links to files kept on its disk. */
+function localBase(): string {
+  return firstSet(process.env.APP_URL, process.env.PUBLIC_URL, `http://localhost:${process.env.PORT || "3000"}`).replace(/\/+$/, "");
+}
 
 export const ENV = {
   jwtSecret: process.env.JWT_SECRET ?? "dev-secret-change-in-production",
@@ -248,7 +259,12 @@ export const ENV = {
   // SUPABASE_URL is derived from the project ref in DATABASE_URL when not set.
   // The service-role key is a backend-only secret, NEVER expose it to the client.
   // Generated images → PUBLIC image bucket; uploaded docs → PRIVATE docs bucket.
-  supabaseUrl: process.env.SUPABASE_URL ?? deriveSupabaseUrl(),
+  // FILE_STORAGE=local (the default when no storage key is set) keeps every file on this machine's disk instead, under
+  // FILE_STORAGE_DIR, and serves it from this server's own /files address (server/_core/localFiles.ts). The address has the
+  // same shape as the hosted service's, so the code that recognises "one of our own files" by its prefix needs no second path.
+  fileStorage: fileStorageMode(),
+  fileStorageDir: (process.env.FILE_STORAGE_DIR ?? "").trim() || "data/files",
+  supabaseUrl: fileStorageMode() === "local" ? `${localBase()}/files` : (process.env.SUPABASE_URL ?? deriveSupabaseUrl()),
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
   supabaseImageBucket: process.env.SUPABASE_IMAGE_BUCKET ?? "generated-images",
   supabaseDocsBucket: process.env.SUPABASE_DOCS_BUCKET ?? "business-documents",

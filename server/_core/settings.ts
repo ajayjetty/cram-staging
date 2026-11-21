@@ -63,6 +63,10 @@ export const SETTINGS: Setting[] = [
   S("RAILWAY_DEPLOYMENT_ID", "text", "Set by the host inside a deployment only (never by railway run): the environment's name is a deployment's place.", { ambient: true }),
   S("DEPLOY_HOOK_KEY", "secret", "The key in the address the host calls when a deploy fails, so our team is told (Improvement 41). Unset, that address is off."),
 
+  // ── Where files are kept ──
+  S("FILE_STORAGE", "choice", "Where uploaded and made files are kept: local (this machine's disk) or supabase (the hosted storage service). Unset: local, unless a storage key is set.", { choices: ["local", "supabase"] }),
+  S("FILE_STORAGE_DIR", "path", "The folder for FILE_STORAGE=local. Unset: data/files."),
+
   // ── The modules ──
   S("CRAM_MODULES", "list", "The modules switched on, by name with commas between: file-reading, form-filling, real-estate, inbox, phone-answering, front-of-house. Unset: file-reading, form-filling and real-estate."),
 
@@ -75,7 +79,8 @@ export const SETTINGS: Setting[] = [
   S("CHAT_FIXED_CACHE_TTL", "choice", "The chat turn's fixed part (the tools sent up front, the rules and the index): kept an hour unless \"5m\" (the owner, 10-25). The conversation stays five minutes either way.", { choices: ["1h", "5m"] }),
   S("BUILT_IN_FORGE_API_URL", "address", "The old hosted service still used by maps and notifications (never for words models since 10-05)."),
   S("BUILT_IN_FORGE_API_KEY", "secret", "Its key."),
-  S("ANTHROPIC_API_KEY", "secret", "Claude's own service: where every words model call goes, the brain and every other (10-05). Unset, no AI call can be made and each says so.", { required: true }),
+  S("ANTHROPIC_API_KEY", "secret", "Claude's own service: where every words model call goes, the brain and every other (10-05). Unset, the built-in stand-in answers (standInModel.ts): simple lookups only, for a demo."),
+  S("MODEL_MODE", "choice", "Which model answers: live (the real one, needs ANTHROPIC_API_KEY) or stand-in (the built-in one, no key). Unset: live when a key is set, else stand-in.", { choices: ["live", "stand-in", "standin", "demo"] }),
   S("GENERAL_MODEL", "model", "The Claude model for calls that name none; the default is in server/_core/models.ts."),
   S("ANTHROPIC_WORKSPACE_ID", "text", "Optional (Bug 374): the Claude workspace a key that is not scoped to one should use. Set, it is sent as the anthropic-workspace-id header on every call to Claude's own service. A key made inside a workspace needs none."),
   S("ORCHESTRATOR_MODEL", "model", "The brain's Claude model when CHAT_ROUTER_MODEL is unset; also the research brief and run report."),

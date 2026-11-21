@@ -8,9 +8,17 @@ import { getDb } from "./db";
 import { users } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-  apiVersion: "2026-04-22.dahlia",
-});
+/**
+ * The payment client, made on first use. With no payment key set (a self-hosted install that takes no payments), the
+ * server still starts; a call that needs it says plainly that payments are not set up.
+ */
+let client: Stripe | null = null;
+function stripeClient(): Stripe {
+  const key = (process.env.STRIPE_SECRET_KEY ?? "").trim();
+  if (!key) throw new Error("Payments are not set up on this server.");
+  client ??= new Stripe(key, { apiVersion: "2026-04-22.dahlia" });
+  return client;
+}
 
 // ─── Create Checkout Session ────────────────────────────────────────────────
 
@@ -34,7 +42,7 @@ export async function createCheckoutSession(
   }
 
   if (!stripeCustomerId) {
-    const customer = await stripe.customers.create({
+    const customer = await stripeClient().customers.create({
       email: userEmail,
       name: userName,
       metadata: { userId: userId.toString() },
@@ -50,7 +58,7 @@ export async function createCheckoutSession(
   }
 
   // Build the checkout session, dynamic price for the $99/mo plan
-  const session = await stripe.checkout.sessions.create({
+  const session = await stripeClient().checkout.sessions.create({
     customer: stripeCustomerId,
     payment_method_types: ["card"],
     mode: "subscription",
@@ -91,7 +99,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+    event = stripeClient().webhooks.constructEvent(req.body, sig, webhookSecret);
   } catch (err) {
     console.error("[Stripe] Webhook signature verification failed:", err);
     return res.status(400).json({ error: "Webhook signature verification failed" });

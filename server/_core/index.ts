@@ -1,3 +1,4 @@
+import { registerLocalFiles } from "./localFiles";
 import { MODULE_WORDS, moduleOfPath, moduleOn } from "./modules";
 import "./utcFirst";
 import "dotenv/config";
@@ -115,6 +116,7 @@ async function startServer() {
   // browser. Public (no auth): the photos are of public businesses and are already
   // visible on Google Maps, and partner cards render before any session-scoped fetch.
   registerPlacePhotoRoute(app);
+  registerLocalFiles(app);
   registerAuthRoutes(app);
   // The health path an uptime check reads, and Railway's deploy webhook (Improvement 41).
   registerWatchRoutes(app);

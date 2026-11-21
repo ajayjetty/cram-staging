@@ -37,32 +37,6 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!--
-      Umami analytics, loaded ONLY when it's actually configured.
-
-      This used to be a plain <script src="%VITE_ANALYTICS_ENDPOINT%/umami">. Vite only
-      substitutes %VAR% for variables that exist, so with the var unset the LITERAL text
-      shipped to the browser, which then requested "/%VITE_ANALYTICS_ENDPOINT%/umami".
-      Express cannot decode "%VI" as a percent-escape and threw
-      "URIError: Failed to decode param" on EVERY page load, leaving a request hanging
-      until it failed, which is what made the app feel slow to load.
-
-      Injecting from JS means an unset/placeholder value is simply skipped: no tag, no
-      request, no error. When the vars ARE set (production) this behaves exactly as before.
-    -->
-    <script>
-      (function () {
-        var endpoint = "%VITE_ANALYTICS_ENDPOINT%";
-        var websiteId = "%VITE_ANALYTICS_WEBSITE_ID%";
-        // Unsubstituted placeholders still look like "%VITE_…%", treat those as unset.
-        if (!endpoint || endpoint.charAt(0) === "%" || !websiteId || websiteId.charAt(0) === "%") return;
-        var s = document.createElement("script");
-        s.defer = true;
-        s.src = endpoint.replace(/\/+$/, "") + "/umami";
-        s.setAttribute("data-website-id", websiteId);
-        document.body.appendChild(s);
-      })();
-    </script>
   </body>
 
 </html>

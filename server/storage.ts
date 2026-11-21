@@ -1,5 +1,10 @@
 /**
- * Object storage via **Supabase Storage** (REST API, no SDK dependency).
+ * File storage. Two places a file can be kept, chosen by the FILE_STORAGE setting:
+ *
+ *   local     this machine's disk, under FILE_STORAGE_DIR (default data/files). The default when no storage key is set, so a
+ *             fresh install needs no outside service. Files are served by this server (server/_core/localFiles.ts): the
+ *             public buckets openly, a private file only by a signed address that expires.
+ *   supabase  Supabase Storage (REST API, no SDK dependency), as described below.
  *
  * Replaces the dead Manus "Forge" S3 helper. Generated images go to a PUBLIC
  * bucket (served by their public URL); uploaded business documents go to a
@@ -9,8 +14,38 @@
  *   SUPABASE_IMAGE_BUCKET      , default "generated-images" (public)
  *   SUPABASE_DOCS_BUCKET       , default "business-documents" (private)
  */
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { ENV } from "./_core/env";
+
+// ── Files on this machine's disk ──────────────────────────────────────────────────────────────
+
+const isLocal = () => ENV.fileStorage === "local";
+/** The folder every local file lives under. */
+export function localRoot(): string { return path.resolve(ENV.fileStorageDir); }
+/** The buckets anyone may read by address; every other bucket needs a signed address. */
+export function isPublicBucket(bucket: string): boolean { return bucket === ENV.supabaseImageBucket || bucket === ENV.supabaseMediaBucket; }
+/** A stored key ("bucket/path") as a path on disk; throws when it would leave the folder. */
+export function localPathOf(key: string): string {
+  const root = localRoot();
+  const full = path.resolve(root, normalizeKey(key));
+  if (full !== root && !full.startsWith(root + path.sep)) throw new Error(`Invalid storage key "${key}".`);
+  return full;
+}
+function signingSecret(): string {
+  const secret = (process.env.LINK_SIGNING_SECRET ?? "").trim() || (process.env.JWT_SECRET ?? "").trim();
+  if (!secret) throw new Error("A private file's address cannot be signed: JWT_SECRET is not set.");
+  return secret;
+}
+const signatureOf = (key: string, expires: number) => createHmac("sha256", signingSecret()).update(`${key}\n${expires}`).digest("hex");
+/** Whether a signed address for a private local file is genuine and not yet expired. */
+export function localSignatureHolds(key: string, expires: number, signature: string): boolean {
+  if (!Number.isFinite(expires) || expires < Date.now() / 1000) return false;
+  const want = Buffer.from(signatureOf(key, expires));
+  const got = Buffer.from(String(signature ?? ""));
+  return want.length === got.length && timingSafeEqual(want, got);
+}
 
 /** True when Supabase Storage is configured; callers can fall back if not. */
 /** Said when a file cannot be stored because of our own server's settings: never a setting's name (Bug 241). */
@@ -19,7 +54,7 @@ export const FILE_NOT_KEPT = "The file could not be kept just now";
 export const FILE_CANNOT_BE_KEPT = "A file cannot be kept just now, for a reason on our side, not yours";
 
 export function isStorageConfigured(): boolean {
-  return !!ENV.supabaseUrl && !!ENV.supabaseServiceKey;
+  return isLocal() || (!!ENV.supabaseUrl && !!ENV.supabaseServiceKey);
 }
 
 function cfg() {
@@ -96,10 +131,23 @@ export async function storagePut(
   contentType = "application/octet-stream",
   opts: { bucket?: string } = {},
 ): Promise<{ key: string; url: string }> {
-  const { base, key: serviceKey } = cfg();
   const bucket = opts.bucket || ENV.supabaseImageBucket;
   const objectPath = appendHashSuffix(storedName(normalizeKey(relKey)));
   const body = typeof data === "string" ? Buffer.from(data, "utf8") : Buffer.from(data);
+  if (isLocal()) {
+    const key = `${bucket}/${objectPath}`;
+    const file = localPathOf(key);
+    try {
+      await mkdir(path.dirname(file), { recursive: true });
+      // Never over a stored file: "wx" refuses a name already taken.
+      await writeFile(file, body, { flag: "wx" });
+    } catch (e) {
+      console.error(`[storage] could not write ${key} to ${localRoot()}: ${(e as Error)?.message}`);
+      throw new Error(`${FILE_NOT_KEPT}.`);
+    }
+    return { key, url: `${ENV.supabaseUrl}/storage/v1/object/public/${bucket}/${keyInAddress(objectPath)}` };
+  }
+  const { base, key: serviceKey } = cfg();
 
   const resp = await fetch(`${base}/storage/v1/object/${bucket}/${keyInAddress(objectPath)}`, {
     method: "POST",
@@ -132,6 +180,13 @@ export async function storagePut(
  * returned by storagePut. Default expiry 1 hour.
  */
 export async function storageGetSignedUrl(key: string, expiresInSeconds = 3600): Promise<string> {
+  if (isLocal()) {
+    const norm = normalizeKey(key);
+    if (!norm.includes("/")) throw new Error(`Invalid storage key "${key}" (expected "bucket/path").`);
+    localPathOf(norm);
+    const expires = Math.floor(Date.now() / 1000) + expiresInSeconds;
+    return `${ENV.supabaseUrl}/storage/v1/object/sign/${keyInAddress(norm)}?expires=${expires}&token=${signatureOf(norm, expires)}`;
+  }
   const { base, key: serviceKey } = cfg();
   const norm = normalizeKey(key);
   const slash = norm.indexOf("/");
@@ -160,6 +215,10 @@ export async function storageGetSignedUrl(key: string, expiresInSeconds = 3600):
  * this is for the server working on one.
  */
 export async function storageGetBytes(key: string): Promise<Buffer> {
+  if (isLocal()) {
+    try { return await readFile(localPathOf(key)); }
+    catch (e) { throw new Error(`Could not read ${key} from storage: ${(e as Error)?.message}`); }
+  }
   const { base, key: serviceKey } = cfg();
   const norm = normalizeKey(key);
   const resp = await fetch(`${base}/storage/v1/object/${keyInAddress(norm)}`, {
@@ -196,6 +255,14 @@ export function saysNotThere(status: number, body: string): boolean {
  * was there and is removed.
  */
 export async function storageRemove(key: string): Promise<boolean> {
+  if (isLocal()) {
+    if (!normalizeKey(key).includes("/")) throw new Error(`Invalid storage key "${key}" (expected "bucket/path").`);
+    try { await unlink(localPathOf(key)); return true; }
+    catch (e) {
+      if ((e as NodeJS.ErrnoException)?.code === "ENOENT") return false;
+      throw new Error(`Could not remove ${key} from storage: ${(e as Error)?.message}`);
+    }
+  }
   const { base, key: serviceKey } = cfg();
   const norm = normalizeKey(key);
   // parse-only: a storage key's bucket/path shape

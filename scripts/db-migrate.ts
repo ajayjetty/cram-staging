@@ -43,7 +43,7 @@ const statusOnly = process.argv.includes("--status");
   if (!url) throw new Error("DATABASE_URL is required.");
   // A notice ("policy does not exist, skipping") is said in one plain line, not dumped as an object.
   const sql = postgres(url, {
-    prepare: false, ssl: url.includes("localhost") ? undefined : { rejectUnauthorized: false }, max: 1,
+    prepare: false, ssl: url.includes("localhost") || url.includes("127.0.0.1") || process.env.DATABASE_SSL === "false" ? undefined : { rejectUnauthorized: false }, max: 1,
     onnotice: (n) => console.log(`    note: ${n.message}`),
   });
 

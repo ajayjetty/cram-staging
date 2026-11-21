@@ -1,0 +1,45 @@
+# Cram and its database, in one command:
+#
+#   docker compose up
+#
+# Then open http://localhost:3000. No keys are needed: the built-in stand-in model answers, files are kept on a local
+# volume, and the demo data is made up. The demo logins are printed in the app's log on first start and kept in the
+# `cram-data` volume (demo-login.txt).
+#
+# For your own keys, copy .env.example to .env; compose reads it. This is the one place for them.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: cram
+      POSTGRES_PASSWORD: cram
+      POSTGRES_DB: cram
+    volumes:
+      - cram-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cram -d cram"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # The database of this compose file. It is reachable only inside the compose network: no port is published.
+      DATABASE_URL: postgres://cram:cram@db:5432/cram
+      DATABASE_SSL: "false"
+      APP_URL: ${APP_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+    volumes:
+      - cram-data:/data
+
+volumes:
+  cram-db:
+  cram-data:
