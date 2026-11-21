@@ -127,7 +127,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **104.** Opt-outs across channels. **Proof**: a stop word on text blocks email too when set.
 - [ ] **105.** Hand off to a person with a note. **Proof**: test.
 - [ ] **106.** A conversation becomes a contact and a task. **Proof**: test.
-- [ ] **107.** Spam and auto-replies never get a draft. **Proof**: test with an auto-submitted header.
+- [x] **107.** Spam and auto-replies never get a draft. **Proof**: `tests/design/mail-never-answered.test.ts`: automatic mail, bulk mail, a mailing list, a no-reply sender, a failed domain check and the owner's own address get no reply; a plain message from a person does.
 - [ ] **108.** Confidential documents are never quoted in a reply. **Proof**: test with a flagged document.
 - [ ] **109.** Switch the module on in the demo behind a setting, with demo conversations. **Proof**: demo run.
 - [ ] **110.** Cut the approval gate and send-once ledger as a tool. **Proof**: example runs alone.
