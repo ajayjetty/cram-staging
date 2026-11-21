@@ -6,7 +6,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 ## Read these first
 
-1. **A failed read can look like "nothing there".** Many older places in the code treat a failed database read as an empty result. A failure can then read as "none on file". Newer code reports a failed read as failed. Open.
+1. **A failed read can look like "nothing there" in older code.** The ten main reads are proven not to: with their table made unreadable, each either fails loudly or says it could not be read (`failed-read-is-said.test.ts`). Elsewhere, 137 places still turn any error into an empty answer. A build check counts them and the count may only go down (`scripts/check-failed-read-count.mjs`). Open.
 2. **A wrong "it is not there" is not caught.** The checks on a reply catch the app claiming it did something it did not do. Nothing catches it claiming something is absent when it is on file. Open.
 3. **The model can still make things up.** Figures, dates and links the turn did not read are cut from a reply by code, but invented wording has been seen in posts, letters and button labels. Check anything before you approve it. Open.
 4. **It is slow and costs money per turn with a real model.** Expect 20 to 130 seconds for an answer and several minutes for a new report layout. A turn has cost about 40 cents on average in past use. Open.

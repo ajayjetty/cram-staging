@@ -111,3 +111,4 @@ scripts/check-wall-1103.ts
 scripts/hand-reads.mjs
 scripts/no-word-code.mjs
 scripts/print-tools.ts
+scripts/check-failed-read-count.mjs

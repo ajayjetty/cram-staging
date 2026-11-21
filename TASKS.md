@@ -39,9 +39,9 @@ Format: what to build, then **Proof**: how it is shown to be done.
 
 ## January 2027: core you can trust (31 to 48)
 
-- [ ] **31.** List the ten main read flows and make each say "could not be read" on a failed read. **Proof**: a test per flow with a forced read failure.
-- [ ] **32.** A build check that counts places a failed read becomes an empty list; the count may only go down. **Proof**: check passes at today's count and fails when one is added.
-- [ ] **33.** Cut the count from task 32 by 200 in shared code. **Proof**: the check's number.
+- [x] **31.** List the ten main read flows and make each say "could not be read" on a failed read. **Proof**: a test per flow with a forced read failure.
+- [x] **32.** A build check that counts places a failed read becomes an empty list; the count may only go down. **Proof**: check passes at today's count and fails when one is added.
+- [ ] **33.** Cut the count from task 32 (137 on 2026-11-21) to under 70: each place either says the failure or names why empty is right. **Proof**: the check's number, and the tests still pass.
 - [ ] **34.** A guard for a false "it is not on file": when a read found rows, a reply that says none is rewritten. **Proof**: test with a planted contradiction.
 - [ ] **35.** Undo for every change kind that lacks one. **Proof**: a test per kind that change then undo restores the row.
 - [ ] **36.** Version check on every update so two edits cannot silently overwrite each other. **Proof**: test with two stale writers.

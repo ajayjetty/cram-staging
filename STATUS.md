@@ -50,6 +50,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Shipped tests and checks | Last full run 2026-11-21: 125 tests pass, 49 skipped, 0 fail; 14 design tests pass; 112 build checks pass; typecheck passes |
 | `docker compose up` with no keys | The `docker` workflow, green on GitHub on 2026-11-21 (Linux): build, setup, wall on, demo login, wrong password refused, database not published, data kept across a restart |
 | Checks workflow | The `checks` workflow, green on GitHub on 2026-11-21: types, tests, design tests, build checks, licence check, secret scan |
+| A failed read is said as failed on the ten main reads | `tests/lifecycle/failed-read-is-said.test.ts` |
 | Demo data is what the documents say | `tests/lifecycle/demo-data.test.ts` |
 | Name guard | `pnpm run names:check`: passes with no terms, fails on a planted term, reports the term by number only |
 | Hand test walked at desktop and at 375 px wide | Browser run on 2026-11-21 on demo data: sign in, three lookups, add a contact, unknown question, side menu, sign out, second account sees only its own |
@@ -64,11 +65,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 30 in `TASKS.md` (tag v0.1.0 on the private repo), then task 31.
+Task 33 in `TASKS.md` (cut the places where an error becomes an empty answer).
 
 ## Next
 
-The first unticked task in `TASKS.md`. Tasks 1 to 25 and 27 to 29 are done. Task 26 (deploy button) is open.
+The first unticked task in `TASKS.md`. Tasks 1 to 25 and 27 to 32 are done. Task 26 (deploy button) is open.
 
 ## Rules for whoever continues
 
