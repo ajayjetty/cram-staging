@@ -126,6 +126,10 @@ pnpm check
 ```
 
 ```bash
+pnpm run checks
+```
+
+```bash
 pnpm run licences:check
 ```
 

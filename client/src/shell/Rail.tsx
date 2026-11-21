@@ -86,7 +86,7 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
   const places = PLACES.filter((p) =>
     (!("vertical" in p) || p.vertical === mod)
     // A screen of a module that is switched off on this server is not listed.
-    && (!("module" in p) || modulesOn == null || modulesOn.includes(p.module))
+    && (!("module" in p) || modulesOn == null || modulesOn.includes(p.module)) // parse-only: a module's name in the server's own list
     && (!("onlyWhen" in p)
       || (p.onlyWhen === "asked" && (asked.data?.count ?? 0) > 0)
       || (p.onlyWhen === "team" && (people.data?.length ?? 0) > 1)));

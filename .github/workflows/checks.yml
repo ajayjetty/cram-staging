@@ -32,6 +32,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      - run: pnpm run test:design
+      - run: pnpm run checks
       - run: pnpm run licences:check
 
   secret-scan:

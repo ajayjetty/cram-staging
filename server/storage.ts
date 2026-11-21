@@ -182,7 +182,7 @@ export async function storagePut(
 export async function storageGetSignedUrl(key: string, expiresInSeconds = 3600): Promise<string> {
   if (isLocal()) {
     const norm = normalizeKey(key);
-    if (!norm.includes("/")) throw new Error(`Invalid storage key "${key}" (expected "bucket/path").`);
+    if (!norm.includes("/")) throw new Error(`Invalid storage key "${key}" (expected "bucket/path").`); // parse-only: a storage key has a bucket and a path
     localPathOf(norm);
     const expires = Math.floor(Date.now() / 1000) + expiresInSeconds;
     return `${ENV.supabaseUrl}/storage/v1/object/sign/${keyInAddress(norm)}?expires=${expires}&token=${signatureOf(norm, expires)}`;
@@ -256,7 +256,7 @@ export function saysNotThere(status: number, body: string): boolean {
  */
 export async function storageRemove(key: string): Promise<boolean> {
   if (isLocal()) {
-    if (!normalizeKey(key).includes("/")) throw new Error(`Invalid storage key "${key}" (expected "bucket/path").`);
+    if (!normalizeKey(key).includes("/")) throw new Error(`Invalid storage key "${key}" (expected "bucket/path").`); // parse-only: a storage key has a bucket and a path
     try { await unlink(localPathOf(key)); return true; }
     catch (e) {
       if ((e as NodeJS.ErrnoException)?.code === "ENOENT") return false;

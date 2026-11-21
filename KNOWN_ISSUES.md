@@ -65,7 +65,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 - The automated tests cover the record tools, uploads, deals, letters, held sends, the account wall and the send door. They call no model. They do not prove that a real model uses the tools well: only a real run does.
 - Earlier versions had tests that passed while real use failed. Treat a green run as a floor, not as proof.
 - Tests that failed on the cleaned code were removed rather than left red. The list is in `tests/REMOVED.md`.
-- The build checks in `scripts/check-*` are kept from the private history. Only the ones listed in `scripts/checks.txt` are known to pass on this code.
+- The build checks in `scripts/check-*` are kept from the engine's history: 112 of them pass on this code and run with `pnpm run checks`. 17 more were removed because they read private files that are not part of this release.
 
 ## Leftovers in the code
 

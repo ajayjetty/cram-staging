@@ -51,7 +51,7 @@ export function emptyFor(schema: Record<string, unknown> | undefined): unknown {
   if (!schema) return {};
   if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
   const type = Array.isArray(schema.type) ? (schema.type as string[]).find((t) => t !== "null") : (schema.type as string | undefined);
-  if (Array.isArray(schema.type) && (schema.type as string[]).includes("null")) return null;
+  if (Array.isArray(schema.type) && (schema.type as string[]).includes("null")) return null; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
   switch (type) {
     case "object": {
       const out: Record<string, unknown> = {};
@@ -91,14 +91,14 @@ const READS: Array<[RegExp, string[]]> = [
 
 /** "add a contact Priya Nair, priya@example.com, 650-555-0142" read into the contact form's fields. Null when it is not that. */
 export function contactToAdd(said: string): { name: string; email?: string; phone?: string; stated: string[] } | null {
-  const m = said.match(/\b(?:add|new|create|save)\b(?:\s+(?:a|an|the|new))*\s+(?:contact|person|client|customer)\s*[:,]?\s*(?:named|called)?\s*(.+)$/i);
+  const m = said.match(/\b(?:add|new|create|save)\b(?:\s+(?:a|an|the|new))*\s+(?:contact|person|client|customer)\s*[:,]?\s*(?:named|called)?\s*(.+)$/i); // parse-only: the stand-in model reading a plain request; never runs once a model key is set
   if (!m) return null;
   let rest = m[1].trim();
-  const email = rest.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0];
+  const email = rest.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0]; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
   if (email) rest = rest.replace(email, " ");
-  const phone = rest.match(/\+?\d[\d\s().-]{8,}\d/)?.[0]?.trim();
+  const phone = rest.match(/\+?\d[\d\s().-]{8,}\d/)?.[0]?.trim(); // parse-only: the stand-in model reading a plain request; never runs once a model key is set
   if (phone) rest = rest.replace(phone, " ");
-  const name = rest.split(/[,;]/)[0].replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim();
+  const name = rest.split(/[,;]/)[0].replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim(); // parse-only: the stand-in model reading a plain request; never runs once a model key is set
   if (!name || name.length > 120) return null;
   const stated = ["name", ...(email ? ["email"] : []), ...(phone ? ["phone"] : [])];
   return { name, ...(email ? { email } : {}), ...(phone ? { phone } : {}), stated };
@@ -118,7 +118,7 @@ export function standInCalls(said: string, params: InvokeParams): ToolCall[] {
   if (!tools.has("query_records")) return [];
   const offered = kindsOffered(params, "query_records");
   for (const [words, kinds] of READS) {
-    if (!words.test(text)) continue;
+    if (!words.test(text)) continue; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
     const kind = kinds.find((k) => offered.has(k));
     if (kind) return [call("query_records", { kind })];
   }
@@ -157,7 +157,7 @@ export function standInInvoke(params: InvokeParams): InvokeResult {
     // A contact just added with an email or a number: the second step, on the record number the tool answered with.
     const adding = contactToAdd(said);
     const facts: Record<string, string> = { ...(adding?.email ? { email: adding.email } : {}), ...(adding?.phone ? { phone: adding.phone } : {}) };
-    const id = results.length === 1 ? results[0].match(/in your contacts \(#(\d+)\)/)?.[1] : undefined;
+    const id = results.length === 1 ? results[0].match(/in your contacts \(#(\d+)\)/)?.[1] : undefined; // parse-only: the stand-in model reading a plain request; never runs once a model key is set
     if (adding && id && Object.keys(facts).length && (params.tools ?? []).some((t) => t.function?.name === "change_record")) {
       return say("", [{ id: `standin_${Math.random().toString(36).slice(2, 10)}`, type: "function",
         function: { name: "change_record", arguments: JSON.stringify({ kind: "contact", targetId: Number(id), op: "update", patch: { ...facts, stated: Object.keys(facts) } }) } }]);

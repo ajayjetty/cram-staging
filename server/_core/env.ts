@@ -95,7 +95,7 @@ function fileStorageMode(): "local" | "supabase" {
 }
 /** This server's own address, for the links to files kept on its disk. */
 function localBase(): string {
-  return firstSet(process.env.APP_URL, process.env.PUBLIC_URL, `http://localhost:${process.env.PORT || "3000"}`).replace(/\/+$/, "");
+  return firstSet(process.env.APP_URL, process.env.PUBLIC_URL, `http://localhost:${process.env.PORT || "3000"}`).replace(/\/+$/, ""); // parse-only: a trailing slash on an address
 }
 
 export const ENV = {

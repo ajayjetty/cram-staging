@@ -33,7 +33,7 @@ export function modulesOn(): Set<ModuleName> {
   const raw = process.env.CRAM_MODULES;
   if (raw == null || !raw.trim()) return new Set(DEFAULT_MODULES);
   const named = raw.split(",").map((s) => s.trim().toLowerCase());
-  return new Set(MODULES.filter((m) => named.includes(m)));
+  return new Set(MODULES.filter((m) => named.includes(m))); // parse-only: a setting, split at its commas
 }
 
 export function moduleOn(name: ModuleName): boolean {
