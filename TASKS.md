@@ -220,7 +220,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **182.** Usage and cost per client account. **Proof**: report test.
 - [ ] **183.** Roles: agency staff, client owner, client member. **Proof**: permission tests.
 - [ ] **184.** Use cases page for agencies and IT providers. **Proof**: page.
-- [ ] **185.** Docs: "Build your own industry module". **Proof**: page that follows the template.
+- [x] **185.** Docs: "Build your own industry module". **Proof**: page that follows the template.
 - [ ] **186.** Blog draft: "A second industry in a week". **Proof**: draft.
 
 ## November 2027: version 1.0 (187 to 200)

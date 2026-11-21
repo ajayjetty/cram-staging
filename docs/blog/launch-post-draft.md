@@ -42,7 +42,7 @@ I would rather tell you than have you find out.
 - It is slow with a real model. Answers have taken 20 seconds to two minutes, and reading a new report layout takes several minutes.
 - In older parts of the code, a failed read can still look like "nothing on file".
 - The inbox, phone answering and front of house modules are in the repo and switched off. I have not proven them, so they do not run until you switch them on.
-- 44 of the engine's test files and 45 single tests do not pass on the cleaned code. They are removed or skipped, and listed. 145 tests run and pass. Rewriting the rest is open work.
+- 44 of the engine's test files and 45 single tests do not pass on the cleaned code. They are removed or skipped, and listed. 156 tests run and pass. Rewriting the rest is open work.
 
 The full list is in KNOWN_ISSUES.md. It is long, and it is honest.
 
