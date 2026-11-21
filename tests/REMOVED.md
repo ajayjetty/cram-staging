@@ -4,24 +4,26 @@ The engine came with 96 test files. On the cleaned code many did not pass, mostl
 
 What was done, on 2026-11-21:
 
-- The shared test helper now makes a contact, a building and a listing the way the current tools do. That brought 21 files back.
+- The shared test helper now makes a contact, a building and a listing, and corrects a listing, the way the current tools do. That brought 22 files back.
 - In those files, each test that still fails is marked `it.skip` and listed below. Nothing was made to pass by weakening it.
 - A file with no passing test at all was removed.
-- Seven more files were removed earlier because the engine itself had switched them off.
 
 Rewriting the skipped tests and the removed files against the current tools is open work, and a good first contribution (TASKS.md, 39 to 41).
 
-## Skipped tests (42, in 17 files)
+## Skipped tests (45, in 16 files)
 
 **`a-dynamic.test.ts`**
+- A2 the kitchen hood is his typed field on the listing (boolean true, not text)
 - A3 a new attribute added in chat (greaseTrapInstalled) is defined once and stored typed
 - A4 an update in chat changes the value and keeps the one before on the record of changes
-- A5b his correction by the listing's update op is stored in its column; a later file never writes over it
+- A5c the correction names the value on file before it, never "nothing"; its record of changes keeps that value 
 - A6 a search by the added field finds the listing in one call
+- A7 a search mixing a typed figure and his field finds it (parking at least 30, hood true)
 - A8 the display shows every value on file with its unit; none of them as not stated
-- A5c the correction names the value on file before it
 
 **`c-retail-report.test.ts`**
+- C4 incentives and the hood are his typed fields with units; unknown is no value, never false
+- C9 opex handed under custom is kept as the opex figure or named, never silently lost
 - C10 the next PDF's read is given the report and its text, and asked for a parser of its layout (the upload pip
 
 **`d-deal.test.ts`**
@@ -69,6 +71,7 @@ Rewriting the skipped tests and the removed files against the current tools is o
 
 **`t-gap3-units.test.ts`**
 - the read converts each figure to its field's unit; one that does not convert is named
+- the save stores them in the field's unit
 
 **`t-n12-tool-words.test.ts`**
 - 4120: a held change names his field's value on file
@@ -78,9 +81,6 @@ Rewriting the skipped tests and the removed files against the current tools is o
 **`t-own-building.test.ts`**
 - a park's printed listing number over two addresses: the second suite gets its own building, none of the park's
 
-**`u-property-newer.test.ts`**
-- a value he stated in chat and one he edited by hand survive a newer report, which adds its reading and a flag
-
 **`u-report-loose.test.ts`**
 - names on the run every key not read, the key missing and the line not read
 
@@ -89,7 +89,7 @@ Rewriting the skipped tests and the removed files against the current tools is o
 - suite -> building -> owner, through the links
 - client -> requirement -> deal, through the links
 
-## Removed files (45)
+## Removed files (44)
 
 | File | Failed | Not run |
 |---|---|---|
@@ -115,7 +115,6 @@ Rewriting the skipped tests and the removed files against the current tools is o
 | `t-n1-building-fields.test.ts` | 1 | 0 |
 | `t-n13-basis-once.test.ts` | 1 | 0 |
 | `t-n5-field-made-meanwhile.test.ts` | 0 | 1 |
-| `t-n6-quote-his.test.ts` | 1 | 0 |
 | `t-n7-his-word.test.ts` | 1 | 0 |
 | `t-n9-broker-email.test.ts` | 1 | 0 |
 | `t-query-sql.test.ts` | 0 | 7 |
@@ -138,7 +137,3 @@ Rewriting the skipped tests and the removed files against the current tools is o
 | `t84-named-order.test.ts` | 1 | 0 |
 | `u-fallback.test.ts` | 2 | 0 |
 | `u-upload-v2.test.ts` | 0 | 8 |
-
-## Removed because the engine had switched them off
-
-`g-printed`, `h-same-space`, `p3-docpanel`, `t-f701-new-fields`, `t-item11-resave`, `t-n5-field-made-meanwhile`, `u-upload-v2`. (Some of these came back above with their own skips where they now run.)

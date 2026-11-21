@@ -84,7 +84,7 @@ describe("U11: the newer report wins for a suite and its building; his values al
     });
   }
 
-  it.skip("a value he stated in chat and one he edited by hand survive a newer report, which adds its reading and a flag", async () => {
+  it("a value he stated in chat and one he edited by hand survive a newer report, which adds its reading and a flag", async () => {
     const { bizId } = await newBusiness("u11-his");
     await readOne(bizId, "Peninsula_Retail_Pass4_133pages.pdf", PASS4, OLDER_AT);
     const s0 = await suite(bizId), b0 = await building(bizId);

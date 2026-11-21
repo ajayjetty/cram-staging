@@ -90,7 +90,7 @@ describe("A: dynamic information on one listing", () => {
     expect({ parkingSpaces: Number(l.parkingSpaces), shadowFields: shadow.length }, out.text).toEqual({ parkingSpaces: 42, shadowFields: 0 });
   });
 
-  it.skip("A5b his correction by the listing's update op is stored in its column; a later file never writes over it", async () => {
+  it("A5b his correction by the listing's update op is stored in its column; a later file never writes over it", async () => {
     const before = await one<{ parkingSpaces: number | null }>(`select "parkingSpaces" from listings where id = $1`, [listingId]);
     const out = await tool(bizId, "change_record", { kind: "market_listing", targetId: listingId, op: "update", patch: { parkingSpaces: 44, stated: ["parkingSpaces"] } }, "It's 44 parking spaces");
     heldLine = out.text; onFileBefore = Number(before.parkingSpaces);

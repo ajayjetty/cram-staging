@@ -47,7 +47,7 @@ Format: what to build, then **Proof**: how it is shown to be done.
 - [ ] **36.** Version check on every update so two edits cannot silently overwrite each other. **Proof**: test with two stale writers. *Progress 2026-11-21: proven for tasks in `stale-write-refused.test.ts`. Kinds with a version column (tasks, notes, drafts, tenancies, closings) have the check; contacts, buildings, listings, searches and deals have no version column yet.*
 - [x] **37.** A stored value is never replaced without its earlier value kept. **Proof**: `change-log-and-undo.test.ts` shows the value before, the value after and the asking sentence on the record of changes for a contact and a building. (Lease terms and a re-uploaded file are covered by the engine's own tests `t-bug3-lease-all-or-nothing` and `b-two-reports`.)
 - [x] **38.** Stage writes on a deal keep every typed column. **Proof**: test that sets a stage and reads all columns back.
-- [ ] **39.** Rewrite 15 more removed tests against current tools. **Proof**: they pass.
+- [ ] **39.** Rewrite 15 more removed tests against current tools. **Proof**: they pass. *Progress 2026-11-21: the helper now also corrects a listing through the current tool; passing tests are at 145, with 45 still skipped and 44 files removed. The rest need a rewrite one by one.*
 - [ ] **40.** Rewrite 15 more removed tests. **Proof**: they pass.
 - [ ] **41.** Rewrite the remaining removed tests or delete each with a reason. **Proof**: `tests/REMOVED.md` is empty or explains every line.
 - [ ] **42.** Who may approve a send, by role (owner, member). **Proof**: a member's yes is refused when the owner set it so.

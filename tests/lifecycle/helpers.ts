@@ -52,6 +52,8 @@ export async function tool(bizId: number, name: string, args: Record<string, unk
       return runQueryRecords(bizId, args as never, kinds, tz);
     }
     if (name === "change_record" && args.kind === "market_listing" && args.op === "create") return { text: await listingByItsTool(bizId, (args.patch ?? {}) as Record<string, unknown>, said) };
+    // A listing's facts corrected: the same tool, on the listing by its #id (the old "update" op is that tool's work now).
+    if (name === "change_record" && args.kind === "market_listing" && args.op === "update" && Number.isInteger(args.targetId)) return { text: await listingByItsTool(bizId, (args.patch ?? {}) as Record<string, unknown>, said, Number(args.targetId)) };
     if (name === "change_record") {
       const { execChangeRecord } = await import("../../server/records/change");
       // AN OP ITS OWN SAVE TOOL RUNS (a new contact by new_client, a listing by save_listing) is run here as that tool runs
@@ -159,7 +161,8 @@ export async function docx(lines: string[]): Promise<Buffer> {
  * space by the listing tool (save_listing) with every part typed. Tests written before that tool said it as one "create"
  * on the listing; this is the same facts through the current path. A fact the tool has no slot for is left out and named.
  */
-async function listingByItsTool(bizId: number, patch: Record<string, unknown>, said: string): Promise<string> {
+async function listingByItsTool(bizId: number, patch: Record<string, unknown>, said: string, listingId?: number): Promise<string> {
+  if (listingId != null) return listingSaved(bizId, patch, said, { listingIds: [listingId], buildingIds: [] });
   const address = String(patch.address ?? "").trim(), town = String(patch.town ?? "").trim();
   if (!address) return "Nothing was saved: a listing needs its building's address.";
   const found = await rows<{ id: number }>(`select id from properties where "businessId" = $1 and lower(address) = lower($2) order by id limit 1`, [bizId, address]);
@@ -169,6 +172,11 @@ async function listingByItsTool(bizId: number, patch: Record<string, unknown>, s
     buildingId = Number(made.text.match(/#(\d+)/)?.[1]);
     if (!Number.isInteger(buildingId)) return made.text;
   }
+  return listingSaved(bizId, patch, said, { listingIds: [], buildingIds: [buildingId] });
+}
+
+/** The listing tool's call for a set of stated facts, on a building (a new space) or on a listing by its #id. */
+async function listingSaved(bizId: number, patch: Record<string, unknown>, said: string, on: { listingIds: number[]; buildingIds: number[] }): Promise<string> {
   const { LISTING_FACT_NAMES } = await import("../../server/verticals/realestate/capabilities/saveListing");
   const facts: Record<string, unknown[]> = Object.fromEntries(LISTING_FACT_NAMES.map((k) => [k, []]));
   const own = new Set(["address", "town", "zip", "space", "spaceUseKinds", "sfMin", "sfMax", "divisible", "rentMonthMin", "rentMonthMax", "leaseBasis", "availableBy", "availability", "stated", "inferred"]);
@@ -187,7 +195,7 @@ async function listingByItsTool(bizId: number, patch: Record<string, unknown>, s
     .map((figure) => ({ figure, unit: "usd_per_sf_per_month", basis }));
   const kinds = Array.isArray(patch.spaceUseKinds) ? patch.spaceUseKinds : [];
   const out = await tool(bizId, "save_listing", {
-    listingIds: [], buildingIds: [buildingId], suite: patch.space != null && String(patch.space).trim() ? [String(patch.space)] : [], kinds, sizes, rent,
+    ...on, suite: patch.space != null && String(patch.space).trim() ? [String(patch.space)] : [], kinds, sizes, rent,
     available: [], availableNow: /^available now$/i.test(String(patch.availability ?? "")), source: [], relayedBy: [], facts,
   }, said);
   return leftOut.length ? `${out.text}\n(not passed on by the test helper: ${leftOut.join(", ")})` : out.text;

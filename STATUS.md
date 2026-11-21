@@ -47,7 +47,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 | Local file storage and switched-off module addresses | `tests/lifecycle/local-files.test.ts` |
 | Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
 | Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
-| Shipped tests and checks | Last full run 2026-11-21: 136 tests pass, 49 skipped, 0 fail; 14 design tests pass; 113 build checks pass; typecheck passes |
+| Shipped tests and checks | Last full run 2026-11-21: 145 tests pass, 47 skipped, 0 fail; 18 design tests pass; 113 build checks pass; typecheck passes |
 | `docker compose up` with no keys | The `docker` workflow, green on GitHub on 2026-11-21 (Linux): build, setup, wall on, demo login, wrong password refused, database not published, data kept across a restart |
 | Checks workflow | The `checks` workflow, green on GitHub on 2026-11-21: types, tests, design tests, build checks, licence check, secret scan |
 | A failed read is said as failed on the ten main reads | `tests/lifecycle/failed-read-is-said.test.ts` |
@@ -65,14 +65,14 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## In progress
 
-Task 39 in `TASKS.md` (rewrite more of the skipped tests against the current tools).
+Task 42 in `TASKS.md` (who may approve a send, by role).
 
 ## Next
 
 The first unticked task in `TASKS.md` that is not on the skip list below.
 
 Done: tasks 1 to 25, 27 to 34, 37, 38, 46 to 48.
-Part done: 35 (undo proven for a contact and a building), 36 (stale write refused, proven for tasks).
+Part done: 35 (undo proven for a contact and a building), 36 (stale write refused, proven for tasks), 39 (145 tests pass; the remaining skipped tests need rewriting one by one).
 
 ## Skipped for now, and why
 
