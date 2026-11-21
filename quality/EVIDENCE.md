@@ -33,6 +33,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | I2 | Pass | `pnpm run licences:check` | `no GPL, AGPL, LGPL, non-commercial or unlicensed package` |
 | I3 | Pass | `git ls-files \| grep -c -E 'pnpm-lock.yaml\|package-lock.json\|yarn.lock'`; CI installs with `--frozen-lockfile` | `1` |
 | J1 | Pass | `tests/lifecycle/change-log-and-undo.test.ts` | 3 tests pass |
+| J2 | Part | `pnpm run model:calls -- 5` against a local demo database with two planted rows | Both rows printed with account, feature, model, tokens (in 5400, out 310; in 1200, cached 800, out 90), cost (0.020950 and 0.004310 USD) and a total. With no rows it says none is on record |
 | J4 | Part | `tests/lifecycle/spend-cap.test.ts` | 1 test passes: the cap is a setting, the user is told |
 | J5 | Part | The `docker` workflow, run `44944280379` | `GET /api/health` answers ready with the database reached; the container becomes healthy |
 | K3 | Pass, with a note | `node scripts/check-row-deletes.mjs` | `15 row delete(s) in 12 place(s), each on the reviewed list` (`quality/row-deletes.json`) |

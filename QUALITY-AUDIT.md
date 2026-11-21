@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 5 pass in part, 1 fails, and 2 are not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 6 pass in part, 1 fails, and 1 is not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -33,13 +33,13 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | H2 | Secrets come from the environment only | **Pass** | |
 | I3 | One lockfile, committed, and installs use it | **Pass** | |
 | J1 | Every change is in an audit log | **Pass** | Proven for a contact, a building and a task |
-| J2 | Every model call is recorded with size, time and cost | **Not proven** | The usage table exists and the spend cap reads it; no command prints the last calls |
+| J2 | Every model call is recorded with size, time and cost | **Part** | `pnpm run model:calls` prints the last calls: when, account, feature, model, tokens in, cached and out, cost, and the round times of a chat turn. Shown on planted rows. Not yet shown on a real model call (needs a key), and a call outside a chat turn has no duration recorded |
 | J4 | Cost and size are warned, never used to cut work | **Part** | The spend cap is an operator setting and the user is told (pass). File reading has a hard limit of fix rounds and minutes that stops a read mid-task; that is against the rule as written and needs the owner's decision |
 | K1 | Every migration is additive or backfills | **Not proven** | No CI job migrates a previous release forward. A new database is built from the schema file, not the migrations |
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 10 pass, 5 part, 1 fail (A4), 2 not proven (J2, K1), 1 not applicable.
+Level 1 count: 10 pass, 6 part, 1 fail (A4), 1 not proven (K1), 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -94,7 +94,7 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 1. **G2, the rest.** Move each declared entry point to "find the account with one lookup, then enter its scope", starting with the timed jobs and the public share pages.
 2. **B5, the rest.** Ten optional reads log a failure but still show an empty answer. Each needs its screen or reply to say what was not read.
 3. **A4.** The owner's decision on the stand-in model.
-4. **J2 and K1.** A command that prints the last model calls with size, time and cost; a CI job that migrates the previous release forward.
+4. **K1.** A CI job that migrates the previous release forward. J2 needs one real model run to finish.
 5. **A2.** Move the 6 direct imports behind the module contract.
 6. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.
 7. **A1, K2, J3.** The three missing documents, each from measurement, not from memory.

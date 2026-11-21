@@ -18,6 +18,7 @@
     "licences:check": "node scripts/licences-check.mjs",
     "setup": "tsx scripts/setup.ts",
     "demo": "tsx scripts/demo.ts",
+    "model:calls": "tsx scripts/model-calls.ts",
     "test:design": "vitest run --root . --dir tests/design",
     "env:example": "tsx scripts/env-example.ts",
     "checks": "node scripts/run-checks.mjs",
