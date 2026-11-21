@@ -65,4 +65,19 @@ describe("the record of changes, and undo", () => {
     await undo(bizId, last.id);
     expect((await one<{ yearBuilt: number }>(`select "yearBuilt" from properties where id = $1`, [id])).yearBuilt).toBe(1980);
   });
+
+  it("a task's title: the earlier title is kept and comes back on undo", async () => {
+    const { bizId } = await newBusiness("undo-task");
+    const { withBusinessScope } = await import("../../server/tenant");
+    const { createTask, writeTask } = await import("../../server/taskStore");
+    const task = await withBusinessScope(bizId, () => createTask(bizId, { title: "Call the landlord" }, { said: "remind me to call the landlord" }));
+    await withBusinessScope(bizId, () => writeTask(bizId, task.id, { title: "Call the landlord about the roof" }, { said: "make it about the roof" }));
+    expect((await one<{ title: string }>(`select title from tasks where id = $1`, [task.id])).title).toBe("Call the landlord about the roof");
+    const log = (await changesOf(bizId, "task", task.id)).filter((c) => c.status === "applied" && JSON.stringify(c.after ?? {}).includes("about the roof"));
+    expect(log.length).toBeGreaterThanOrEqual(1);
+    const last = log[log.length - 1];
+    expect(JSON.stringify(last.before)).toContain("Call the landlord");
+    const undone = await undo(bizId, last.id);
+    expect((await one<{ title: string }>(`select title from tasks where id = $1`, [task.id])).title, undone.text).toBe("Call the landlord");
+  });
 });
