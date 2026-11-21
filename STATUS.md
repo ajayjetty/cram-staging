@@ -1,0 +1,75 @@
+# Status
+
+Updated after every finished task, so anyone can continue from this repo alone. Last update: 2026-11-21.
+
+## What this is
+
+Cram, the CRM you talk to. A cleaned, MIT copy of a private engine, being made ready for a first public release. This repo is a private staging backup. Nothing is public.
+
+## How to run it
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm demo
+```
+
+Open http://localhost:3000. The demo logins print in the terminal and are saved in `data/demo-login.txt`. No keys are needed.
+
+How to check it:
+
+```bash
+pnpm test
+```
+
+```bash
+pnpm check
+```
+
+```bash
+pnpm run checks
+```
+
+Tests take about 5 minutes on a laptop. Run one job at a time.
+
+## Done and proven
+
+| What | How it was proven |
+|---|---|
+| Cleaned export, no history, names and hosts rewritten | Term sweep and secret scanner return nothing |
+| MIT licence, no GPL-only dependency | `pnpm run licences:check` |
+| Account wall on by default | `tests/lifecycle/wall-accounts.test.ts`, and a browser check with two demo accounts |
+| Nothing sent without a yes | `tests/lifecycle/no-send-without-yes.test.ts` |
+| One-command demo with no keys | Fresh clone, `pnpm install --frozen-lockfile`, `pnpm demo`, demo login accepted |
+| Stand-in model | `tests/lifecycle/stand-in-model.test.ts`, and a browser check |
+| Local file storage | Demo runs with no storage key (no test of its own yet: task 14) |
+| Password change ends other sessions | `tests/lifecycle/password-ends-sessions.test.ts` |
+| Contacts marked, not deleted | `tests/lifecycle/contacts-marked-not-deleted.test.ts` |
+| Shipped tests and checks | 36 test files pass, 112 build checks pass, typecheck passes |
+| Research, roadmap, 200 tasks | `docs/STATE-OF-THE-ART.md`, `ROADMAP.md`, `TASKS.md` |
+
+## Not proven
+
+- `docker compose up` has never been run (no Docker on the build machine). Task 27.
+- Nothing has been run with a real model key from this repo.
+- The owner has not walked `MANUAL_TEST.md` yet.
+- The owner's real-name sweep with his own word list has not been run.
+- The CI workflow has never run on GitHub. Task 28.
+
+## In progress
+
+Task 14 in `TASKS.md`.
+
+## Next
+
+The first unticked task in `TASKS.md`. Tasks 1 to 13 are done.
+
+## Rules for whoever continues
+
+- Private only. Never create or push a public repo. Publishing is the owner's yes.
+- Never touch the live app or its database. Made-up data only.
+- No real names anywhere. No em dashes in anything a user reads.
+- One job at a time on the laptop, at low priority.
+- After each task: tick it in `TASKS.md`, update this file, commit, push.
