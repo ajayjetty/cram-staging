@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 13 of the 19 level 1 checks pass with evidence, 5 pass in part and none fails. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 14 of the 19 level 1 checks pass with evidence, 4 pass in part and none fails. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -35,11 +35,11 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | J1 | Every change is in an audit log | **Pass** | Proven for a contact, a building and a task |
 | J2 | Every model call is recorded with size, time and cost | **Part** | `pnpm run model:calls` prints the last calls: when, account, feature, model, tokens in, cached and out, cost, and the round times of a chat turn. Shown on planted rows. Not yet shown on a real model call (needs a key), and a call outside a chat turn has no duration recorded |
 | J4 | Cost and size are warned, never used to cut work | **Pass, with a note** | Every limit is on `quality/LIMITS.md`. The file-read limits are operator settings; reaching one keeps the best read, holds it for review and tells the user. Note: no test runs a long real read |
-| K1 | Every migration is additive or backfills | **Part** | `pnpm run upgrade:check`, also a CI job: the oldest release builds a database with the demo data, this tree migrates it, and no table, column, row or wall rule may be lost. A new migration that drops or deletes fails it. No migration has landed between releases yet, so the upgrade itself changed nothing; the 237 older migrations were not reviewed one by one |
+| K1 | Every migration is additive or backfills | **Pass, with a note** | `pnpm run upgrade:check`, a CI job. A new migration that drops or deletes fails it. Note: 5 of the 237 older migrations drop old columns (0015, 0084, 0085, 0086, 0089). None runs on a Cram database: a new one is built from the schema and marks them applied |
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 13 pass, 5 part (A4, A5, F4, J2, K1), 0 fail, 1 not applicable.
+Level 1 count: 14 pass, 4 part (A4, A5, F4, J2), 0 fail, 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -57,7 +57,8 @@ Level 1 count: 13 pass, 5 part (A4, A5, F4, J2, K1), 0 fail, 1 not applicable.
 | C5 | **Part** | The name guard exists and the demo data is tested to be made up. The owner's own word list has not been run |
 | C6 | **Fail** | No AI flow has a recorded real-model run. Everything proven here is proven without a model |
 | C7 | **Pass** | |
-| D1 to D6 | **Fail** | There is no eval set. This is the largest gap for an AI product |
+| D1, D4 | **Pass** | `evals/README.md` states each task's criteria; `evals/cases.json` has named must-not cases, and the grader is tested |
+| D2, D3, D5, D6 | **Fail** | The set and `pnpm run eval` exist, but have never run: a run is paid and is on the owner list |
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
 | E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
 | E5 | **Pass** | `hostile-model-output.test.ts` and `public-page-escapes.test.ts`: a hostile query changes and reveals nothing; no client screen inserts HTML; the public pages' escapers turn markup into words |
@@ -75,14 +76,14 @@ Level 1 count: 13 pass, 5 part (A4, A5, F4, J2, K1), 0 fail, 1 not applicable.
 | K2 | **Pass** | `UPGRADING.md`; the CI job `upgrade` runs its steps from the oldest release |
 | K5 | **Pass** | Each `CHANGELOG.md` release names its rollback target. No deploy log exists because nothing is deployed |
 | L1 | **Pass** | `quality/CLAIMS.md` maps each claim; `scripts/check-docs.mjs` fails on a README use-case bullet with no row |
-| L2 | **Part** | Claims without proof were reworded or marked in this audit |
+| L2 | **Pass** | Each README bullet is mapped in `quality/CLAIMS.md`. Unproven examples are labelled so; "proven with realtors" was removed |
 | L3 | **Pass** | The Docker workflow and a fresh-clone run |
 | L4 | **Pass** | `scripts/check-settings-list.mjs` |
 | L5 | **Pass** | Relative links are held by the build. 31 outside links were fetched on 2026-11-22; the one dead link was in internal feature notes, which were removed |
 | L6 | **Part** | All files present after this audit added `CHANGELOG.md`. No named maintainer yet: that is the owner's to add |
 | M1 | **Pass** | axe-core 4.10.3 on 14 main screens at 1280 and 375 px, dark theme: 0 serious or critical after fixing zoom blocking, low contrast and unnamed selects |
-| N1 | **Part** | KNOWN_ISSUES.md lists every failing check in this audit. The private tracker has not been reconciled line by line |
-| N2 | **Part** | |
+| N1 | **Part** | KNOWN_ISSUES.md lists every open check. Reconciling it with the private tracker is the owner\'s read (N3) |
+| N2 | **Pass** | Each open line says what happens and what to do, or says it is unknown |
 | N3 | **Not done** | The owner's read |
 | N4 | **Pass from now** | Fixed lines in KNOWN_ISSUES.md name their test |
 

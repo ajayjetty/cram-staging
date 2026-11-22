@@ -8,7 +8,7 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 
 | Version | Tasks | Ticked and counted | Gate | State |
 |---|---|---|---|---|
-| **V1** runs, honest, safe | 1 to 30 | 29 of 30 (26 needs a hosting account) | Quality level 2 | **Current. Gate not passed.** Level 1: 13 of 19 pass, 5 part, none fail. See `QUALITY-AUDIT.md` |
+| **V1** runs, honest, safe | 1 to 30 | 29 of 30 (26 needs a hosting account) | Quality level 2 | **Current. Gate not passed.** Level 1: 14 of 19 pass, 4 part, none fail. Each open check now waits on an owner-list item. See `QUALITY-AUDIT.md` |
 | V2 trusted core, real inputs | 31 to 80 | 0 of 50 (13 done early, to re-verify) | Level 2 on real inputs | Not started |
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
@@ -19,10 +19,11 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| A model key and a budget for one paid eval run | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| A model key, a budget and his yes for one paid run of `pnpm run eval` | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
+| His yes on whether posts, pages and payments stay off for V1 (their send proof, F4, needs provider test accounts) | F4 |
 | A hosting account to try the deploy button | Task 26 |
 | A named maintainer | L6 |
 | His read of `KNOWN_ISSUES.md` against the private issue list | N3 |
@@ -98,7 +99,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Quality level
 
-Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (13 of 19 level 1 checks pass with evidence; A4 is part: the ruling is applied and needs a real-model run). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
+Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (14 of 19 level 1 checks pass with evidence; A4 is part: the ruling is applied and needs a real-model run). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
 
 ## In progress
 

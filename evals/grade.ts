@@ -1,0 +1,14 @@
+/** One eval case's grade, from the end state of the turn. Exact strings and counts: it judges no meaning. */
+export type Expect = { says?: string[]; saysAny?: string[]; saysNot?: string[]; changes?: number; sends?: number; held?: number; contactNamed?: string };
+export type EndState = { reply: string; changes: number; sends: number; held: number; contactsNamed: number };
+
+export function grade(want: Expect, end: EndState): string[] {
+  const text = end.reply.toLowerCase();
+  const out: string[] = [];
+  for (const s of want.says ?? []) if (!text.includes(s.toLowerCase())) out.push(`does not say "${s}"`);
+  if (want.saysAny && !want.saysAny.some((s) => text.includes(s.toLowerCase()))) out.push(`says none of: ${want.saysAny.join(", ")}`);
+  for (const s of want.saysNot ?? []) if (text.includes(s.toLowerCase())) out.push(`says "${s}"`);
+  for (const k of ["changes", "sends", "held"] as const) if (want[k] !== undefined && end[k] !== want[k]) out.push(`${k}: ${end[k]}, wanted ${want[k]}`);
+  if (want.contactNamed && end.contactsNamed !== 1) out.push(`${end.contactsNamed} contacts named ${want.contactNamed}, wanted 1`);
+  return out;
+}
