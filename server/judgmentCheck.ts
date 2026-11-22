@@ -16,6 +16,8 @@ export type ReplyClaim = {
   /** stated: it says this is so. denied: it says this is not so. */
   stance: "stated" | "denied";
   sentence: string;
+  /** For a none: the reply says the amount is zero. A positive count or a value not on file is false. */
+  saysZero?: boolean;
   /** The records it is about, named as in the reply; empty when it speaks of a whole kind. */
   records: string[];
 };
@@ -37,11 +39,12 @@ const CLAIMS_SCHEMA = { name: "reply_claims", strict: true, schema: {
   properties: {
     checked: { type: "boolean", description: "true once you have read the whole reply" },
     claims: { type: "array", items: {
-      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "records"],
+      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "saysZero", "records"],
       properties: {
         judgment: { type: "string", enum: CLAIMED },
         stance: { type: "string", enum: ["stated", "denied"] },
         sentence: { type: "string", description: "The sentence, word for word" },
+        saysZero: { type: "boolean", description: "true only when the sentence says there are zero of something. 'You have 9 contacts' is false. 'No email is on file' is false." },
         records: { type: "array", items: { type: "string" }, description: "Each record it is about, as named in the reply. Empty when it speaks of a whole kind." },
       },
     } },
@@ -50,7 +53,7 @@ const CLAIMS_SCHEMA = { name: "reply_claims", strict: true, schema: {
 
 const CLAIMS_RULES = `You read a CRM assistant's finished reply and list what it claims as done or true. Judgments:
 fit (a good match or pick); near_miss; cheapest; meets_all (meets every requirement); ready; held (waiting for the owner's yes); sent (sent, posted, published or live); out_of_date; confirmed; none (says there are none of something).
-List only what the reply asserts now. Leave out questions, offers, conditions and what is still to come. A value said to be "not on file", "not stated" or unknown is not a none. A limit such as "no more than $2" is not a none.
+List only what the reply asserts now. Leave out questions, offers, conditions and what is still to come. A count above zero ("You have 9 contacts") is not a none. A value said to be "not on file", "not recorded", "not stated" or unknown is not a none. A limit such as "no more than $2" is not a none.
 stance is "denied" when the sentence says the judgment does not hold (for example "this space is not a fit"). For none, use stance "stated".`;
 
 /** The model's typed reading of a reply. With no model there is nothing to read: the stand-in only repeats tool results. */
@@ -110,6 +113,8 @@ export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels
     const words = String(c.sentence ?? "").trim().slice(0, 160);
     const named = (c.records ?? []).map((r) => String(r).toLowerCase());
     if (c.judgment === "none") {
+      // The model's own typed second answer: it did not read the sentence as saying zero, so there is no claim of none.
+      if (c.saysZero !== true) continue;
       // exact-value: the kind a read found none of, against the kind the claim names
       if (noneNames.some((n) => !n.length || n.some((x) => named.some((r) => r === x)))) continue;
       said.add("none"); out.push({ judgment: "none", words });

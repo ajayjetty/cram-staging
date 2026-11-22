@@ -191,7 +191,7 @@ async function addOne(businessId: number, args: AddArgs & { name: string }, said
   // adds them, a #id is the one on file. With no contact on file there is no one it could be, so nothing is asked (desk 1ep).
   if (!sameName.length && args.samePerson === undefined && onFile.length) {
     const r = resolveAmong(businessId, "contact", onFile, (c) => c.id, (c) => c.name, args.name);
-    return no(`Not added yet: ${args.name} is not in your contacts by that whole name. Nothing was added or changed.`
+    return no(`Not added yet: ${args.name} is not in your contacts by that whole name. Nothing was added or changed. If none of the candidates is this person, call new_client again with samePerson [false]; do not use change_record, which needs a contact on file.`
       + `\n${JSON.stringify({ data: { ...resolvedData(r), name: args.name }, next: [{ job: "change_a_record", kind: "contact", args: { op: "update" } }, { job: "new_client", args: { samePerson: false } }] })}`);
   }
   // An email or a number a contact he took off his list still holds: said as that (Bug 236). Read strictly.

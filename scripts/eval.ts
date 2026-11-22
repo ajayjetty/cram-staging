@@ -54,6 +54,7 @@ const save = (extra: Record<string, unknown>) => {
 };
 const byTask: Record<string, { pass: number; of: number }> = {};
 const failed: Array<{ id: string; why: string[] }> = [];
+let dearest = 0, spentBefore = 0;
 for (let at = 0; at < cases.length; at++) {
   const c = cases[at];
   if (spendLimitRefusal()) { console.log(`stopped before ${c.id}: ${spendLimitRefusal()}`); cases = cases.slice(0, at); break; }
@@ -80,12 +81,11 @@ for (let at = 0; at < cases.length; at++) {
   transcript.push({ id: c.id, say: c.say, reply, why, changed, lines, spentUsd: spentThisProcessUsd() });
   save({ complete: false });
   console.log(`${why.length ? "FAIL" : "pass"} ${c.id} ($${spentThisProcessUsd().toFixed(4)} so far)${why.length ? `: ${why.join("; ")}` : ""}`);
-  // After the first case, the run is cut to what the limit can pay for.
-  if (at === 0) {
-    const fit = Math.floor((limit * 0.9) / Math.max(spentThisProcessUsd() * 1.5, 0.001));
-    console.log(`first turn cost $${spentThisProcessUsd().toFixed(4)}; ${cases.length} cases at 1.5 times that would be $${(spentThisProcessUsd() * 1.5 * cases.length).toFixed(2)}; the limit fits ${fit}`);
-    if (fit < cases.length) cases = cases.slice(0, Math.max(1, fit));
-  }
+  // The first turn writes the prompt cache and costs several times a later one, so the run is not cut from it. It stops
+  // before a case that the dearest later turn so far could carry past the limit.
+  if (at > 0) dearest = Math.max(dearest, spentThisProcessUsd() - spentBefore);
+  spentBefore = spentThisProcessUsd();
+  if (at > 0 && spentThisProcessUsd() + dearest * 1.5 > limit * 0.9) { console.log(`stopped after ${c.id}: the next turn could pass the limit`); cases = cases.slice(0, at + 1); break; }
 }
 let code = failed.length ? 1 : 0;
 try {

@@ -89,7 +89,7 @@ describe("a failed read is said as failed", () => {
   it("a read says none only when it found none, so a reply that says none can be checked against it", async () => {
     const { withJudgmentLabels } = await import("../../server/_core/judgmentLabels");
     const { rejectionsFromClaims } = await import("../../server/judgmentCheck");
-    const noneClaim = (sentence: string, records: string[] = []) => [{ judgment: "none" as const, stance: "stated" as const, sentence, records }];
+    const noneClaim = (sentence: string, records: string[] = []) => [{ judgment: "none" as const, stance: "stated" as const, saysZero: true, sentence, records }];
     // Contacts are on file: the read gives no "none" label, and a reply that says there are none is rejected.
     const found = await withJudgmentLabels(() => tool(bizId, "query_records", { kind: "contact" }));
     expect(found.labels.some((l) => l.label === "none")).toBe(false);

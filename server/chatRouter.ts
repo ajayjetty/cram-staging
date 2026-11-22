@@ -2776,7 +2776,7 @@ async function runToolLoopInner(input: {
       // Only a note, no words: the tools' text is not put in its place; the answer was not written (failedReply).
       if (c.noAnswer) {
         noteVerdict("noAnswerWritten", "fail", "the answer was only its note");
-        return { kind: "worked", steps, reply: failedReply("the AI call that writes the answer", "it wrote only its note, no answer", steps), rounds, ms: Date.now() - t0, tokens, aiFailed: "the answer round wrote only its note, no answer" };
+        return { kind: "worked", steps, reply: answerNotWritten(steps), rounds, ms: Date.now() - t0, tokens, aiFailed: "the answer round wrote only its note, no answer" };
       }
       noteVerdict("noAnswerWritten", "pass");
       // Claude's answer as written; beside it only a held send's text and the work's link lines, our markers taken out of those.
@@ -3135,6 +3135,14 @@ async function runToolLoopInner(input: {
     const at = prose.lastIndexOf("<note>");
     const body = at >= 0 ? prose.slice(0, at) : prose;
     const left = withoutSentences(body, rejected.filter((r) => !r.leftOut).map((r) => r.words));
+    // NOTHING WOULD BE LEFT: the check never turns an answer into no answer (the paid eval of 2026-11-22: "You have 9 contacts" was
+    // misread as a none, cut, and the empty reply was shown as an outage). A none that could not be confirmed stays, said as unchecked.
+    // A claim of something done (sent, held, confirmed) is never shown unbacked.
+    if (!left.text.trim()) {
+      noteVerdict("judgment check", "fail", "the check would have left no answer");
+      const onlyNone = rejected.every((r) => r.judgment === "none");
+      return { text: [onlyNone ? `${body.trimEnd()}\n\n${NOT_CHECKED_LINE}` : NO_ANSWER_WRITTEN, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
+    }
     sentencesLeft += left.n;
     return { text: [left.text, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
   };

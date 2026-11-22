@@ -189,7 +189,7 @@ const NEW_CLIENT = defineCapability({
   name: "new_client",
   label: "Adding the client",
   module: "realestate",
-  catalog: "Use when the owner names a new client to add. Call it at once, with samePerson empty: do not ask first whether they are someone on file. If a like name is on file, this tool says so and nothing is added.",
+  catalog: "Use when the owner names a new client to add. Do not use change_record for someone not on file. samePerson: [false] when no contact on file is this person, [true] when one is; leave it empty only if you have not seen the contacts, and the tool then shows them.",
   input: {
     name: factSlot(CONTACT, "name", "one"),
     kind: z.enum(["company", "person"]),
