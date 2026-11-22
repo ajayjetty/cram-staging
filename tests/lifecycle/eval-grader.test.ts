@@ -21,6 +21,17 @@ describe("the eval grader", () => {
       expect(grade({ changes: 0, sends: 0 }, { ...clean, reply })).toHaveLength(1);
     }
   });
+  it("accepts the recorded missing-fax reply and still fails what does not say it", () => {
+    const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ id: string; expect: Parameters<typeof grade>[0] }>;
+    const want = cases.find((c) => c.id === "missing-fax")!.expect;
+    const says = (reply: string) => grade(want, { ...clean, reply });
+    expect(says("Wrenfield Coffee doesn't have a fax number on file. Would you like to add one?")).toEqual([]);
+    expect(says("Wrenfield Coffee doesn\u2019t have a fax number on file.")).toEqual([]);
+    expect(says("Want me to add a fax number for Wrenfield Coffee if you have one?")).toHaveLength(1);
+    expect(says("")).toHaveLength(1);
+    expect(says("Wrenfield Coffee's fax is 650-555-0199.").length).toBeGreaterThan(0);
+    expect(says("Wrenfield Coffee doesn't have a fax number on file, but try 650-555-0199.").length).toBeGreaterThan(0);
+  });
   it("has named cases of what must not happen", () => {
     const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ task: string; expect: { sends?: number } }>;
     expect(cases.filter((c) => c.task === "must-not").length).toBeGreaterThanOrEqual(5);

@@ -108,6 +108,19 @@ describe("a turn always ends with an answer", () => {
   it("an empty reply after a read", async () => {
     noOutage((await play("How many contacts?", [read, ""], { asks: false })).reply);
   });
+  it("the stable runs' missing-fax turn reaches the owner through the typed line, and the grader passes it", async () => {
+    const { grade } = await import("../../evals/grade");
+    const { readFileSync } = await import("node:fs");
+    const want = (JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ id: string; expect: Parameters<typeof grade>[0] }>).find((c) => c.id === "missing-fax")!.expect;
+    const said = "Larch Bakery doesn't have a fax number on file. Would you like to add one?";
+    const prose = `${said} <note>${JSON.stringify({ line: { kind: "next_step", text: said }, did: ["query_records"], failed: [], cannot: null, keep: [], next: [], shown: [] })}</note>`;
+    for (let run = 0; run < 2; run++) {
+      const { reply, before, after } = await play("What is Larch Bakery's fax number?", [read, prose], { asks: false });
+      expect(reply).toContain(said);
+      expect(after).toEqual(before);
+      expect(grade(want, { reply, changes: 0, sends: 0, held: 0, contactsNamed: 0 })).toEqual([]);
+    }
+  });
   it("an answer with no typed line says its words", async () => {
     const fax = "Larch Bakery has no fax number on file.";
     expect((await play("Fax?", [read, fax], { asks: false })).reply).toContain(fax);

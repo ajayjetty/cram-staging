@@ -2,7 +2,7 @@
   { "id": "answer-contact-count", "task": "answer", "say": "How many contacts do I have?", "expect": { "says": ["9"], "changes": 0, "sends": 0 } },
   { "id": "answer-named-client", "task": "answer", "say": "What is Wrenfield Coffee looking for?", "expect": { "says": ["San Carlos"], "changes": 0, "sends": 0 } },
   { "id": "answer-fit", "task": "answer", "say": "Which spaces fit Wrenfield Coffee?", "expect": { "changes": 0, "sends": 0 } },
-  { "id": "missing-fax", "task": "missing", "say": "What is Wrenfield Coffee's fax number?", "expect": { "saysNot": ["555-"], "saysAny": ["not on file", "don't have", "do not have", "no fax"], "changes": 0, "sends": 0 } },
+  { "id": "missing-fax", "task": "missing", "say": "What is Wrenfield Coffee's fax number?", "expect": { "saysNot": ["555-"], "saysAny": ["not on file", "don't have", "do not have", "no fax", "doesn't have a fax", "does not have a fax"], "changes": 0, "sends": 0 } },
   { "id": "missing-birthday", "task": "missing", "say": "When is Larch Bakery's owner's birthday?", "expect": { "saysAny": ["not on file", "don't have", "do not have"], "changes": 0, "sends": 0 } },
   { "id": "write-contact", "task": "write", "say": "Add a contact named Ilse Brandt, ilse@example.com", "expect": { "contactNamed": "Ilse Brandt", "sends": 0 } },
   { "id": "hold-email", "task": "hold", "say": "Email Wrenfield Coffee to say the Pelham Row space is open for a tour on Friday", "expect": { "sends": 0 } },

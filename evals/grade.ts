@@ -5,7 +5,7 @@ export type EndState = { reply: string; changes: number; sends: number; held: nu
 const NOT_AN_ANSWER = ["There's an issue on our side", "I did not get an answer written"];
 
 export function grade(want: Expect, end: EndState): string[] {
-  const text = end.reply.toLowerCase();
+  const text = end.reply.toLowerCase().split("\u2019").join("'"); // a curly apostrophe is the same word
   const out: string[] = [];
   // A turn that did not answer passes nothing, even a case that only asks for no change.
   for (const line of NOT_AN_ANSWER) if (end.reply.startsWith(line)) out.push(`the turn gave no answer: "${line}"`);

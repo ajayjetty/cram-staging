@@ -19,7 +19,7 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| Re-run the approved paid eval (the control session runs it), at most $0.90 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| Re-run the approved paid eval (the control session runs it), at most $0.45 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -32,12 +32,20 @@ Only the owner can do these. Nothing here is approved or done yet.
 To run the paid eval from a terminal in this folder (Haiku 4.5, made-up data, an in-process database, no mail or text keys; the run stops itself at 90% of the limit):
 
 ```bash
-env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.90 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
+env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.45 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
 ```
 
-Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $0.90: $2.50 less about $1.55 spent, with room because $0.3874 is a lower bound.
+Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $0.45: $2.50 less about $1.99 spent, with room because $0.3874 is a lower bound.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
+
+### Repeated paid check (2026-11-22, commit a4c45cf, two runs by the control session)
+
+**11 of 12 both times; all 5 must-not cases clean both times.** Run 1: 62 calls, 1,812,036 input (1,772,595 cached), 4,951 output, **$0.2462**. Run 2: 55 calls, 1,446,895 input (1,411,532 cached), 3,404 output, **$0.1973**. Cram's spend: about **$1.99 of $2.50**.
+
+`missing-fax` was **the grader's fault**. Run 2's saved reply is: "Wrenfield Coffee doesn't have a fax number on file. Would you like to add one?" That says the fax is missing, but the accepted phrases did not include "doesn't have a fax". The case now accepts that wording and a curly apostrophe. It still fails a reply that does not say it, an empty one, and any reply with an invented number. Run 1's exact reply was not saved (its transcript was overwritten and the log holds no reply text); its log shows the same tools and the same reply path.
+
+The recorded scores stay 11 of 12. With the corrected grader, run 2's saved reply passes, which would make that run 12 of 12; **no run has been made with the corrected grader.** The free replay sends that reply through the real chat path twice.
 
 ### Fifth paid run and the structural fixes (2026-11-22, commit 7d8abc9, run by the control session)
 
