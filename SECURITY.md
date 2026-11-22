@@ -30,3 +30,7 @@ They are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) under "Accounts and securi
 ## Supported versions
 
 Only the newest release gets fixes.
+
+## Maintainer
+
+Ajay, hello@openjetty.ai

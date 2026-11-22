@@ -366,6 +366,8 @@ async function invokeLLMOnce(params0: InvokeParams): Promise<InvokeResult> {
   // NO KEY, NO PROBLEM FOR A DEMO (standInModel.ts): with no model key set, or MODEL_MODE=stand-in, the built-in stand-in answers.
   const standIn = await import("./standInModel");
   if (standIn.modelMode() === "stand-in") return standIn.standInInvoke(params);
+  const overLimit = (await import("./usage")).spendLimitRefusal();
+  if (overLimit) throw new Error(overLimit);
   const claude = await import("./claudeClient");
   if (!claude.claudeKey()) throw new Error("LLM invoke failed: no Claude key is set (ANTHROPIC_API_KEY), so no AI call can be made");
   const model = (params.model ?? "").trim() || modelFor.general();

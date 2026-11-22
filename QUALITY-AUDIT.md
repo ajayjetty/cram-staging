@@ -80,7 +80,7 @@ Level 1 count: 14 pass, 4 part (A4, A5, F4, J2), 0 fail, 1 not applicable.
 | L3 | **Pass** | The Docker workflow and a fresh-clone run |
 | L4 | **Pass** | `scripts/check-settings-list.mjs` |
 | L5 | **Pass** | Relative links are held by the build. 31 outside links were fetched on 2026-11-22; the one dead link was in internal feature notes, which were removed |
-| L6 | **Part** | All files present after this audit added `CHANGELOG.md`. No named maintainer yet: that is the owner's to add |
+| L6 | **Pass** | All five files are present, and the maintainer is named in `CONTRIBUTING.md` and `SECURITY.md` |
 | M1 | **Pass** | axe-core 4.10.3 on 14 main screens at 1280 and 375 px, dark theme: 0 serious or critical after fixing zoom blocking, low contrast and unnamed selects |
 | N1 | **Part** | KNOWN_ISSUES.md lists every open check. Reconciling it with the private tracker is the owner\'s read (N3) |
 | N2 | **Pass** | Each open line says what happens and what to do, or says it is unknown |

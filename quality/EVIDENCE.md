@@ -35,6 +35,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | B6 | Pass | `tests/lifecycle/errors-say-plain-words.test.ts` | 1 test passes |
 | J4 | Pass, with a note | `quality/LIMITS.md`; `tests/lifecycle/spend-cap.test.ts` | every limit listed |
 | M1 | Pass | axe-core 4.10.3 run in the browser on 14 screens at 1280 and 375 px on 2026-11-22 | 0 serious or critical |
+| Spend limit | Built | `tests/lifecycle/spend-limit.test.ts`; `pnpm run eval` with no limit set | 1 test passes; the run refuses to start without `EVAL_LIMIT_USD` |
 | H1 | Pass | The `secret scan` job of CI run `44958632558` | success |
 | H2 | Pass | `git ls-files \| grep -E '(^\|/)\.env($\|\.)' \| grep -v example \| wc -l` | `0` |
 | H6 | Part | `tests/lifecycle/erase-reaches-everywhere.test.ts` | 1 test passes, for a knowledge entry. Uploaded files are not erased |
@@ -50,7 +51,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | K3 | Part (the proven half) | `tests/lifecycle/contacts-marked-not-deleted.test.ts` | 3 tests pass |
 | L3 | Pass | The `docker` workflow, run `44944280379`; a fresh clone run on 2026-11-20 | success |
 | L4 | Pass | `node scripts/check-settings-list.mjs` | as A7 |
-| L6 | Part | `ls LICENSE SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md CHANGELOG.md` | all five exist. No named maintainer |
+| L6 | Pass | `ls LICENSE SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md CHANGELOG.md` | all five exist; maintainer named |
 | Claim 15 | Recorded | A script that imports `server/verticals/registry.ts` and prints the first module's counts | `{"id":"realestate","entities":54,"capabilities":42,"fileKinds":19}` |
 
 ## The last full local run

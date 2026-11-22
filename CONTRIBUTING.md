@@ -54,3 +54,7 @@ Plain words. Short sentences. No em dashes in anything a user sees.
 ## Reporting a bug
 
 Say what you did, what you expected and what happened. Add the version or commit. Check [KNOWN_ISSUES.md](KNOWN_ISSUES.md) first. For a security problem, see [SECURITY.md](SECURITY.md) instead of opening an issue.
+
+## Maintainer
+
+Ajay, hello@openjetty.ai

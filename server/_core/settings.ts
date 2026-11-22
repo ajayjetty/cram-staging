@@ -86,6 +86,8 @@ export const SETTINGS: Setting[] = [
   S("TENANT_RLS", "choice", "The account wall in the database: on (the default when unset), audit (logs what it would change), or off.", { choices: ["on", "audit", "off"] }),
   S("TENANT_UNSCOPED", "choice", "What a query sees when no account was named and nothing said it crosses accounts: nothing (the default when unset; it reads no rows and its writes are refused), log (it runs as before and the caller is written down), or all (as before).", { choices: ["nothing", "log", "all"] }),
   S("TENANT_UNSCOPED_LOG", "text", "A file to write each such caller to, one line each. Unset, they go to the server log."),
+  S("MODEL_SPEND_LIMIT_USD", "number", "A hard limit in dollars on model calls by this one process, for a paid test run. Unset: none."),
+  S("MODEL_SPEND_RESERVE_USD", "number", "Room kept for the next call under that limit. Unset: 0.10."),
   S("TENANT_RLS_DEBUG", "choice", "\"1\" logs one line for each scoped request.", { choices: ["1", "0"] }),
 
   // ── The model ──

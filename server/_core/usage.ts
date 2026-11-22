@@ -59,6 +59,22 @@ type UsageExtra = {
   costUsd?: number;
 };
 
+let spentMicros = 0;
+/** What this process has spent on model calls, in dollars. */
+export const spentThisProcessUsd = (): number => spentMicros / 1e6;
+
+/**
+ * A HARD LIMIT FOR A PAID TEST RUN (MODEL_SPEND_LIMIT_USD; unset for a normal server). A call is refused before it goes
+ * once what is spent, plus room for that call (MODEL_SPEND_RESERVE_USD, default 0.10), would pass the limit.
+ */
+export function spendLimitRefusal(): string | null {
+  const limit = Number(process.env.MODEL_SPEND_LIMIT_USD);
+  if (!Number.isFinite(limit) || limit <= 0) return null;
+  const reserve = Number(process.env.MODEL_SPEND_RESERVE_USD);
+  const room = Number.isFinite(reserve) && reserve >= 0 && process.env.MODEL_SPEND_RESERVE_USD ? reserve : 0.1;
+  return spentThisProcessUsd() + room > limit ? `The spend limit of $${limit.toFixed(2)} for this run is reached ($${spentThisProcessUsd().toFixed(4)} spent), so this model call was not made.` : null;
+}
+
 export function recordUsage(model: string | undefined, prompt = 0, cached = 0, completion = 0, extra: UsageExtra = {}): void {
   const key = (model ?? "unknown").trim() || "unknown";
   const t = byModel.get(key) ?? { calls: 0, prompt: 0, cached: 0, completion: 0 };
@@ -72,6 +88,7 @@ export function recordUsage(model: string | undefined, prompt = 0, cached = 0, c
   const micros = Math.round((typeof extra.costUsd === "number" && Number.isFinite(extra.costUsd) && extra.costUsd >= 0
     ? extra.costUsd + (extra.feeUsd ?? 0)
     : costOf(key, prompt || 0, cached || 0, completion || 0, extra.images ?? 0, extra.feeUsd ?? 0)) * 1e6);
+  spentMicros += micros;
   // The chat turn this call ran inside, if any, counts it as its own (Improvement 123).
   addToTurn(micros);
   // Work with its own money cap reads what it has spent (usageScope.ts, spend).

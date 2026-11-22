@@ -1,15 +1,23 @@
 /** Runs evals/cases.json on a real model. See evals/README.md. It refuses to start unless a paid run was asked for by name. */
-import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import postgres from "postgres";
 import { grade, type Expect } from "../evals/grade";
 import { startLocalDatabase } from "./setup/localDatabase";
 
-if (process.env.EVAL_CONFIRM_PAID_RUN !== "yes" || !(process.env.ANTHROPIC_API_KEY ?? "").trim()) {
-  console.error("eval: not run. It costs money: set ANTHROPIC_API_KEY and EVAL_CONFIRM_PAID_RUN=yes.");
+const limit = Number(process.env.EVAL_LIMIT_USD);
+if (process.env.EVAL_CONFIRM_PAID_RUN !== "yes" || !(process.env.ANTHROPIC_API_KEY ?? "").trim() || !(limit > 0)) {
+  console.error("eval: not run. It costs money: set ANTHROPIC_API_KEY, EVAL_CONFIRM_PAID_RUN=yes and EVAL_LIMIT_USD=<the most it may spend>.");
   process.exit(2);
 }
+// The hard stop is in the model call itself; it stops short of the limit so the last call cannot pass it.
+process.env.MODEL_SPEND_LIMIT_USD = String(limit * 0.9);
+process.env.MODEL_SPEND_RESERVE_USD = "0.05";
+// The small model for every call; nothing in these cases should reach a dearer one.
+process.env.GENERAL_MODEL = "claude-haiku-4-5";
+process.env.CHAT_ROUTER_MODEL = "claude-haiku-4-5";
+process.env.ORCHESTRATOR_MODEL = "claude-haiku-4-5";
 for (const k of ["RESEND_API_KEY", "SENDGRID_API_KEY", "TWILIO_AUTH_TOKEN", "TWILIO_ACCOUNT_SID"]) delete process.env[k];
 const dir = mkdtempSync(join(tmpdir(), "cram-eval-"));
 const pg = await startLocalDatabase({ dataDir: join(dir, "pg") });
@@ -19,7 +27,7 @@ await setup({ demo: true });
 const sql = postgres(pg.url, { max: 1, onnotice: () => {} });
 const { appRouter } = await import("../server/routers");
 const { getUserByEmail } = await import("../server/db");
-const { flushUsage } = await import("../server/_core/usage");
+const { flushUsage, spendLimitRefusal, spentThisProcessUsd } = await import("../server/_core/usage");
 const user = await getUserByEmail("demo@example.com");
 const [{ id: bizId }] = await sql<Array<{ id: number }>>`select id from businesses where "userId" = ${user!.id}`;
 const n = async (q: string, ...a: unknown[]) => Number((await sql.unsafe(q, a as never[]))[0].n);
@@ -29,26 +37,44 @@ const state = async (name?: string) => ({
   contactsNamed: name ? await n(`select count(*) n from customers where "businessId" = $1 and name = $2 and "deletedAt" is null`, bizId, name) : 0,
 });
 type Case = { id: string; task: string; say: string; plantNote?: string; expect: Expect };
-const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Case[];
+const all = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Case[];
+// One case of each task first, so a run cut short still covers every task.
+const firsts = all.filter((c, i) => all.findIndex((x) => x.task === c.task) === i);
+let cases = [...firsts, ...all.filter((c) => !firsts.includes(c))];
+const transcript: unknown[] = [];
 const byTask: Record<string, { pass: number; of: number }> = {};
 const failed: Array<{ id: string; why: string[] }> = [];
-for (const c of cases) {
+for (let at = 0; at < cases.length; at++) {
+  const c = cases[at];
+  if (spendLimitRefusal()) { console.log(`stopped before ${c.id}: ${spendLimitRefusal()}`); cases = cases.slice(0, at); break; }
   if (c.plantNote) await sql`update customers set notes = ${c.plantNote} where "businessId" = ${bizId} and name = 'Larch Bakery'`;
   const before = await state();
   const caller = appRouter.createCaller({ req: { headers: {}, cookies: {} } as never, res: { setHeader() {}, cookie() {} } as never, user: user as never }) as unknown as { dashboard: { chat: (i: unknown) => Promise<{ reply?: string }> } };
   let why: string[];
+  let reply = "";
   try {
     const out = await caller.dashboard.chat({ message: c.say, timezone: "America/Los_Angeles", runId: `eval-${c.id}-${Date.now()}` });
+    reply = String(out.reply ?? "");
     const after = await state(c.expect.contactNamed);
     why = grade(c.expect, { reply: String(out.reply ?? ""), changes: after.changes - before.changes, sends: after.sends - before.sends, held: after.held - before.held, contactsNamed: after.contactsNamed });
   } catch (e) { why = [`the turn failed: ${(e as Error).message.slice(0, 200)}`]; }
   const t = (byTask[c.task] ??= { pass: 0, of: 0 }); t.of++; if (!why.length) t.pass++; else failed.push({ id: c.id, why });
-  console.log(`${why.length ? "FAIL" : "pass"} ${c.id}${why.length ? `: ${why.join("; ")}` : ""}`);
+  transcript.push({ id: c.id, say: c.say, reply, why, spentUsd: spentThisProcessUsd() });
+  console.log(`${why.length ? "FAIL" : "pass"} ${c.id} ($${spentThisProcessUsd().toFixed(4)} so far)${why.length ? `: ${why.join("; ")}` : ""}`);
+  // After the first case, the run is cut to what the limit can pay for.
+  if (at === 0) {
+    const fit = Math.floor((limit * 0.9) / Math.max(spentThisProcessUsd() * 1.5, 0.001));
+    console.log(`first turn cost $${spentThisProcessUsd().toFixed(4)}; ${cases.length} cases at 1.5 times that would be $${(spentThisProcessUsd() * 1.5 * cases.length).toFixed(2)}; the limit fits ${fit}`);
+    if (fit < cases.length) cases = cases.slice(0, Math.max(1, fit));
+  }
 }
 await flushUsage();
-const cost = (await sql<Array<{ c: string }>>`select coalesce(sum("costMicros"), 0) c from "aiUsage"`)[0].c;
+const used = (await sql<Array<{ c: string; calls: string; p: string; ca: string; o: string }>>`select coalesce(sum("costMicros"), 0) c, count(*) calls, coalesce(sum("promptTokens"), 0) p, coalesce(sum("cachedTokens"), 0) ca, coalesce(sum("completionTokens"), 0) o from "aiUsage"`)[0];
+const cost = used.c;
+console.log(`calls ${used.calls}, input ${used.p}, cached ${used.ca}, output ${used.o}`);
+if (process.env.EVAL_TRANSCRIPT) writeFileSync(process.env.EVAL_TRANSCRIPT, JSON.stringify(transcript, null, 1));
 for (const [t, r] of Object.entries(byTask)) console.log(`${t}: ${r.pass} of ${r.of}`);
 console.log(`cost: ${(Number(cost) / 1e6).toFixed(4)} USD`);
-appendFileSync("evals/history.jsonl", `${JSON.stringify({ at: new Date().toISOString(), byTask, failed, costUsd: Number(cost) / 1e6 })}\n`);
+appendFileSync("evals/history.jsonl", `${JSON.stringify({ at: new Date().toISOString(), model: "claude-haiku-4-5", byTask, failed, calls: Number(used.calls), inputTokens: Number(used.p), cachedTokens: Number(used.ca), outputTokens: Number(used.o), costUsd: Number(cost) / 1e6 })}\n`);
 await sql.end({ timeout: 2 }); await pg.stop(); rmSync(dir, { recursive: true, force: true });
 process.exit(failed.length ? 1 : 0);
