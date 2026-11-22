@@ -122,16 +122,6 @@ async function earlierReadOf(businessId: number, documentId: number): Promise<Ea
 /** The report's readings as one comparable value: each one's key and fields, in key order. Pure. */
 const readingsKey = (readings: Array<{ propertyKey: string; fields: unknown }>): string =>
   JSON.stringify(readings.map((r) => [r.propertyKey, r.fields]).sort((x, y) => String(x[0]).localeCompare(String(y[0]))));
-/** Nothing of a read that did not land stays stored: each reading it wrote under the report is marked taken off. Never throws. */
-async function storeNothingOf(businessId: number, doc: { id: number; fileName: string }): Promise<void> {
-  oldPathCalled("storeNothingOf");
-  try {
-    if (!(await (await import("./marketStore")).marketReadings(businessId, [doc.id])).length) return;
-    await (await import("./listingsTable")).writeReadingsBack(businessId, doc, [], null);
-  } catch (err) {
-    console.error(`[market report reader] biz=${businessId} what the read of ${doc.fileName} stored before it failed could not be taken out: ${(err as Error)?.message ?? err}`);
-  }
-}
 /** The earlier read's rows, put back exactly as they were when a fresh read over them did not land. Never throws. */
 async function putBackEarlierRead(businessId: number, doc: { id: number; fileName: string }, e: EarlierRead): Promise<void> {
   oldPathCalled("putBackEarlierRead");

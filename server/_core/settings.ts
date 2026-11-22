@@ -64,7 +64,8 @@ export const SETTINGS: Setting[] = [
 
   // ── Reading files ──
   S("UPLOAD_STUCK_MS", "number", "How long a file read may hear nothing from the model before it is taken as stuck, in milliseconds. Unset: 600000 (ten minutes)."),
-  S("UPLOAD_FIX_MINUTES_MOST", "number", "The most minutes a file read may spend fixing its own parser. Unset: the built-in figure. Meant for tests of that limit."),
+  S("UPLOAD_FIX_MINUTES_MOST", "number", "The most minutes a file read may spend fixing its own parser. Unset: 12. When it is reached, the best read so far is kept and the file is held for review, and the user is told."),
+  S("UPLOAD_FIX_ROUNDS_MOST", "number", "The most fix rounds a file read may take after its first run. Unset: 3. Reached, it ends as the minutes do."),
   S("EMBEDDINGS_ALARM", "choice", "\"on\" tells the team when a search vector call fails. Unset: it is only written to the log.", { choices: ["on", "off"] }),
   S("INDEXNOW_KEY", "secret", "The key for telling search engines a published page changed (IndexNow). Unset: they are not told."),
 

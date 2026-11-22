@@ -91,7 +91,7 @@ export function Knowledge({
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1000px] px-8 py-8">
         <h1 className="text-[20px] font-medium tracking-tight">Knowledge</h1>
-        <p className="mt-1.5 text-[13px] opacity-50">
+        <p className="mt-1.5 text-[13px] opacity-75">
           What it has been given. Drop a file here or into the conversation, it is the same thing.
         </p>
 
@@ -122,7 +122,7 @@ export function Knowledge({
           <p className="text-[13px]">
             {busy ? "Reading…" : over ? "Let go" : "Drop a file here, or click to choose one"}
           </p>
-          <p className="mt-1 text-[12px] leading-relaxed opacity-45">
+          <p className="mt-1 text-[12px] leading-relaxed opacity-75">
             A form of yours, a market export, a price list, photos from a site visit. It works
             out which is which.
           </p>
@@ -130,7 +130,7 @@ export function Knowledge({
 
         {/* His reports address (plan item d): a report or flyer emailed to it from his or his team's address is added here. */}
         {typeof biz?.reportsInbox === "string" ? (
-          <p className="mt-2 text-[12px] leading-relaxed opacity-60">
+          <p className="mt-2 text-[12px] leading-relaxed opacity-75">
             Or email reports and flyers to <span className="select-all font-medium">{biz.reportsInbox}</span> from your own or your
             team's address. Each attachment is added here and read like a file you drop in.
           </p>
@@ -154,7 +154,7 @@ export function Knowledge({
               className="w-full rounded-xl border border-[var(--shell-line)] p-4 text-left transition hover:border-[var(--shell-line-strong)]"
             >
               <p className="line-clamp-3 text-[13px] leading-relaxed opacity-80">{about}</p>
-              <p className="mt-2 text-[12px] opacity-45">Tap to read it all</p>
+              <p className="mt-2 text-[12px] opacity-75">Tap to read it all</p>
             </button>
           ) : business.isError ? (
             <NotRead what="What it knows about the business" />
@@ -181,7 +181,7 @@ export function Knowledge({
               {/* The files of one message together (Improvement 136): by the message id each file came with, nothing read from them. */}
               {uploadGroups(files).map((g, gi) => (
                 <div key={`g-${gi}`} className={gi ? "mt-4" : ""}>
-                  {g.length > 1 ? <p className="pb-1 text-[11.5px] uppercase tracking-wide opacity-45">Sent together · {when(g[0].createdAt)}</p> : null}
+                  {g.length > 1 ? <p className="pb-1 text-[11.5px] uppercase tracking-wide opacity-75">Sent together · {when(g[0].createdAt)}</p> : null}
                   {g.map((f, i) => (
                     <FileRow key={String(f.id ?? i)} file={f} first={i === 0} onOpenPanel={onOpenPanel} onAsk={onAsk} />
                   ))}
@@ -227,7 +227,7 @@ export function Knowledge({
                       />
                     )}
                   </div>
-                  <div className="truncate px-2 py-1.5 text-[12px] opacity-60" title={String(a.status) === "ready" && a.caption ? `We see: ${String(a.caption)}` : undefined}>
+                  <div className="truncate px-2 py-1.5 text-[12px] opacity-75" title={String(a.status) === "ready" && a.caption ? `We see: ${String(a.caption)}` : undefined}>
                     {/* Our caption is labelled as ours. A generated description presented
                         as the owner's own is a small wrongness that costs trust broadly. */}
                     {String(a.status) === "ready" && a.caption
@@ -300,13 +300,13 @@ function AssetView({ asset, onClose, onAsk }: { asset: Record<string, unknown>; 
               ? <video src={String(asset.url)} controls className="max-h-[46vh] w-full object-contain" />
               : <img src={String(asset.url)} alt="" className="max-h-[46vh] w-full object-contain" />
           ) : (
-            <p className="py-16 text-[13px] opacity-50">This one has no file behind it.</p>
+            <p className="py-16 text-[13px] opacity-75">This one has no file behind it.</p>
           )}
         </div>
 
         <div className="p-4">
           <label className="block text-[13px] font-medium">What this shows</label>
-          <p className="mt-0.5 text-[12px] leading-relaxed opacity-45">
+          <p className="mt-0.5 text-[12px] leading-relaxed opacity-75">
             {asset.caption
               ? "This is our reading of it. Correct it and yours is what gets used."
               : "Nothing read off it yet. Say what it shows and the crew can reach for it."}
@@ -323,7 +323,7 @@ function AssetView({ asset, onClose, onAsk }: { asset: Record<string, unknown>; 
             <dl className="mt-4 flex flex-col gap-1.5 text-[13px]">
               {wholeRows(asset.shown as RecordShown | null | undefined).map((r, i) => (
                 <div key={i}>
-                  <dt className="text-[12px] opacity-50">{r.name}</dt>
+                  <dt className="text-[12px] opacity-75">{r.name}</dt>
                   <dd className="whitespace-pre-wrap break-words">{r.meta}</dd>
                 </div>
               ))}
@@ -333,7 +333,7 @@ function AssetView({ asset, onClose, onAsk }: { asset: Record<string, unknown>; 
           {!video && asset.url ? (
             <div className="mt-4">
               <label className="block text-[13px] font-medium">Change this picture</label>
-              <p className="mt-0.5 text-[12px] leading-relaxed opacity-45">A new photo is saved beside this one; this one is kept.</p>
+              <p className="mt-0.5 text-[12px] leading-relaxed opacity-75">A new photo is saved beside this one; this one is kept.</p>
               <div className="mt-2 flex gap-2">
                 <input
                   value={change}
@@ -378,18 +378,18 @@ function AssetView({ asset, onClose, onAsk }: { asset: Record<string, unknown>; 
                 >
                   {remove.isPending ? "Removing…" : "Yes, remove it"}
                 </button>
-                <button onClick={() => setConfirming(false)} className="text-[13px] opacity-55 hover:opacity-100">
+                <button onClick={() => setConfirming(false)} className="text-[13px] opacity-75 hover:opacity-100">
                   Keep it
                 </button>
               </div>
             ) : (
-              <button onClick={() => setConfirming(true)} className="text-[13px] opacity-55 hover:opacity-100">
+              <button onClick={() => setConfirming(true)} className="text-[13px] opacity-75 hover:opacity-100">
                 Remove
               </button>
             )}
 
             <div className="flex items-center gap-2">
-              <button onClick={onClose} className="rounded-lg px-3 py-1.5 text-[13px] opacity-60 hover:opacity-100">
+              <button onClick={onClose} className="rounded-lg px-3 py-1.5 text-[13px] opacity-75 hover:opacity-100">
                 Close
               </button>
               <button
@@ -457,10 +457,10 @@ export function FileRow({
       }
       className={`flex items-center gap-3 py-3 text-left ${first ? "" : "border-t border-[var(--shell-line)]"}`}
     >
-      <i className="ti ti-file text-[17px] opacity-40" aria-hidden="true" />
+      <i className="ti ti-file text-[17px] opacity-75" aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px]">{name}</span>
-        <span className="mt-0.5 block text-[12px] opacity-50">
+        <span className="mt-0.5 block text-[12px] opacity-75">
           {kind ? `${kind.charAt(0).toUpperCase()}${kind.slice(1)} · ` : ""}
           {read ? "Read" : "Stored, not read yet"}
           {when(file.createdAt) ? ` · ${when(file.createdAt)}` : ""}
@@ -508,21 +508,21 @@ function TemplatesSection() {
                   className="min-w-0 flex-1 rounded-lg border border-[var(--shell-line)] bg-[var(--shell-input)] px-3 py-1.5 text-[14px] outline-none focus:border-[var(--shell-line-strong)]"
                 />
                 <button type="submit" className="rounded-lg px-3 py-1.5 text-[13px] font-medium" style={{ background: "var(--shell-send)", color: "var(--shell-send-fg)" }}>Save</button>
-                <button type="button" onClick={() => setEditing(null)} className="text-[13px] opacity-55">Cancel</button>
+                <button type="button" onClick={() => setEditing(null)} className="text-[13px] opacity-75">Cancel</button>
               </form>
             ) : (
               <>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px]">{t.name}</span>
-                  <span className="mt-0.5 block truncate text-[12px] opacity-50">{KIND[t.kind] ?? t.kind} · {t.fileName} · {when(t.updatedAt)}</span>
+                  <span className="mt-0.5 block truncate text-[12px] opacity-75">{KIND[t.kind] ?? t.kind} · {t.fileName} · {when(t.updatedAt)}</span>
                 </span>
-                <button onClick={() => { setEditing(t.id); setDraft(t.name); }} className="text-[12px] opacity-55 hover:opacity-100">Rename</button>
+                <button onClick={() => { setEditing(t.id); setDraft(t.name); }} className="text-[12px] opacity-75 hover:opacity-100">Rename</button>
               </>
             )}
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[12px] leading-relaxed opacity-45">A letter is drafted on the newest of its kind unless you name one: "draft the LOI on the {rows[0].name}".</p>
+      <p className="mt-2 text-[12px] leading-relaxed opacity-75">A letter is drafted on the newest of its kind unless you name one: "draft the LOI on the {rows[0].name}".</p>
       <button onClick={() => go(FORMS_PAGE)} className="mt-2 text-[12.5px] underline-offset-2 opacity-70 transition hover:underline hover:opacity-100">Add a form, or check its blanks</button>
     </Section>
   );
@@ -530,17 +530,17 @@ function TemplatesSection() {
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mt-7">
-    <h2 className="mb-2.5 text-[13px] font-medium opacity-55">{title}</h2>
+    <h2 className="mb-2.5 text-[13px] font-medium opacity-75">{title}</h2>
     {children}
   </section>
 );
 
-const Loading = () => <div className="py-6 text-[13px] opacity-40">Reading…</div>;
+const Loading = () => <div className="py-6 text-[13px] opacity-75">Reading…</div>;
 
 const Empty = ({ line, hint }: { line: string; hint: string }) => (
   <div className="rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
     <p className="text-[13px]">{line}</p>
-    <p className="mt-1 text-[12px] leading-relaxed opacity-50">{hint}</p>
+    <p className="mt-1 text-[12px] leading-relaxed opacity-75">{hint}</p>
   </div>
 );
 

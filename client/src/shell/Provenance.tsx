@@ -113,12 +113,12 @@ export function BeforeItGoes({
 
   return (
     <div className="rounded-xl border-2 p-3.5" style={{ borderColor: "var(--shell-send)" }}>
-      <div className="text-[12px] opacity-60">Before this goes{to ? ` to ${to}` : ""}</div>
+      <div className="text-[12px] opacity-75">Before this goes{to ? ` to ${to}` : ""}</div>
       <div className="mt-1.5 text-[13px]">{what}</div>
 
       {looks.length > 0 && (
         <div className="mt-3 border-t border-[var(--shell-line)] pt-3">
-          <div className="text-[12px] opacity-45">
+          <div className="text-[12px] opacity-75">
             {looks.length === 1 ? "One thing worth a look" : `${looks.length} things worth a look`}
           </div>
           <div className="mt-2 flex flex-col gap-2">
@@ -139,7 +139,7 @@ export function BeforeItGoes({
         <button onClick={onSend} className="rounded-full border border-[var(--shell-line-strong)] px-3.5 py-1.5 text-[13px]">
           Send
         </button>
-        <button onClick={onNotYet} className="rounded-full border border-[var(--shell-line)] px-3.5 py-1.5 text-[13px] opacity-60">
+        <button onClick={onNotYet} className="rounded-full border border-[var(--shell-line)] px-3.5 py-1.5 text-[13px] opacity-75">
           Not yet
         </button>
       </div>

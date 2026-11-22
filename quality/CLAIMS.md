@@ -24,7 +24,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | 16 | Messy files become typed rows with unit, source words and page | `tests/lifecycle/b-two-reports.test.ts` and others run with a scripted reader | **Not proven with a real model** |
 | 17 | Your own Word form is filled from records with no model call after linking | Engine build checks | **No end-to-end test in this repo, and not run with a real model** |
 | 18 | Answers come from stored facts with the source named | Guards in code; `tests/design/none-is-checked.test.ts` covers one guard | **Not proven with a real model** |
-| 19 | "Proven with realtors" | The engine's history before this repo | **Cannot be shown from this repo** |
+| 19 | "Proven with realtors" | Could not be shown from this repo | Removed from the README, the home page and the launch draft |
 | 20 | Inbox, phone answering and front of house are off and not proven | They answer 404 while off (claim 10) | Stated as not proven |
 | 21 | No dependency is GPL, AGPL or LGPL only | `pnpm run licences:check` | Proven |
 | 22 | A read-only connector for outside assistants | Code only | Removed from the README until it has a test |

@@ -15,7 +15,7 @@ export default function AccessByInvitation() {
           Cram accounts are created for each business by us, with a secure login. Write to{" "}
           <span className="font-medium">support@example.com</span> and we will get you set up.
         </p>
-        <p className="mt-6 text-[13px] opacity-50">
+        <p className="mt-6 text-[13px] opacity-75">
           Already have a login?{" "}
           <button onClick={() => navigate("/signin")} className="underline underline-offset-2 opacity-80 hover:opacity-100">
             Sign in

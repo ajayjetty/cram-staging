@@ -162,7 +162,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
   // Which parts could not be read just now: named by the server, and what is filed to read is its own question.
   const not = new Set<TodayPart>(data?.notRead ?? []);
   if (reading.isError) not.add("waiting");
-  const partLine = <p className="mt-3 text-[12px] opacity-60" role="status">{PART_NOT_READ}</p>;
+  const partLine = <p className="mt-3 text-[12px] opacity-75" role="status">{PART_NOT_READ}</p>;
   const [, go] = useLocation();
   const [values, setValues] = useState<Record<string, string>>({});
   /** The filled blanks as one sentence into the conversation, as the letter's card does. */
@@ -251,12 +251,12 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-8">
         <h1 className="text-[20px] font-medium tracking-tight">Today</h1>
-        <p className="mt-1 text-[13px] opacity-50">{date}</p>
+        <p className="mt-1 text-[13px] opacity-75">{date}</p>
 
         {today.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Reading your day…</div>
+          <div className="py-12 text-[13px] opacity-75">Reading your day…</div>
         ) : !data ? (
-          <div className="py-12 text-[13px] opacity-50">Could not read your day just now.</div>
+          <div className="py-12 text-[13px] opacity-75">Could not read your day just now.</div>
         ) : (
           <>
             {data.briefing && (
@@ -269,21 +269,21 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
             {data.briefing && (
               <p className="mt-3 text-[14px] leading-relaxed">
                 <span className="font-medium">{data.briefing.ask ?? MORNING_ASK}</span>{" "}
-                <span className="opacity-55">Tell me in the chat and it goes in your knowledge.</span>
+                <span className="opacity-75">Tell me in the chat and it goes in your knowledge.</span>
               </p>
             )}
 
             {/* The next steps, always in view (Improvement 46): one press continues the work. */}
             {!!data.next?.length && (
               <div className="mt-5 rounded-lg border border-[var(--shell-line)] px-4 py-3">
-                <div className="text-[12px] font-medium uppercase tracking-wide opacity-50">Next</div>
+                <div className="text-[12px] font-medium uppercase tracking-wide opacity-75">Next</div>
                 <div className="mt-2 flex flex-col gap-2">
                   {data.next.map((n) => (
                     <div key={n.say} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       {/* Each button names its own deal or record (the owner's screen, 10-10: two deals gave the same button
                           twice, "Read their counter", with nothing to tell them apart): the button is the sentence it sends. */}
                       <button className={`${btnMain} text-left`} onClick={() => onAsk(n.say)}>{n.say || n.label}</button>
-                      {n.why && <span className="min-w-0 text-[12px] opacity-60">{n.why}</span>}
+                      {n.why && <span className="min-w-0 text-[12px] opacity-75">{n.why}</span>}
                     </div>
                   ))}
                 </div>
@@ -294,20 +294,20 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
             {data.activation && !hidden.has(data.activation.phase ?? "start") && (
               <div className="mt-5 rounded-lg border border-[var(--shell-line-strong)] px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="text-[12px] font-medium uppercase tracking-wide opacity-50">{data.activation.title ?? "Getting started"} · {data.activation.doneCount} of {data.activation.total}</div>
-                  <button className="text-[12px] opacity-50 hover:opacity-90" onClick={() => { const phase = data.activation?.phase ?? "start"; setHidden((h) => new Set([...Array.from(h), phase])); try { localStorage.setItem(`oj-hide-${phase}`, "1"); } catch { /* the card simply comes back */ } }}>Hide</button>
+                  <div className="text-[12px] font-medium uppercase tracking-wide opacity-75">{data.activation.title ?? "Getting started"} · {data.activation.doneCount} of {data.activation.total}</div>
+                  <button className="text-[12px] opacity-75 hover:opacity-90" onClick={() => { const phase = data.activation?.phase ?? "start"; setHidden((h) => new Set([...Array.from(h), phase])); try { localStorage.setItem(`oj-hide-${phase}`, "1"); } catch { /* the card simply comes back */ } }}>Hide</button>
                 </div>
                 <ol className="mt-2 flex flex-col gap-2">
                   {data.activation.steps.map((st, i) => (
                     <li key={st.key} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className={`text-[13px] ${st.done ? "line-through opacity-45" : ""}`}>{i + 1}. {st.label}</span>
+                      <span className={`text-[13px] ${st.done ? "line-through opacity-75" : ""}`}>{i + 1}. {st.label}</span>
                       {!st.done && (st.say || st.go) && (
                         <button className={btnMain} onClick={() => (st.say ? onAsk(st.say) : st.go && go(st.go))}>{st.say ? "Do it" : "Open"}</button>
                       )}
                       {!st.done && st.toMe && (
                         <button className={btnMain} disabled={toMe.isPending} onClick={() => toMe.mutate()}>{toMe.isPending ? "Texting…" : "Text it to me"}</button>
                       )}
-                      {!st.done && <span className="min-w-0 text-[12px] opacity-60">{st.why}</span>}
+                      {!st.done && <span className="min-w-0 text-[12px] opacity-75">{st.why}</span>}
                     </li>
                   ))}
                 </ol>
@@ -318,7 +318,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
             {/* One thing he has not tried yet (Improvement 112): pressing it says the sentence. */}
             {data.tip && (
               <div className="mt-4 rounded-lg border border-dashed border-[var(--shell-line)] px-4 py-3">
-                <div className="text-[12px] font-medium uppercase tracking-wide opacity-50">Something you have not tried</div>
+                <div className="text-[12px] font-medium uppercase tracking-wide opacity-75">Something you have not tried</div>
                 {/* Our own grouping ("Office admin: closings") is not shown: the sentence says what it is (the screen pass, 10-13). */}
                 <button className="mt-2 text-left text-[14px] underline decoration-[var(--shell-line-strong)] underline-offset-4 transition hover:opacity-80" onClick={() => onAsk(data.tip!.say)}>
                   "{data.tip.say}"
@@ -331,10 +331,10 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
               {TABS.map((t) => (
                 <button
                   key={t.key} role="tab" aria-selected={shown === t.key}
-                  className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] transition ${shown === t.key ? "border-[var(--shell-fg)] font-medium" : "border-transparent opacity-55 hover:opacity-100"}`}
+                  className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] transition ${shown === t.key ? "border-[var(--shell-fg)] font-medium" : "border-transparent opacity-75 hover:opacity-100"}`}
                   onClick={() => pick(t.key)}
                 >
-                  {t.label}{count[t.key] ? <span className={`ml-1.5 text-[11px] ${t.key === "waiting" ? "rounded-full bg-[var(--shell-fg)] px-1.5 py-px text-[var(--shell-bg)]" : "opacity-50"}`}>{count[t.key]}</span> : null}
+                  {t.label}{count[t.key] ? <span className={`ml-1.5 text-[11px] ${t.key === "waiting" ? "rounded-full bg-[var(--shell-fg)] px-1.5 py-px text-[var(--shell-bg)]" : "opacity-75"}`}>{count[t.key]}</span> : null}
                 </button>
               ))}
             </div>
@@ -354,9 +354,9 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                       <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px]">
                         <Badge tone={t.priority === "high" ? "strong" : "plain"}>{t.priority === "high" ? "High" : t.priority === "low" ? "Low" : "Medium"}</Badge>
                         <Badge tone="plain">{t.kindLabel}</Badge>
-                        {t.daySaid ? <span className="opacity-50">Due {t.daySaid}</span>
-                          : t.due && <span className={t.overdue ? "text-red-600 dark:text-red-400" : "opacity-50"}>{t.overdue ? "Overdue: " : "Due "}{whenLabel(t.due, t.dayOnly)}</span>}
-                        {t.detail && <span className="min-w-0 truncate opacity-50">{t.detail}</span>}
+                        {t.daySaid ? <span className="opacity-75">Due {t.daySaid}</span>
+                          : t.due && <span className={t.overdue ? "text-red-600 dark:text-red-400" : "opacity-75"}>{t.overdue ? "Overdue: " : "Due "}{whenLabel(t.due, t.dayOnly)}</span>}
+                        {t.detail && <span className="min-w-0 truncate opacity-75">{t.detail}</span>}
                       </span>
                     </span>
                     <select
@@ -396,7 +396,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                     {/* As a task's row: at a phone's width the name takes its line and Snooze, Tomorrow and Done go under it. */}
                     <span className="min-w-0 flex-1 basis-full sm:basis-auto">
                       <span className="block text-[14px]">{r.title}</span>
-                      <span className="mt-0.5 block text-[12px] opacity-50">
+                      <span className="mt-0.5 block text-[12px] opacity-75">
                         {[r.daySaid ? r.daySaid : r.dayOnly ? whenLabel(null, r.dayOnly) : r.at ? `${r.rang ? "Rang" : "Rings"} ${whenLabel(r.at)}` : "No time set", r.detail].filter(Boolean).join(" · ")}
                       </span>
                     </span>
@@ -421,7 +421,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                       <Row key={`a-${a.id}`} first={i === 0}>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14px]">{a.title}</span>
-                          <span className="mt-0.5 block text-[12px] opacity-50">
+                          <span className="mt-0.5 block text-[12px] opacity-75">
                             {(a.held ? [a.description, a.blast] : [who(a.agentType), a.blast, a.description]).filter(Boolean).join(" · ")}
                           </span>
                         </span>
@@ -435,7 +435,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                       <Row key={`h-${h.id}`} first={i === 0 && !data.approvals.length}>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14px]">{h.title}</span>
-                          <span className="mt-0.5 block text-[12px] opacity-50">{`${h.kind} · ${h.line} · asked ${agoLabel(h.at)}`}</span>
+                          <span className="mt-0.5 block text-[12px] opacity-75">{`${h.kind} · ${h.line} · asked ${agoLabel(h.at)}`}</span>
                         </span>
                         {!h.gone && <button className={btnMain} disabled={busy !== null} onClick={() => void answer(h, "yes")}>Yes, go ahead</button>}
                         <button className={btn} disabled={busy !== null} onClick={() => void answer(h, "no")}>No, leave it</button>
@@ -445,7 +445,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                       <Row key={`c-${c.id}`} first={i === 0 && !data.approvals.length && !held.length}>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14px]">{c.who} {c.channel === "email" ? "by email" : "on your website"}</span>
-                          <span className="mt-0.5 block truncate text-[12px] opacity-50">{`${c.last} · ${agoLabel(c.at)}`}</span>
+                          <span className="mt-0.5 block truncate text-[12px] opacity-75">{`${c.last} · ${agoLabel(c.at)}`}</span>
                         </span>
                         <button className={btnMain} onClick={() => go(`/app/chats?c=${c.id}`)}>Open</button>
                       </Row>
@@ -453,7 +453,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                     {toFill.map((f, i) => (
                       <div key={`f-${f.id}`} className={`py-3 ${i === 0 && !data.approvals.length && !held.length && !chats.length ? "" : "border-t border-[var(--shell-line)]"}`}>
                         <span className="block text-[14px]">{f.what}</span>
-                        <span className="mt-0.5 block text-[12px] opacity-50">{`${f.blanks.length} blank${f.blanks.length === 1 ? "" : "s"} · drafted ${agoLabel(f.at)}`}</span>
+                        <span className="mt-0.5 block text-[12px] opacity-75">{`${f.blanks.length} blank${f.blanks.length === 1 ? "" : "s"} · drafted ${agoLabel(f.at)}`}</span>
                         <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                           {f.blanks.map((b) => (
                             <input
@@ -472,7 +472,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                       <Row key={`s-${h.id}`} first={i === 0 && !data.approvals.length && !held.length && !toFill.length && !chats.length}>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14px]">{h.what}</span>
-                          <span className="mt-0.5 block text-[12px] opacity-50">{(h.held ? [h.note, "Waiting for your yes."] : [`to ${h.to}`, h.note, `held ${agoLabel(h.at)}`]).filter(Boolean).join(" · ")}</span>
+                          <span className="mt-0.5 block text-[12px] opacity-75">{(h.held ? [h.note, "Waiting for your yes."] : [`to ${h.to}`, h.note, `held ${agoLabel(h.at)}`]).filter(Boolean).join(" · ")}</span>
                         </span>
                         {h.needs
                           ? <span className="max-w-[260px] text-[12px] opacity-70">{h.needs}</span>
@@ -482,8 +482,8 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                     ))}
                     {toRead.rows.length > 0 && (
                       <div className={data.approvals.length || held.length || chats.length || toFill.length || sends.length ? "mt-4 border-t border-[var(--shell-line)] pt-3" : ""}>
-                        <p className="text-[12px] font-medium opacity-55">To read</p>
-                        <p className="mt-0.5 text-[12px] opacity-50">{TO_READ_UNDER}</p>
+                        <p className="text-[12px] font-medium opacity-75">To read</p>
+                        <p className="mt-0.5 text-[12px] opacity-75">{TO_READ_UNDER}</p>
                         {toRead.rows.map((r, i) => {
                           const at = opensAt(r);
                           const settle = async (outcome: "done" | "dismissed") => {
@@ -494,7 +494,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                             <Row key={`r-${r.id}`} first={i === 0}>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-[14px]">{r.title}</span>
-                                <span className="mt-0.5 block whitespace-pre-line text-[12px] opacity-50">{[r.summary, r.createdAt ? `filed ${agoLabel(r.createdAt as never)}` : ""].filter(Boolean).join(" · ")}</span>
+                                <span className="mt-0.5 block whitespace-pre-line text-[12px] opacity-75">{[r.summary, r.createdAt ? `filed ${agoLabel(r.createdAt as never)}` : ""].filter(Boolean).join(" · ")}</span>
                               </span>
                               {at.url && <a className={btn} href={at.url} target="_blank" rel="noreferrer">Open</a>}
                               {at.link && <button className={btn} onClick={() => go(at.link!)}>Open</button>}
@@ -509,7 +509,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                   </>
                 )}
                 {data.pending.count > 0 && (
-                  <p className="mt-3 text-[12px] opacity-50">
+                  <p className="mt-3 text-[12px] opacity-75">
                     {data.pending.topPick
                       ? `Also waiting: ${data.pending.topPick.headline}${data.pending.count > 1 ? `, and ${data.pending.count - 1} more` : ""}.`
                       : `${data.pending.count} more draft${data.pending.count === 1 ? "" : "s"} waiting for a look.`}
@@ -535,7 +535,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                           ? <a className="underline underline-offset-2" href={d.link} target="_blank" rel="noreferrer">{d.what}</a>
                           : <a className="underline-offset-2 hover:underline" href={d.link}>{d.what}</a>
                       ) : d.what}</span>
-                      <span className="mt-0.5 block text-[12px] opacity-50">{d.whoLabel} · {agoLabel(d.at)}</span>
+                      <span className="mt-0.5 block text-[12px] opacity-75">{d.whoLabel} · {agoLabel(d.at)}</span>
                     </span>
                   </Row>
                 ))}
@@ -553,9 +553,9 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
                 ) : week.map((k, i) => (
                   <Row key={k.key} first={i === 0}>
                     <span className="min-w-0 flex-1 text-[13px]">
-                      <span className="block font-medium">{k.label} {k.key === "records" ? null : <span className="font-normal opacity-50">{k.done}</span>}</span>
+                      <span className="block font-medium">{k.label} {k.key === "records" ? null : <span className="font-normal opacity-75">{k.done}</span>}</span>
                       {k.lines.length ? <span className="mt-0.5 block text-[12px] opacity-70">{k.lines.join(" · ")}</span> : null}
-                      {k.cameOf ? <span className="mt-0.5 block text-[12px] opacity-50">{k.cameOf}</span> : null}
+                      {k.cameOf ? <span className="mt-0.5 block text-[12px] opacity-75">{k.cameOf}</span> : null}
                     </span>
                   </Row>
                 ))}
@@ -563,7 +563,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
               </Section>
             )}
 
-            <button className="mt-8 text-[12px] opacity-50 transition hover:opacity-100" onClick={() => onAsk("What should I do first today?")}>
+            <button className="mt-8 text-[12px] opacity-75 transition hover:opacity-100" onClick={() => onAsk("What should I do first today?")}>
               Ask "What should I do first today?"
             </button>
           </>
@@ -606,5 +606,5 @@ function Badge({ tone, children }: { tone: "strong" | "plain"; children: React.R
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="mt-2 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-4 text-[13px] opacity-60">{children}</p>;
+  return <p className="mt-2 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-4 text-[13px] opacity-75">{children}</p>;
 }

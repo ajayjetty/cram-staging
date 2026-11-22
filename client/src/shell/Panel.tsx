@@ -236,7 +236,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
       {/* RESULTS OPEN AS A TAB OVER THE PANEL (spec A3): the chat's panel stays one tap back, never replaced. */}
       {content && now && !content.personCard ? (
         <nav aria-label="Panel tabs" className="flex items-end gap-1 border-b border-[var(--shell-line)] px-3 pt-2 text-[12.5px]">
-          <button onClick={onClose} className="rounded-t-md px-3 py-1.5 opacity-55 transition hover:opacity-100">This chat</button>
+          <button onClick={onClose} className="rounded-t-md px-3 py-1.5 opacity-75 transition hover:opacity-100">This chat</button>
           <span className="-mb-px flex min-w-0 items-center gap-1.5 rounded-t-md border border-b-0 border-[var(--shell-line)] bg-[var(--shell-panel)] px-3 py-1.5 font-medium">
             <span className="truncate">{content.title}</span>
           </span>
@@ -247,24 +247,24 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
         <div className="min-w-0 flex-1">
           <h2 className="break-words text-[14px] font-medium leading-snug">{content ? content.title : "This chat"}</h2>
           {content?.subtitle && (
-            <p className="mt-0.5 break-words text-[12px] opacity-50">{content.subtitle}</p>
+            <p className="mt-0.5 break-words text-[12px] opacity-75">{content.subtitle}</p>
           )}
           {content?.lines?.filter(Boolean).map((line, i) => (
-            <p key={i} className={`${i === 0 ? "mt-0.5" : "mt-1"} text-[12px] leading-snug ${i === 0 ? "opacity-70" : "opacity-50"}`}>{line}</p>
+            <p key={i} className={`${i === 0 ? "mt-0.5" : "mt-1"} text-[12px] leading-snug ${i === 0 ? "opacity-70" : "opacity-75"}`}>{line}</p>
           ))}
         </div>
         <button onClick={() => setFolded((f) => !f)} aria-label={folded ? "Open the panel" : "Fold the panel"}
-          className="shrink-0 rounded-md p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100">
+          className="shrink-0 rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100">
           {folded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
         </button>
         {!closes && onHide ? (
-          <button onClick={onHide} aria-label="Close panel" className="shrink-0 rounded-md p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100"><X className="h-4 w-4" /></button>
+          <button onClick={onHide} aria-label="Close panel" className="shrink-0 rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"><X className="h-4 w-4" /></button>
         ) : null}
         {closes ? (
           <button
             onClick={onClose}
             aria-label={content && pinned ? "Back to this chat" : "Close panel"}
-            className="shrink-0 rounded-md p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
+            className="shrink-0 rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -282,7 +282,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
           <section aria-label="Files in this chat" className="mb-5 rounded-lg border border-[var(--shell-line)] px-3 py-3">
             <div className="text-[13px] font-medium">{readsAbove.title}</div>
             {readsAbove.lines?.filter(Boolean).map((line, i) => (
-              <p key={i} className={`mt-0.5 text-[12px] leading-snug ${i === 0 ? "opacity-70" : "opacity-50"}`}>{line}</p>
+              <p key={i} className={`mt-0.5 text-[12px] leading-snug ${i === 0 ? "opacity-70" : "opacity-75"}`}>{line}</p>
             ))}
             <div className="mt-2"><Body content={readsAbove} /></div>
           </section>
@@ -372,7 +372,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
 
         {content.controls?.length ? (
           <div className="mt-5 border-t border-[var(--shell-line)] pt-4">
-            <div className="text-[12px] opacity-45">Change</div>
+            <div className="text-[12px] opacity-75">Change</div>
             <div className="mt-2 flex flex-col">
               {content.controls.map((c, i) => <ControlRow key={`${c.label}-${i}`} control={c} first={i === 0} />)}
             </div>
@@ -387,7 +387,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
         */}
         {content.ask?.length ? (
           <div className="mt-5 border-t border-[var(--shell-line)] pt-4">
-            <div className="text-[12px] opacity-45">Ask about this</div>
+            <div className="text-[12px] opacity-75">Ask about this</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {content.ask.map((s) => (
                 <button
@@ -439,7 +439,7 @@ function ControlRow({ control, first }: { control: Control; first: boolean }) {
     return (
       <label className={`flex items-center justify-between gap-3 py-2.5 ${border}`}>
         <span className="text-[13px]">{control.label}</span>
-        <select
+        <select aria-label="Choose an option"
           value={control.value}
           disabled={busy}
           onChange={(e) => void run(() => control.onChange(e.target.value))}
@@ -462,11 +462,11 @@ function ControlRow({ control, first }: { control: Control; first: boolean }) {
           </button>
         ) : (
           <div className="flex items-center gap-2">
-            {control.confirm && <span className="text-[12px] opacity-55">{control.confirm}</span>}
+            {control.confirm && <span className="text-[12px] opacity-75">{control.confirm}</span>}
             <button disabled={busy} onClick={() => void run(control.onClick)} className={`${sendBtn} ${control.danger ? "bg-red-500/90 text-white" : ""}`} style={control.danger ? undefined : sendStyle}>
               {busy ? "…" : "Yes"}
             </button>
-            {control.confirm && <button onClick={() => setArm(false)} className="text-[12px] opacity-55">No</button>}
+            {control.confirm && <button onClick={() => setArm(false)} className="text-[12px] opacity-75">No</button>}
           </div>
         )}
       </div>
@@ -477,7 +477,7 @@ function ControlRow({ control, first }: { control: Control; first: boolean }) {
     <div className={`py-2.5 ${border}`}>
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 text-left">
         <span className="text-[13px]">{control.label}</span>
-        <span className="text-[12px] opacity-45">{open ? "Close" : "Edit"}</span>
+        <span className="text-[12px] opacity-75">{open ? "Close" : "Edit"}</span>
       </button>
       {open && control.kind === "text" && (
         <div className="mt-2 flex flex-col gap-2">
@@ -490,7 +490,7 @@ function ControlRow({ control, first }: { control: Control; first: boolean }) {
       {open && control.kind === "fields" && (
         <div className="mt-2 flex flex-col gap-2">
           {control.fields.map((f) => f.options ? (
-            <select key={f.name} className={field} value={vals[f.name] ?? ""} onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))}>
+            <select aria-label={f.placeholder || f.name} key={f.name} className={field} value={vals[f.name] ?? ""} onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))}>
               <option value="">{f.placeholder}</option>
               {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
@@ -527,7 +527,7 @@ function Body({ content, openHere }: { content: PanelContent; /** A row's link o
     return (
       <div className="flex flex-col">
         {content.rows.map((r, i) => r.heading ? (
-          <div key={`${r.name}-${i}`} className={`text-[11px] font-medium uppercase tracking-wide opacity-45 ${i ? "pt-5" : ""} pb-1`}>{r.name}</div>
+          <div key={`${r.name}-${i}`} className={`text-[11px] font-medium uppercase tracking-wide opacity-75 ${i ? "pt-5" : ""} pb-1`}>{r.name}</div>
         ) : (
           <div
             key={`${r.name}-${i}`}
@@ -538,13 +538,13 @@ function Body({ content, openHere }: { content: PanelContent; /** A row's link o
           >
             <div className="min-w-0">
               <div className="text-[13px]">{r.href ? <a href={r.href} target="_blank" rel="noreferrer" onClick={(e) => { if (openHere?.(r.href!, r.name)) e.preventDefault(); }} className="underline-offset-2 hover:underline">{r.name}</a> : r.name}</div>
-              {r.meta && <div className="mt-0.5 text-[12px] opacity-50">{r.meta}</div>}
+              {r.meta && <div className="mt-0.5 text-[12px] opacity-75">{r.meta}</div>}
               {r.flag && <div className="mt-0.5 text-[12px] text-[var(--shell-gap,#b45309)]">{r.flag}</div>}
               {r.earlier?.length ? (
                 <details className="mt-1 text-[12px]">
-                  <summary className="cursor-pointer opacity-60 hover:opacity-100">Earlier versions ({r.earlier.length})</summary>
+                  <summary className="cursor-pointer opacity-75 hover:opacity-100">Earlier versions ({r.earlier.length})</summary>
                   <ul className="mt-1 space-y-1 pl-3">{r.earlier.map((e, j) => (
-                    <li key={j}>{e.href ? <a href={e.href} target="_blank" rel="noreferrer" onClick={(ev) => { if (openHere?.(e.href!, e.name)) ev.preventDefault(); }} className="underline-offset-2 hover:underline">{e.name}</a> : e.name}{e.meta ? <span className="opacity-50"> · {e.meta}</span> : null}</li>
+                    <li key={j}>{e.href ? <a href={e.href} target="_blank" rel="noreferrer" onClick={(ev) => { if (openHere?.(e.href!, e.name)) ev.preventDefault(); }} className="underline-offset-2 hover:underline">{e.name}</a> : e.name}{e.meta ? <span className="opacity-75"> · {e.meta}</span> : null}</li>
                   ))}</ul>
                 </details>
               ) : null}
@@ -582,9 +582,9 @@ function Body({ content, openHere }: { content: PanelContent; /** A row's link o
             the most useful row on the screen, and a shelf that shows only successes is
             lying by omission.
           */
-          <div key={p.name} className={p.done === false ? "opacity-55" : undefined}>
+          <div key={p.name} className={p.done === false ? "opacity-75" : undefined}>
             <div className="text-[13px]">{p.name}</div>
-            {p.meta && <div className="mt-0.5 text-[12px] opacity-50">{p.meta}</div>}
+            {p.meta && <div className="mt-0.5 text-[12px] opacity-75">{p.meta}</div>}
           </div>
         ))}
       </div>
@@ -635,7 +635,7 @@ function DraftBody({ content }: { content: PanelContent }) {
       )}
 
       {content.wordCount ? (
-        <p className="mb-2 text-[12px] opacity-45">About {content.wordCount.toLocaleString()} words</p>
+        <p className="mb-2 text-[12px] opacity-75">About {content.wordCount.toLocaleString()} words</p>
       ) : null}
 
       <div className="whitespace-pre-wrap text-[13.5px] leading-[1.75] opacity-90">{content.body ?? ""}</div>
@@ -694,7 +694,7 @@ function MediaBody({ content }: { content: PanelContent }) {
               <img src={m.url} alt={m.alt ?? m.label ?? ""} className="w-full" />
             )}
           </div>
-          {m.label && <figcaption className="mt-1.5 text-[12.5px] opacity-55">{m.label}</figcaption>}
+          {m.label && <figcaption className="mt-1.5 text-[12.5px] opacity-75">{m.label}</figcaption>}
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               onClick={/* parse-only: a file name made from the title */ () => void save(m.url, `${(content.title || "image").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${i + 1}.png`)}
@@ -714,8 +714,8 @@ function MediaBody({ content }: { content: PanelContent }) {
           </div>
         </figure>
       ))}
-      {content.body && <p className="text-[13px] leading-relaxed opacity-55">{content.body}</p>}
-      <p className="text-[12px] leading-relaxed opacity-40">
+      {content.body && <p className="text-[13px] leading-relaxed opacity-75">{content.body}</p>}
+      <p className="text-[12px] leading-relaxed opacity-75">
         Save it, then post from the app you are already signed in to. Nothing here posts
         anything for you.
       </p>
@@ -765,19 +765,19 @@ function OutboundBody({ content }: { content: PanelContent }) {
 
       {to.length > 0 && (
         <div>
-          <p className="mb-1.5 text-[12px] opacity-45">
+          <p className="mb-1.5 text-[12px] opacity-75">
             Who it reaches{content.total ? ` · ${content.total}` : ""}
           </p>
           <div className="flex flex-col">
             {to.map((r, i) => (
               <div key={`${r.name}-${i}`} className={`py-2 ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
                 <div className="text-[13px]">{r.name}</div>
-                {r.detail && <div className="mt-0.5 text-[12px] opacity-50">{r.detail}</div>}
+                {r.detail && <div className="mt-0.5 text-[12px] opacity-75">{r.detail}</div>}
               </div>
             ))}
           </div>
           {more > 0 && (
-            <p className="mt-2 text-[12px] opacity-50">
+            <p className="mt-2 text-[12px] opacity-75">
               and {more} more. The full list is what goes, not these {to.length}.
             </p>
           )}
@@ -786,7 +786,7 @@ function OutboundBody({ content }: { content: PanelContent }) {
 
       {content.worthALook?.length ? (
         <div>
-          <p className="mb-1.5 text-[12px] opacity-45">Worth a look first</p>
+          <p className="mb-1.5 text-[12px] opacity-75">Worth a look first</p>
           <ul className="flex flex-col gap-1">
             {content.worthALook.map((w) => (
               <li key={w} className="text-[13px] leading-relaxed opacity-80">{w}</li>
@@ -797,7 +797,7 @@ function OutboundBody({ content }: { content: PanelContent }) {
 
       {content.body && (
         <div>
-          <p className="mb-1.5 text-[12px] opacity-45">What it says</p>
+          <p className="mb-1.5 text-[12px] opacity-75">What it says</p>
           <div className="whitespace-pre-wrap rounded-xl border border-[var(--shell-line)] p-3 text-[13px] leading-relaxed opacity-85">
             {content.body}
           </div>
@@ -864,20 +864,20 @@ function WorkBody({ content }: { content: PanelContent }) {
 
       {content.steps?.length ? (
         <div>
-          <p className="mb-1.5 text-[12px] opacity-45">The plan</p>
+          <p className="mb-1.5 text-[12px] opacity-75">The plan</p>
           <div className="flex flex-col">
             {content.steps.map((st, i) => (
               <div
                 key={`${st.title}-${i}`}
                 className={`flex items-baseline justify-between gap-3 py-2.5 ${
                   i ? "border-t border-[var(--shell-line)]" : ""
-                } ${st.state === "done" ? "opacity-55" : ""}`}
+                } ${st.state === "done" ? "opacity-75" : ""}`}
               >
                 <div className="min-w-0">
                   <div className="text-[13px]">{st.title}</div>
-                  {st.when && <div className="mt-0.5 text-[12px] opacity-50">{st.when}</div>}
+                  {st.when && <div className="mt-0.5 text-[12px] opacity-75">{st.when}</div>}
                 </div>
-                <div className="shrink-0 text-[12px] opacity-50">{WORK_WORD[st.state] ?? ""}</div>
+                <div className="shrink-0 text-[12px] opacity-75">{WORK_WORD[st.state] ?? ""}</div>
               </div>
             ))}
           </div>
@@ -909,7 +909,7 @@ function SinceLastDraft({ id, slug }: { id?: number; slug?: string }) {
               <span className="font-medium">{c.name}:</span>{" "}
               {c.was === null ? <span>new, {c.now}</span>
                 : c.now === null ? <span className="opacity-70">taken out (was {c.was})</span>
-                : <span>{c.now} <span className="opacity-55">(was {c.was})</span></span>}
+                : <span>{c.now} <span className="opacity-75">(was {c.was})</span></span>}
             </li>
           ))}
         </ul>
@@ -927,7 +927,7 @@ function SinceLastDraft({ id, slug }: { id?: number; slug?: string }) {
 /** A row's state word (#89): with a tone, coloured by it, a moving dot while it works and a check when it is good; else quiet. */
 export type RowTone = "working" | "good" | "gap";
 function RowRight({ right, tone }: { right: string; tone?: RowTone }) {
-  if (!tone) return <div className="shrink-0 text-[12px] opacity-50">{right}</div>;
+  if (!tone) return <div className="shrink-0 text-[12px] opacity-75">{right}</div>;
   const color = `var(--state-${tone})`;
   return (
     <div className="flex shrink-0 items-center gap-1.5 text-[12px] font-medium" style={{ color }}>
@@ -949,9 +949,9 @@ function OtherMatches({ rows }: { rows: Array<{ name: string; meta?: string; rig
         <div key={`${r.name}-${i}`} className="flex items-baseline justify-between gap-3 border-t border-[var(--shell-line)] py-2.5">
           <div className="min-w-0">
             <div className="text-[13px]">{r.name}</div>
-            {r.meta && <div className="mt-0.5 text-[12px] opacity-50">{r.meta}</div>}
+            {r.meta && <div className="mt-0.5 text-[12px] opacity-75">{r.meta}</div>}
           </div>
-          {r.right && <div className="shrink-0 text-[12px] opacity-50">{r.right}</div>}
+          {r.right && <div className="shrink-0 text-[12px] opacity-75">{r.right}</div>}
         </div>
       ))}
     </div>
@@ -984,7 +984,7 @@ function TableBody({ table: named, note, rest = [] }: { table: ListTable; note?:
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between text-[12px]">
-        <span className="opacity-60">
+        <span className="opacity-75">
           {rest.length ? `${named.rows.length} in the answer · ` : `${table.rows.length} in all · `}tap a heading to sort
           {rest.length ? (
             <>
@@ -999,7 +999,7 @@ function TableBody({ table: named, note, rest = [] }: { table: ListTable; note?:
       </div>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[12.5px]">
-          <thead className="opacity-60">
+          <thead className="opacity-75">
             <tr>{head(table.name, -1)}{table.columns.map((c, i) => head(c.label, i))}</tr>
           </thead>
           <tbody>
@@ -1010,7 +1010,7 @@ function TableBody({ table: named, note, rest = [] }: { table: ListTable; note?:
                 <tr key={`r${key}`} onClick={() => setOpen(isOpen ? null : key)} className="cursor-pointer border-t border-[var(--shell-line)] hover:bg-[var(--shell-hover)]">
                   <td className="px-2 py-1.5 align-top">{r.name}</td>
                   {r.cells.map((c, j) => (
-                    <td key={j} className={`px-2 py-1.5 align-top ${table.columns[j]?.figure ? "whitespace-nowrap" : ""} ${c.sort == null ? "opacity-40" : ""}`}>{c.text}</td>
+                    <td key={j} className={`px-2 py-1.5 align-top ${table.columns[j]?.figure ? "whitespace-nowrap" : ""} ${c.sort == null ? "opacity-75" : ""}`}>{c.text}</td>
                   ))}
                 </tr>,
                 isOpen ? (
@@ -1018,9 +1018,9 @@ function TableBody({ table: named, note, rest = [] }: { table: ListTable; note?:
                     <td colSpan={table.columns.length + 1} className="px-2 pb-3 pt-1">
                       <div className="flex flex-col gap-1 text-[12.5px]">
                         {r.whole.map((w, j) => (
-                          <div key={j}>{w.label ? <span className="opacity-60">{w.label}: </span> : null}{w.value}</div>
+                          <div key={j}>{w.label ? <span className="opacity-75">{w.label}: </span> : null}{w.value}</div>
                         ))}
-                        {r.notStated.length ? <div className="opacity-50">not stated: {r.notStated.join(", ")}</div> : null}
+                        {r.notStated.length ? <div className="opacity-75">not stated: {r.notStated.join(", ")}</div> : null}
                       </div>
                     </td>
                   </tr>

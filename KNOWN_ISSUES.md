@@ -6,8 +6,8 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 ## Read these first
 
-1. **A failed read can look like "nothing there" in older code.** The ten main reads are proven not to: with their table made unreadable, each either fails loudly or says it could not be read (`failed-read-is-said.test.ts`). Elsewhere, 30 places still turn an error into an empty answer with nothing said, and 47 more now write the failure to the log but still hand back an empty answer. A build check counts the silent ones and the count may only go down (`scripts/check-failed-read-count.mjs`). Open.
-2. **A wrong "it is not there" is only partly caught.** A reply that says "none" is rejected unless a read in the same turn really found none, and that is tested. What is not caught: the model searching for the wrong thing, finding nothing, and saying so truthfully about the wrong question. Open.
+1. **A failed read can look like "nothing there" in older code.** The ten main reads are proven not to: with their table made unreadable, each either fails loudly or says it could not be read (`failed-read-is-said.test.ts`). Elsewhere, 3 places still turn an error into an empty answer, and 176 reviewed optional reads write the failure to the log but still hand back an empty answer. Build checks hold both lists (`scripts/check-failed-read-count.mjs`). Open.
+2. **A wrong "it is not there" is only partly caught.** A reply the model reads as saying "none" is rejected unless a read in the same turn really found none. The comparison is tested; the model's reading is not yet. What is not caught: the model searching for the wrong thing, finding nothing, and saying so truthfully about the wrong question. Open.
 3. **The model can still make things up.** Figures, dates and links the turn did not read are cut from a reply by code, but invented wording has been seen in posts, letters and button labels. Check anything before you approve it. Open.
 4. **It is slow and costs money per turn with a real model.** Expect 20 to 130 seconds for an answer and several minutes for a new report layout. A turn has cost about 40 cents on average in past use. Open.
 5. **Records can be mixed up.** Reports on file include a second person with the same name being merged or linked wrongly, a round of terms landing on the wrong deal, and a panel showing another chat's file inside the same account. Not re-checked.
@@ -15,14 +15,16 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 ## Quality checks that fail today
 
-From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
+From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 or level 2 of the quality standard; what is left is in `STATUS.md`, "Owner list for V1".
 
 - **Nothing here has been run with a real model.** There is no eval set and no recorded real-model run. File reading, form filling and answering are untested in this repo with a model. Open.
 - **Ten optional reads log a failure but still show an empty answer.** Three more places are counted by the check and listed in the audit. Open.
-- **The stand-in model decides by matching words**, which the project's own rule forbids for product code. It runs only with no model key. Open, the owner's decision.
-- **File reading stops a read after a fixed number of fix rounds and minutes.** That cuts a user's work mid-task. Open, the owner's decision.
+- **The reply check and the appraisal check are a model's typed reading, and neither has run on a real model.** Without a key they do not run. If the reading fails, the reply says it was not checked and a valuation draft is held. Open.
+- **File reading has a limit on fix rounds and minutes.** Both are operator settings (`quality/LIMITS.md`). When reached, the best read so far is kept, held for review, and the user is told. The rest of that file may be unread until the read is run again. Open.
 - **One high advisory remains in a dependency**: `zod` 3.25.76, pulled in by the headless browser used only to make PDFs. There is no patched 3.x release. It parses the browser's own protocol messages, not user input. Open.
-- No architecture page that matches the current code, no upgrade guide, no measured performance figures. Open.
+- **Model time and cost per turn have not been measured from this repo** (`PERFORMANCE.md` covers the app without the model). Open.
+- **Older reader functions are still in use outside the upload route.** A guard stops the upload route calling them. Moving those callers needs real files to prove nothing changes. Open.
+- **The time limit on a model-written query is set but was not seen to fire**, because the test database does not enforce it. Open.
 
 ## Setup and running
 

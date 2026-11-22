@@ -105,7 +105,7 @@ export function Clients({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent 
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1000px] px-8 py-8">
         <h1 className="text-[20px] font-medium tracking-tight">Clients</h1>
-        <p className="mt-1.5 text-[13px] opacity-50">
+        <p className="mt-1.5 text-[13px] opacity-75">
           {list.isError || (partLines.length > 0 && !all.length) ? "Your clients."
             // A list that is missing clients (the searches or the deals unreadable) is not counted as if it were whole.
             // parse-only: our own source names in a list of unread sources
@@ -121,18 +121,18 @@ export function Clients({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent 
         )}
 
         {list.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Reading your clients…</div>
+          <div className="py-12 text-[13px] opacity-75">Reading your clients…</div>
         ) : list.isError ? (
-          <div className="py-12 text-[13px] opacity-60">Your clients could not be read just now. Try again in a moment.</div>
+          <div className="py-12 text-[13px] opacity-75">Your clients could not be read just now. Try again in a moment.</div>
         ) : all.length > 0 && !rows.length ? (
-          <div className="py-10 text-[13px] opacity-50">No client matches "{q}".</div>
+          <div className="py-10 text-[13px] opacity-75">No client matches "{q}".</div>
         ) : !rows.length && partLines.length ? (
           // Nothing came and a part could not be read: the lines above say which. Never "No clients yet".
           null
         ) : !rows.length ? (
           <div className="mt-6 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
             <p className="text-[13px]">No clients yet.</p>
-            <p className="mt-1 text-[12px] leading-relaxed opacity-50">
+            <p className="mt-1 text-[12px] leading-relaxed opacity-75">
               Tell it in the conversation: "New client Larch Bakery needs 2,500 to 3,500 feet of retail in San Carlos" is enough.
             </p>
           </div>
@@ -146,13 +146,13 @@ export function Clients({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent 
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px]">{c.name}</span>
-                  <span className="mt-0.5 block truncate text-[12px] opacity-50">{[c.needs, c.holder].filter(Boolean).join(" · ")}</span>
+                  <span className="mt-0.5 block truncate text-[12px] opacity-75">{[c.needs, c.holder].filter(Boolean).join(" · ")}</span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-0.5">
                   <span className="rounded border border-[var(--shell-line)] px-1.5 py-px text-[11px] opacity-70">{stageSure(c.stage, notRead) ? c.stage : STAGE_NOT_READ}</span>
-                  <span className="text-[11px] opacity-45">{quiet(new Date(c.touchedAt))}</span>
+                  <span className="text-[11px] opacity-75">{quiet(new Date(c.touchedAt))}</span>
                 </span>
-                <i className="ti ti-chevron-right text-[16px] opacity-35" aria-hidden="true" />
+                <i className="ti ti-chevron-right text-[16px] opacity-75" aria-hidden="true" />
               </button>
             ))}
           </div>

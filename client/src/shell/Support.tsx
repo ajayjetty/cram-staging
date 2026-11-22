@@ -43,18 +43,18 @@ export function Support() {
       <div className="mx-auto flex min-h-0 w-full max-w-[720px] flex-1 flex-col px-4 sm:px-8">
         <div className="shrink-0 pb-2 pt-8">
           <h1 className="text-[20px] font-medium tracking-tight">Support</h1>
-          <p className="mt-1 text-[13px] opacity-50">
+          <p className="mt-1 text-[13px] opacity-75">
             Write to the Cram team. A person reads every message; our reply shows here, on your phone and by email.
           </p>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto py-4">
           {thread.isLoading ? (
-            <div className="py-12 text-[13px] opacity-40">Reading your messages…</div>
+            <div className="py-12 text-[13px] opacity-75">Reading your messages…</div>
           ) : thread.isError && !messages.length ? (
             <NotRead what="Your messages" />
           ) : !messages.length ? (
-            <p className="rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-4 text-[13px] opacity-60">
+            <p className="rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-4 text-[13px] opacity-75">
               No messages yet. Tell us what you need.
             </p>
           ) : (
@@ -64,7 +64,7 @@ export function Support() {
                   key={m.id}
                   className={`max-w-[85%] rounded-2xl px-3 py-2 text-[14px] ${m.fromUs ? "self-start bg-[var(--shell-hover)]" : "self-end bg-[var(--shell-fg)] text-[var(--shell-bg)]"}`}
                 >
-                  <div className="mb-0.5 text-[11px] opacity-60">{m.fromUs ? "Cram" : "You"} · {when(m.at)}</div>
+                  <div className="mb-0.5 text-[11px] opacity-75">{m.fromUs ? "Cram" : "You"} · {when(m.at)}</div>
                   <div className="whitespace-pre-wrap break-words">{m.message}</div>
                 </div>
               ))}

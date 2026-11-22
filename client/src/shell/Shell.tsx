@@ -353,7 +353,7 @@ export default function Shell() {
           <button
             onClick={() => setRailOpen(true)}
             aria-label="Show sidebar"
-            className="absolute left-3 top-3 z-10 rounded-md p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
+            className="absolute left-3 top-3 z-10 rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
           >
             <PanelLeft className="h-4 w-4" />
           </button>
@@ -418,7 +418,7 @@ export default function Shell() {
               ? `${readsView.files.length === 1 ? "Your file is" : `Your ${readsView.files.length} files are`} finished.`
               : `Reading ${readsView.files.length === 1 ? "your file" : `your ${readsView.files.length} files`}...`}</span>
             <button className="font-medium underline underline-offset-2" onClick={() => setReadsOpenNarrow(true)}>Open</button>
-            <button aria-label="Hide" className="opacity-50 hover:opacity-100" onClick={() => { if (readsMark) setReadsHidden((h) => ({ ...h, [readsKey]: readsMark })); }}>×</button>
+            <button aria-label="Hide" className="opacity-75 hover:opacity-100" onClick={() => { if (readsMark) setReadsHidden((h) => ({ ...h, [readsKey]: readsMark })); }}>×</button>
           </div>
         </div>
       ) : null}

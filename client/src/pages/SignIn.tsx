@@ -68,7 +68,7 @@ export default function SignIn() {
     >
       <div className="w-full max-w-[360px]">
         <h1 className="text-center text-[22px] font-medium tracking-tight">Cram</h1>
-        <p className="mt-1.5 text-center text-[13px] opacity-50">Your crew worked. Come see.</p>
+        <p className="mt-1.5 text-center text-[13px] opacity-75">Your crew worked. Come see.</p>
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-3">
           <label className="flex flex-col gap-1.5">
@@ -97,7 +97,7 @@ export default function SignIn() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 opacity-45 transition hover:opacity-90"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 opacity-75 transition hover:opacity-90"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -114,7 +114,7 @@ export default function SignIn() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-[13px] opacity-50">
+        <p className="mt-6 text-center text-[13px] opacity-75">
           No account yet? Accounts are set up by our team: support@example.com
         </p>
       </div>

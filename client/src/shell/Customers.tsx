@@ -216,7 +216,7 @@ export function Customers({ onOpenPanel, onAsk, onOpenDeal }: {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-[20px] font-medium tracking-tight">Customers</h1>
-            <p className="mt-1.5 text-[13px] opacity-50">
+            <p className="mt-1.5 text-[13px] opacity-75">
               Everyone the business knows. Ask about any of them to reach them.
             </p>
           </div>
@@ -260,19 +260,19 @@ export function Customers({ onOpenPanel, onAsk, onOpenDeal }: {
         {/* The "Referred" cut is made from who referred whom: unreadable, it is said, never left out as if nobody was. */}
         {/* parse-only: our own field names in a list of unread fields */}
         {rows.some((c) => (c.notRead ?? []).includes("referredBy")) && (
-          <p className="mt-3 text-[12px] opacity-60" role="status">Who referred whom could not be read just now, so the Referred filter is not shown. Try again in a moment.</p>
+          <p className="mt-3 text-[12px] opacity-75" role="status">Who referred whom could not be read just now, so the Referred filter is not shown. Try again in a moment.</p>
         )}
 
         {/* Where each stands in his own records, unreadable: said once, never the visit wording in its place (the desk, 10-15). */}
         {/* parse-only: our own field names in a list of unread fields */}
         {rows.some((c) => (c.notRead ?? []).includes("standing")) && (
-          <p className="mt-3 text-[12px] opacity-60" role="status">Your records could not be read just now, so the day each deal closed is not shown. Try again in a moment.</p>
+          <p className="mt-3 text-[12px] opacity-75" role="status">Your records could not be read just now, so the day each deal closed is not shown. Try again in a moment.</p>
         )}
 
         {/* The cuts. One chip per cut; a second press clears it. Only chips that would
             show somebody are drawn: an empty filter is a dead button. */}
         {rows.some((c) => c.typeNotRead) && (
-          <p className="mt-3 text-[12px] opacity-60" role="status">What each person is could not be read just now, so the types are not shown. Try again in a moment.</p>
+          <p className="mt-3 text-[12px] opacity-75" role="status">What each person is could not be read just now, so the types are not shown. Try again in a moment.</p>
         )}
 
         {/* ONE ROW OF TYPES, EACH ONCE (Stable 1.0 item 1, the desk 10-28: "Past Client" showed as a type and twice as a tag). His tags are
@@ -296,18 +296,18 @@ export function Customers({ onOpenPanel, onAsk, onOpenDeal }: {
         ) : null}
 
         {list.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Reading…</div>
+          <div className="py-12 text-[13px] opacity-75">Reading…</div>
         ) : list.isError ? (
           <NotRead what="Your customers" />
         ) : !rows.length ? (
           <div className="mt-5 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
             <p className="text-[13px]">Nobody on file yet.</p>
-            <p className="mt-1 text-[12px] leading-relaxed opacity-50">
+            <p className="mt-1 text-[12px] leading-relaxed opacity-75">
               Add one, import a spreadsheet, or connect a booking and they arrive on their own.
             </p>
           </div>
         ) : !shown.length ? (
-          <p className="py-8 text-[13px] opacity-45">{q.trim() ? `Nobody matches "${q}"` : "Nobody in that cut"}{picked && q.trim() ? " with those filters" : ""}.</p>
+          <p className="py-8 text-[13px] opacity-75">{q.trim() ? `Nobody matches "${q}"` : "Nobody in that cut"}{picked && q.trim() ? " with those filters" : ""}.</p>
         ) : (
           <div className="mt-4 flex flex-col">
             {shown.map((c, i) => (
@@ -319,19 +319,19 @@ export function Customers({ onOpenPanel, onAsk, onOpenDeal }: {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px]">
                     {c.name}
-                    {c.lastDeal && <>{" "}<span className="ml-1 text-[12px] opacity-50">{c.lastDeal}</span></>}
+                    {c.lastDeal && <>{" "}<span className="ml-1 text-[12px] opacity-75">{c.lastDeal}</span></>}
                   </span>
-                  <span className="mt-0.5 block truncate text-[12px] opacity-50">
+                  <span className="mt-0.5 block truncate text-[12px] opacity-75">
                     {/* The contact's card, as its contract declares it (the owner's order, 10-20): no fact picked here. */}
                     {cardLine(c.shown) || "No details yet"}
                   </span>
                 </span>
-                <span className="shrink-0 text-right text-[12px] opacity-50">
+                <span className="shrink-0 text-right text-[12px] opacity-75">
                   {c.type ? <span className="block capitalize">{c.type}</span> : null}
                   {c.visitsApply !== false && when(c.lastVisitDate) ? <span className="block">{when(c.lastVisitDate)}</span> : null}
                   {c.visitsApply !== false && c.totalVisits ? <span className="block">{c.totalVisits} {c.totalVisits === 1 ? "visit" : "visits"}</span> : null}
                 </span>
-                <i className="ti ti-chevron-right text-[16px] opacity-35" aria-hidden="true" />
+                <i className="ti ti-chevron-right text-[16px] opacity-75" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -351,7 +351,7 @@ const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 );
 
 const Stat = ({ n, word }: { n: number; word: string }) => (
-  <span><span className="text-[18px] font-medium">{n.toLocaleString()}</span> <span className="opacity-50">{word}</span></span>
+  <span><span className="text-[18px] font-medium">{n.toLocaleString()}</span> <span className="opacity-75">{word}</span></span>
 );
 
 function AddRow({ onDone }: { onDone: () => void }) {

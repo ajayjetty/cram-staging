@@ -76,11 +76,11 @@ export function YourForms({ search, onBack }: { search: string; onBack: () => vo
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[760px] px-8 pb-8 pt-12">
-        <button onClick={onBack} className="flex items-center gap-1.5 text-[13px] opacity-55 transition hover:opacity-100">
+        <button onClick={onBack} className="flex items-center gap-1.5 text-[13px] opacity-75 transition hover:opacity-100">
           <ArrowLeft className="h-3.5 w-3.5" /> Library
         </button>
         <h1 className="mt-4 text-[20px] font-medium tracking-tight">Your forms</h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed opacity-55">
+        <p className="mt-1.5 text-[13px] leading-relaxed opacity-75">
           Your own Word forms, filled from a deal. The file comes back as your document, letterhead and clauses as they are. Nothing is sent from here.
         </p>
 
@@ -95,7 +95,7 @@ export function YourForms({ search, onBack }: { search: string; onBack: () => vo
 const Part = ({ title, under, children }: { title: string; under: string; children: React.ReactNode }) => (
   <section className="mt-9 border-t border-[var(--shell-line)] pt-6">
     <h2 className="text-[15px] font-medium">{title}</h2>
-    <p className="mt-1 text-[12.5px] leading-relaxed opacity-55">{under}</p>
+    <p className="mt-1 text-[12.5px] leading-relaxed opacity-75">{under}</p>
     <div className="mt-4 space-y-3">{children}</div>
   </section>
 );
@@ -156,11 +156,11 @@ function Forms({ templates, loading }: { templates: Template[]; loading: boolean
         </button>
       </div>
 
-      {loading && <p className="text-[13px] opacity-40">Reading</p>}
+      {loading && <p className="text-[13px] opacity-75">Reading</p>}
       {!loading && !templates.length && (
         <div className="rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-5">
           <p className="text-[13px]">No forms yet.</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed opacity-50">Your letter of intent, your lease, your purchase offer: upload each once and it is filled from the deal every time after.</p>
+          <p className="mt-1 text-[12.5px] leading-relaxed opacity-75">Your letter of intent, your lease, your purchase offer: upload each once and it is filled from the deal every time after.</p>
         </div>
       )}
 
@@ -188,7 +188,7 @@ function Forms({ templates, loading }: { templates: Template[]; loading: boolean
                   >
                     <span className="min-w-[150px] flex-1">
                       <span className="block truncate text-[14px]">{t.name}</span>
-                      <span className="mt-0.5 block truncate text-[12px] opacity-50">{KIND_LABEL[t.kind] ?? t.kind} · {t.fileName}</span>
+                      <span className="mt-0.5 block truncate text-[12px] opacity-75">{KIND_LABEL[t.kind] ?? t.kind} · {t.fileName}</span>
                     </span>
                     <span
                       className="shrink-0 rounded px-1.5 py-0.5 text-[11px]"
@@ -196,7 +196,7 @@ function Forms({ templates, loading }: { templates: Template[]; loading: boolean
                     >
                       {count}
                     </span>
-                    {open === t.id ? <ChevronUp className="h-4 w-4 shrink-0 opacity-50" /> : <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />}
+                    {open === t.id ? <ChevronUp className="h-4 w-4 shrink-0 opacity-75" /> : <ChevronDown className="h-4 w-4 shrink-0 opacity-75" />}
                   </button>
                   {unread && (
                     <button onClick={() => readNow.mutate({ id: t.id })} disabled={readNow.isPending} className="text-[12.5px] font-medium underline-offset-2 hover:underline disabled:opacity-40">
@@ -207,10 +207,10 @@ function Forms({ templates, loading }: { templates: Template[]; loading: boolean
                     <span className="flex items-center gap-2 text-[12.5px]">
                       Remove it?
                       <button onClick={() => remove.mutate({ id: t.id })} disabled={remove.isPending} className="font-medium underline-offset-2 hover:underline disabled:opacity-40">Yes, remove</button>
-                      <button onClick={() => setRemoving(null)} className="opacity-55 hover:opacity-100">Keep it</button>
+                      <button onClick={() => setRemoving(null)} className="opacity-75 hover:opacity-100">Keep it</button>
                     </span>
                   ) : (
-                    <button onClick={() => setRemoving(t.id)} className="text-[12.5px] opacity-55 transition hover:opacity-100">Remove</button>
+                    <button onClick={() => setRemoving(t.id)} className="text-[12.5px] opacity-75 transition hover:opacity-100">Remove</button>
                   )}
                 </div>
                 {open === t.id && <Blanks template={t} />}
@@ -236,7 +236,7 @@ function Blanks({ template }: { template: Template }) {
   });
   const groups: Array<[string, string]> = [["record", "From the deal's records"], ["lease", "Lease terms"], ["purchase", "Purchase terms"], ["tenancy", "From the tenancy (notices and renewal offers)"]];
   const blanks = template.placeholders ?? [];
-  if (!blanks.length) return <p className="border-t border-[var(--shell-line)] px-3.5 py-3 text-[12.5px] opacity-55">No blanks were found in this file.</p>;
+  if (!blanks.length) return <p className="border-t border-[var(--shell-line)] px-3.5 py-3 text-[12.5px] opacity-75">No blanks were found in this file.</p>;
   /** One blank's row: its words, and what fills it, which he can change. `asWritten` adds that choice to the list. */
   const row = (p: Placeholder, label: string, asWritten: boolean) => (
     <tr key={p.token} className="border-t border-[var(--shell-line)]">
@@ -264,7 +264,7 @@ function Blanks({ template }: { template: Template }) {
   const confirmLine = (
     <div className="flex items-center justify-between gap-3 pb-1.5 text-[12.5px]">
       {confirmed
-        ? <span className="opacity-60">You confirmed these blanks {confirmed}. Every letter on this form fills them this way.</span>
+        ? <span className="opacity-75">You confirmed these blanks {confirmed}. Every letter on this form fills them this way.</span>
         : <span className="opacity-70">Check what each blank takes, then confirm once. Every letter on this form uses it after.</span>}
       {!confirmed && (
         <button onClick={() => confirmMap.mutate({ id: template.id })} disabled={confirmMap.isPending}
@@ -284,11 +284,11 @@ function Blanks({ template }: { template: Template }) {
     return (
       <div className="overflow-x-auto border-t border-[var(--shell-line)] bg-[var(--shell-panel)] px-3.5 py-2.5">
         {confirmLine}
-        <p className="pb-1 text-[12px] opacity-55">Read and checked {when}. Change what any blank takes.</p>
+        <p className="pb-1 text-[12px] opacity-75">Read and checked {when}. Change what any blank takes.</p>
         {parts.filter(([, rows]) => rows.length > 0).map(([key, rows, said]) => (
           <div key={key} className="mt-2">
-            <p className="text-[12.5px] font-medium">{FORM_LIST_TITLES[key]} <span className="font-normal opacity-55">({rows.length})</span></p>
-            {said && <p className="mt-0.5 text-[12px] leading-relaxed opacity-55">{said}</p>}
+            <p className="text-[12.5px] font-medium">{FORM_LIST_TITLES[key]} <span className="font-normal opacity-75">({rows.length})</span></p>
+            {said && <p className="mt-0.5 text-[12px] leading-relaxed opacity-75">{said}</p>}
             <table className="mt-1 w-full text-[12.5px]">
               <tbody>{rows.map((p) => row(p, key === "asWritten" ? (p.label || p.token) : blankShown(p), true))}</tbody>
             </table>
@@ -303,8 +303,8 @@ function Blanks({ template }: { template: Template }) {
       <table className="w-full text-[12.5px]">
         <thead>
           <tr>
-            <th className="py-1 pr-3 text-left font-medium opacity-55">Blank in your form</th>
-            <th className="py-1 text-left font-medium opacity-55">Filled from</th>
+            <th className="py-1 pr-3 text-left font-medium opacity-75">Blank in your form</th>
+            <th className="py-1 text-left font-medium opacity-75">Filled from</th>
           </tr>
         </thead>
         <tbody>
@@ -322,7 +322,7 @@ function Result({ g }: { g: Generated }) {
   return (
     <div className="space-y-1 rounded-lg border border-[var(--shell-line)] bg-[var(--shell-panel)] px-3.5 py-2.5 text-[12.5px] leading-relaxed">
       <p>Downloaded <span className="font-medium">{g.fileName}</span> to your browser's downloads folder · {g.filled} blank{g.filled === 1 ? "" : "s"} filled.</p>
-      <p className="opacity-55">This copy is not filed in Documents. Keep the download, or ask in chat to "draft the LOI" and it is filed there too.</p>
+      <p className="opacity-75">This copy is not filed in Documents. Keep the download, or ask in chat to "draft the LOI" and it is filed there too.</p>
       {g.missing.length > 0 && <p className={softNote}>Still blank in the document: {g.missing.map((m) => m.label || m.token).join(", ")}.</p>}
       {g.clauses.undecided.length > 0 && <p className={softNote}>Left out until you decide: {g.clauses.undecided.map((u) => u.rule).join("; ")}.</p>}
       <button onClick={() => download(g)} className="underline-offset-2 opacity-70 hover:underline hover:opacity-100">Download again</button>
@@ -340,14 +340,14 @@ function Pickers({ deals, templates, dealId, setDealId, templateId, setTemplateI
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="block">
         <span className="mb-1 block text-[12px] opacity-70">Deal</span>
-        <select value={dealId ?? ""} onChange={(e) => setDealId(Number(e.target.value) || null)} className={inputClass}>
+        <select aria-label="Choose a deal" value={dealId ?? ""} onChange={(e) => setDealId(Number(e.target.value) || null)} className={inputClass}>
           <option value="">{deals.length ? "Choose a deal" : "No deals yet"}</option>
           {deals.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
         </select>
       </label>
       <label className="block">
         <span className="mb-1 block text-[12px] opacity-70">{formLabel}</span>
-        <select value={templateId ?? ""} onChange={(e) => setTemplateId(Number(e.target.value) || null)} className={inputClass}>
+        <select aria-label="Choose a form" value={templateId ?? ""} onChange={(e) => setTemplateId(Number(e.target.value) || null)} className={inputClass}>
           <option value="">{templates.length ? "Choose a form" : "Upload a form first"}</option>
           {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
@@ -449,11 +449,11 @@ function LeaseFromApplication({ templates, deals, documentId }: { templates: Tem
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); if (!reader.isPending) void pick(e.dataTransfer.files?.[0]); }}
               aria-disabled={reader.isPending}
-              className={`flex w-full flex-col items-center gap-1.5 rounded-xl border border-dashed border-[var(--shell-line-strong)] px-4 py-7 text-center transition hover:bg-[var(--shell-hover)] ${reader.isPending ? "opacity-60" : ""}`}
+              className={`flex w-full flex-col items-center gap-1.5 rounded-xl border border-dashed border-[var(--shell-line-strong)] px-4 py-7 text-center transition hover:bg-[var(--shell-hover)] ${reader.isPending ? "opacity-75" : ""}`}
             >
-              <Upload className="h-5 w-5 opacity-50" />
+              <Upload className="h-5 w-5 opacity-75" />
               <span className="text-[14px]">{reader.isPending ? "Reading the application" : "Drop the application, or press to choose"}</span>
-              <span className="text-[12.5px] opacity-50">PDF or text</span>
+              <span className="text-[12.5px] opacity-75">PDF or text</span>
             </button>
             <textarea rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Or paste the application" aria-label="Paste the application" className={`${inputClass} resize-y leading-relaxed`} />
             <div className="flex justify-end">
@@ -466,29 +466,29 @@ function LeaseFromApplication({ templates, deals, documentId }: { templates: Tem
           <>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="rounded-xl border border-[var(--shell-line)] p-3.5">
-                <p className="mb-2 text-[12px] font-medium opacity-55">Read from the form</p>
+                <p className="mb-2 text-[12px] font-medium opacity-75">Read from the form</p>
                 {read.fields.length ? (
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12.5px]">
                     {read.fields.flatMap((f) => [
-                      <dt key={`${f.key}-l`} className="opacity-55">{f.label}</dt>,
+                      <dt key={`${f.key}-l`} className="opacity-75">{f.label}</dt>,
                       <dd key={`${f.key}-v`} className="break-words">{f.value}</dd>,
                     ])}
                   </dl>
-                ) : <p className="text-[12.5px] opacity-55">Nothing I could take off this form.</p>}
+                ) : <p className="text-[12.5px] opacity-75">Nothing I could take off this form.</p>}
                 {read.missing.length > 0 && <p className={`mt-2 ${softNote}`}>Not answered: {read.missing.join(", ")}.</p>}
               </div>
               <div className="rounded-xl border border-[var(--shell-line)] p-3.5">
-                <p className="mb-2 text-[12px] font-medium opacity-55">Left out on purpose</p>
+                <p className="mb-2 text-[12px] font-medium opacity-75">Left out on purpose</p>
                 {read.setAside.length ? (
                   <ul className="space-y-1.5 text-[12.5px] leading-relaxed">
-                    {read.setAside.map((x) => <li key={x.label}>{x.label}. <span className="opacity-55">{x.why}</span></li>)}
+                    {read.setAside.map((x) => <li key={x.label}>{x.label}. <span className="opacity-75">{x.why}</span></li>)}
                   </ul>
-                ) : <p className="text-[12.5px] opacity-55">Nothing on this form was left out.</p>}
+                ) : <p className="text-[12.5px] opacity-75">Nothing on this form was left out.</p>}
               </div>
             </div>
 
             <div>
-              <p className="mb-2 text-[12px] font-medium opacity-55">What goes into the lease. Change anything.</p>
+              <p className="mb-2 text-[12px] font-medium opacity-75">What goes into the lease. Change anything.</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {LEASE_FIELDS.map(([field, label]) => (
                   <label key={field} className="block">
@@ -497,7 +497,7 @@ function LeaseFromApplication({ templates, deals, documentId }: { templates: Tem
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-[12px] opacity-50">Rent, term and deposit come from the deal's terms.</p>
+              <p className="mt-2 text-[12px] opacity-75">Rent, term and deposit come from the deal's terms.</p>
             </div>
 
             <Pickers deals={deals} templates={templates} dealId={dealId} setDealId={setDealId} templateId={templateId} setTemplateId={setTemplateId} formLabel="Lease form" />

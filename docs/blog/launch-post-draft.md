@@ -16,7 +16,7 @@ You give it your messy files: a market report as a PDF, a rent roll as a spreads
 
 Then you ask in plain language. "Which spaces fit this client?" "What did we say about the rent?" The answer comes from what is on file, with the source named. When you ask it to do something that leaves your business, like an email, it prepares it and waits for your yes.
 
-It was proven with realtors. It is built as a general tool, with real estate as the first industry module.
+It is built as a general tool, with real estate as the first industry module.
 
 ### Try it in two minutes
 

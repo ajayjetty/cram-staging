@@ -48,7 +48,7 @@ export default function Home() {
         </div>
         <h1>The CRM you talk to.</h1>
         <p className="lead">
-          Open source, MIT licensed, and yours to run. Proven with realtors, built as a general tool with industry modules on top.
+          Open source, MIT licensed, and yours to run. Built as a general tool with industry modules on top.
         </p>
         <button className="btn p" onClick={enter}>{user ? "Open the app" : "Sign in to the demo"}</button>
         <ul>

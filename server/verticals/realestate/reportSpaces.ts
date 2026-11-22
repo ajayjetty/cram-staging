@@ -180,41 +180,6 @@ export function newBasesOf(about: Record<string, unknown>): NewBasis[] {
   return Array.from(out.values());
 }
 
-/**
- * A WORD NEW TO ONE OF HIS LISTS, NAMED FOR CLAUDE TO SETTLE (item 10, the owner's yes 10-21: a list grows, and "a word that
- * means an existing value still maps to it, decided by Claude, not by code matching"): each basis the labels name that is none
- * of his bases (the list's own and those his business took on) and not declared in "newBases"; each value of a choice field
- * that is none of its choices and not declared in the label's "newChoices". Nothing is refused: once declared, it is kept. Pure.
- */
-export function newWordsSaid(about: Record<string, unknown>, read: Extract<SpacesRead, { rows: unknown }>, basisWords: readonly string[]): string[] {
-  oldPathCalled("newWordsSaid");
-  const out: string[] = [];
-  const labels = Array.isArray(about.labels) ? about.labels as Array<Record<string, unknown>> : [];
-  const known = new Set<string>([...READ_BASES, ...basisWords, ...newBasesOf(about).map((b) => b.word)]);
-  const bases = new Set<string>();
-  for (const l of labels) {
-    if (!BASIS_FIELDS.has(String(l.field ?? ""))) continue;
-    if (typeof l.basis === "string" && l.basis !== "not stated") bases.add(l.basis);
-    for (const m of Object.values((l.meanings && typeof l.meanings === "object" ? l.meanings : {}) as Record<string, unknown>)) if (typeof m === "string" && m !== "not stated") bases.add(m);
-  }
-  for (const b of Array.from(bases)) if (!known.has(b)) out.push(`the lease basis "${b}" is none of his (${Array.from(known).join(", ")}): when it means one of them, name that one in meanings; when it is a basis of its own, declare it on its label as "newBases": {"${b}": {"taxes": <does the tenant pay the taxes>, "insurance": ..., "commonArea": ..., "structure": ..., "said": "<what the report says it is>"}}, each part true or false only where the report or the basis itself says it, else left out`);
-  const declared = new Map<string, Set<string>>();
-  for (const l of labels) if (Array.isArray(l.newChoices)) declared.set(String(l.field ?? ""), new Set([...Array.from(declared.get(String(l.field ?? "")) ?? []), ...(l.newChoices as unknown[]).map(String)]));
-  for (const c of read.columns.custom ?? []) {
-    if (c.field.type !== "enum") continue;
-    const choices = new Set([...(c.field.choices ?? []), ...Array.from(declared.get(c.field.key) ?? [])]);
-    const seen = new Set<string>();
-    for (const row of read.rows) {
-      const cell = row.cells[`custom:${c.field.key}`];
-      if (cell == null) continue;
-      const meant = c.meanings && Object.prototype.hasOwnProperty.call(c.meanings, cell) ? c.meanings[cell] : cell;
-      if (typeof meant === "string" && !choices.has(meant)) seen.add(meant);
-    }
-    if (seen.size) out.push(`"${c.field.label}" (${c.field.key}) is one of ${Array.from(c.field.choices ?? []).map((x) => `"${x}"`).join(", ")}, and the read gives ${Array.from(seen).map((x) => `"${x}"`).join(", ")}: when one means a choice on the list, name that choice in meanings; when it is a choice of its own, declare it on the label as "newChoices": [${Array.from(seen).map((x) => `"${x}"`).join(", ")}]`);
-  }
-  return out;
-}
-
 /** The read, ready for the one write: the rows, the table in our column names, and its map. */
 export type SpacesRead =
   | { none: string }

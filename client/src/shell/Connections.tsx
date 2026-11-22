@@ -44,8 +44,8 @@ export function ConnectionsList({ onAsk, onPress }: {
     }
   };
   const rows = (list.data ?? []) as Connection[];
-  if (list.isLoading) return <div className="py-4 text-[13px] opacity-40">Checking what is connected…</div>;
-  if (list.isError) return <div className="py-4 text-[13px] opacity-60">Could not check your connections just now.</div>;
+  if (list.isLoading) return <div className="py-4 text-[13px] opacity-75">Checking what is connected…</div>;
+  if (list.isError) return <div className="py-4 text-[13px] opacity-75">Could not check your connections just now.</div>;
   const press = (a: NonNullable<Connection["action"]>) => {
     if (a.go === "drive:pick") { void fromDrive(); return; }
     if (onPress) { onPress(a); return; }
@@ -58,9 +58,9 @@ export function ConnectionsList({ onAsk, onPress }: {
       {rows.map((c) => (
         <div key={c.key} className="flex items-center justify-between gap-4 rounded-xl border border-[var(--shell-line,rgba(127,127,127,0.3))] px-4 py-3.5">
           <div className="min-w-0">
-            <p className="text-[13px]">{c.label} <span className="ml-1 rounded border border-[var(--shell-line,rgba(127,127,127,0.3))] px-1.5 py-px text-[11px] opacity-60">{STATE_WORD[c.state]}</span></p>
-            <p className="mt-0.5 text-[12px] opacity-60">{c.brings}</p>
-            <p className="mt-0.5 text-[12px] opacity-45">{c.detail}</p>
+            <p className="text-[13px]">{c.label} <span className="ml-1 rounded border border-[var(--shell-line,rgba(127,127,127,0.3))] px-1.5 py-px text-[11px] opacity-75">{STATE_WORD[c.state]}</span></p>
+            <p className="mt-0.5 text-[12px] opacity-75">{c.brings}</p>
+            <p className="mt-0.5 text-[12px] opacity-75">{c.detail}</p>
           </div>
           {c.action && (
             <button
@@ -90,12 +90,12 @@ export function AssistantsList() {
     onError: () => toast.error("It could not be disconnected just now. Try again in a moment."),
   });
   if (list.isLoading) return null;
-  if (list.isError || !list.data) return <div className="py-2 text-[13px] opacity-60">Could not check which assistants can read your account.</div>;
+  if (list.isError || !list.data) return <div className="py-2 text-[13px] opacity-75">Could not check which assistants can read your account.</div>;
   const { address, grants } = list.data;
   return (
     <div className="mt-4 rounded-xl border border-[var(--shell-line,rgba(127,127,127,0.3))] px-4 py-3.5">
       <p className="text-[13px]">Use Cram inside ChatGPT, Claude or Gemini</p>
-      <p className="mt-0.5 text-[12px] opacity-60">
+      <p className="mt-0.5 text-[12px] opacity-75">
         Add this address there as a connector. You sign in here and say Allow; then you can ask about your deals, clients and properties from that app. It can read only: it cannot change, draft or send anything.
       </p>
       <div className="mt-2 flex items-center gap-2">
@@ -113,7 +113,7 @@ export function AssistantsList() {
             <div key={g.id} className="flex items-center justify-between gap-3 border-t border-[var(--shell-line,rgba(127,127,127,0.3))] py-2">
               <div className="min-w-0">
                 <p className="truncate text-[13px]">{g.app}</p>
-                <p className="text-[11px] opacity-50">
+                <p className="text-[11px] opacity-75">
                   Allowed {new Date(g.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                   {g.lastUsed ? ` · last read ${new Date(g.lastUsed).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : " · not used yet"}
                 </p>

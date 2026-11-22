@@ -4,7 +4,7 @@
 
 You upload messy files. Cram reads them and pulls out people, companies, places and values. Every value lands in a typed field with its unit, its basis and the words it came from. Records are linked to each other. You ask in plain language and get answers from stored facts, and you ask for actions that wait for your yes before anything leaves.
 
-It is a general tool with industry modules on top. Real estate is the first module and the worked example: Cram was proven with realtors.
+It is a general tool with industry modules on top. Real estate is the first module and the worked example.
 
 Status: release candidate 0.1.0, not yet published. What is proven is proven without a real model: records, the account wall, approvals, setup and the demo. Nothing in this repo has been run with a real model key yet. Open problems are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [QUALITY-AUDIT.md](QUALITY-AUDIT.md) says which quality checks pass and which do not. Read both before you rely on it.
 

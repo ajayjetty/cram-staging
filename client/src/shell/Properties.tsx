@@ -230,7 +230,7 @@ export function Properties({ managedOnly, onOpenPanel, onAsk }: {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1000px] px-8 py-8">
         <h1 className="text-[20px] font-medium tracking-tight">{managedOnly ? "Property Management" : "Properties"}</h1>
-        <p className="mt-1.5 text-[13px] opacity-50">
+        <p className="mt-1.5 text-[13px] opacity-75">
           {managedOnly
             ? "The buildings you manage: tenants, rent, lease ends and each building's documents. Drop your AppFolio rent roll in the conversation and say \"import it\" to fill this."
             : "Every building on file. Open one for its tenants, deals and documents."}
@@ -242,13 +242,13 @@ export function Properties({ managedOnly, onOpenPanel, onAsk }: {
           className="mt-5 w-full rounded-lg border border-[var(--shell-line)] bg-[var(--shell-input)] px-3 py-2 text-[14px] outline-none transition placeholder:opacity-35 focus:border-[var(--shell-line-strong)]"
         />
         {list.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Reading the buildings…</div>
+          <div className="py-12 text-[13px] opacity-75">Reading the buildings…</div>
         ) : list.isError ? (
           <NotRead what={managedOnly ? "The buildings you manage" : "Your buildings"} />
         ) : !shown.length ? (
           <div className="mt-5 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
             <p className="text-[13px]">{managedOnly ? "No managed buildings yet." : "No buildings on file yet."}</p>
-            <p className="mt-1 text-[12px] leading-relaxed opacity-50">
+            <p className="mt-1 text-[12px] leading-relaxed opacity-75">
               {managedOnly
                 ? "Say \"add Sam Lee as a tenant at 1400 Harrison, suite 200\", or import your AppFolio rent roll."
                 : "A building goes on file when a deal names its address, or when you import your AppFolio rent roll."}
@@ -265,18 +265,18 @@ export function Properties({ managedOnly, onOpenPanel, onAsk }: {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px]">
                     {r.address}
-                    {r.managed && !managedOnly ? <span className="ml-2 text-[12px] opacity-50">managed</span> : null}
+                    {r.managed && !managedOnly ? <span className="ml-2 text-[12px] opacity-75">managed</span> : null}
                   </span>
-                  <span className="mt-0.5 block truncate text-[12px] opacity-50">
+                  <span className="mt-0.5 block truncate text-[12px] opacity-75">
                     {/* The building's card, as its contract declares it (the owner's order, 10-20): no fact picked here. */}
                     {cardLine(r.shown) || "No details yet"}
                   </span>
                 </span>
-                <span className="shrink-0 text-right text-[12px] opacity-50">
+                <span className="shrink-0 text-right text-[12px] opacity-75">
                   <span className="block">{r.tenants} tenant{r.tenants === 1 ? "" : "s"}{r.deals ? ` · ${r.deals} deal${r.deals === 1 ? "" : "s"}` : ""}{/* parse-only: membership in a typed list of ids, keys or enum values */ (r.notRead ?? []).includes("prospects") ? ` · prospects ${NOT_READ}` : r.prospects ? ` · ${r.prospects} prospect${r.prospects === 1 ? "" : "s"}` : ""}</span>
                   {r.nextLeaseEnd ? <span className="block">next lease ends {leaseDaySaid(r.nextLeaseEnd)}</span> : r.documents ? <span className="block">{r.documents} document{r.documents === 1 ? "" : "s"}</span> : null}
                 </span>
-                <i className="ti ti-chevron-right text-[16px] opacity-35" aria-hidden="true" />
+                <i className="ti ti-chevron-right text-[16px] opacity-75" aria-hidden="true" />
               </button>
             ))}
           </div>

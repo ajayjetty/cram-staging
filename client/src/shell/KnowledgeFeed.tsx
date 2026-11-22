@@ -43,16 +43,16 @@ export function KnowledgeFeedSection() {
 
   return (
     <section className="mt-7">
-      <h2 className="mb-1 text-[13px] font-medium opacity-55">What you told me{entries.length ? ` · ${entries.length}` : ""}</h2>
-      <p className="mb-3 text-[12.5px] leading-relaxed opacity-60">{PRIVACY_PROMISE} {BACKUPS_LINE}</p>
+      <h2 className="mb-1 text-[13px] font-medium opacity-75">What you told me{entries.length ? ` · ${entries.length}` : ""}</h2>
+      <p className="mb-3 text-[12.5px] leading-relaxed opacity-75">{PRIVACY_PROMISE} {BACKUPS_LINE}</p>
       {list.isLoading ? (
-        <div className="py-6 text-[13px] opacity-40">Reading…</div>
+        <div className="py-6 text-[13px] opacity-75">Reading…</div>
       ) : list.isError && !entries.length ? (
         <NotRead what="What you told me" />
       ) : !entries.length ? (
         <div className="rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
           <p className="text-[13px]">Nothing kept in the last {PAGE_DAYS * pages} days.</p>
-          <p className="mt-1 text-[12px] leading-relaxed opacity-50">Say "add this to my knowledge" in the chat, tell it what happened, or send a photo.</p>
+          <p className="mt-1 text-[12px] leading-relaxed opacity-75">Say "add this to my knowledge" in the chat, tell it what happened, or send a photo.</p>
         </div>
       ) : (
         <div className="flex flex-col">
@@ -85,12 +85,12 @@ function EntryRow({ e, first, onChanged }: { e: Entry; first: boolean; onChanged
     onError: (x) => toast.error(x.message),
   });
   const line = first ? "" : "border-t border-[var(--shell-line)]";
-  if (e.deleted) return <div className={`py-2.5 text-[12.5px] opacity-45 ${line}`}>{e.day}: {e.deleted}</div>;
+  if (e.deleted) return <div className={`py-2.5 text-[12.5px] opacity-75 ${line}`}>{e.day}: {e.deleted}</div>;
   return (
     <div className={`flex items-start gap-3 py-3 ${line}`}>
       {e.photoUrl ? <img src={e.photoUrl} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" /> : null}
       <div className="min-w-0 flex-1">
-        <div className="text-[12px] opacity-50">{e.day}{e.kind ? `, ${e.kind}` : ""}{e.came === "voice" ? ", said aloud" : ""}</div>
+        <div className="text-[12px] opacity-75">{e.day}{e.kind ? `, ${e.kind}` : ""}{e.came === "voice" ? ", said aloud" : ""}</div>
         {editing ? (
           <div className="mt-1 flex flex-col gap-2">
             <textarea value={words} onChange={(x) => setWords(x.target.value)} rows={3} className="w-full rounded-lg border border-[var(--shell-line)] bg-transparent px-2 py-1.5 text-[13px]" />
@@ -102,10 +102,10 @@ function EntryRow({ e, first, onChanged }: { e: Entry; first: boolean; onChanged
         ) : (
           <div className="mt-0.5 text-[13px] leading-relaxed">{e.summary}</div>
         )}
-        {e.words && e.words !== e.summary && !editing ? <div className="mt-0.5 text-[12px] leading-relaxed opacity-55">"{e.words}"</div> : null}
-        {e.flags.length ? <div className="mt-1 text-[12px] opacity-60">Marked: {e.flags.join(", ")}. Never used in anything that goes out unless you say so.</div> : null}
-        {e.on.length ? <div className="mt-0.5 text-[12px] opacity-50">On {e.on.join(", ")}</div> : null}
-        {e.photoUrl ? <div className="mt-0.5 text-[12px] opacity-50">{e.publicPhotoUrl ? "Your photo stays private; the copy used publicly has its location and camera details taken out." : "Your photo stays private; no public copy of it could be made."}</div> : null}
+        {e.words && e.words !== e.summary && !editing ? <div className="mt-0.5 text-[12px] leading-relaxed opacity-75">"{e.words}"</div> : null}
+        {e.flags.length ? <div className="mt-1 text-[12px] opacity-75">Marked: {e.flags.join(", ")}. Never used in anything that goes out unless you say so.</div> : null}
+        {e.on.length ? <div className="mt-0.5 text-[12px] opacity-75">On {e.on.join(", ")}</div> : null}
+        {e.photoUrl ? <div className="mt-0.5 text-[12px] opacity-75">{e.publicPhotoUrl ? "Your photo stays private; the copy used publicly has its location and camera details taken out." : "Your photo stays private; no public copy of it could be made."}</div> : null}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select
             aria-label="Who can use it"
@@ -121,7 +121,7 @@ function EntryRow({ e, first, onChanged }: { e: Entry; first: boolean; onChanged
               <input type="checkbox" checked={anyway} onChange={(x) => setAnyway(x.target.checked)} /> Use it anyway
             </label>
           ) : null}
-          {!editing ? <button onClick={() => setEditing(true)} className="text-[12px] opacity-60 hover:underline">Edit</button> : null}
+          {!editing ? <button onClick={() => setEditing(true)} className="text-[12px] opacity-75 hover:underline">Edit</button> : null}
           {confirming ? (
             <span className="flex items-center gap-2 text-[12px]">
               <span className="opacity-70">Delete for good? Its words and photo are erased everywhere: the chat, and drafts that used it.</span>
@@ -129,7 +129,7 @@ function EntryRow({ e, first, onChanged }: { e: Entry; first: boolean; onChanged
               <button onClick={() => setConfirming(false)} className="rounded-lg border border-[var(--shell-line-strong)] px-2.5 py-1">Keep it</button>
             </span>
           ) : (
-            <button onClick={() => setConfirming(true)} className="text-[12px] opacity-60 hover:underline">Delete</button>
+            <button onClick={() => setConfirming(true)} className="text-[12px] opacity-75 hover:underline">Delete</button>
           )}
         </div>
       </div>
@@ -145,17 +145,17 @@ export function AddedToday() {
   if (!rows.length && !today.isError) return null;
   return (
     <section aria-label={ADDED_TODAY} className="mb-5">
-      <div className="text-[11px] font-medium uppercase tracking-wide opacity-45">{ADDED_TODAY}</div>
+      <div className="text-[11px] font-medium uppercase tracking-wide opacity-75">{ADDED_TODAY}</div>
       <div className="mt-1.5">
         {today.isError && !rows.length ? (
-          <p className="text-[13px] opacity-55">What you added today could not be read just now.</p>
+          <p className="text-[13px] opacity-75">What you added today could not be read just now.</p>
         ) : !rows.length ? (
-          <p className="text-[13px] opacity-55">Nothing yet today. Tell me what happened, or send a photo.</p>
+          <p className="text-[13px] opacity-75">Nothing yet today. Tell me what happened, or send a photo.</p>
         ) : (
           <ul className="space-y-1">
             {rows.map((e) => (
               <li key={e.id} className="text-[13px] leading-snug">
-                {e.summary} <span className="opacity-50">({e.usageWords.toLowerCase()})</span>
+                {e.summary} <span className="opacity-75">({e.usageWords.toLowerCase()})</span>
               </li>
             ))}
           </ul>

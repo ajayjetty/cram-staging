@@ -156,7 +156,7 @@ export default function AppointmentsPage() {
             </div>
             <label className="text-xs text-muted-foreground">From<Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="h-9 mt-0.5" /></label>
             <label className="text-xs text-muted-foreground">To<Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="h-9 mt-0.5" /></label>
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 rounded-md border border-border bg-background px-2 text-sm self-end">
+            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className="h-9 rounded-md border border-border bg-background px-2 text-sm self-end">
               <option value="all">All statuses</option>
               <option value="active">Not completed</option>
               <option value="completed">Completed</option>

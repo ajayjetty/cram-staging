@@ -229,7 +229,7 @@ export default function ReviewWall({ businessId }: { businessId: string }) {
           <div className="flex items-center gap-2">
             <div className="flex gap-1 text-xs">
               {([["all", "All"], ["5", "★5"], ["video", "🎥 Video"], ["audio", "🎙️ Audio"]] as const).map(([k, label]) => (
-                <button key={k} onClick={() => setFilter(k)} disabled={(counts as any)[k] === 0} className={`px-2.5 py-1 rounded-full transition-colors ${filter === k ? "bg-primary text-primary-foreground" : "text-white/60 hover:text-white disabled:opacity-30"}`}>{label} <span className="opacity-60">{(counts as any)[k]}</span></button>
+                <button key={k} onClick={() => setFilter(k)} disabled={(counts as any)[k] === 0} className={`px-2.5 py-1 rounded-full transition-colors ${filter === k ? "bg-primary text-primary-foreground" : "text-white/60 hover:text-white disabled:opacity-30"}`}>{label} <span className="opacity-75">{(counts as any)[k]}</span></button>
               ))}
             </div>
             <span className="text-[11px] text-emerald-400 inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Live</span>

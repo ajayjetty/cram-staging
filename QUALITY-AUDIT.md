@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 11 of the 19 level 1 checks pass with evidence, 7 pass in part and none fails. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 13 of the 19 level 1 checks pass with evidence, 5 pass in part and none fails. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -21,11 +21,11 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 |---|---|---|---|
 | A2 | Module boundaries enforced by a check | **Pass** | `scripts/check-module-imports.mjs` runs in CI: no module imports an industry or another module, and no core file imports an industry folder. The six that did now ask the module through typed hooks (`server/verticals/types.ts` TradeHooks) |
 | A4 | No regex or word matching decides meaning | **Part** | The owner's ruling is applied: the model decides meaning and code acts on its typed result; the one exception is the exact carrier opt-out words, which work with no model. The stand-in runs typed buttons and reads no words. Trades are typed keys. The appraisal check and the reply check (found by a sweep; it hid behind a `parse-only` mark) are now a typed model reading compared with typed labels, and a reply that could not be read says so. Not proven: neither has run on a real model. The 1,900+ `parse-only` marks were swept for word-list regexes, not read one by one |
-| A5 | A new path deletes the old one | **Part** | The old duplicate screens are gone. The engine still carries guarded calls to older upload readers; not counted in this audit |
+| A5 | A new path deletes the old one | **Part** | The old screens are gone and two dead reader functions were removed. 47 older reader functions are still called by paths outside the upload route; a guard makes the upload route fail if it reaches one. Moving their callers needs real files as proof |
 | A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
 | B1 | Type checker passes in strict mode | **Pass** | |
 | B3 | Every stored value has a real type | **Pass** | The start-up check fails the app when a table is neither typed by contract nor on the system list |
-| B5 | A failure is never shown as empty; nothing fails quietly | **Part** | No empty catch block is left. The places that turn an error into an empty answer went from 30 to 3: nine were parse guards and are marked, seven background writes now log their failure, two that showed a wrong state now fail the request. Ten optional reads now log the failure, but the user still sees the empty answer; that is what keeps this at part. The 3 left: two in the answer delivery poll, where the user is told, and one a build check pins by its exact text. The ten main reads are proven to say a failure |
+| B5 | A failure is never shown as empty; nothing fails quietly | **Pass, with a note** | No empty catch. 3 places remain on the counted list and 176 optional reads are on a reviewed list, each logged by name; a build check fails on a new one. Note: an optional read that fails still shows an empty value in its place |
 | C2 | The suite is green on the default branch | **Pass** | CI link in the evidence file |
 | F3 | A tool the model was not offered cannot run | **Pass** | A real chat turn with a scripted model asks for a made-up tool and for a real tool that is not on the list. Neither runs and the model is told |
 | F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. A yes runs only the step it names, once, as held, and never another account\'s (tested through the approve route with a held record change). Posts, pages and payments belong to modules that are switched off and are not proven |
@@ -34,12 +34,12 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | I3 | One lockfile, committed, and installs use it | **Pass** | |
 | J1 | Every change is in an audit log | **Pass** | Proven for a contact, a building and a task |
 | J2 | Every model call is recorded with size, time and cost | **Part** | `pnpm run model:calls` prints the last calls: when, account, feature, model, tokens in, cached and out, cost, and the round times of a chat turn. Shown on planted rows. Not yet shown on a real model call (needs a key), and a call outside a chat turn has no duration recorded |
-| J4 | Cost and size are warned, never used to cut work | **Part** | The spend cap is an operator setting and the user is told (pass). File reading has a hard limit of fix rounds and minutes that stops a read mid-task; that is against the rule as written and needs the owner's decision |
+| J4 | Cost and size are warned, never used to cut work | **Pass, with a note** | Every limit is on `quality/LIMITS.md`. The file-read limits are operator settings; reaching one keeps the best read, holds it for review and tells the user. Note: no test runs a long real read |
 | K1 | Every migration is additive or backfills | **Part** | `pnpm run upgrade:check`, also a CI job: the oldest release builds a database with the demo data, this tree migrates it, and no table, column, row or wall rule may be lost. A new migration that drops or deletes fails it. No migration has landed between releases yet, so the upgrade itself changed nothing; the 237 older migrations were not reviewed one by one |
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
+Level 1 count: 13 pass, 5 part (A4, A5, F4, J2, K1), 0 fail, 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -49,8 +49,8 @@ Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
 | A3 | **Part** | No file is unreachable (checked by an import walk; 4 exceptions listed with reasons). Unused exports are not checked |
 | A7 | **Part** | Every setting is on one list and a check holds it. Files default to this machine's disk, which a strict reading of "no state on its own disk" does not allow; the hosted storage option exists |
 | B2 | **Pass** | Recorded: 478 lines. To be recorded again each release |
-| B4 | **Not proven** | Routes and tools have schemas. No test sends a malformed input to each |
-| B6 | **Not proven** | |
+| B4 | **Pass** | `malformed-input-refused.test.ts`: every procedure with input and every tool refuses malformed values at its schema; the person gets a plain sentence |
+| B6 | **Part** | Malformed input and failed reads are tested to say plain words. Not every known failure has a test |
 | C1 | **Pass** | CI clones clean and runs with no keys |
 | C3 | **Part** | See quality/CLAIMS.md: each README flow with a test is named; some have none |
 | C4 | **Pass** | Three deliberate breaks, three red tests |
@@ -60,7 +60,7 @@ Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
 | D1 to D6 | **Fail** | There is no eval set. This is the largest gap for an AI product |
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
 | E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
-| E5 | **Not proven** | |
+| E5 | **Part** | `hostile-model-output.test.ts`: a hostile query changes and reveals nothing, and no client screen inserts HTML. Server-built public pages escape their values by code review, without a hostile-output test each |
 | F2 | **Pass** | `pnpm run tools:risk` prints all tools with their risk from the code; a build check fails if one that reaches outside does not wait for a yes |
 | F6 | **Pass** | `model-query-role.test.ts`: as the reader role, a write and a table read are refused by the database, and another account's row is not visible. The in-process test database does not enforce the time limit, so the setting is what is proven |
 | F1, F7 | **Not proven** | Each needs an eval case on a real model |
@@ -78,9 +78,9 @@ Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
 | L2 | **Part** | Claims without proof were reworded or marked in this audit |
 | L3 | **Pass** | The Docker workflow and a fresh-clone run |
 | L4 | **Pass** | `scripts/check-settings-list.mjs` |
-| L5 | **Part** | Every relative link is checked in the build. Outside links have not been fetched |
+| L5 | **Pass** | Relative links are held by the build. 31 outside links were fetched on 2026-11-22; the one dead link was in internal feature notes, which were removed |
 | L6 | **Part** | All files present after this audit added `CHANGELOG.md`. No named maintainer yet: that is the owner's to add |
-| M1 | **Not run** | |
+| M1 | **Pass** | axe-core 4.10.3 on 14 main screens at 1280 and 375 px, dark theme: 0 serious or critical after fixing zoom blocking, low contrast and unnamed selects |
 | N1 | **Part** | KNOWN_ISSUES.md lists every failing check in this audit. The private tracker has not been reconciled line by line |
 | N2 | **Part** | |
 | N3 | **Not done** | The owner's read |

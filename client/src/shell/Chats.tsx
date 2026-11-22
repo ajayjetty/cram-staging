@@ -67,7 +67,7 @@ export function Chats() {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1000px] px-4 py-8 sm:px-8">
         <h1 className="text-[20px] font-medium tracking-tight">Customer chats</h1>
-        <p className="mt-1 text-[13px] opacity-50">
+        <p className="mt-1 text-[13px] opacity-75">
           Your customers writing to you on your website{inbox ? " or by email" : ""}. The assistant answers from what you have told it; anything that commits you waits here for you.
         </p>
         {inbox && (
@@ -84,11 +84,11 @@ export function Chats() {
         )}
 
         {list.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Reading your chats…</div>
+          <div className="py-12 text-[13px] opacity-75">Reading your chats…</div>
         ) : list.isError && !rows.length ? (
           <NotRead what="Your customer chats" />
         ) : !rows.length ? (
-          <p className="mt-6 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-4 text-[13px] opacity-60">
+          <p className="mt-6 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-4 text-[13px] opacity-75">
             No chats yet. When a customer writes to you on your website{inbox ? " or by email" : ""}, the conversation shows here.
           </p>
         ) : (
@@ -102,11 +102,11 @@ export function Chats() {
                 >
                   <span className="flex items-center gap-2 text-[14px]">
                     <span className={`min-w-0 flex-1 truncate ${r.unread ? "font-medium" : ""}`}>{r.who}</span>
-                    {r.channel === "email" && <span className="rounded border border-[var(--shell-line)] px-1 py-px text-[10.5px] opacity-60">Email</span>}
+                    {r.channel === "email" && <span className="rounded border border-[var(--shell-line)] px-1 py-px text-[10.5px] opacity-75">Email</span>}
                     {r.status === "waiting" && <span className="rounded bg-[var(--shell-fg)] px-1.5 py-px text-[11px] text-[var(--shell-bg)]">Needs you</span>}
-                    <span className="text-[11px] opacity-45">{when(r.at)}</span>
+                    <span className="text-[11px] opacity-75">{when(r.at)}</span>
                   </span>
-                  <span className="truncate text-[12px] opacity-55">{fromWord[r.lastFrom] ? `${fromWord[r.lastFrom]}: ` : ""}{r.last}</span>
+                  <span className="truncate text-[12px] opacity-75">{fromWord[r.lastFrom] ? `${fromWord[r.lastFrom]}: ` : ""}{r.last}</span>
                 </button>
               ))}
               <MoreButton n={more} busy={all && list.isFetching} onClick={() => setAll(true)} />
@@ -115,21 +115,21 @@ export function Chats() {
             <div className="min-w-0 rounded-xl border border-[var(--shell-line)] p-4">
               {!view ? (
                 // A chat whose load failed says so; "Reading it…" for good reads as a chat that never arrives.
-                <p className="text-[13px] opacity-50">{open == null ? "Pick a chat." : chat.isError ? "That chat could not be read just now. Try again in a moment." : "Reading it…"}</p>
+                <p className="text-[13px] opacity-75">{open == null ? "Pick a chat." : chat.isError ? "That chat could not be read just now. Try again in a moment." : "Reading it…"}</p>
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[15px] font-medium">{view.conversation.who}</span>
-                    <span className="text-[12px] opacity-50">{[view.conversation.email, view.conversation.phone].filter(Boolean).join(" · ")}</span>
+                    <span className="text-[12px] opacity-75">{[view.conversation.email, view.conversation.phone].filter(Boolean).join(" · ")}</span>
                     <span className="flex-1" />
                     {view.conversation.status === "closed"
-                      ? <button className="text-[12px] opacity-60 hover:opacity-100" onClick={() => void close("open")}>Reopen</button>
-                      : <button className="text-[12px] opacity-60 hover:opacity-100" onClick={() => void close("closed")}>Mark done</button>}
+                      ? <button className="text-[12px] opacity-75 hover:opacity-100" onClick={() => void close("open")}>Reopen</button>
+                      : <button className="text-[12px] opacity-75 hover:opacity-100" onClick={() => void close("closed")}>Mark done</button>}
                   </div>
                   <div className="mt-3 flex max-h-[55vh] flex-col gap-2 overflow-y-auto">
                     {view.messages.map((m) => (
                       <div key={m.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-[14px] ${m.sender === "visitor" ? "self-start bg-[var(--shell-hover)]" : m.sender === "owner" ? "self-end bg-[var(--shell-fg)] text-[var(--shell-bg)]" : "self-end border border-[var(--shell-line)]"}`}>
-                        <div className="mb-0.5 text-[11px] opacity-60">{fromWord[m.sender] ?? m.sender} · {when(m.at)}</div>
+                        <div className="mb-0.5 text-[11px] opacity-75">{fromWord[m.sender] ?? m.sender} · {when(m.at)}</div>
                         <div className="whitespace-pre-wrap">{m.body}</div>
                       </div>
                     ))}

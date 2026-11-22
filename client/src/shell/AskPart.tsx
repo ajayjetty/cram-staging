@@ -109,21 +109,21 @@ export function AskPart({ onOpenPanel, deal }: { onOpenPanel: (c: PanelContent) 
 
   return (
     <section aria-label="Ask" className="mb-5">
-      <button className="text-[11px] font-medium uppercase tracking-wide opacity-45 hover:opacity-80" aria-expanded={askOpen} onClick={() => setAskOpen((o) => !o)}>Ask {askOpen ? "▾" : "▸"}</button>
+      <button className="text-[11px] font-medium uppercase tracking-wide opacity-75 hover:opacity-80" aria-expanded={askOpen} onClick={() => setAskOpen((o) => !o)}>Ask {askOpen ? "▾" : "▸"}</button>
       {!askOpen ? null : (<>
       {here.length ? (
         <div className="mt-1.5">
-          <button className="text-[11.5px] opacity-55 hover:opacity-90" aria-expanded={hereOpen} onClick={() => setHereOpen((o) => !o)}>On this deal {hereOpen ? "▾" : "▸"}</button>
+          <button className="text-[11.5px] opacity-75 hover:opacity-90" aria-expanded={hereOpen} onClick={() => setHereOpen((o) => !o)}>On this deal {hereOpen ? "▾" : "▸"}</button>
           {hereOpen ? <div className="mt-1 flex flex-wrap gap-1.5">{here.map(chip)}</div> : null}
         </div>
       ) : null}
       {picking ? (
         <div className="mt-2 rounded-lg border border-[var(--shell-line)] p-2">
-          <div className="mb-1 flex items-center justify-between text-[12px] opacity-60">
+          <div className="mb-1 flex items-center justify-between text-[12px] opacity-75">
             <span>{picking.b.label}: which {picking.b.subject}?</span>
             <button onClick={() => setPicking(null)}>Close</button>
           </div>
-          {!picking.list.length ? <p className="text-[12.5px] opacity-55">No {picking.b.subject === "client" ? "open clients" : picking.b.subject === "deal" ? "open deals" : picking.b.subject === "document" ? "documents" : "spaces with a deal"} on file.</p> : (
+          {!picking.list.length ? <p className="text-[12.5px] opacity-75">No {picking.b.subject === "client" ? "open clients" : picking.b.subject === "deal" ? "open deals" : picking.b.subject === "document" ? "documents" : "spaces with a deal"} on file.</p> : (
             <ul className="max-h-56 overflow-y-auto">
               {picking.list.map((x) => (
                 <li key={x.id}><button disabled={busy != null} onClick={() => void ask(picking.b, x.id)} className="w-full rounded px-1.5 py-1 text-left text-[12.5px] hover:bg-[var(--shell-hover)] disabled:opacity-50">{x.name}</button></li>
@@ -134,13 +134,13 @@ export function AskPart({ onOpenPanel, deal }: { onOpenPanel: (c: PanelContent) 
       ) : null}
       {searching ? (
         <div className="mt-2 rounded-lg border border-[var(--shell-line)] p-2 text-[12.5px]">
-          <div className="mb-1 flex items-center justify-between opacity-60">
+          <div className="mb-1 flex items-center justify-between opacity-75">
             <span>{searching.b.label}</span>
             <button onClick={() => setSearching(null)} aria-label="Close">Close</button>
           </div>
           {searching.blanks.map((bl) => (
             <label key={bl.key} className="mb-1 grid gap-0.5">
-              <span className="opacity-60">{bl.label}</span>
+              <span className="opacity-75">{bl.label}</span>
               <input value={searching.values[bl.key] ?? ""} onChange={(e) => setSearching({ ...searching, values: { ...searching.values, [bl.key]: e.target.value } })}
                 onKeyDown={(e) => { if (e.key === "Enter") void search(); }} className="rounded border border-[var(--shell-line)] bg-transparent px-1.5 py-1" />
             </label>
@@ -161,19 +161,19 @@ export function AskPart({ onOpenPanel, deal }: { onOpenPanel: (c: PanelContent) 
           return (
             <div key={g.id} className="border-t border-[var(--shell-line)] py-1.5">
               <button className="flex w-full items-baseline justify-between text-left text-[13px] font-medium" aria-expanded={isOpen} onClick={() => setOpened((o) => ({ ...o, [g.id]: !isOpen }))}>
-                <span>{g.label}</span><span className="text-[12px] font-normal opacity-50">{locked ? "not set up yet" : noAi.length}</span>
+                <span>{g.label}</span><span className="text-[12px] font-normal opacity-75">{locked ? "not set up yet" : noAi.length}</span>
               </button>
               {!isOpen ? null : (
                 <div className="mt-1.5">
                   {g.start.some((s) => !s.done) ? (
                     <div className="mb-2 rounded-lg px-3 py-2 text-[12.5px]" style={{ background: "var(--tint-green)", color: "var(--tint-green-fg)" }}>
                       <div className="font-medium">Get started</div>
-                      <ul className="mt-1 space-y-0.5">{g.start.map((s) => <li key={s.label} className={s.done ? "line-through opacity-60" : ""}>{s.label}</li>)}</ul>
+                      <ul className="mt-1 space-y-0.5">{g.start.map((s) => <li key={s.label} className={s.done ? "line-through opacity-75" : ""}>{s.label}</li>)}</ul>
                     </div>
                   ) : null}
-                  <div className={`flex flex-wrap gap-1.5 ${locked ? "pointer-events-none opacity-45" : ""}`}>{noAi.map(chip)}</div>
+                  <div className={`flex flex-wrap gap-1.5 ${locked ? "pointer-events-none opacity-75" : ""}`}>{noAi.map(chip)}</div>
                   {further.length ? (<>
-                    <div className="mt-2 text-[11.5px] opacity-55">Want to go further?</div>
+                    <div className="mt-2 text-[11.5px] opacity-75">Want to go further?</div>
                     <div className="mt-1 flex flex-wrap gap-1.5">{further.map(chip)}</div>
                   </>) : null}
                 </div>
@@ -203,15 +203,15 @@ function FillForm({ filling, setFilling, busy, onAsk }: {
     <div className="mt-2 rounded-lg border border-[var(--shell-line)] p-2.5">
       <div className="mb-1.5 flex items-center justify-between text-[12px]">
         <span className="font-medium">{b.label}</span>
-        <button className="opacity-60" onClick={() => setFilling(null)}>Close</button>
+        <button className="opacity-75" onClick={() => setFilling(null)}>Close</button>
       </div>
       <div className="space-y-1.5">
         {(b.fields ?? []).map((f) => (
           <label key={f.name} className="flex items-center gap-2 text-[12.5px]">
-            <span className="w-24 shrink-0 opacity-60">{f.label}</span>
+            <span className="w-24 shrink-0 opacity-75">{f.label}</span>
             {f.type === "pick" ? (
-              !(choices[f.name] ?? []).length ? <span className="opacity-55">None on file</span> : (
-                <select multiple={f.name.endsWith("s")} className={`${field} min-w-0 flex-1`} value={(values[f.name] as string[] | string | undefined) ?? (f.name.endsWith("s") ? [] : "")}
+              !(choices[f.name] ?? []).length ? <span className="opacity-75">None on file</span> : (
+                <select aria-label={f.label ?? f.name} multiple={f.name.endsWith("s")} className={`${field} min-w-0 flex-1`} value={(values[f.name] as string[] | string | undefined) ?? (f.name.endsWith("s") ? [] : "")}
                   onChange={(e) => set(f.name, f.name.endsWith("s") ? Array.from(e.target.selectedOptions).map((o) => o.value) : e.target.value)}>
                   {f.name.endsWith("s") ? null : <option value="">Any</option>}
                   {choices[f.name].map((c) => <option key={c} value={c}>{c}</option>)}
@@ -223,7 +223,7 @@ function FillForm({ filling, setFilling, busy, onAsk }: {
               <span className="flex flex-1 items-center gap-1.5">
                 <input type="number" inputMode="decimal" className={`${field} w-28`} value={(values[f.name] as number | undefined) ?? ""}
                   onChange={(e) => set(f.name, e.target.value === "" ? undefined : Number(e.target.value))} />
-                {f.unit ? <span className="opacity-55">{f.unit}</span> : null}
+                {f.unit ? <span className="opacity-75">{f.unit}</span> : null}
               </span>
             )}
           </label>

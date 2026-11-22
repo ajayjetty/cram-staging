@@ -23,7 +23,7 @@ export function btn(kind: BtnKind): { className: string; style: CSSProperties } 
   if (kind === "primary") return { className: `rounded-lg font-medium ${BTN_SIZE}`, style: { background: "var(--shell-send)", color: "var(--shell-send-fg)" } };
   if (kind === "secondary") return { className: `rounded-lg border border-[var(--shell-line-strong)] hover:bg-[var(--shell-hover)] ${BTN_SIZE}`, style: {} };
   if (kind === "chip") return { className: `rounded-full border border-[var(--shell-line-strong)] hover:bg-[var(--shell-hover)] ${BTN_SIZE}`, style: {} };
-  return { className: `opacity-55 hover:opacity-100 ${BTN_SIZE}`, style: {} };
+  return { className: `opacity-75 hover:opacity-100 ${BTN_SIZE}`, style: {} };
 }
 
 /**

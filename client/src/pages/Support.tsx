@@ -115,7 +115,7 @@ export default function SupportPage() {
                           {day}
                         </div>
                       )}
-                      <div className={`max-w-[85%] ${m.id < 0 ? "opacity-60" : ""}`}>
+                      <div className={`max-w-[85%] ${m.id < 0 ? "opacity-75" : ""}`}>
                         {ours && (
                           <div className="mb-0.5 pl-1 text-[11px] font-medium text-muted-foreground">Cram</div>
                         )}

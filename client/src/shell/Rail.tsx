@@ -111,7 +111,7 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
         <button
           onClick={onToggle}
           aria-label="Hide sidebar"
-          className="rounded-md p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
+          className="rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
         >
           <PanelLeftClose className="h-4 w-4" />
         </button>
@@ -127,7 +127,7 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
           onClick={() => go("/app/new")}
           className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[14px] transition hover:bg-[var(--shell-hover)]"
         >
-          <Plus className="h-4 w-4 opacity-60" />
+          <Plus className="h-4 w-4 opacity-75" />
           New chat
         </button>
       </div>
@@ -141,21 +141,21 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
             : here === href || here.startsWith(href);
           return (
             <Fragment key={href}>
-              {firstAfterTrade && <div role="status" className="px-2.5 py-2 text-[12px] leading-snug opacity-60">{TRADE_SCREENS_NOT_READ}</div>}
+              {firstAfterTrade && <div role="status" className="px-2.5 py-2 text-[12px] leading-snug opacity-75">{TRADE_SCREENS_NOT_READ}</div>}
               <Link
                 href={href}
                 className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] transition ${
                   active ? "bg-[var(--shell-active)] font-medium" : "hover:bg-[var(--shell-hover)]"
                 }`}
               >
-                <Icon className="h-4 w-4 opacity-60" />
+                <Icon className="h-4 w-4 opacity-75" />
                 {label}
               </Link>
             </Fragment>
           );
         })}
         {tradeNotRead && tradeAt >= 0 && !places.some((p) => (PLACES as readonly unknown[]).indexOf(p) > tradeAt) && (
-          <div role="status" className="px-2.5 py-2 text-[12px] leading-snug opacity-60">{TRADE_SCREENS_NOT_READ}</div>
+          <div role="status" className="px-2.5 py-2 text-[12px] leading-snug opacity-75">{TRADE_SCREENS_NOT_READ}</div>
         )}
       </nav>
 
@@ -174,11 +174,11 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
         />
         {asking.length >= 2 ? (
           <>
-            <div className="px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wide opacity-40">Found in</div>
-            {found.isLoading && <div className="px-2.5 text-[13px] opacity-40">Searching…</div>}
-            {found.data && !found.data.length && <div className="px-2.5 text-[13px] leading-relaxed opacity-40">No chat has "{asking}".</div>}
+            <div className="px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wide opacity-75">Found in</div>
+            {found.isLoading && <div className="px-2.5 text-[13px] opacity-75">Searching…</div>}
+            {found.data && !found.data.length && <div className="px-2.5 text-[13px] leading-relaxed opacity-75">No chat has "{asking}".</div>}
             {/* A search that failed is said, never left blank as if nothing had the words (piece 6 of the sweep, 10-10). */}
-            {found.isError && !found.data && <div className="px-2.5 text-[13px] leading-relaxed opacity-50" role="status">Your chats could not be searched just now.</div>}
+            {found.isError && !found.data && <div className="px-2.5 text-[13px] leading-relaxed opacity-75" role="status">Your chats could not be searched just now.</div>}
             {(found.data ?? []).map((f) => (
               <Link
                 key={f.threadId}
@@ -187,22 +187,22 @@ export function Rail({ open, onToggle }: { open: boolean; onToggle: () => void }
                 className="block rounded-lg px-2.5 py-1.5 text-[13px] transition hover:bg-[var(--shell-hover)]"
               >
                 <span className="block truncate">{f.title || "Conversation"}</span>
-                <span className="mt-0.5 line-clamp-2 block text-[11.5px] leading-snug opacity-50">
+                <span className="mt-0.5 line-clamp-2 block text-[11.5px] leading-snug opacity-75">
                   {new Date(f.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · {f.role === "user" ? "You" : "Reply"}: {f.line}
                 </span>
               </Link>
             ))}
           </>
         ) : <>
-        <div className="px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wide opacity-40">
+        <div className="px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wide opacity-75">
           Recent
         </div>
         {threads.data && !threads.data.length && (
-          <div className="px-2.5 text-[13px] leading-relaxed opacity-40">No conversations yet.</div>
+          <div className="px-2.5 text-[13px] leading-relaxed opacity-75">No conversations yet.</div>
         )}
         {/* A list that could not be read says so: a blank under "Recent" reads as no chats. */}
         {threads.isError && !threads.data && (
-          <div className="px-2.5 text-[13px] leading-relaxed opacity-50" role="status">Your chats could not be read just now.</div>
+          <div className="px-2.5 text-[13px] leading-relaxed opacity-75" role="status">Your chats could not be read just now.</div>
         )}
         {(threads.data ?? []).map((t, i) => {
           const active = here === `/app/t/${t.id}` || (here === "/app" && i === 0);

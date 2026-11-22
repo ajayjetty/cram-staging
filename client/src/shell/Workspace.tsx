@@ -57,7 +57,7 @@ export function NowPart({ thread, reads, work, workAt, current: currentDeal, onO
   if (!lines.length && currentDeal == null) return null;
   return (
     <section aria-label="Now" className="mb-5">
-      <div className="text-[11px] font-medium uppercase tracking-wide opacity-45">Now</div>
+      <div className="text-[11px] font-medium uppercase tracking-wide opacity-75">Now</div>
       {lines.length ? (
         <ul className="mt-1.5 space-y-1">
           {lines.map((l) => (
@@ -82,7 +82,7 @@ function RecordRows({ rows, onOpenDeal, onAsk }: { rows: QuickRows; onOpenDeal?:
   return (
     <ul className="divide-y divide-[var(--shell-line)]">
       {rows.map((r, i) => r.heading ? (
-        <li key={`${r.name}-${i}`} className="pb-1 pt-3 text-[11px] font-medium opacity-50 first:pt-0">{r.name}</li>
+        <li key={`${r.name}-${i}`} className="pb-1 pt-3 text-[11px] font-medium opacity-75 first:pt-0">{r.name}</li>
       ) : (
         <li key={`${r.name}-${i}`}>
           <button
@@ -92,7 +92,7 @@ function RecordRows({ rows, onOpenDeal, onAsk }: { rows: QuickRows; onOpenDeal?:
           >
             <span className="min-w-0">
               <span className="block text-[13px] leading-snug">{r.name}</span>
-              {r.meta ? <span className="mt-0.5 block text-[12px] opacity-55">{r.meta}</span> : null}
+              {r.meta ? <span className="mt-0.5 block text-[12px] opacity-75">{r.meta}</span> : null}
             </span>
             {r.right ? <span className="shrink-0 text-[12px] tabular-nums opacity-70">{r.right}</span> : null}
           </button>
@@ -123,8 +123,8 @@ export function UsageMeter() {
   return (
     <section aria-label="Usage" className="mb-4">
       <div className="flex items-baseline justify-between text-[12px]">
-        <span><span className="font-medium tabular-nums">{usd(spentUsd)}</span><span className="opacity-55"> of {usd(capUsd)} used {period === "day" ? "today" : "this month"}</span></span>
-        <span className="tabular-nums opacity-55">{pct}%</span>
+        <span><span className="font-medium tabular-nums">{usd(spentUsd)}</span><span className="opacity-75"> of {usd(capUsd)} used {period === "day" ? "today" : "this month"}</span></span>
+        <span className="tabular-nums opacity-75">{pct}%</span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--shell-line)]">
         <div className="h-full rounded-full bg-[#C96442] dark:bg-[#E08A6A]" style={{ width: `${pct}%` }} />
@@ -150,15 +150,15 @@ export function ComingUpPart({ onOpenDeal, onAsk, onOpenPanel }: { onOpenDeal: (
   // Only what is there: a part with nothing on file is not shown, and with nothing at all the slot is hidden (screen-rules M4).
   const rows = a.data?.rows ?? [];
   const dueRows = due.data?.rows ?? [];
-  if (a.isError && due.isError) return <Part title="Coming up"><p className="text-[13px] opacity-55">Coming up could not be read just now.</p></Part>;
+  if (a.isError && due.isError) return <Part title="Coming up"><p className="text-[13px] opacity-75">Coming up could not be read just now.</p></Part>;
   const has = (x: QuickRows) => x.some((r) => !r.heading);
   if (!has(rows) && !has(dueRows)) return null;
   return (
     <Part title="Coming up">
-      {has(dueRows) ? <><div className="pb-1 text-[11px] font-medium opacity-50">Needs you</div>{alertGroups(dueRows).map((g) => (
+      {has(dueRows) ? <><div className="pb-1 text-[11px] font-medium opacity-75">Needs you</div>{alertGroups(dueRows).map((g) => (
         <div key={g.heading} className="mb-2">
           <RecordRows rows={[{ name: g.heading, heading: true }, ...g.rows.slice(0, ALERT_ROWS)]} onOpenDeal={onOpenDeal} onAsk={onAsk} />
-          {g.rows.length > ALERT_ROWS ? <button className="mt-0.5 text-[12px] underline underline-offset-2 opacity-60 hover:opacity-100"
+          {g.rows.length > ALERT_ROWS ? <button className="mt-0.5 text-[12px] underline underline-offset-2 opacity-75 hover:opacity-100"
             onClick={() => onOpenPanel({ title: g.heading, kind: "list", rows: g.rows.map((r) => ({ name: r.name, ...(r.meta ? { meta: r.meta } : {}), ...(r.right ? { right: r.right } : {}) })) })}>See all ({g.rows.length})</button> : null}
         </div>
       ))}</> : null}
@@ -201,7 +201,7 @@ function Part({ title, children }: { title: string; children: React.ReactNode })
   const [open, setOpen] = useState(true);
   return (
     <section aria-label={title} className="mb-5">
-      <button className="text-[11px] font-medium uppercase tracking-wide opacity-45 hover:opacity-80" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{title} {open ? "▾" : "▸"}</button>
+      <button className="text-[11px] font-medium uppercase tracking-wide opacity-75 hover:opacity-80" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{title} {open ? "▾" : "▸"}</button>
       {open ? <div className="mt-1.5">{children}</div> : null}
     </section>
   );
@@ -269,7 +269,7 @@ export function DonePart({ ws, onOpenDeal, onOpenPanel, onAnswered, documentsOnl
               {d.open!.look ? <DocChip look={d.open!.look} size={28} /> : null}
               <div className="min-w-0 flex-1">
                 <div className="text-[13px] leading-snug">{nameOf(d)}</div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] opacity-60">
+                <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] opacity-75">
                   {d.open!.file ? <span className="font-medium">{d.open!.file.type}</span> : null}
                   <span>{timeOf(d.at)}</span>
                 </div>
@@ -294,11 +294,11 @@ export function DonePart({ ws, onOpenDeal, onOpenPanel, onAnswered, documentsOnl
       <ol className="space-y-1.5">
         {steps.map((d, i) => (
           <li key={d.key} className="flex items-start gap-2.5">
-            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${d.held ? "bg-[#C96442] text-white dark:bg-[#E08A6A]" : "border border-[var(--shell-line-strong)] opacity-60"}`}>{d.held ? i + 1 : "✓"}</span>
+            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${d.held ? "bg-[#C96442] text-white dark:bg-[#E08A6A]" : "border border-[var(--shell-line-strong)] opacity-75"}`}>{d.held ? i + 1 : "✓"}</span>
             <div className="min-w-0 flex-1">
               <button className="block w-full text-left disabled:cursor-default" disabled={d.deal == null} onClick={() => (d.deal != null ? onOpenDeal(d.deal) : undefined)}>
                 <div className={`text-[13px] leading-snug ${d.held ? "font-medium" : ""}`}>{d.line}</div>
-                {d.meta ? <div className="mt-0.5 text-[12px] opacity-55">{d.meta}</div> : null}
+                {d.meta ? <div className="mt-0.5 text-[12px] opacity-75">{d.meta}</div> : null}
               </button>
               {d.held ? (
                 <div className="mt-1.5 flex gap-2">
@@ -310,7 +310,7 @@ export function DonePart({ ws, onOpenDeal, onOpenPanel, onAnswered, documentsOnl
           </li>
         ))}
         {next ? (
-          <li className="flex items-start gap-2.5 opacity-60">
+          <li className="flex items-start gap-2.5 opacity-75">
             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--shell-line-strong)] text-[11px]">{steps.length + 1}</span>
             <div className="text-[13px] leading-snug">Next: {next}</div>
           </li>
@@ -325,7 +325,7 @@ function EarlierVersions({ earlier, timeOf }: { earlier: Array<{ at: number; url
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-1">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-[11.5px] opacity-55 hover:opacity-100">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-[11.5px] opacity-75 hover:opacity-100">
         {earlier.length} earlier {earlier.length === 1 ? "version" : "versions"}
       </button>
       {open ? (

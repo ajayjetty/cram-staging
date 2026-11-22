@@ -61,17 +61,17 @@ export default function Join({ code }: { code: string }) {
       <div className="w-full max-w-[360px]">
         <h1 className="text-center text-[22px] font-medium tracking-tight">Cram</h1>
         {!look ? (
-          <p className="mt-6 text-center text-[13px] opacity-50">Reading the link…</p>
+          <p className="mt-6 text-center text-[13px] opacity-75">Reading the link…</p>
         ) : !look.ok ? (
           <>
             <p className="mt-6 text-center text-[14px]">{look.why}</p>
-            <p className="mt-4 text-center text-[13px] opacity-50">
+            <p className="mt-4 text-center text-[13px] opacity-75">
               Already have a login? <a href="/signin" className="underline">Sign in</a>
             </p>
           </>
         ) : (
           <>
-            <p className="mt-1.5 text-center text-[13px] opacity-60">Join {look.account}</p>
+            <p className="mt-1.5 text-center text-[13px] opacity-75">Join {look.account}</p>
             <p className="mt-6 text-[13px]">{look.name}, you are signing in as <span className="font-medium">{look.email}</span>. Pick your password.</p>
             <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
               <label className="flex flex-col gap-1.5">
@@ -79,7 +79,7 @@ export default function Join({ code }: { code: string }) {
                 <span className="relative block">
                   <input type={show ? "text" : "password"} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${input} pr-10`} />
                   <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 opacity-45 transition hover:opacity-90">
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 opacity-75 transition hover:opacity-90">
                     {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </span>

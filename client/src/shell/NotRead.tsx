@@ -7,5 +7,5 @@
 export const notReadSaid = (what: string): string => `${what} could not be read just now. Try again in a moment.`;
 
 export function NotRead({ what, center }: { what: string; center?: boolean }) {
-  return <div role="status" className={`${center ? "py-16 text-center" : "py-12"} text-[13px] opacity-60`}>{notReadSaid(what)}</div>;
+  return <div role="status" className={`${center ? "py-16 text-center" : "py-12"} text-[13px] opacity-75`}>{notReadSaid(what)}</div>;
 }

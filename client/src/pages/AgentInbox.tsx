@@ -90,7 +90,7 @@ export default function AgentInbox() {
                 <p className="text-center text-muted-foreground py-6 text-sm">Loading...</p>
               ) : sessions.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-75" />
                   <p className="text-sm">No chat sessions yet</p>
                 </div>
               ) : (
@@ -162,7 +162,7 @@ export default function AgentInbox() {
                         {m.role === "agent" && <div className="text-xs font-semibold text-green-600 mb-1">You</div>}
                         {m.role === "ai" && <div className="text-xs font-semibold text-blue-500 mb-1">Cram AI</div>}
                         {m.content}
-                        <div className="text-xs opacity-60 mt-1">{new Date(m.createdAt).toLocaleTimeString()}</div>
+                        <div className="text-xs opacity-75 mt-1">{new Date(m.createdAt).toLocaleTimeString()}</div>
                       </div>
                     </div>
                   ))}
@@ -188,7 +188,7 @@ export default function AgentInbox() {
             ) : (
               <Card>
                 <CardContent className="py-20 text-center text-muted-foreground">
-                  <MessageCircle className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                  <MessageCircle className="w-10 h-10 mx-auto mb-3 opacity-75" />
                   <p>Select a session to view the conversation</p>
                 </CardContent>
               </Card>

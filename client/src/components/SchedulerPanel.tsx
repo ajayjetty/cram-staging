@@ -316,7 +316,7 @@ export function SchedulerPanel() {
             {upcomingQ.isLoading && <p className="text-sm text-muted-foreground py-6 text-center">Loading…</p>}
             {!upcomingQ.isLoading && upcomingCount === 0 && (
               <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
-                <CalendarClock className="h-8 w-8 opacity-40" />
+                <CalendarClock className="h-8 w-8 opacity-75" />
                 <p className="text-sm">Nothing scheduled yet.</p>
                 <button className="text-xs text-primary hover:underline" onClick={() => setTab("new")}>Create one →</button>
               </div>

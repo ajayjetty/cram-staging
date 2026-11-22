@@ -173,7 +173,7 @@ export function Library({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0">
             <h1 className="text-[20px] font-medium tracking-tight">Library</h1>
-            <p className="mt-1.5 text-[13px] opacity-50">
+            <p className="mt-1.5 text-[13px] opacity-75">
               Everything you have made and sent. Ask about any of it to do something with it.
             </p>
           </div>
@@ -252,50 +252,50 @@ export function Library({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent 
            */
           <div className="py-16 text-center">
             <p className="text-[14px]">{kind.label} are not shown here yet.</p>
-            <p className="mx-auto mt-2 max-w-[420px] text-[13px] leading-relaxed opacity-50">
+            <p className="mx-auto mt-2 max-w-[420px] text-[13px] leading-relaxed opacity-75">
               Your {kind.label.toLowerCase()} are there, and asking in chat still reaches them.
               This screen does not show them yet.
             </p>
           </div>
         ) : docs.isLoading ? (
-          <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>
+          <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>
         ) : allFailed.length > 0 && !items.length && !postRows.length && !pageRows.length ? (
           // Nothing came and a part could not be read: said, with which part when it is not all of them.
           <NotRead center what={allFailed.length === allParts ? "Your library" : allFailed.join(" and ")} />
         ) : q.trim() && !items.length && !postRows.length && !pageRows.length ? (
-          <div className="py-16 text-center text-[13px] opacity-50">Nothing on this shelf matches "{q}".</div>
+          <div className="py-16 text-center text-[13px] opacity-75">Nothing on this shelf matches "{q}".</div>
         ) : !items.length && !postRows.length && !pageRows.length ? (
           <div className="py-16 text-center">
             <p className="text-[14px]">Nothing on the shelf yet.</p>
-            <p className="mt-2 text-[13px] opacity-50">
+            <p className="mt-2 text-[13px] opacity-75">
               Say "draft the LOI" or "make the survey" and the first one lands here.
             </p>
           </div>
         ) : (
           <>
             {/* On All: a part that could not be read is named above what was read, never left out as if there were none. */}
-            {allFailed.length > 0 && <p className="mt-4 text-[12px] opacity-60" role="status">{notReadSaid(allFailed.join(" and "))}</p>}
+            {allFailed.length > 0 && <p className="mt-4 text-[12px] opacity-75" role="status">{notReadSaid(allFailed.join(" and "))}</p>}
             {pageRows.length > 0 && (
               <>
-                <h2 className="mt-6 text-[13px] font-medium opacity-60">Pages</h2>
+                <h2 className="mt-6 text-[13px] font-medium opacity-75">Pages</h2>
                 <PagesShelf rows={pageRows} loading={false} onOpen={onOpenPanel} ask={onAsk} />
               </>
             )}
             {postRows.length > 0 && (
               <>
-                <h2 className="mt-6 text-[13px] font-medium opacity-60">Posts</h2>
+                <h2 className="mt-6 text-[13px] font-medium opacity-75">Posts</h2>
                 <PostsShelf rows={postRows} loading={false} onOpen={onOpenPanel} ask={onAsk} />
               </>
             )}
             {items.length > 0 && (
               <>
-                {postRows.length > 0 && <h2 className="mt-8 text-[13px] font-medium opacity-60">Documents</h2>}
+                {postRows.length > 0 && <h2 className="mt-8 text-[13px] font-medium opacity-75">Documents</h2>}
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {items.map(({ item, earlier }) => (
                     <Card key={String(item.id)} item={item} earlier={earlier} onOpen={onOpenPanel} ask={onAsk} onWithdraw={onWithdraw} onRelease={onRelease} />
                   ))}
                 </div>
-                <p className="mt-4 text-[12px] leading-relaxed opacity-45">
+                <p className="mt-4 text-[12px] leading-relaxed opacity-75">
                   Click one to read it. To change or send one, ask in chat.
                 </p>
               </>
@@ -315,12 +315,12 @@ type DraftRow = {
 
 /** The Drafts shelf: what Claude wrote, newest first, read only; a page opens at its own address, anything else is asked about in chat. */
 function DraftsShelf({ rows, loading, ask }: { rows: DraftRow[]; loading: boolean; ask: (s: string) => void }) {
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>;
   if (!rows.length) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No drafts yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Ask for a page or a post in chat and its draft lands here.</p>
+        <p className="mt-2 text-[13px] opacity-75">Ask for a page or a post in chat and its draft lands here.</p>
       </div>
     );
   }
@@ -330,7 +330,7 @@ function DraftsShelf({ rows, loading, ask }: { rows: DraftRow[]; loading: boolea
         <div key={r.id} className={`flex items-start justify-between gap-3 py-3 ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
           <span className="min-w-0">
             <span className="block truncate text-[14px]">{r.title}</span>
-            <span className="mt-0.5 block text-[12.5px] opacity-55">
+            <span className="mt-0.5 block text-[12.5px] opacity-75">
               {[r.account ? `${r.what} for ${r.account}` : r.what, r.state, `made ${when(r.madeAt)}`, r.version > 1 ? `version ${r.version}` : "", r.toCheck ? `${r.toCheck} to check` : "", r.open ?? ""].filter(Boolean).join(" · ")}
             </span>
             {r.shows.length > 0 && <span className="mt-1 block text-[13px]">{r.shows.join(" · ")}</span>}
@@ -352,12 +352,12 @@ type UploadRow = { documentId: number; fileName: string; uploadedAt: string | nu
 /** The Uploads shelf: each report he sent whose spaces are saved, newest first; a tap opens its table beside the chat. */
 /** The documents he sent with his messages, newest first (D8): each opens as it does on Knowledge; "keep it" is his word in chat. */
 function ChatFilesShelf({ rows, loading, onOpen, ask }: { rows: Array<Record<string, unknown>>; loading: boolean; onOpen: (c: PanelContent | null) => void; ask: (s: string) => void }) {
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>;
   if (!rows.length) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No files sent in chat yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">A document you send with a message is filed here. Say "keep it in my knowledge" to add one to Knowledge.</p>
+        <p className="mt-2 text-[13px] opacity-75">A document you send with a message is filed here. Say "keep it in my knowledge" to add one to Knowledge.</p>
       </div>
     );
   }
@@ -369,12 +369,12 @@ function ChatFilesShelf({ rows, loading, onOpen, ask }: { rows: Array<Record<str
 }
 
 function UploadsShelf({ rows, loading, onOpen }: { rows: UploadRow[]; loading: boolean; onOpen: (c: PanelContent | null) => void }) {
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>;
   if (!rows.length) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No reports with saved spaces yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Send a market report in chat and its table lands here once it is saved.</p>
+        <p className="mt-2 text-[13px] opacity-75">Send a market report in chat and its table lands here once it is saved.</p>
       </div>
     );
   }
@@ -389,7 +389,7 @@ function UploadsShelf({ rows, loading, onOpen }: { rows: UploadRow[]; loading: b
         >
           <span className="min-w-0">
             <span className="block truncate text-[14px]">{r.fileName}</span>
-            <span className="mt-0.5 block text-[12.5px] opacity-55">
+            <span className="mt-0.5 block text-[12.5px] opacity-75">
               {[`${n(r.spaces)} ${r.spaces === 1 ? "space" : "spaces"} saved`, r.uploadedAt ? `uploaded ${when(r.uploadedAt)}` : ""].filter(Boolean).join(" · ")}
             </span>
           </span>
@@ -418,12 +418,12 @@ function campaignState(r: CampaignRow): string {
 function CampaignsShelf({ rows, loading, onOpen, ask }: {
   rows: CampaignRow[]; loading: boolean; onOpen: (c: PanelContent | null) => void; ask: (s: string) => void;
 }) {
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>;
   if (!rows.length) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No campaigns yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Ask in chat for an email to your customers and the draft lands here.</p>
+        <p className="mt-2 text-[13px] opacity-75">Ask in chat for an email to your customers and the draft lands here.</p>
       </div>
     );
   }
@@ -449,13 +449,13 @@ function CampaignsShelf({ rows, loading, onOpen, ask }: {
               <i className="ti ti-mail text-[22px]" style={{ color: "var(--tint-blue-fg)" }} aria-hidden="true" />
             </div>
             <div className="px-2.5 py-2.5">
-              <div className="truncate text-[12px] opacity-50">{campaignState(c)}</div>
+              <div className="truncate text-[12px] opacity-75">{campaignState(c)}</div>
               <div className="mt-0.5 line-clamp-2 text-[13px] leading-snug">{c.title}</div>
             </div>
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[12px] leading-relaxed opacity-45">Click one to read it. To change or send one, ask in chat.</p>
+      <p className="mt-4 text-[12px] leading-relaxed opacity-75">Click one to read it. To change or send one, ask in chat.</p>
     </>
   );
 }
@@ -499,12 +499,12 @@ function postState(r: PostRow): string {
 function PostsShelf({ rows, loading, onOpen, ask }: {
   rows: PostRow[]; loading: boolean; onOpen: (c: PanelContent | null) => void; ask: (s: string) => void;
 }) {
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>;
   if (!rows.length) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No posts yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Say "draft an Instagram post about the new studio" and the first one lands here, picture and all.</p>
+        <p className="mt-2 text-[13px] opacity-75">Say "draft an Instagram post about the new studio" and the first one lands here, picture and all.</p>
       </div>
     );
   }
@@ -534,18 +534,18 @@ function PostsShelf({ rows, loading, onOpen, ask }: {
             {r.imageUrl ? (
               <img src={r.imageUrl} alt="" className="aspect-square w-full object-cover" />
             ) : (
-              <div className="flex aspect-square w-full items-center justify-center bg-[var(--shell-hover)] px-4 text-center text-[12px] opacity-50">
+              <div className="flex aspect-square w-full items-center justify-center bg-[var(--shell-hover)] px-4 text-center text-[12px] opacity-75">
                 {r.imagePending ? "Picture on its way" : "No picture"}
               </div>
             )}
             <div className="px-2.5 py-2.5">
-              <div className="truncate text-[12px] opacity-50">{r.platform} · {postState(r)}</div>
+              <div className="truncate text-[12px] opacity-75">{r.platform} · {postState(r)}</div>
               <div className="mt-0.5 line-clamp-2 text-[13px] leading-snug">{r.content}</div>
             </div>
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[12px] leading-relaxed opacity-45">Open one to read it and save the picture. Posting is a sentence in chat: "post it now" or "post it Friday at 6pm". A post with a time goes out at that time; "hold that post" pulls it back. Nothing goes out without your yes.</p>
+      <p className="mt-4 text-[12px] leading-relaxed opacity-75">Open one to read it and save the picture. Posting is a sentence in chat: "post it now" or "post it Friday at 6pm". A post with a time goes out at that time; "hold that post" pulls it back. Nothing goes out without your yes.</p>
     </>
   );
 }
@@ -597,12 +597,12 @@ function PagesShelf({ rows, loading, onOpen, ask }: {
   const frontId = (me.data as { id?: number } | undefined)?.id ?? null;
   // His site's address and whether it is public yet.
   const site = me.data as { siteAddress?: string; siteOpen?: boolean } | undefined;
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Getting them…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Getting them…</div>;
   if (!rows.length && !frontId) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No pages yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Say "make a landing page for the January offer" or "draft a blog post about ..." and the first one lands here.</p>
+        <p className="mt-2 text-[13px] opacity-75">Say "make a landing page for the January offer" or "draft a blog post about ..." and the first one lands here.</p>
       </div>
     );
   }
@@ -650,7 +650,7 @@ function PagesShelf({ rows, loading, onOpen, ask }: {
               <i className="ti ti-home text-[22px]" style={{ color: "var(--tint-blue-fg)" }} aria-hidden="true" />
             </div>
             <div className="px-2.5 py-2.5">
-              <div className="truncate text-[12px] opacity-50">Front page · {frontOpen ? "Live" : "Not public yet"}</div>
+              <div className="truncate text-[12px] opacity-75">Front page · {frontOpen ? "Live" : "Not public yet"}</div>
               <div className="mt-0.5 line-clamp-2 text-[13px] leading-snug">Your front page</div>
             </div>
           </button>
@@ -661,13 +661,13 @@ function PagesShelf({ rows, loading, onOpen, ask }: {
               <i className={`ti ti-${p.templateType === "post" ? "article" : "world"} text-[22px]`} style={{ color: "var(--tint-green-fg)" }} aria-hidden="true" />
             </div>
             <div className="px-2.5 py-2.5">
-              <div className="truncate text-[12px] opacity-50">{pageKind(p)} · {pageState(p)}</div>
+              <div className="truncate text-[12px] opacity-75">{pageKind(p)} · {pageState(p)}</div>
               <div className="mt-0.5 line-clamp-2 text-[13px] leading-snug">{p.title}</div>
             </div>
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[12px] leading-relaxed opacity-45">Open one to read it. Changing it is a sentence in chat: "make it shorter", "rewrite the intro", "take it down", "publish it Tuesday". A published page changes live; "undo that" puts it back.</p>
+      <p className="mt-4 text-[12px] leading-relaxed opacity-75">Open one to read it. Changing it is a sentence in chat: "make it shorter", "rewrite the intro", "take it down", "publish it Tuesday". A published page changes live; "undo that" puts it back.</p>
     </>
   );
 }
@@ -719,14 +719,14 @@ function partnerStage(p: PartnerRow, joint: JointRow[]): { section: "proposed" |
 function PartnersShelf({ rows, joint, loading, onOpen, ask }: {
   rows: PartnerRow[]; joint: JointRow[]; loading: boolean; onOpen: (c: PanelContent | null) => void; ask: (s: string) => void;
 }) {
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Reading your partners…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Reading your partners…</div>;
   const live = rows.filter((p) => p.status !== "declined");
   const declined = rows.length - live.length;
   if (!live.length) {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">No partners yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Say "find businesses near me to partner with" and pick the ones to track; they land here.{declined ? ` ${declined} declined ${declined === 1 ? "is" : "are"} not shown.` : ""}</p>
+        <p className="mt-2 text-[13px] opacity-75">Say "find businesses near me to partner with" and pick the ones to track; they land here.{declined ? ` ${declined} declined ${declined === 1 ? "is" : "are"} not shown.` : ""}</p>
       </div>
     );
   }
@@ -795,25 +795,25 @@ function PartnersShelf({ rows, joint, loading, onOpen, ask }: {
         const inSection = staged.filter((x) => x.stage.section === key);
         return (
           <div key={key}>
-            <h2 className="mt-5 text-[13px] font-medium opacity-55">{label} <span className="font-normal opacity-70">· {inSection.length}</span></h2>
+            <h2 className="mt-5 text-[13px] font-medium opacity-75">{label} <span className="font-normal opacity-70">· {inSection.length}</span></h2>
             {inSection.length ? (
               <div className="mt-1 flex flex-col">
                 {inSection.map(({ p, stage }) => (
                   <button key={p.id} onClick={() => open(p)} className="flex w-full items-center gap-3 border-t border-[var(--shell-line)] py-3 text-left">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px]">{nameOf(p)}</span>
-                      <span className="mt-0.5 block truncate text-[12px] opacity-50">{[stage.line, p.onPlatform ? "on Cram" : p.partnerEmail ? "email on file" : "no email"].join(" · ")}</span>
+                      <span className="mt-0.5 block truncate text-[12px] opacity-75">{[stage.line, p.onPlatform ? "on Cram" : p.partnerEmail ? "email on file" : "no email"].join(" · ")}</span>
                     </span>
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="mt-1 border-t border-[var(--shell-line)] py-3 text-[12px] opacity-45">None.</p>
+              <p className="mt-1 border-t border-[var(--shell-line)] py-3 text-[12px] opacity-75">None.</p>
             )}
           </div>
         );
       })}
-      <p className="mt-4 text-[12px] leading-relaxed opacity-45">
+      <p className="mt-4 text-[12px] leading-relaxed opacity-75">
         Open one to see what is on file. Moving it on is a sentence in chat: "send the pitch", "record the deal", "share the offer with my customers". Sends wait for your yes, and your offer goes only to your own customers who take your email.{declined ? ` ${declined} declined ${declined === 1 ? "is" : "are"} not shown.` : ""}
       </p>
     </div>
@@ -841,7 +841,7 @@ function SentShelf({ rows, notRead, loading, onOpen, ask }: {
     onError: (e) => toast.error(e.message),
   });
   const [arming, setArming] = useState<string | null>(null);
-  if (loading) return <div className="py-16 text-center text-[13px] opacity-40">Reading what went out…</div>;
+  if (loading) return <div className="py-16 text-center text-[13px] opacity-75">Reading what went out…</div>;
   // Each part of the log that could not be read, named: never "Nothing has gone out yet" over a read that failed.
   const partLines = notRead.length ? (
     <div className="mt-4 rounded-xl border border-[var(--shell-line)] px-4 py-3 text-[12px] leading-relaxed opacity-70" role="status">
@@ -854,7 +854,7 @@ function SentShelf({ rows, notRead, loading, onOpen, ask }: {
     return (
       <div className="py-16 text-center">
         <p className="text-[14px]">Nothing has gone out yet.</p>
-        <p className="mt-2 text-[13px] opacity-50">Campaigns, review requests, texts and emails land here once they go, and anything held for your yes shows first.</p>
+        <p className="mt-2 text-[13px] opacity-75">Campaigns, review requests, texts and emails land here once they go, and anything held for your yes shows first.</p>
       </div>
     );
   }
@@ -876,26 +876,26 @@ function SentShelf({ rows, notRead, loading, onOpen, ask }: {
   const Row = ({ r }: { r: SentRow }) => (
     <div className="flex w-full items-center gap-3 border-t border-[var(--shell-line)] py-3">
       <button onClick={() => open(r)} className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-[14px]">{r.what} <span className="opacity-50">· {r.to.name}</span></span>
-        <span className="mt-0.5 block truncate text-[12px] opacity-50">{[when(r.at), r.to.detail, r.note].filter(Boolean).join(" · ")}</span>
+        <span className="block truncate text-[14px]">{r.what} <span className="opacity-75">· {r.to.name}</span></span>
+        <span className="mt-0.5 block truncate text-[12px] opacity-75">{[when(r.at), r.to.detail, r.note].filter(Boolean).join(" · ")}</span>
       </button>
       {r.state === "held" ? (
         // The yes, inline and in two steps: the first click shows what a second one does,
         // because a send is the one thing on this shelf that cannot be taken back.
         arming === r.id ? (
           <span className="flex shrink-0 items-center gap-2 text-[12px]">
-            <span className="opacity-55">{r.kind === "review reply" ? `Post the reply to ${r.to.name}?` : `Send to ${r.to.name}?`}</span>
+            <span className="opacity-75">{r.kind === "review reply" ? `Post the reply to ${r.to.name}?` : `Send to ${r.to.name}?`}</span>
             <button disabled={busy} onClick={() => { approve.mutate({ id: r.id }); setArming(null); }} className="rounded-lg px-3 py-1.5 font-medium disabled:opacity-40" style={{ background: "var(--shell-send)", color: "var(--shell-send-fg)" }}>{r.kind === "review reply" ? "Yes, post" : "Yes, send"}</button>
-            <button onClick={() => setArming(null)} className="opacity-55">No</button>
+            <button onClick={() => setArming(null)} className="opacity-75">No</button>
           </span>
         ) : (
           <span className="flex shrink-0 items-center gap-2">
             <button disabled={busy} onClick={() => setArming(r.id)} className="rounded-lg border border-[var(--shell-line-strong)] px-3 py-1.5 text-[12px] disabled:opacity-40">{r.kind === "review reply" ? "Post" : "Send"}</button>
-            <button disabled={busy} onClick={() => skip.mutate({ id: r.id })} className="text-[12px] opacity-55 hover:opacity-100 disabled:opacity-40">Skip</button>
+            <button disabled={busy} onClick={() => skip.mutate({ id: r.id })} className="text-[12px] opacity-75 hover:opacity-100 disabled:opacity-40">Skip</button>
           </span>
         )
       ) : (
-        <span className={`shrink-0 text-[12px] ${r.state === "failed" ? "opacity-80" : "opacity-50"}`}>{STATE_WORD[r.state]}</span>
+        <span className={`shrink-0 text-[12px] ${r.state === "failed" ? "opacity-80" : "opacity-75"}`}>{STATE_WORD[r.state]}</span>
       )}
     </div>
   );
@@ -904,13 +904,13 @@ function SentShelf({ rows, notRead, loading, onOpen, ask }: {
       {partLines}
       {held.length ? (
         <>
-          <h2 className="mt-4 text-[13px] font-medium opacity-55">Waiting for your yes <span className="font-normal opacity-70">· {held.length}</span></h2>
+          <h2 className="mt-4 text-[13px] font-medium opacity-75">Waiting for your yes <span className="font-normal opacity-70">· {held.length}</span></h2>
           <div className="mt-1 flex flex-col">{held.map((r) => <Row key={r.id} r={r} />)}</div>
         </>
       ) : null}
-      <h2 className="mt-6 text-[13px] font-medium opacity-55">Sent <span className="font-normal opacity-70">· {gone.length}</span></h2>
+      <h2 className="mt-6 text-[13px] font-medium opacity-75">Sent <span className="font-normal opacity-70">· {gone.length}</span></h2>
       <div className="mt-1 flex flex-col">{gone.map((r) => <Row key={r.id} r={r} />)}</div>
-      <p className="mt-4 text-[12px] leading-relaxed opacity-45">Opens are known for campaign emails only; a text or a plain email says sent, never read.</p>
+      <p className="mt-4 text-[12px] leading-relaxed opacity-75">Opens are known for campaign emails only; a text or a plain email says sent, never read.</p>
     </div>
   );
 }
@@ -1056,9 +1056,9 @@ function Card({
         <div className="line-clamp-2 text-[13px] leading-snug">{title}</div>
         {/* Which deal it is for, when the title does not already say it. */}
         {/* parse-only: display, the deal's title not printed twice */ item.dealTitle && !title.toLowerCase().includes(String(item.dealTitle).toLowerCase()) ? (
-          <div className="mt-0.5 truncate text-[12px] opacity-60">For {String(item.dealTitle)}</div>
+          <div className="mt-0.5 truncate text-[12px] opacity-75">For {String(item.dealTitle)}</div>
         ) : null}
-        <div className="mt-1 text-[12px] opacity-50">
+        <div className="mt-1 text-[12px] opacity-75">
           {/* Status in WORDS, never a colour. A shelf of green and red is a dashboard. */}
           {nameOnCard(item.kind, title, item.paper) ? `${nameOnCard(item.kind, title, item.paper)} \u00b7 ` : ""}
           {statusOnCard(item)}

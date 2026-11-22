@@ -85,28 +85,28 @@ export function Deals({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | 
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1000px] px-8 py-8">
         <h1 className="text-[20px] font-medium tracking-tight">Deals</h1>
-        <p className="mt-1.5 text-[13px] opacity-50">
+        <p className="mt-1.5 text-[13px] opacity-75">
           {list.isError ? "" : all.length === 1 ? "1 in play. " : `${all.length} in play. `}You can also just ask, and the panel opens.
         </p>
         {all.length > 0 && <ListSearch value={q} onChange={setQ} placeholder="Find a deal by name, address, stage or client" />}
 
         {list.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Getting your deals…</div>
+          <div className="py-12 text-[13px] opacity-75">Getting your deals…</div>
         ) : list.isError ? (
           <NotRead what="Your deals" />
         ) : all.length > 0 && !rows.length ? (
-          <div className="py-10 text-[13px] opacity-50">No deal matches "{q}".</div>
+          <div className="py-10 text-[13px] opacity-75">No deal matches "{q}".</div>
         ) : !rows.length ? (
           <div className="mt-6 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
             <p className="text-[13px]">No deals yet.</p>
-            <p className="mt-1 text-[12px] leading-relaxed opacity-50">
+            <p className="mt-1 text-[12px] leading-relaxed opacity-75">
               Tell it in the conversation and it will open one. "New tenant client looking for 8,000 feet in the East Bay" is enough to start.
             </p>
           </div>
         ) : (
           groups.map((g) => (
             <section key={g.key} className="mt-7">
-              <h2 className="mb-1 text-[13px] font-medium opacity-55">
+              <h2 className="mb-1 text-[13px] font-medium opacity-75">
                 {g.title} <span className="font-normal opacity-70">· {g.rows.length}</span>
               </h2>
               <div className="flex flex-col">
@@ -118,7 +118,7 @@ export function Deals({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | 
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px]">{r.title}</span>
-                      <span className="mt-0.5 block truncate text-[12px] opacity-50">
+                      <span className="mt-0.5 block truncate text-[12px] opacity-75">
                         {/* A part of the row that could not be read says so here, beside the deal (dealParts.ts). */}
                         {[(r as { spaceGone?: string | null }).spaceGone ? `Flag: ${(r as { spaceGone?: string | null }).spaceGone}` : null, KIND[r.kind] ?? word(r.kind), r.numbers?.rate, r.numbers?.size, r.holder?.who, ...rowNotRead(r.notRead)].filter(Boolean).join(" · ")}
                       </span>
@@ -130,9 +130,9 @@ export function Deals({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | 
                           {r.numbers.turnLabel}
                         </span>
                       )}
-                      <span className="text-[11px] opacity-45">{quiet(r.updatedAt)}</span>
+                      <span className="text-[11px] opacity-75">{quiet(r.updatedAt)}</span>
                     </span>
-                    <i className="ti ti-chevron-right text-[16px] opacity-35" aria-hidden="true" />
+                    <i className="ti ti-chevron-right text-[16px] opacity-75" aria-hidden="true" />
                   </button>
                 ))}
               </div>

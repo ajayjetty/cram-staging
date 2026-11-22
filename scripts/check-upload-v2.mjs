@@ -15,8 +15,8 @@ const DIR = join(ROOT, RE, "uploadV2");
 
 /** The old upload path's functions, by file: each must call oldPathCalled("<name>") first (item 4), none imported (item 1). */
 export const OLD = {
-  "reportSpaces.ts": ["sheetInstruction", "readingOfSheet", "newBasesOf", "newWordsSaid", "figuresIn", "namedIn", "inFieldUnit", "sizeEndsOf", "rentPerSfMonth", "spacesOfRead"],
-  "marketReportReader.ts": ["earlierReadOf", "storeNothingOf", "putBackEarlierRead", "readByClaude", "readingOfFiles", "readOfFiles", "saveRead", "buildingIdsOf", "listingsCounted", "countSaid", "runReportRead"],
+  "reportSpaces.ts": ["sheetInstruction", "readingOfSheet", "newBasesOf", "figuresIn", "namedIn", "inFieldUnit", "sizeEndsOf", "rentPerSfMonth", "spacesOfRead"],
+  "marketReportReader.ts": ["earlierReadOf", "putBackEarlierRead", "readByClaude", "readingOfFiles", "readOfFiles", "saveRead", "buildingIdsOf", "listingsCounted", "countSaid", "runReportRead"],
   "listingRows.ts": ["customValueOf", "rowLinesOf", "separatorOf", "figureOf", "rangeOf", "townOf", "listingsOfFile"],
   "reportLayout.ts": ["settleReportRows"],
   "listingsTable.ts": ["fieldsForColumns", "onFileColumns", "writeReportRows", "writeReadingsBack"],

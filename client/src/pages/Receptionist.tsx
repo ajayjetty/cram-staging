@@ -198,7 +198,7 @@ function ForwardingSetup({ forwardTo }: { forwardTo: string }) {
           {carrier.family === "gsm" && (
             <div className="flex items-center gap-2 text-xs">
               <span className="text-muted-foreground">Ring my phone for</span>
-              <select
+              <select aria-label="Choose an option"
                 value={seconds}
                 onChange={(e) => setSeconds(Number(e.target.value))}
                 className="bg-background border border-border rounded px-2 py-1 text-foreground"

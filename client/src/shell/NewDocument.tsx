@@ -159,11 +159,11 @@ export function NewDocument({ search, onBack }: { search: string; onBack: () => 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[760px] px-8 pb-8 pt-12">
-        <button onClick={onBack} disabled={making} className="flex items-center gap-1.5 text-[13px] opacity-55 transition hover:opacity-100 disabled:opacity-30">
+        <button onClick={onBack} disabled={making} className="flex items-center gap-1.5 text-[13px] opacity-75 transition hover:opacity-100 disabled:opacity-30">
           <ArrowLeft className="h-3.5 w-3.5" /> Library
         </button>
         <h1 className="mt-4 text-[20px] font-medium tracking-tight">{title}</h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed opacity-55">{under}</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed opacity-75">{under}</p>
 
         {step === "kind" && (
           <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
@@ -174,7 +174,7 @@ export function NewDocument({ search, onBack }: { search: string; onBack: () => 
                 className="rounded-xl border border-[var(--shell-line)] px-4 py-3.5 text-left transition hover:border-[var(--shell-line-strong)] hover:bg-[var(--shell-hover)]"
               >
                 <div className="text-[14.5px] font-medium">{DOC_SPECS[k].label}</div>
-                <div className="mt-0.5 text-[12.5px] leading-relaxed opacity-55">{DOC_SPECS[k].blurb}</div>
+                <div className="mt-0.5 text-[12.5px] leading-relaxed opacity-75">{DOC_SPECS[k].blurb}</div>
               </button>
             ))}
           </div>
@@ -195,9 +195,9 @@ export function NewDocument({ search, onBack }: { search: string; onBack: () => 
               onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void read(kind, { file: f, text: paste }); }}
               className="flex w-full flex-col items-center gap-1.5 rounded-xl border border-dashed border-[var(--shell-line-strong)] px-4 py-8 text-center transition hover:bg-[var(--shell-hover)]"
             >
-              <Upload className="h-5 w-5 opacity-50" />
+              <Upload className="h-5 w-5 opacity-75" />
               <span className="text-[14px]">Drop a file, or press to choose</span>
-              <span className="text-[12.5px] opacity-50">{SOURCE_HINT[kind]} · PDF, Excel, CSV</span>
+              <span className="text-[12.5px] opacity-75">{SOURCE_HINT[kind]} · PDF, Excel, CSV</span>
             </button>
             <textarea
               rows={4}
@@ -209,8 +209,8 @@ export function NewDocument({ search, onBack }: { search: string; onBack: () => 
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                {stepBack && <button onClick={stepBack} className="text-[13px] opacity-55 transition hover:opacity-100">Another kind</button>}
-                <button onClick={() => toReview(kind, {})} className="text-[13px] opacity-55 transition hover:opacity-100">Start blank</button>
+                {stepBack && <button onClick={stepBack} className="text-[13px] opacity-75 transition hover:opacity-100">Another kind</button>}
+                <button onClick={() => toReview(kind, {})} className="text-[13px] opacity-75 transition hover:opacity-100">Start blank</button>
               </div>
               <button className={mainButton} disabled={!paste.trim()} onClick={() => void read(kind, { text: paste })}>Read it</button>
             </div>
@@ -218,7 +218,7 @@ export function NewDocument({ search, onBack }: { search: string; onBack: () => 
         )}
 
         {step === "reading" && (
-          <div className="mt-10 flex items-center gap-3 text-[13.5px] opacity-60" role="status">
+          <div className="mt-10 flex items-center gap-3 text-[13.5px] opacity-75" role="status">
             <span className="flex gap-1.5" aria-hidden="true">
               {[0, 150, 300].map((d) => (
                 <span key={d} className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" style={{ animationDelay: `${d}ms` }} />
@@ -238,7 +238,7 @@ export function NewDocument({ search, onBack }: { search: string; onBack: () => 
             )}
             <Fields fields={spec.fields} values={values} onChange={setValues} />
             <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--shell-line)] bg-[var(--shell-bg)] py-3">
-              <button onClick={() => setStep("source")} disabled={making} className="whitespace-nowrap text-[13px] opacity-55 transition hover:opacity-100 disabled:opacity-30">Give me something else</button>
+              <button onClick={() => setStep("source")} disabled={making} className="whitespace-nowrap text-[13px] opacity-75 transition hover:opacity-100 disabled:opacity-30">Give me something else</button>
               <div className="flex items-center gap-2 whitespace-nowrap">
                 <button className={quietButton} onClick={onBack} disabled={making}>Cancel</button>
                 <button className={mainButton} onClick={make} disabled={making || stillNeeded.length > 0}>
@@ -383,7 +383,7 @@ function Rows({ field, rows, onChange }: { field: Field; rows: Values[]; onChang
             <table className="w-full text-[12.5px]">
               <thead>
                 <tr className="border-b border-[var(--shell-line)]">
-                  {flat.map((c) => <th key={c.key} className="whitespace-nowrap px-2.5 py-1.5 text-left font-medium opacity-60">{c.label}</th>)}
+                  {flat.map((c) => <th key={c.key} className="whitespace-nowrap px-2.5 py-1.5 text-left font-medium opacity-75">{c.label}</th>)}
                   <th className="w-8" />
                 </tr>
               </thead>
@@ -404,7 +404,7 @@ function Rows({ field, rows, onChange }: { field: Field; rows: Values[]; onChang
                       </td>
                     ))}
                     <td className="p-1">
-                      <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label="Remove this line" className="rounded p-1 opacity-45 transition hover:opacity-100">
+                      <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label="Remove this line" className="rounded p-1 opacity-75 transition hover:opacity-100">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </td>
@@ -415,7 +415,7 @@ function Rows({ field, rows, onChange }: { field: Field; rows: Values[]; onChang
           </div>
           {nested.length > 0 && rows.map((r, i) => (
             <div key={i} className="ml-3 border-l border-[var(--shell-line)] pl-3">
-              <p className="mb-1 truncate text-[11.5px] opacity-55">{String(r[flat[0]?.key] ?? "") || `Line ${i + 1}`}</p>
+              <p className="mb-1 truncate text-[11.5px] opacity-75">{String(r[flat[0]?.key] ?? "") || `Line ${i + 1}`}</p>
               {nested.map((n) => (
                 <Rows
                   key={n.key}

@@ -411,7 +411,7 @@ export default function RetentionPage() {
                       {(Array.isArray(c.tags) ? c.tags : []).map((t: string) => (
                         <span key={t} className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-[10px] px-2 py-0.5">
                           {t}
-                          <button title="Remove tag" onClick={() => removeTag(c, t)} className="opacity-60 hover:opacity-100"><X className="w-2.5 h-2.5" /></button>
+                          <button title="Remove tag" onClick={() => removeTag(c, t)} className="opacity-75 hover:opacity-100"><X className="w-2.5 h-2.5" /></button>
                         </span>
                       ))}
                       {tagFor === c.id ? (
@@ -459,7 +459,7 @@ export default function RetentionPage() {
                         title={c.personaOverride ? "Persona (set manually), click to change" : "Persona (automatic), click to override"}
                         className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full self-start mt-0.5 hover:ring-1 hover:ring-primary/40 transition ${PERSONA_STYLE[c.persona] ?? PERSONA_STYLE.occasional}`}>
                         {c.persona}
-                        {!c.personaOverride && <span className="opacity-50 font-normal">· auto</span>}
+                        {!c.personaOverride && <span className="opacity-75 font-normal">· auto</span>}
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-52">
@@ -568,7 +568,7 @@ export default function RetentionPage() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-9 shrink-0 gap-1 px-2.5 text-xs font-normal" title="Set the date from a rough description, this week, a few months ago…">
-                      Roughly <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                      Roughly <ChevronDown className="w-3.5 h-3.5 opacity-75" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-44">
@@ -592,7 +592,7 @@ export default function RetentionPage() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-9 shrink-0 gap-1 px-2.5 text-xs font-normal" title="Set the end date from the length of plan they bought">
-                      Plan length <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                      Plan length <ChevronDown className="w-3.5 h-3.5 opacity-75" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">

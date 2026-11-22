@@ -892,7 +892,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
           <button
             onClick={onToggleRail}
             aria-label="Show sidebar"
-            className="rounded-md p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
+            className="rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
           >
             <PanelLeft className="h-4 w-4" />
           </button>
@@ -923,7 +923,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
           {empty ? (
             <div className="pt-[18vh] text-center">
               <h1 className="text-[28px] font-medium tracking-tight">What needs doing?</h1>
-              <p className="mt-3 text-[15px] opacity-50">
+              <p className="mt-3 text-[15px] opacity-75">
                 Ask about your deals, your customers, or anything that went out.
               </p>
               {/*
@@ -943,14 +943,14 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
                     >
                       {/* What and whose (Improvement 127): the sentence it sends names its record; the reason under it. */}
                       <div className="text-[14.5px] font-medium">{n.say}</div>
-                      {n.why ? <div className="mt-0.5 text-[12.5px] opacity-55">{n.why}</div> : null}
+                      {n.why ? <div className="mt-0.5 text-[12.5px] opacity-75">{n.why}</div> : null}
                     </button>
                   ))}
                 </div>
               ) : null}
               {starts.length ? (
                 <div className="mx-auto mt-6 max-w-[520px] text-left">
-                  <div className="text-[12.5px] opacity-55">Start something new</div>
+                  <div className="text-[12.5px] opacity-75">Start something new</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {starts.map((st) => (
                       <button
@@ -976,7 +976,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
                     <input type="checkbox" className="mt-1" checked={carry.summary} onChange={(e) => setCarry((c) => ({ ...c, summary: e.target.checked }))} />
                     <span>What was decided, and what is still open</span>
                   </label>
-                  <p className="mt-3 text-[12.5px] opacity-55">Your records and notes come to every chat.</p>
+                  <p className="mt-3 text-[12.5px] opacity-75">Your records and notes come to every chat.</p>
                 </div>
               ) : null}
             </div>
@@ -997,7 +997,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
                   <Owner key={t.id} text={t.content} at={t.at} photos={ownerPhotosOf(t.metadata)} lift />
                 ) : (t.metadata as { erased?: unknown } | null | undefined)?.erased ? (
                   // A reply taken out whole with a note he deleted (L124b): its one plain line, quiet, nothing to press.
-                  <p key={t.id} className="text-[14px] italic opacity-60" role="note">{t.content}</p>
+                  <p key={t.id} className="text-[14px] italic opacity-75" role="note">{t.content}</p>
                 ) : (
                   <Assistant
                     key={t.id}
@@ -1030,10 +1030,10 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
               ) : uploader.keeping ? (
                 <Keeping names={uploader.keeping.names} kept={uploader.keeping.kept} since={uploader.keeping.since} />
               ) : (ownTurn || uploader.busy) && <Thinking />}
-              {ownTurn && note && <p className="text-[14px] opacity-60" role="status">{note}</p>}
+              {ownTurn && note && <p className="text-[14px] opacity-75" role="status">{note}</p>}
               {!busy && notice && (
                 <div className="flex flex-wrap items-center gap-3" role="status">
-                  <p className="text-[14px] opacity-60">{notice}</p>
+                  <p className="text-[14px] opacity-75">{notice}</p>
                   {failed && failed.thread === viewThread && (
                     <button
                       onClick={() => { const f = failed; setFailed(null); setNotice(null); send(f.text, f.thread); }}
@@ -1045,19 +1045,19 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
                 </div>
               )}
               {waitingShown(waiting, { followingRunId: following.current?.runId ?? null, ownRunIds: ownRuns.current, userRowsSinceTurn: turns.filter((t) => t.role === "user" && t.id > afterId).length }).map((w) => (
-                <div key={w.runId} className="opacity-50">
+                <div key={w.runId} className="opacity-75">
                   <Owner text={w.text} />
                   <p className="mt-1 text-right text-[12px]">{w.label}</p>
                 </div>
               ))}
               {keeping.filter((k) => k.thread === viewThread).map((k) => (
-                <div key={k.key} className="opacity-50">
+                <div key={k.key} className="opacity-75">
                   <Owner text={k.text} />
                   <p className="mt-1 text-right text-[12px]">Waiting: goes after this reply</p>
                 </div>
               ))}
               {!busy && ownWork.length > 0 && underReply && (
-                <div className="flex items-center gap-2 text-[14px] opacity-50" role="status">
+                <div className="flex items-center gap-2 text-[14px] opacity-75" role="status">
                   <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-current" />
                   {underReply}
                 </div>
@@ -1128,7 +1128,7 @@ function SentAt({ at, align }: { at?: number; align: "left" | "right" }) {
   const when = messageTime(at);
   if (!when) return null;
   return (
-    <div className={`mt-1 text-[11.5px] opacity-45 ${align === "right" ? "text-right" : ""}`} title={messageTimeFull(at)}>
+    <div className={`mt-1 text-[11.5px] opacity-75 ${align === "right" ? "text-right" : ""}`} title={messageTimeFull(at)}>
       {when}
     </div>
   );
@@ -1236,9 +1236,9 @@ function Assistant({
                 <span className="block truncate text-[14px] font-medium">
                   {String(p.title ?? "Made for you")}
                 </span>
-                <span className="mt-0.5 block truncate text-[12.5px] opacity-50">{previewLine(p)}</span>
+                <span className="mt-0.5 block truncate text-[12.5px] opacity-75">{previewLine(p)}</span>
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 opacity-40" />
+              <ChevronRight className="h-4 w-4 shrink-0 opacity-75" />
             </button>
           ))}
           {cards.map((card, i) => {
@@ -1251,7 +1251,7 @@ function Assistant({
             if (steps) {
               return (
                 <div key={`${String(card.title)}-${i}`} className="rounded-xl border border-[var(--shell-line)] px-3.5 py-3">
-                  <div className="text-[12.5px] font-medium opacity-60">{String(card.title)}</div>
+                  <div className="text-[12.5px] font-medium opacity-75">{String(card.title)}</div>
                   <div className="mt-2 flex flex-col gap-1.5">
                     {steps.map((step, j) => {
                       // Its colour says what it does (shared/looks.ts): the first filled, the second outlined.
@@ -1268,7 +1268,7 @@ function Assistant({
                           <span className="block text-[14px] font-medium">{step.label}</span>
                           {step.why && <span className="block text-[12.5px] opacity-85">{step.why}</span>}
                         </span>
-                        <ArrowUp className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
+                        <ArrowUp className="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />
                       </button>
                       );
                     })}
@@ -1298,7 +1298,7 @@ function Assistant({
               {docLookOf(card.look) ? <DocChip look={docLookOf(card.look)!} /> : null}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-medium">{String(card.title)}</span>
-                <span className="mt-0.5 block truncate text-[12.5px] opacity-50">
+                <span className="mt-0.5 block truncate text-[12.5px] opacity-75">
                   {[readsLineOf(Array.isArray(card.reads) ? (card.reads as number[]) : [], chatReads.view) ?? handleLine(card), String(card.subtitle ?? "")].filter(Boolean).join(" · ")}
                 </span>
                 {/* The answer IS its rows. "Which one closes soonest" came back as a card
@@ -1308,14 +1308,14 @@ function Assistant({
                 {shortRows(card).rows.map((r, j) => (
                   <span key={j} className="mt-2 block text-[14px]">
                     <span className="font-medium">{r.name}</span>
-                    {r.meta && <span className="block text-[12.5px] opacity-60">{r.meta}</span>}
+                    {r.meta && <span className="block text-[12.5px] opacity-75">{r.meta}</span>}
                   </span>
                 ))}
                 {shortRows(card).more > 0 && (
-                  <span className="mt-2 block text-[12.5px] opacity-60">and {shortRows(card).more} more</span>
+                  <span className="mt-2 block text-[12.5px] opacity-75">and {shortRows(card).more} more</span>
                 )}
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 opacity-40" />
+              <ChevronRight className="h-4 w-4 shrink-0 opacity-75" />
             </button>
             {sheets.length ? (
               <div className="flex flex-wrap gap-2 pl-1">
@@ -1367,15 +1367,15 @@ function Thumbs({ traceId }: { traceId: number }) {
     });
   };
   if (state === "up" || state === "down") {
-    return <p className="mt-1 text-[12.5px] opacity-55">{state === "up" ? "Thanks." : "Thanks. We will look at this one."}</p>;
+    return <p className="mt-1 text-[12.5px] opacity-75">{state === "up" ? "Thanks." : "Thanks. We will look at this one."}</p>;
   }
   return (
     <div className="mt-1">
       <div className="flex items-center gap-1">
-        <button aria-label="Good answer" onClick={() => send("up")} className="rounded-md p-1.5 opacity-45 transition hover:bg-[var(--shell-hover)] hover:opacity-100">
+        <button aria-label="Good answer" onClick={() => send("up")} className="rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100">
           <ThumbsUp className="h-3.5 w-3.5" />
         </button>
-        <button aria-label="Something was wrong" onClick={() => setState(state === "asking" ? "none" : "asking")} className="rounded-md p-1.5 opacity-45 transition hover:bg-[var(--shell-hover)] hover:opacity-100">
+        <button aria-label="Something was wrong" onClick={() => setState(state === "asking" ? "none" : "asking")} className="rounded-md p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100">
           <ThumbsDown className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -1425,7 +1425,7 @@ function Working({ steps, since, stopping, onStop }: {
   return (
     <div className="space-y-1.5 text-[14px]" role="status" aria-live="polite">
       {earlier.map((s, i) => (
-        <div key={i} className="flex items-center gap-2 opacity-45">
+        <div key={i} className="flex items-center gap-2 opacity-75">
           <span aria-hidden>{s.status === "failed" ? "\u00d7" : s.status === "done" ? "\u2713" : "\u00b7"}</span>
           <span>{s.label}</span>
         </div>
@@ -1433,7 +1433,7 @@ function Working({ steps, since, stopping, onStop }: {
       <div className="flex items-center gap-3">
         <Thinking />
         <span className="opacity-70">{stopping ? "Stopping. Nothing new will start." : currentStep(steps)}</span>
-        <span className="tabular-nums opacity-40">{seconds}s</span>
+        <span className="tabular-nums opacity-75">{seconds}s</span>
         {!stopping && (
           <button
             onClick={onStop}
@@ -1468,7 +1468,7 @@ function Keeping({ names, kept, since }: { names: string[]; kept: number; since:
     <div className="flex items-center gap-3 text-[14px]" role="status" aria-live="polite">
       <Thinking />
       <span className="opacity-70">{keepingLine(names, kept)}</span>
-      <span className="tabular-nums opacity-40">{seconds}s</span>
+      <span className="tabular-nums opacity-75">{seconds}s</span>
     </div>
   );
 }
@@ -1479,7 +1479,7 @@ function Thinking() {
       {[0, 150, 300].map((d) => (
         <span
           key={d}
-          className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-40"
+          className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-75"
           style={{ animationDelay: `${d}ms` }}
         />
       ))}
@@ -1551,9 +1551,9 @@ function Composer({
           <div className="mb-2 flex flex-wrap gap-1.5 px-1" aria-label="Files to send with your message">
             {held.map((f, i) => (
               <span key={`${f.name}-${i}`} className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--shell-line)] bg-[var(--shell-input)] py-1 pl-2.5 pr-1 text-[13px]">
-                <Paperclip className="h-3.5 w-3.5 shrink-0 opacity-50" />
+                <Paperclip className="h-3.5 w-3.5 shrink-0 opacity-75" />
                 <span className="truncate">{f.name}</span>
-                <button aria-label={`Remove ${f.name}`} onClick={() => onUnhold?.(i)} className="rounded-full px-1.5 opacity-50 hover:bg-[var(--shell-hover)] hover:opacity-100">×</button>
+                <button aria-label={`Remove ${f.name}`} onClick={() => onUnhold?.(i)} className="rounded-full px-1.5 opacity-75 hover:bg-[var(--shell-hover)] hover:opacity-100">×</button>
               </span>
             ))}
           </div>
@@ -1574,7 +1574,7 @@ function Composer({
             aria-label="Attach a file"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="mb-0.5 rounded-lg p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100 disabled:opacity-25"
+            className="mb-0.5 rounded-lg p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100 disabled:opacity-25"
           >
             <Paperclip className="h-[18px] w-[18px]" />
           </button>
@@ -1588,7 +1588,7 @@ function Composer({
               className={
                 mic.listening
                   ? "mb-0.5 rounded-lg bg-[var(--shell-send)] p-1.5 text-[var(--shell-send-fg)] transition"
-                  : "mb-0.5 rounded-lg p-1.5 opacity-50 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
+                  : "mb-0.5 rounded-lg p-1.5 opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
               }
             >
               <Mic className="h-[18px] w-[18px]" />
@@ -1634,7 +1634,7 @@ function Composer({
           </button>
         </div>
         {mic.blocked && (
-          <p className="mt-2 px-3 text-[13px] opacity-60">
+          <p className="mt-2 px-3 text-[13px] opacity-75">
             The microphone is blocked for this site. Allow it from the address bar and try again.
           </p>
         )}

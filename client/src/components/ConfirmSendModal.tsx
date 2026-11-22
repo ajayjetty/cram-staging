@@ -231,7 +231,7 @@ export function ConfirmSendModal({ pending, onDone, onCancel }: {
                 </button>
                 {showPreview && (
                   <div className="p-3 space-y-2.5">
-                    <div className={`relative max-h-52 overflow-y-auto rounded-md bg-background border border-border p-3 text-xs whitespace-pre-wrap leading-relaxed transition-opacity ${tweaking ? "opacity-40" : ""}`}>
+                    <div className={`relative max-h-52 overflow-y-auto rounded-md bg-background border border-border p-3 text-xs whitespace-pre-wrap leading-relaxed transition-opacity ${tweaking ? "opacity-75" : ""}`}>
                       {previewContent || (campaignsQ.isLoading ? "Loading…" : "-")}
                       {tweaking && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>}
                     </div>

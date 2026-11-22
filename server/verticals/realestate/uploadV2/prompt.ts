@@ -9,9 +9,9 @@ import { PROPERTY_KINDS, USE_KINDS } from "../entities/vocabularies";
 import { LISTINGS_FILE, NOT_STATED, PAGES_FILE, PARSER_FILE, PROPERTIES_FILE, PRECISIONS, RENT_UNITS, REPORT_FILE } from "./handback";
 
 /** THE LOOP'S CAP (the owner, 10-23, L102): fix rounds after the first run, and the minutes of fixing, whichever ends first. */
-export const FIX_ROUNDS_MOST = 3;
+export const FIX_ROUNDS_MOST = Number(process.env.UPLOAD_FIX_ROUNDS_MOST) || 3;
 export const FIX_MINUTES_MOST = 12;
-/** The minutes, as the prompt says them and the code's cap (extract.ts roundsCap) keeps them; env UPLOAD_FIX_MINUTES_MOST only for a test of the cap. */
+/** The minutes, as the prompt says them and the code's cap (extract.ts roundsCap) keeps them; the operator sets it with UPLOAD_FIX_MINUTES_MOST. */
 export const fixMinutesMost = (): number => Number(process.env.UPLOAD_FIX_MINUTES_MOST) || FIX_MINUTES_MOST;
 
 /** One extras key on file for the account (the view answers.v_extra_keys, or the same query): to reuse before naming a new one. */

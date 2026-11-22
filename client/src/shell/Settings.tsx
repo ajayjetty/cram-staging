@@ -258,7 +258,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
           <a
             key={s.id}
             href={`#set-${s.id}`}
-            className="rounded-lg px-2.5 py-1.5 text-[13px] opacity-55 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
+            className="rounded-lg px-2.5 py-1.5 text-[13px] opacity-75 transition hover:bg-[var(--shell-hover)] hover:opacity-100"
           >
             {s.label}
           </a>
@@ -268,7 +268,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[720px] px-8 py-8 pb-32">
           <h1 className="text-[20px] font-medium tracking-tight">Settings</h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed opacity-50">
+          <p className="mt-1.5 text-[13px] leading-relaxed opacity-75">
             What your crew knows and how it sounds. Change anything here and the next thing
             it writes uses it.
           </p>
@@ -277,7 +277,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
           {!loaded && business.isError && (
             <div className="mt-6 rounded-xl border border-[var(--shell-line)] px-4 py-3 text-[13px] leading-relaxed" role="status">
               <p>{notReadSaid("Your business details")}</p>
-              <p className="mt-1 text-[12px] opacity-60">The boxes below are empty because nothing was read, not because nothing is stored. Nothing can be saved from here until they are read.</p>
+              <p className="mt-1 text-[12px] opacity-75">The boxes below are empty because nothing was read, not because nothing is stored. Nothing can be saved from here until they are read.</p>
             </div>
           )}
 
@@ -314,7 +314,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
             <div className="flex flex-col gap-2">
               {DAYS.map((d, i) => (
                 <div key={d} className="flex items-center gap-3">
-                  <span className="w-24 shrink-0 text-[13px] opacity-60">{d}</span>
+                  <span className="w-24 shrink-0 text-[13px] opacity-75">{d}</span>
                   <TextInput
                     value={form.hours[i]}
                     onChange={(v) => set("hours", form.hours.map((h, j) => (j === i ? v : h)))}
@@ -358,7 +358,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
                 {enrich.isPending ? "Reading your website…" : "Add what my website says"}
               </Btn>
               {!form.website.trim() && (
-                <span className="text-[12px] opacity-45">Add a website above first.</span>
+                <span className="text-[12px] opacity-75">Add a website above first.</span>
               )}
             </div>
             {offer && (
@@ -381,7 +381,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
                         <span>
                           {a.fact}
                           {a.from && (
-                            <span className="ml-1.5 text-[11.5px] opacity-45">
+                            <span className="ml-1.5 text-[11.5px] opacity-75">
                               {(() => { try { return new URL(a.from).pathname; } catch { return a.from; } })()}
                             </span>
                           )}
@@ -421,7 +421,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
                         className="h-9 w-9 cursor-pointer rounded-lg border border-[var(--shell-line)] bg-transparent p-0.5"
                       />
                       <div>
-                        <p className="text-[12px] opacity-55">{label}</p>
+                        <p className="text-[12px] opacity-75">{label}</p>
                         <input
                           value={form[key]}
                           onChange={(e) => set(key, e.target.value)}
@@ -521,7 +521,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
             <div className="flex items-center justify-between rounded-xl border border-[var(--shell-line)] px-4 py-3.5">
               <div>
                 <p className="text-[13px]">Signed in</p>
-                <p className="mt-0.5 text-[12px] opacity-50">
+                <p className="mt-0.5 text-[12px] opacity-75">
                   {String((business.data as Record<string, unknown> | undefined)?.name ?? "")}
                 </p>
               </div>
@@ -542,9 +542,9 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
                 >
                   <div>
                     <p className="text-[13px]">{label}</p>
-                    <p className="mt-0.5 text-[12px] opacity-50">{hint}</p>
+                    <p className="mt-0.5 text-[12px] opacity-75">{hint}</p>
                   </div>
-                  <span aria-hidden className="text-[15px] opacity-40">›</span>
+                  <span aria-hidden className="text-[15px] opacity-75">›</span>
                 </a>
               ))}
             </div>
@@ -556,7 +556,7 @@ export function Settings({ onAsk }: { onAsk?: (s: string) => void } = {}) {
       {dirty && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-6">
           <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-[var(--shell-line)] bg-[var(--shell-input)] px-3 py-2 shadow-lg">
-            <span className="pl-2 text-[13px] opacity-60">Unsaved changes</span>
+            <span className="pl-2 text-[13px] opacity-75">Unsaved changes</span>
             <Btn kind="quiet" onClick={() => setForm(stored)}>Undo</Btn>
             <Btn
               // Only the boxes he changed (settingsSave.ts): the server leaves alone any field that is not sent. The
@@ -622,21 +622,21 @@ function PeopleSection() {
       hint="Everyone here signs in with their own email and password and works in this same account: the same clients, deals, files and memory. Each person's chats are their own."
     >
       {list.isLoading ? (
-        <p className="text-[13px] opacity-50">Reading…</p>
+        <p className="text-[13px] opacity-75">Reading…</p>
       ) : list.isError ? (
-        <p className="text-[13px] opacity-60">Could not read the people on this account just now.</p>
+        <p className="text-[13px] opacity-75">Could not read the people on this account just now.</p>
       ) : (
         <div className="flex flex-col">
           {(list.data?.people ?? []).map((p, i) => (
             <div key={p.userId} className={`flex flex-wrap items-center justify-between gap-3 py-3 ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
               <div className="min-w-0">
-                <p className="truncate text-[13.5px]">{p.you ? `${p.name} (you)` : p.name} <span className="ml-1 text-[12px] opacity-45">{p.roleLabel}</span></p>
-                <p className="truncate text-[12px] opacity-50">{p.email} · last signed in {day(p.lastSignedIn)}</p>
+                <p className="truncate text-[13.5px]">{p.you ? `${p.name} (you)` : p.name} <span className="ml-1 text-[12px] opacity-75">{p.roleLabel}</span></p>
+                <p className="truncate text-[12px] opacity-75">{p.email} · last signed in {day(p.lastSignedIn)}</p>
               </div>
               {!p.holder && p.id != null && (
                 removing === p.id ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-[12px] opacity-60">Their sign-in stops at once. What they did stays.</span>
+                    <span className="text-[12px] opacity-75">Their sign-in stops at once. What they did stays.</span>
                     <Btn disabled={remove.isPending} onClick={() => remove.mutate({ memberId: p.id! })}>{remove.isPending ? "…" : "Remove"}</Btn>
                     <Btn kind="quiet" onClick={() => setRemoving(null)}>Keep</Btn>
                   </div>
@@ -649,8 +649,8 @@ function PeopleSection() {
           {(list.data?.links ?? []).map((l) => (
             <div key={`link-${l.id}`} className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--shell-line)] py-3">
               <div className="min-w-0">
-                <p className="truncate text-[13.5px]">{l.name} <span className="ml-1 text-[12px] opacity-45">Link not used yet</span></p>
-                <p className="truncate text-[12px] opacity-50">{l.email} · works until {day(l.expiresAt)}</p>
+                <p className="truncate text-[13.5px]">{l.name} <span className="ml-1 text-[12px] opacity-75">Link not used yet</span></p>
+                <p className="truncate text-[12px] opacity-75">{l.email} · works until {day(l.expiresAt)}</p>
               </div>
               <Btn kind="quiet" disabled={cancel.isPending} onClick={() => cancel.mutate({ linkId: l.id })}>Stop the link</Btn>
             </div>
@@ -665,7 +665,7 @@ function PeopleSection() {
             <input readOnly value={made.link} onFocus={(e) => e.currentTarget.select()} className={inputClass} />
             <Btn onClick={() => void copy(made.link)}>Copy</Btn>
           </div>
-          <p className="mt-1.5 text-[12px] opacity-50">It is shown once. If it is lost, add them again and the old link stops working.</p>
+          <p className="mt-1.5 text-[12px] opacity-75">It is shown once. If it is lost, add them again and the old link stops working.</p>
         </div>
       )}
 
@@ -724,7 +724,7 @@ function RepairsSection() {
         </div>
       </Field>
       {!readable && <p className="mt-2 text-[12px] text-[var(--shell-danger,#b42318)]">Type an amount from 0 to 1,000,000.</p>}
-      <p className="mt-2 text-[12px] leading-relaxed opacity-50">
+      <p className="mt-2 text-[12px] leading-relaxed opacity-75">
         {/* The amount in force could not be read: said, never "the standard" as if none were set. */}
         {limit.isError ? "The amount in force now could not be read just now." : own == null ? (standard == null ? "Now: no limit set, so every quote waits for your yes." : `Now: the standard, ${money(standard)}.`) : `Now: ${money(own)}.`} It applies to quotes recorded from now on. You can also say it: "ask me before any repair over $2,000".
       </p>
@@ -794,11 +794,11 @@ function MemorySection() {
       </div>
 
       {notes.isLoading ? (
-        <p className="mt-4 text-[13px] opacity-40">Reading…</p>
+        <p className="mt-4 text-[13px] opacity-75">Reading…</p>
       ) : notes.isError && !rows.length ? (
         <NotRead what="What it remembers" />
       ) : !rows.length ? (
-        <p className="mt-4 text-[13px] opacity-45">
+        <p className="mt-4 text-[13px] opacity-75">
           Nothing remembered yet. Tell it something in the conversation and it appears here.
         </p>
       ) : (
@@ -811,7 +811,7 @@ function MemorySection() {
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] leading-relaxed">{String(n.body ?? "")}</span>
                 {n.subjectLabel ? (
-                  <span className="mt-0.5 block text-[12px] opacity-45">{String(n.subjectLabel)}</span>
+                  <span className="mt-0.5 block text-[12px] opacity-75">{String(n.subjectLabel)}</span>
                 ) : null}
               </span>
               {confirming === Number(n.id) ? (
@@ -862,14 +862,14 @@ function VoiceSection() {
       hint="How the business sounds. Every email, text and post is written in it, and it learns from each draft you edit before approving."
     >
       {profile.isLoading ? (
-        <p className="text-[13px] opacity-40">Reading…</p>
+        <p className="text-[13px] opacity-75">Reading…</p>
       ) : profile.isError && !p ? (
         // Not "No voice yet" with a button to build one: a voice may be stored, and building would replace it.
         <NotRead what="Your writing voice" />
       ) : !p ? (
         <div className="rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
           <p className="text-[13px]">No voice yet.</p>
-          <p className="mt-1 text-[12px] leading-relaxed opacity-50">
+          <p className="mt-1 text-[12px] leading-relaxed opacity-75">
             It can build one from your website, your notes and the copy you have already approved.
           </p>
           <div className="mt-3">
@@ -935,7 +935,7 @@ function VoiceSection() {
 
           {p.lessons.length > 0 && (
             <div className="mt-4 border-t border-[var(--shell-line)] pt-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide opacity-45">
+              <p className="text-[11px] font-medium uppercase tracking-wide opacity-75">
                 Learned from your edits
               </p>
               <div className="mt-1.5 flex flex-col gap-1">
@@ -982,7 +982,7 @@ function VoiceSection() {
 
 const Line = ({ k, v }: { k: string; v: string }) => (
   <div className="flex gap-2 text-[13px]">
-    <dt className="shrink-0 opacity-45">{k}</dt>
+    <dt className="shrink-0 opacity-75">{k}</dt>
     <dd className="opacity-80">{v}</dd>
   </div>
 );
@@ -1020,7 +1020,7 @@ function EmailSection() {
       hint="Mail sent for you should arrive from you. Verify your domain once and every campaign, follow up and document goes out from your own address."
     >
       {domain.isLoading ? (
-        <p className="text-[13px] opacity-40">Reading…</p>
+        <p className="text-[13px] opacity-75">Reading…</p>
       ) : domain.isError && !d ? (
         // Not the form to add a domain: one may already be set.
         <NotRead what="Your sending domain" />
@@ -1048,14 +1048,14 @@ function EmailSection() {
             <Status status={String(d.status)} />
           </div>
           {d.fromEmail ? (
-            <p className="mt-1.5 text-[13px] opacity-60">
+            <p className="mt-1.5 text-[13px] opacity-75">
               Sending as {d.fromName ? `${d.fromName} <${d.fromEmail}>` : d.fromEmail}
             </p>
           ) : null}
 
           {d.status !== "verified" && d.records.length > 0 && (
             <>
-              <p className="mt-3 text-[13px] leading-relaxed opacity-60">
+              <p className="mt-3 text-[13px] leading-relaxed opacity-75">
                 Add these where your domain lives. We check every fifteen minutes and tell
                 you the moment it is live.
               </p>
@@ -1067,17 +1067,17 @@ function EmailSection() {
                     style={{ background: "var(--shell-hover)" }}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="opacity-50">{String(r.type)}</span>
+                      <span className="opacity-75">{String(r.type)}</span>
                       <button
                         onClick={() => copy(String(r.value ?? ""))}
-                        className="font-sans text-[12px] opacity-60 hover:underline"
+                        className="font-sans text-[12px] opacity-75 hover:underline"
                       >
                         Copy value
                       </button>
                     </div>
-                    <div className="mt-1"><span className="opacity-50">name </span>{String(r.name ?? "")}</div>
-                    <div className="break-all"><span className="opacity-50">value </span>{String(r.value ?? "")}</div>
-                    {r.priority != null && <div><span className="opacity-50">priority </span>{String(r.priority)}</div>}
+                    <div className="mt-1"><span className="opacity-75">name </span>{String(r.name ?? "")}</div>
+                    <div className="break-all"><span className="opacity-75">value </span>{String(r.value ?? "")}</div>
+                    {r.priority != null && <div><span className="opacity-75">priority </span>{String(r.priority)}</div>}
                   </div>
                 ))}
               </div>
@@ -1132,7 +1132,7 @@ function GoogleSection() {
       <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--shell-line)] px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-[13px]">Google Business Profile</p>
-          <p className="mt-0.5 truncate text-[12px] opacity-50">
+          <p className="mt-0.5 truncate text-[12px] opacity-75">
             {status.isLoading
               ? "Checking…"
               : status.isError
@@ -1195,7 +1195,7 @@ function LogoField({ value, onChange }: { value: string; onChange: (v: string) =
           {value ? (
             <img src={value} alt="" className="h-full w-full object-contain" />
           ) : (
-            <i className="ti ti-photo text-[18px] opacity-35" aria-hidden="true" />
+            <i className="ti ti-photo text-[18px] opacity-75" aria-hidden="true" />
           )}
         </div>
         <input
@@ -1290,7 +1290,7 @@ function Section({
   return (
     <section id={`set-${id}`} className="mt-10 scroll-mt-8 border-t border-[var(--shell-line)] pt-7 first:border-0">
       <h2 className="text-[15px] font-medium">{title}</h2>
-      {hint && <p className="mt-1 max-w-[56ch] text-[12.5px] leading-relaxed opacity-50">{hint}</p>}
+      {hint && <p className="mt-1 max-w-[56ch] text-[12.5px] leading-relaxed opacity-75">{hint}</p>}
       <div className="mt-4 flex flex-col gap-4">{children}</div>
     </section>
   );
@@ -1303,9 +1303,9 @@ function Field({
     <div>
       <label className="block text-[13px] font-medium">
         {label}
-        {required && <span className="ml-0.5 opacity-40">*</span>}
+        {required && <span className="ml-0.5 opacity-75">*</span>}
       </label>
-      {hint && <p className="mt-0.5 text-[12px] leading-relaxed opacity-45">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[12px] leading-relaxed opacity-75">{hint}</p>}
       <div className="mt-1.5">{children}</div>
     </div>
   );
@@ -1336,7 +1336,7 @@ const Area = ({
 const Picker = ({
   value, onChange, options,
 }: { value: string; onChange: (v: string) => void; options: ReadonlyArray<{ value: string; label: string }> }) => (
-  <select className={`${inputClass} cursor-pointer`} value={value} onChange={(e) => onChange(e.target.value)}>
+  <select aria-label="Choose an option" className={`${inputClass} cursor-pointer`} value={value} onChange={(e) => onChange(e.target.value)}>
     {options.map((o) => (
       <option key={o.value} value={o.value}>{o.label}</option>
     ))}

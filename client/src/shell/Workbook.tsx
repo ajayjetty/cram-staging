@@ -41,7 +41,7 @@ function widthsOf(sheet: Sheet): number[] {
 export function WorkbookView({ documentId }: { documentId: number }) {
   const q = trpc.deliverables.uploadWorkbook.useQuery({ documentId }, { refetchOnWindowFocus: false, staleTime: 30_000 });
   const [tab, setTab] = useState<Sheet["name"]>("Listings");
-  if (q.isLoading) return <div className="py-16 text-center text-[13px] opacity-40">Getting the table…</div>;
+  if (q.isLoading) return <div className="py-16 text-center text-[13px] opacity-75">Getting the table…</div>;
   if (q.isError || !q.data) return <div className="p-4"><NotRead center what="This table" /></div>;
   const wb = q.data;
   const sheet = wb.sheets.find((s) => s.name === tab) ?? wb.sheets[0];
@@ -55,10 +55,10 @@ export function WorkbookView({ documentId }: { documentId: number }) {
               role="tab"
               aria-selected={s.name === sheet.name}
               onClick={() => setTab(s.name)}
-              className={`shrink-0 rounded-md px-2.5 py-1 text-[12.5px] transition ${s.name === sheet.name ? "bg-[var(--shell-hover)] font-medium" : "opacity-60 hover:opacity-100"}`}
+              className={`shrink-0 rounded-md px-2.5 py-1 text-[12.5px] transition ${s.name === sheet.name ? "bg-[var(--shell-hover)] font-medium" : "opacity-75 hover:opacity-100"}`}
             >
               {s.name}
-              {s.name !== "Summary" ? <span className="ml-1.5 opacity-50">{s.rows.length.toLocaleString("en-US")}</span> : null}
+              {s.name !== "Summary" ? <span className="ml-1.5 opacity-75">{s.rows.length.toLocaleString("en-US")}</span> : null}
             </button>
           ))}
         </div>
@@ -104,18 +104,18 @@ function SheetGrid({ sheet }: { sheet: Sheet }) {
     <div className="flex min-h-0 flex-1 flex-col">
       {sheet.lines?.length ? (
         <div className="border-b border-[var(--shell-line)] px-3 py-2">
-          {sheet.lines.map((l, i) => <p key={i} className={i === 0 ? "text-[13px] font-medium" : "mt-0.5 text-[12px] opacity-60"}>{l}</p>)}
+          {sheet.lines.map((l, i) => <p key={i} className={i === 0 ? "text-[13px] font-medium" : "mt-0.5 text-[12px] opacity-75"}>{l}</p>)}
         </div>
       ) : null}
       {/* THE LINE ABOVE THE GRID, AS A SPREADSHEET'S: the cell tapped, its heading, its value, its page and its words as written. */}
       <div className="flex min-h-[34px] items-center gap-2 border-b border-[var(--shell-line)] px-3 py-1.5 text-[12.5px]" aria-live="polite">
         {picked && pickedCell ? (
           <>
-            <span className="shrink-0 opacity-50">{sheet.columns[picked.col]?.label}</span>
+            <span className="shrink-0 opacity-75">{sheet.columns[picked.col]?.label}</span>
             <span className="min-w-0 flex-1 truncate">{cellSource(pickedCell, picked.row.page).split("\n").join(" · ")}</span>
           </>
         ) : (
-          <span className="opacity-45">{rows.length ? "Tap a cell to see the page it came from. Tap a heading to sort." : "Nothing on this sheet."}</span>
+          <span className="opacity-75">{rows.length ? "Tap a cell to see the page it came from. Tap a heading to sort." : "Nothing on this sheet."}</span>
         )}
       </div>
       <div ref={box} onScroll={(e) => setView({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })} className="min-h-0 flex-1 overflow-auto">
@@ -146,7 +146,7 @@ function SheetGrid({ sheet }: { sheet: Sheet }) {
               const at = first + k;
               return (
                 <tr key={at} style={{ height: ROW }}>
-                  <td className="sticky left-0 z-[1] border-b border-r border-[var(--shell-line)] bg-[var(--shell-panel)] px-1.5 text-right text-[11px] opacity-45">{at + 1}</td>
+                  <td className="sticky left-0 z-[1] border-b border-r border-[var(--shell-line)] bg-[var(--shell-panel)] px-1.5 text-right text-[11px] opacity-75">{at + 1}</td>
                   {r.cells.map((c, j) => {
                     const on = picked?.row === r && picked.col === j;
                     return (

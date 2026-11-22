@@ -41,19 +41,19 @@ export function Asked() {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1000px] px-8 py-8">
         <h1 className="text-[20px] font-medium tracking-tight">Asked for</h1>
-        <p className="mt-1.5 text-[13px] opacity-50">
+        <p className="mt-1.5 text-[13px] opacity-75">
           Things you asked for that it could not do yet. A vote moves one up the list of what gets built.
         </p>
 
         {ours.length > 0 && (
           <>
-            <h2 className="mt-8 text-[12px] font-medium uppercase tracking-wide opacity-50">On our list</h2>
+            <h2 className="mt-8 text-[12px] font-medium uppercase tracking-wide opacity-75">On our list</h2>
             <div className="mt-2 flex flex-col">
               {ours.map((item, i) => (
                 <div key={item.id} className={`flex items-start gap-4 py-4 ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
                   <div className="min-w-0 flex-1">
                     <div className="text-[14px]">{item.title}</div>
-                    <div className="mt-1 text-[12px] opacity-50">
+                    <div className="mt-1 text-[12px] opacity-75">
                       {[item.description || null, STATUS[item.status] ?? null,
                         item.votes ? `${item.votes} ${item.votes === 1 ? "business" : "businesses"} voted` : null].filter(Boolean).join(" · ")}
                     </div>
@@ -68,18 +68,18 @@ export function Asked() {
                 </div>
               ))}
             </div>
-            <h2 className="mt-8 text-[12px] font-medium uppercase tracking-wide opacity-50">You asked for</h2>
+            <h2 className="mt-8 text-[12px] font-medium uppercase tracking-wide opacity-75">You asked for</h2>
           </>
         )}
 
         {list.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Reading…</div>
+          <div className="py-12 text-[13px] opacity-75">Reading…</div>
         ) : list.isError ? (
           <NotRead what="What you asked for" />
         ) : !rows.length ? (
           <div className="mt-6 rounded-xl border border-dashed border-[var(--shell-line)] px-4 py-6">
             <p className="text-[13px]">Nothing yet.</p>
-            <p className="mt-1 text-[12px] leading-relaxed opacity-50">
+            <p className="mt-1 text-[12px] leading-relaxed opacity-75">
               When you ask for something it cannot do, it says so and the ask lands here.
             </p>
           </div>
@@ -89,7 +89,7 @@ export function Asked() {
               <div key={g.id} className={`flex items-start gap-4 py-4 ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
                 <div className="min-w-0 flex-1">
                   <div className="text-[14px]">{g.asked}</div>
-                  <div className="mt-1 text-[12px] opacity-50">
+                  <div className="mt-1 text-[12px] opacity-75">
                     {[
                       `asked ${g.timesAsked === 1 ? "once" : `${g.timesAsked} times`}`,
                       when(g.createdAt) ? `first on ${when(g.createdAt)}` : null,

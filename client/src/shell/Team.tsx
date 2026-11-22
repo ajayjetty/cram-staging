@@ -34,7 +34,7 @@ export function Team({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | n
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-[20px] font-medium tracking-tight">Team</h1>
-            <p className="mt-1.5 text-[13px] opacity-50">Who has which deal and client, and what each person did. Chats stay with each person.</p>
+            <p className="mt-1.5 text-[13px] opacity-75">Who has which deal and client, and what each person did. Chats stay with each person.</p>
           </div>
           <div className="flex gap-1">
             {WINDOWS.map((w) => (
@@ -50,20 +50,20 @@ export function Team({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | n
         </div>
 
         {team.isLoading ? (
-          <div className="py-12 text-[13px] opacity-40">Getting your team…</div>
+          <div className="py-12 text-[13px] opacity-75">Getting your team…</div>
         ) : team.isError || !v ? (
-          <div className="py-12 text-[13px] opacity-60">Could not read the team just now. Try again in a moment.</div>
+          <div className="py-12 text-[13px] opacity-75">Could not read the team just now. Try again in a moment.</div>
         ) : (
           <>
             {v.people.map((p) => (
               <section key={p.userId} className="mt-8">
                 <h2 className="text-[15px] font-medium">
                   {p.you ? `${p.name} (you)` : p.name}
-                  <span className="ml-2 text-[12px] font-normal opacity-45">{p.roleLabel}</span>
+                  <span className="ml-2 text-[12px] font-normal opacity-75">{p.roleLabel}</span>
                 </h2>
                 <div className="mt-2 grid gap-6 md:grid-cols-2">
                   <div>
-                    <h3 className="mb-1 text-[12px] font-medium opacity-55">Has {p.work.length ? `· ${p.work.length}` : ""}</h3>
+                    <h3 className="mb-1 text-[12px] font-medium opacity-75">Has {p.work.length ? `· ${p.work.length}` : ""}</h3>
                     {p.work.length ? (
                       <div className="flex flex-col">
                         {p.work.map((w, i) => (
@@ -75,28 +75,28 @@ export function Team({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | n
                           >
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-[13.5px]">{w.label}</span>
-                              <span className="block truncate text-[12px] opacity-50">{[w.kindLabel, w.stage].filter(Boolean).join(" · ")}</span>
+                              <span className="block truncate text-[12px] opacity-75">{[w.kindLabel, w.stage].filter(Boolean).join(" · ")}</span>
                             </span>
                           </button>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[12.5px] opacity-50">No open deals or client searches.</p>
+                      <p className="text-[12.5px] opacity-75">No open deals or client searches.</p>
                     )}
                   </div>
                   <div>
-                    <h3 className="mb-1 text-[12px] font-medium opacity-55">Did, {v.sinceLabel}</h3>
+                    <h3 className="mb-1 text-[12px] font-medium opacity-75">Did, {v.sinceLabel}</h3>
                     {p.did.length ? (
                       <ul className="flex flex-col">
                         {p.did.map((d, i) => (
                           <li key={i} className={`py-2 text-[13px] ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
                             <span className="block">{d.what}</span>
-                            <span className="block text-[11.5px] opacity-45">{at(d.at)}</span>
+                            <span className="block text-[11.5px] opacity-75">{at(d.at)}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-[12.5px] opacity-50">Nothing yet.</p>
+                      <p className="text-[12.5px] opacity-75">Nothing yet.</p>
                     )}
                   </div>
                 </div>
@@ -104,12 +104,12 @@ export function Team({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelContent | n
             ))}
             {v.others.map((o) => (
               <section key={o.who} className="mt-8">
-                <h2 className="text-[15px] font-medium">{o.who}<span className="ml-2 text-[12px] font-normal opacity-45">On the team, does not sign in</span></h2>
+                <h2 className="text-[15px] font-medium">{o.who}<span className="ml-2 text-[12px] font-normal opacity-75">On the team, does not sign in</span></h2>
                 <div className="mt-2 flex flex-col">
                   {o.work.map((w, i) => (
                     <button key={`${w.kind}-${w.id}`} onClick={() => (w.kind === "deal" ? void show(w.id) : undefined)}
                       className={`py-2 text-left text-[13.5px] transition hover:bg-[var(--shell-hover)] ${i ? "border-t border-[var(--shell-line)]" : ""}`}>
-                      {w.label} <span className="text-[12px] opacity-50">{[w.kindLabel, w.stage].filter(Boolean).join(" · ")}</span>
+                      {w.label} <span className="text-[12px] opacity-75">{[w.kindLabel, w.stage].filter(Boolean).join(" · ")}</span>
                     </button>
                   ))}
                 </div>
