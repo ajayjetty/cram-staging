@@ -2,7 +2,16 @@
 
 Measured on 2026-11-22 from this repo. Every figure below comes from the command shown.
 
-**What this does not measure: the model.** No model key was used, so these are the app's own time around a call (routes, the account wall, the tool loop, the database). The time and cost of a real model turn are **not measured yet**, and adding a key adds that time on top. Cost per turn is therefore unknown.
+## Real chat turns
+
+Measured on 2026-11-22 with `pnpm run eval` at commit 7cf4395: 12 turns on Claude Haiku 4.5, made-up data, one at a time.
+
+| | Median | 95th percentile |
+|---|---|---|
+| Time for a turn | 10.2 s | 32.1 s |
+| Cost of a turn | $0.0144 | $0.0313 |
+
+Twelve turns is a small sample. A larger model costs more and may take longer. File reading is not measured.
 
 ## The app without the model
 

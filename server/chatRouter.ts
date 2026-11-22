@@ -2788,7 +2788,9 @@ async function runToolLoopInner(input: {
       const shown = (readTurnPayload().cards ?? []).length + (readTurnPayload().printed ?? []).filter((l) => l.lines.length).length;
       if (!steps.some((st) => strategy.has(st.tool)) && shown > 0) {
         const moved = printedIntoCards();
-        const line = note?.line?.text ?? "";
+        // No typed line: his answer is Claude's checked words, never only a card that does not say it (the paid eval of 2026-11-22:
+        // "what is the fax number" showed the contact and said nothing).
+        const line = note?.line?.text.trim() ? note.line.text : c.answer;
         console.log(`[OneLayer] biz=${input.biz.id} record answer: line=${note?.line ? note.line.kind : "none"} lists into the card=${moved}`);
         return { kind: "worked", steps, rounds, ms: Date.now() - t0, tokens, reply: [forTheOwner(line), ...under, ...notKept].filter((x) => x.trim()).join("\n\n"), composed: { source: "model", ms: 0 } };
       }

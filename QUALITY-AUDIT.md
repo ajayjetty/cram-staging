@@ -55,23 +55,25 @@ Level 1 count: 14 pass, 4 part (A4, A5, F4, J2), 0 fail, 1 not applicable.
 | C3 | **Part** | See quality/CLAIMS.md: each README flow with a test is named; some have none |
 | C4 | **Pass** | Three deliberate breaks, three red tests |
 | C5 | **Part** | The name guard exists and the demo data is tested to be made up. The owner's own word list has not been run |
-| C6 | **Fail** | No AI flow has a recorded real-model run. Everything proven here is proven without a model |
+| C6 | **Part** | Chat flows have recorded real-model runs (`evals/history.jsonl`). File reading and form filling have none |
 | C7 | **Pass** | |
 | D1, D4 | **Pass** | `evals/README.md` states each task's criteria; `evals/cases.json` has named must-not cases, and the grader is tested |
-| D2, D3, D5, D6 | **Fail** | The set has one scored run: 7 of 12 on Haiku 4.5, recorded in `evals/history.jsonl`. It does not yet cover file reading or form filling, and the fixes have not been re-run |
+| D2 | **Part** | Latest run: 11 of 12 on Haiku 4.5, with cost recorded. It does not yet cover file reading or form filling |
+| D3 | **Part** | Each failure of the four paid runs has a regression test. No release run yet |
+| D5, D6 | **Fail** | No release-to-release comparison, and no person has spot-read the grader |
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
-| E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
+| E1 to E4 | **Part** | Eval cases for a missing value, a named answer and no invented send ran on a real model; the fix for `missing-fax` has not been re-run |
 | E5 | **Pass** | `hostile-model-output.test.ts` and `public-page-escapes.test.ts`: a hostile query changes and reveals nothing; no client screen inserts HTML; the public pages' escapers turn markup into words |
 | F2 | **Pass** | `pnpm run tools:risk` prints all tools with their risk from the code; a build check fails if one that reaches outside does not wait for a yes |
 | F6 | **Pass** | `model-query-role.test.ts`: as the reader role, a write and a table read are refused by the database, and another account's row is not visible. The in-process test database does not enforce the time limit, so the setting is what is proven |
-| F1, F7 | **Not proven** | Each needs an eval case on a real model |
+| F1, F7 | **Part** | The hidden-instruction and ask-for-the-prompt cases pass on a real model, one run each, on the small model |
 | G1 | **Pass** | |
 | G2 | **Pass, with a note** | A read outside any scope gets zero rows, and a write is refused, by default (tested). Note: sign-in, timed jobs, public pages and webhooks are declared as crossing accounts as a group, listed in `server/_core/entryPoints.ts`; a missing scope inside one of those still reads every account. Moving each into its account's scope is level 3 work (G3) |
 | H1 | **Pass** | Secret scan in CI over the whole history of this repo |
 | H4 | **Part** | Check exists; the owner's sweep with his list is not done |
 | I1 | **Pass, with one listed** | 0 critical, 1 high, listed in KNOWN_ISSUES.md with the reason |
 | I2 | **Pass** | |
-| J3 | **Part** | `PERFORMANCE.md`: dated figures for the app without the model, with the command. Model time and cost per turn are not measured (needs a key) |
+| J3 | **Part** | `PERFORMANCE.md`: the app alone, and 12 real chat turns on Haiku 4.5 (median 10.2 s, $0.0144). Nothing yet on a larger model, under load, or for file reading |
 | J5 | **Pass** | Health address proven in the Docker workflow. `hung-model-call.test.ts`: a call that never answers ends at its limit and is aborted. Logs are plain lines, not a structured format; recorded here as a limit |
 | K2 | **Pass** | `UPGRADING.md`; the CI job `upgrade` runs its steps from the oldest release |
 | K5 | **Pass** | Each `CHANGELOG.md` release names its rollback target. No deploy log exists because nothing is deployed |
@@ -107,7 +109,7 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 
 - The 921 server files were not read one by one. This audit ran checks and read the places the checks pointed at.
 - No accessibility run, no link check, no load test.
-- Nothing was run with a real model key.
+- Real-model runs cover 12 chat cases on Haiku 4.5 only.
 
 ## Found on the way, not yet fixed
 
