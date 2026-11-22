@@ -147,7 +147,7 @@ function queueRow(row: UsageRow): void {
 }
 
 /** Write what is queued. Never throws: a failed write loses a few rows, never a turn. */
-async function flushUsage(): Promise<void> {
+export async function flushUsage(): Promise<void> {
   if (!pending.length) return;
   const rows = pending.splice(0, pending.length);
   try {

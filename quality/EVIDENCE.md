@@ -9,7 +9,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | A2 | Pass | `node scripts/check-module-imports.mjs` | `3 module file(s), none imports an industry folder or another module; 0 core file(s) still import an industry folder directly` |
 | A3 | Pass | `node scripts/check-unused-exports.mjs` | `every export is used by another file` |
 | A4 | Part | `node scripts/no-word-code.mjs`; `tests/lifecycle/stand-in-model.test.ts`; `tests/design/none-is-checked.test.ts`; `scripts/check-reply-check-1102.ts` | `every regex marked; 20 exact-value compares; 1 carrier opt-out line`. The retired marks now fail the build. Typed claims are checked against labels with a scripted reading; no real-model run yet |
-| A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `119 of 119 checks passed` |
+| A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `120 of 120 checks passed` |
 | A7 | Part | `node scripts/check-settings-list.mjs` | `150 settings read by code, all on the list of 163; .env.example names every one that is yours to set` |
 | A8 | Recorded | `git ls-files '*.ts' '*.tsx' \| xargs wc -l \| sort -rn \| head` | `7986 drizzle/schema.ts`, `7557 server/routers.ts`, `4629 server/chatRouter.ts`, `3092 server/db.ts`, `2489 server/entities/store.ts`, `2162 .../dealOps.ts` |
 | B1 | Pass | `npx tsc --noEmit`; `grep '"strict"' tsconfig.json` | exit 0; `"strict": true` |
@@ -59,9 +59,9 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Command | Result |
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
-| `pnpm test` | 174 tests pass, 47 skipped, 0 fail |
+| `pnpm test` | 175 tests pass, 47 skipped, 0 fail |
 | `pnpm run test:design` | 22 pass |
-| `pnpm run checks` | 119 of 119 |
+| `pnpm run checks` | 120 of 120 |
 | `npx vite build` | built |
 | `pnpm run licences:check` | passes |
 

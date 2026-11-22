@@ -19,7 +19,7 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| Run the approved paid eval, at most $2.50 (the command is below). **Not run yet**: this session's permission check refused its use of the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| Re-run the approved paid eval, at most $2.00 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -31,8 +31,10 @@ Only the owner can do these. Nothing here is approved or done yet.
 To run the paid eval from a terminal in this folder (Haiku 4.5, made-up data, an in-process database, no mail or text keys; the run stops itself at 90% of the limit):
 
 ```bash
-env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=2.50 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
+env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=2.00 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
 ```
+
+Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $2.00, not $2.11, because the $0.3874 is a lower bound.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
 

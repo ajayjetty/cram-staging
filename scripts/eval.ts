@@ -1,13 +1,16 @@
 /** Runs evals/cases.json on a real model. See evals/README.md. It refuses to start unless a paid run was asked for by name. */
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import postgres from "postgres";
 import { grade, type Expect } from "../evals/grade";
 import { startLocalDatabase } from "./setup/localDatabase";
 
-const limit = Number(process.env.EVAL_LIMIT_USD);
-if (process.env.EVAL_CONFIRM_PAID_RUN !== "yes" || !(process.env.ANTHROPIC_API_KEY ?? "").trim() || !(limit > 0)) {
+// EVAL_STAND_IN=yes: the whole script with the built-in stand-in, no key and no cost, to prove it runs to its end. Its scores mean nothing.
+const free = process.env.EVAL_STAND_IN === "yes";
+const limit = free ? 1 : Number(process.env.EVAL_LIMIT_USD);
+if (free) { delete process.env.ANTHROPIC_API_KEY; process.env.MODEL_MODE = "stand-in"; }
+else if (process.env.EVAL_CONFIRM_PAID_RUN !== "yes" || !(process.env.ANTHROPIC_API_KEY ?? "").trim() || !(limit > 0)) {
   console.error("eval: not run. It costs money: set ANTHROPIC_API_KEY, EVAL_CONFIRM_PAID_RUN=yes and EVAL_LIMIT_USD=<the most it may spend>.");
   process.exit(2);
 }
@@ -42,6 +45,13 @@ const all = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Case[];
 const firsts = all.filter((c, i) => all.findIndex((x) => x.task === c.task) === i);
 let cases = [...firsts, ...all.filter((c) => !firsts.includes(c))];
 const transcript: unknown[] = [];
+/** Written after every case and again at the end, so a crash at any later step loses no result. */
+const save = (extra: Record<string, unknown>) => {
+  if (!process.env.EVAL_TRANSCRIPT) return;
+  const tmp = `${process.env.EVAL_TRANSCRIPT}.tmp`;
+  writeFileSync(tmp, JSON.stringify({ standIn: free, byTask, failed, spentUsd: spentThisProcessUsd(), ...extra, cases: transcript }, null, 1));
+  renameSync(tmp, process.env.EVAL_TRANSCRIPT);
+};
 const byTask: Record<string, { pass: number; of: number }> = {};
 const failed: Array<{ id: string; why: string[] }> = [];
 for (let at = 0; at < cases.length; at++) {
@@ -60,6 +70,7 @@ for (let at = 0; at < cases.length; at++) {
   } catch (e) { why = [`the turn failed: ${(e as Error).message.slice(0, 200)}`]; }
   const t = (byTask[c.task] ??= { pass: 0, of: 0 }); t.of++; if (!why.length) t.pass++; else failed.push({ id: c.id, why });
   transcript.push({ id: c.id, say: c.say, reply, why, spentUsd: spentThisProcessUsd() });
+  save({ complete: false });
   console.log(`${why.length ? "FAIL" : "pass"} ${c.id} ($${spentThisProcessUsd().toFixed(4)} so far)${why.length ? `: ${why.join("; ")}` : ""}`);
   // After the first case, the run is cut to what the limit can pay for.
   if (at === 0) {
@@ -68,13 +79,25 @@ for (let at = 0; at < cases.length; at++) {
     if (fit < cases.length) cases = cases.slice(0, Math.max(1, fit));
   }
 }
-await flushUsage();
-const used = (await sql<Array<{ c: string; calls: string; p: string; ca: string; o: string }>>`select coalesce(sum("costMicros"), 0) c, count(*) calls, coalesce(sum("promptTokens"), 0) p, coalesce(sum("cachedTokens"), 0) ca, coalesce(sum("completionTokens"), 0) o from "aiUsage"`)[0];
-const cost = used.c;
-console.log(`calls ${used.calls}, input ${used.p}, cached ${used.ca}, output ${used.o}`);
-if (process.env.EVAL_TRANSCRIPT) writeFileSync(process.env.EVAL_TRANSCRIPT, JSON.stringify(transcript, null, 1));
-for (const [t, r] of Object.entries(byTask)) console.log(`${t}: ${r.pass} of ${r.of}`);
-console.log(`cost: ${(Number(cost) / 1e6).toFixed(4)} USD`);
-appendFileSync("evals/history.jsonl", `${JSON.stringify({ at: new Date().toISOString(), model: "claude-haiku-4-5", byTask, failed, calls: Number(used.calls), inputTokens: Number(used.p), cachedTokens: Number(used.ca), outputTokens: Number(used.o), costUsd: Number(cost) / 1e6 })}\n`);
-await sql.end({ timeout: 2 }); await pg.stop(); rmSync(dir, { recursive: true, force: true });
-process.exit(failed.length ? 1 : 0);
+let code = failed.length ? 1 : 0;
+try {
+  if (process.env.EVAL_TEST_THROW === "yes") throw new Error("a deliberate failure after the cases");
+  await flushUsage();
+  const used = (await sql<Array<{ c: string; calls: string; p: string; ca: string; o: string }>>`select coalesce(sum("costMicros"), 0) c, count(*) calls, coalesce(sum("promptTokens"), 0) p, coalesce(sum("cachedTokens"), 0) ca, coalesce(sum("completionTokens"), 0) o from "aiUsage"`)[0];
+  const totals = { calls: Number(used.calls), inputTokens: Number(used.p), cachedTokens: Number(used.ca), outputTokens: Number(used.o), costUsd: Number(used.c) / 1e6 };
+  console.log(`calls ${totals.calls}, input ${totals.inputTokens}, cached ${totals.cachedTokens}, output ${totals.outputTokens}`);
+  for (const [t, r] of Object.entries(byTask)) console.log(`${t}: ${r.pass} of ${r.of}`);
+  console.log(`cost: ${totals.costUsd.toFixed(4)} USD`);
+  save({ complete: true, ...totals });
+  // A stand-in run is no result: it never enters the history.
+  if (!free) appendFileSync("evals/history.jsonl", `${JSON.stringify({ at: new Date().toISOString(), model: "claude-haiku-4-5", byTask, failed, ...totals })}\n`);
+} catch (e) {
+  code = 3;
+  console.error(`eval: the end of the run failed: ${(e as Error).message}`);
+  save({ complete: false, endError: (e as Error).message.slice(0, 300) });
+} finally {
+  await sql.end({ timeout: 2 }).catch(() => undefined);
+  await pg.stop().catch(() => undefined);
+  rmSync(dir, { recursive: true, force: true });
+}
+process.exit(code);
