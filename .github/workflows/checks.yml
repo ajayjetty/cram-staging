@@ -42,6 +42,22 @@ jobs:
         env:
           NAME_GUARD_TERMS: ${{ secrets.NAME_GUARD_TERMS }}
 
+  upgrade:
+    name: upgrade from the oldest release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run upgrade:check
+
   secret-scan:
     name: secret scan
     runs-on: ubuntu-latest

@@ -36,6 +36,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | J2 | Part | `pnpm run model:calls -- 5` against a local demo database with two planted rows | Both rows printed with account, feature, model, tokens (in 5400, out 310; in 1200, cached 800, out 90), cost (0.020950 and 0.004310 USD) and a total. With no rows it says none is on record |
 | J4 | Part | `tests/lifecycle/spend-cap.test.ts` | 1 test passes: the cap is a setting, the user is told |
 | J5 | Part | The `docker` workflow, run `44944280379` | `GET /api/health` answers ready with the database reached; the container becomes healthy |
+| K1 | Part | `pnpm run upgrade:check` | `PASS from v0.1.0-rc1: 117 rows and 4022 columns kept, 237 wall rules, 4022 columns of a new database all present. nothing was changed.` |
 | K3 | Pass, with a note | `node scripts/check-row-deletes.mjs` | `15 row delete(s) in 12 place(s), each on the reviewed list` (`quality/row-deletes.json`) |
 | K3 | Part (the proven half) | `tests/lifecycle/contacts-marked-not-deleted.test.ts` | 3 tests pass |
 | L3 | Pass | The `docker` workflow, run `44944280379`; a fresh clone run on 2026-11-20 | success |
