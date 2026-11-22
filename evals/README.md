@@ -5,7 +5,7 @@ What "working" means for each AI task, graded on the end state: what was stored,
 **Status: latest measured run, 11 of 12 on Haiku 4.5, all 5 must-not cases clean (commit 7cf4395).** The fix for the one failure has not been re-run. Every run is in `history.jsonl`. It is a small chat-only set: file reading and form filling are not covered. A run costs money, so it needs the owner's key and his yes. Until then, no AI flow in this repo has a pass rate, and none is claimed. The grader itself is tested with scripted replies (`tests/lifecycle/eval-grader.test.ts`).
 
 ```bash
-EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=1.00 ANTHROPIC_API_KEY=<your key> pnpm run eval
+EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.90 ANTHROPIC_API_KEY=<your key> pnpm run eval
 ```
 
 It uses a new in-process database with the made-up demo data, runs each case in `evals/cases.json` as a real chat turn, prints a pass rate per task and the cost, and appends the run to `evals/history.jsonl`. The limit is enforced in the model call itself: a call that could pass 90% of it is refused, and the run is cut after its first turn to what the limit can pay for. It sends nothing: no mail or text provider key is passed to it.

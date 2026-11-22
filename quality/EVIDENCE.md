@@ -59,7 +59,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Command | Result |
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
-| `pnpm test` | 187 tests pass, 47 skipped, 0 fail |
+| `pnpm test` | 199 tests pass, 47 skipped, 0 fail |
 | `pnpm run test:design` | 23 pass |
 | `pnpm run checks` | 120 of 120 |
 | `npx vite build` | built |

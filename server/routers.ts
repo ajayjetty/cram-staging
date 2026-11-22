@@ -5056,7 +5056,12 @@ const dashboardRouter = router({
             // A goal step handed to the loop is picked up here, not before: with the model
             // switched off it is left exactly as it was.
             if (oneBrainMove?.begin) await soft(beginMove(biz.id, oneBrainMove.moveId), undefined, "oneBrainBeginMove");
+            // WHETHER THIS MESSAGE ASKS FOR ANY CHANGE, read once, in typed form, and held by code for the whole turn (turnIntent.ts).
+            const { turnIsReadOnly } = await import("./turnIntent");
+            const readOnly = await turnIsReadOnly({ businessId: biz.id, threadId: threadColumn() ?? null, message: plainSaid, hasFiles: files.length > 0 || photosSent.length > 0,
+              heldWaiting: (await (await import("./heldSteps")).heldStepsInLastTurn(biz.id)).length > 0, demoWrites: input.demoAction === "add_contact" });
             const outcome = await runToolLoop({
+              readOnly,
               biz: { id: biz.id, name: biz.name },
               // The date and time Claude is told, in his zone: every date a tool takes is ISO it types.
               tz: tz ?? biz.timezone ?? null,

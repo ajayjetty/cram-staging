@@ -504,7 +504,13 @@ export async function matchFor(businessId: number, input: MatchInput): Promise<M
 export async function match(businessId: number, input: MatchInput): Promise<MatchResult | { refused: string }> {
   const out = await matchFor(businessId, input);
   if ("refused" in out) return out;
+  // A FILE NAMED THAT HOLDS NO LISTING IS NOT "NOTHING FITS" (the paid eval of 2026-11-22: a made-up file #1 read as none fit).
+  if (input.inFiles?.length && !out.fit.length && !out.notOnFile.length && !out.sizeFitsNoRent.length && !out.nearMiss.length && !out.notFit.length) {
+    return { refused: `No listing was read from file${input.inFiles.length === 1 ? "" : "s"} ${input.inFiles.map((f) => `#${f}`).join(", ")}, so nothing was matched. Match again without inFiles to use every listing on file.` };
+  }
   const kept = keptOf(out);
+  // Every listing was judged and none fits: that is the typed none a reply may state.
+  if (!out.fit.length && !out.sizeFitsNoRent.length) labelJudgment("none", "market_listing", [], []);
   out.lines.push("", kept.length
     ? `Nothing was saved. If the owner asks to keep these as ${out.searchLabel}'s shortlist: change_record {"kind":"client_search","targetId":${out.searchId},"op":"shortlist"}.`
     : `No space has every core requirement on file and met, or only its rent to check. Nothing was saved.`);

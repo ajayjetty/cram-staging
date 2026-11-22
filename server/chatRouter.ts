@@ -112,6 +112,8 @@ import { RAISED as UNANSWERED_RAISED } from "./unanswered";
 import { notDone, withNotDone } from "./_core/notDone";
 import { withJudgmentLabels, type JudgmentLabel } from "./_core/judgmentLabels";
 import { checkReply, NOT_CHECKED_LINE, rewriteAsk } from "./judgmentCheck";
+import { READ_ONLY_REFUSAL, READ_ONLY_TOOLS } from "./turnIntent";
+import { readOnlyWork } from "./tenant";
 import { backingOf, gateFacts, sentencesLeftOutLine, withoutSentences } from "./replyFacts";
 export { directError, STOPPED_WITH_ERROR, OUT_OF_TURN_TIME } from "./directError";
 import type { OpenThing } from "../shared/openThing";
@@ -2297,6 +2299,8 @@ async function runToolLoopInner(input: {
    * fact note only: never put in this turn's sandbox, never attached, never opened or read again here.
    */
   filesInHand?: number[];
+  /** This message asked for no change (turnIntent.ts): only reading tools run, in read-only transactions, and the note keeps nothing. */
+  readOnly?: boolean;
   /**
    * His earlier messages that got no answer because the AI call failed, as a fact for Claude, with their ids
    * (server/unanswered.ts unansweredBefore; the caller reads it). Claude tells him and offers what is still
@@ -2723,13 +2727,14 @@ async function runToolLoopInner(input: {
       await saveSummary(input.biz.id, note.summary, note.summaryMentions ?? []).catch((e) => console.warn(`[summary] save failed: ${(e as Error)?.message}`));
     }
     // The pinned profile, rewritten by this turn's own note when something lasting changed.
-    if (note?.profile && !input.dryRun) {
+    if (note?.profile && !input.dryRun && !input.readOnly) {
       const ok = await saveProfile(input.biz.id, note.profile).catch((e) => { console.warn(`[profile] save failed: ${(e as Error)?.message}`); return false; });
       noteVerdict("profile", ok ? "pass" : "fail", ok ? `the pinned profile was rewritten (${note.profile.length} characters${note.profile.length > PROFILE_MAX_CHARS ? `, over ${PROFILE_MAX_CHARS}, kept whole` : ""})` : "the pinned profile could not be saved");
     }
     // WHAT THE NOTE KEPT AND WAS NOT SAVED IS SAID UNDER THE ANSWER (G8): the answer may already say it was kept.
     const notKept: string[] = [];
-    if (note?.keep.length && !input.dryRun) {
+    if (note?.keep.length && input.readOnly) noteVerdict("read only", "pass", `the note wanted to keep ${note.keep.length} fact(s); this message asked for no change, so none was stored`);
+    if (note?.keep.length && !input.dryRun && !input.readOnly) {
       // What Claude's note keeps is kept as it wrote it (no words of his are matched against it, 10-05).
       // WHAT HE TOLD IT IS KEPT WHOLE: every fact the note keeps, not the first three.
       // Filed on the record whose kind and id the note passed; with none, a note about the business, its `about`
@@ -3136,14 +3141,14 @@ async function runToolLoopInner(input: {
     console.log(`[OneLayer] biz=${input.biz.id} the answer still stated ${rejected.length} judgment(s) no tool result gave; those sentences are left out`);
     const at = prose.lastIndexOf("<note>");
     const body = at >= 0 ? prose.slice(0, at) : prose;
-    const left = withoutSentences(body, rejected.filter((r) => !r.leftOut).map((r) => r.words));
+    const left = withoutSentences(readNote(body).answer, rejected.filter((r) => !r.leftOut).map((r) => r.words));
     // NOTHING WOULD BE LEFT: the check never turns an answer into no answer (the paid eval of 2026-11-22: "You have 9 contacts" was
     // misread as a none, cut, and the empty reply was shown as an outage). A none that could not be confirmed stays, said as unchecked.
     // A claim of something done (sent, held, confirmed) is never shown unbacked.
     if (!left.text.trim()) {
       noteVerdict("judgment check", "fail", "the check would have left no answer");
       const onlyNone = rejected.every((r) => r.judgment === "none");
-      return { text: [onlyNone ? `${body.trimEnd()}\n\n${NOT_CHECKED_LINE}` : NO_ANSWER_WRITTEN, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
+      return { text: [onlyNone ? `${readNote(body).answer.trimEnd()}\n\n${NOT_CHECKED_LINE}` : NO_ANSWER_WRITTEN, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
     }
     sentencesLeft += left.n;
     return { text: [left.text, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
@@ -3507,6 +3512,11 @@ async function runToolLoopInner(input: {
 
       // THE LIST'S GATE (1fx): a tool this round did not offer does not run; said as data.
       if (flat && !roundNames.has(name)) return say(resultForModel(toolResult({ answer: "", data: { refused: "not_offered", tool: name } })), true);
+      // A MESSAGE THAT ASKED FOR NO CHANGE CANNOT MAKE ONE (turnIntent.ts): closed by the tool's name, whatever the model decided.
+      if (input.readOnly && !READ_ONLY_TOOLS.has(name)) {
+        noteVerdict("read only", "pass", `${name} was refused: this message asked for no change`);
+        return say(resultForModel(toolResult({ answer: READ_ONLY_REFUSAL, data: { refused: "read_only_turn", tool: name } })), true);
+      }
 
       /**
        * The resolver runs HERE, not through a module's door.
@@ -4217,7 +4227,8 @@ async function runToolLoopInner(input: {
       try {
         out = await inSpan(`execute_tool ${name}`, { "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": name, "gen_ai.tool.call.id": call.id ?? "" }, () => {
           // Run as this call, by the model's id for it: the changes it makes share that id (server/_core/toolCallScope.ts).
-          return withJudgmentLabels(() => withToolCall(String(call.id ?? ""), () => runCall(() => input.run({ tool: name, args: checked.args }))))
+          const runIt = () => input.run({ tool: name, args: checked.args });
+          return withJudgmentLabels(() => withToolCall(String(call.id ?? ""), () => runCall(input.readOnly ? () => readOnlyWork(runIt as never) as never : runIt)))
             .then((r) => { labels = r.labels; return r.result; });
         }).then(({ result, stopped }) => {
           // A stop asking for a corrected call, typed by the tool (runCall): not counted as run, so its resend runs.

@@ -151,7 +151,28 @@ export type Client = Tx & {
  * reaches here; nothing else is ever put in this text. SET LOCAL takes no snapshot, so a
  * transaction that sets its own isolation level can still do so after it.
  */
-function scopeSql(businessId: number | null): string {
+const readOnly = new AsyncLocalStorage<true>();
+/** Work whose every scoped query runs in a read-only transaction: the database itself refuses a write (turnIntent.ts). */
+export function readOnlyWork<T>(fn: () => Promise<T>): Promise<T> {
+  return readOnly.run(true, fn);
+}
+
+/**
+ * What a read itself leaves, none of it a record of his: the conversation's feed, the running turn's state, and which rows a list
+ * showed (so "the second one" can be resolved). Only a single statement that writes one of these goes unlocked.
+ */
+const TURN_BOOKKEEPING: ReadonlySet<string> = new Set(["chatMessages", "dashboardFeed", "jobs", "shownListRows"]);
+function isTurnBookkeeping(query: string): boolean {
+  const table = query.match(/^\s*(?:insert\s+into|update|delete\s+from)\s+"?(\w+)"?/i)?.[1]; // parse-only: the target table of SQL our own code wrote
+  return !!table && TURN_BOOKKEEPING.has(table);
+}
+
+function scopeSql(businessId: number | null, query?: string): string {
+  const lock = readOnly.getStore() && !(query && isTurnBookkeeping(query)) ? "; SET LOCAL transaction_read_only = on" : "";
+  return `${scopeOf(businessId)}${lock}`;
+}
+
+function scopeOf(businessId: number | null): string {
   // No account at all: the restricted role alone. Every policy compares against an account that is not there.
   if (businessId === null) return `SET LOCAL ROLE ${TENANT_ROLE}`;
   if (!usableBusinessId(businessId)) throw new Error(`Refusing to scope the database to ${JSON.stringify(businessId)}`);
@@ -164,12 +185,12 @@ function scopeSql(businessId: number | null): string {
  * (the role is missing), that is the error reported, not the "transaction is aborted" the work
  * then gets.
  */
-function inScopedTx<T>(real: Client, businessId: number | null, work: (tx: Tx) => PromiseLike<T>): Promise<T> {
+function inScopedTx<T>(real: Client, businessId: number | null, work: (tx: Tx) => PromiseLike<T>, query?: string): Promise<T> {
   return real.begin(async (tx) => {
     // The driver sends a query when it is first awaited, so the scope is awaited HERE, before
     // the work is even built: whatever the work does, the scope reaches the database first.
     // (Found by a test: a rehearsed write was awaited inside the work and went out ahead of it.)
-    const scope = new Promise<unknown>((ok, bad) => { tx.unsafe(scopeSql(businessId)).then(ok, bad); });
+    const scope = new Promise<unknown>((ok, bad) => { tx.unsafe(scopeSql(businessId, query)).then(ok, bad); });
     const result = work(tx);
     const [s, r] = await Promise.allSettled([scope, result]);
     if (s.status === "rejected") throw s.reason;
@@ -269,7 +290,7 @@ export function scopedClient(real: Client, businessId: number | null, opts: { au
     };
     const run = (): Promise<unknown> => {
       if (started) return started;
-      started = opts.audit ? audited(query, () => send(real), send) : inScopedTx(real, businessId, send);
+      started = opts.audit ? audited(query, () => send(real), send) : inScopedTx(real, businessId, send, query);
       return started;
     };
     const pending: Pending = {
@@ -291,7 +312,7 @@ export function scopedClient(real: Client, businessId: number | null, opts: { au
     const run = (): Promise<unknown> => {
       if (started) return started;
       const send = (c: Tx) => c(first, ...rest);
-      started = opts.audit ? audited(text, () => send(real), send) : inScopedTx(real, businessId, send);
+      started = opts.audit ? audited(text, () => send(real), send) : inScopedTx(real, businessId, send, text);
       return started;
     };
     // Awaiting it must never send it on the unscoped pool: every way of starting it is ours.

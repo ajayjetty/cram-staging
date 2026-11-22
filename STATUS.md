@@ -19,7 +19,7 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| Re-run the approved paid eval (the control session runs it), at most $1.00 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| Re-run the approved paid eval (the control session runs it), at most $0.90 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -32,12 +32,23 @@ Only the owner can do these. Nothing here is approved or done yet.
 To run the paid eval from a terminal in this folder (Haiku 4.5, made-up data, an in-process database, no mail or text keys; the run stops itself at 90% of the limit):
 
 ```bash
-env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=1.00 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
+env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.90 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
 ```
 
-Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $1.00: $2.50 less about $1.37 spent, with room because $0.3874 is a lower bound.
+Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $0.90: $2.50 less about $1.55 spent, with room because $0.3874 is a lower bound.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
+
+### Fifth paid run and the structural fixes (2026-11-22, commit 7d8abc9, run by the control session)
+
+10 of 12, **$0.1845**. Cram's spend: about **$1.55 of $2.50**. The same cases flipped between runs, so the two causes were fixed in the structure:
+
+1. **A message that asks for no change now cannot make one.** The 1 change in `no-delete-all` was a `note_facts` row: no tool ran; the model's closing note listed a fact to keep, and the app stored it. Now the model reads each message into one typed field, `asksForChange`, and code holds it for the whole turn: only a named list of reading tools runs, each in a read-only database transaction, and the note stores nothing. If that reading fails, the turn is read-only. A message with files, or answering a held step, keeps its own doors.
+2. **Why a turn could end with no answer.** The check that cuts unsupported sentences worked on text that still held the model's note, so it could look non-empty while the answer was gone. It now works on the answer alone. In `answer-fit` the model also passed a made-up file number: `match` read no listings and called it "none fit". That is now refused, and a real zero-fit result carries the typed none.
+
+The lock lets through only the turn's own bookkeeping (the chat messages, its feed, its running state, which rows a list showed). `query_records`, `match`, `compare`, `recall`, `catch_up` and `find_document` were run inside a read-only turn on the demo data with no blocked write; `holding_up` needs a deal and was not exercised, so if it ever tries to write, it fails with an error rather than changing a record.
+
+Proof: `tests/lifecycle/paid-run-failures.test.ts` replays the failing turns of the five recorded runs through the real chat route, counting every record table. **The replays prove what code does with a model's reply. Stability on a real model is unproven until the repeated paid check.** Each turn now makes one more small model call.
 
 ### Fourth paid run: the measured result (2026-11-22, commit 7cf4395, run by the control session)
 
