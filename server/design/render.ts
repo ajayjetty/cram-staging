@@ -8,8 +8,8 @@
 import { drawSection, esc, type DrawSection } from "./sections";
 import { templateOf, type TemplateKey, type Tokens } from "./templates";
 
-export type ThemedPage = { template: Exclude<TemplateKey, "classic">; title: string; siteName?: string | null; sections: DrawSection[] };
-export type ThemedResult = { html: string; notOnFile: string[]; template: string; version: string };
+type ThemedPage = { template: Exclude<TemplateKey, "classic">; title: string; siteName?: string | null; sections: DrawSection[] };
+type ThemedResult = { html: string; notOnFile: string[]; template: string; version: string };
 
 export function stylesheet(t: Tokens): string {
   return `:root{--bg:${t.background};--surface:${t.surface};--ink:${t.ink};--muted:${t.muted};--rule:${t.rule};--accent:${t.accent};--eyebrow:${t.eyebrow};--hero:${t.hero};--hero-ink:${t.heroInk};--hf:${t.headingFont};--bf:${t.bodyFont};--hw:${t.headingWeight};--ht:${t.headingTracking};--et:${t.eyebrowTracking};--r:${t.radius}px;--gap:${t.sectionGap}px}

@@ -21,12 +21,12 @@ import { measureOf, type ListingFields, type ListingRow } from "./listingsTable"
 import { listingsFound, snapshotRowOf, SNAPSHOT_FORM } from "./listingSearch";
 import { namePossessive } from "../../../shared/possessive";
 
-export const SNAPSHOT_HELD = "A market snapshot is shown to you before it goes live.";
+const SNAPSHOT_HELD = "A market snapshot is shown to you before it goes live.";
 
 /** `doubtful`: listings stating a rent the one rule doubts (doubtfulRent.ts), left out of `avg` and `stated`. */
 type Rate = { key: string; avg: number | null; stated: number; count: number; doubtful?: number };
 /** A listing on the page, with whether its rent is doubtful by the rule query_records marks. */
-export type SnapshotRow = ListingRow & { doubtful?: boolean };
+type SnapshotRow = ListingRow & { doubtful?: boolean };
 export type SnapshotSections = {
   title: string;
   scope: string;
@@ -54,7 +54,7 @@ const groupBy = <T,>(xs: T[], k: (x: T) => string) => {
 const sfOf = (f: ListingFields) => f.sfMax ?? null;
 
 /** Every figure on the page, from the listings Claude's condition picked (the removal pass, 10-05). Pure. */
-export function computeSnapshot(r: SnapshotRow[], scope: string, now: Date, asOf: string | null): Omit<SnapshotSections, "confidentiality"> {
+function computeSnapshot(r: SnapshotRow[], scope: string, now: Date, asOf: string | null): Omit<SnapshotSections, "confidentiality"> {
   // The average leaves out the rents the one rule doubts, as query_records marks them: the same listings, the
   // same per-month rent, the same doubtful-rent rule (break 44).
   const rates = (by: (f: ListingFields) => string | null, unstated: string): Rate[] =>

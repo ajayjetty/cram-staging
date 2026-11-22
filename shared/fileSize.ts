@@ -12,7 +12,7 @@ export const MAX_DOCUMENT_MB = 50;
 export const MAX_DOCUMENT_BASE64_CHARS = Math.ceil((MAX_DOCUMENT_MB * 1024 * 1024) / 3) * 4;
 
 /** "12.4 MB", or "just over 50 MB" when one decimal would read as the limit itself. Pure. */
-export function sizeOverLimit(bytes: number, limitMb: number): string {
+function sizeOverLimit(bytes: number, limitMb: number): string {
   const mb = Math.round((bytes / (1024 * 1024)) * 10) / 10;
   return mb <= limitMb ? `just over ${limitMb} MB` : `${mb.toLocaleString("en-US", { maximumFractionDigits: 1 })} MB`;
 }

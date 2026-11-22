@@ -26,7 +26,7 @@ import type { EntityContract } from "../entities/defineEntity";
 export type Widening = { capability: string; input: z.ZodRawShape; describe?: string };
 
 /** The slice of a module this file reads, structurally. */
-export type ModuleWithCapabilities = {
+type ModuleWithCapabilities = {
   id: string;
   capabilities?: Capability[];
   widens?: Widening[];

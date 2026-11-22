@@ -27,7 +27,7 @@ import { currentThread, threadColumn } from "./_core/threadScope";
 import { forClaude, idOf } from "./whichOne";
 
 type Biz = { id: number; name: string; email?: string | null } & Record<string, unknown>;
-export type EmailPersonArgs = {
+type EmailPersonArgs = {
   to?: string; subject?: string; body?: string; toName?: string | null; toProblem?: string; toAsked?: string;
   /** Settled at the hold: no address to send to (nobody named, nobody of that name, or the person has no email), so the words are kept as a draft. */
   toMissing?: boolean;
@@ -94,7 +94,7 @@ export function recipientFor(to: string, people: Person[], contactId?: unknown):
  * sentence as written, or on a customer's row. One made up from a name ("dana@some-guess.example"
  * for "email Dana") is neither, and is never sent to (found by review of the merge, 10-01). Pure.
  */
-export function addressBacked(email: string, people: Person[], said: string | null | undefined): boolean {
+function addressBacked(email: string, people: Person[], said: string | null | undefined): boolean {
   const low = email.trim().toLowerCase();
   if (!low) return false;
   // exact-value: an outbound send guard that reads his sentence for the address
@@ -108,7 +108,7 @@ export function addressBacked(email: string, people: Person[], said: string | nu
  * could not), a typed address is checked against his words and the records, and the step is
  * saved with that. Pure but for the read of the customers.
  */
-export async function settleRecipient(businessId: number, args: EmailPersonArgs, said?: string): Promise<EmailPersonArgs> {
+async function settleRecipient(businessId: number, args: EmailPersonArgs, said?: string): Promise<EmailPersonArgs> {
   const to = String(args.to ?? "").trim();
   // Unreadable: not "nobody by that name" (the build lane's sweep, 10-10); nothing is held, and that is said.
   let people: Person[];
@@ -197,7 +197,7 @@ export async function settleRecipient(businessId: number, args: EmailPersonArgs,
 }
 
 /** The upload ids Claude passed: [12, "#14"], "12, 14", 12. Each once. Pure. */
-export function attachIdsOf(v: unknown): number[] {
+function attachIdsOf(v: unknown): number[] {
   // parse-only: a list sent as text is split at its commas; our own "#12" / "file 12" forms
   const raw = Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : v == null ? [] : [v];
   const out: number[] = [];
@@ -215,7 +215,7 @@ const ATTACH_MOST_BYTES = 35 * 1024 * 1024;
  * WHAT GOES WITH IT, SETTLED AT THE HOLD: each id must be one of his uploads with the file itself
  * kept (not only its text), so the card names exactly what the yes attaches. Reads only.
  */
-export async function settleAttachments(businessId: number, args: EmailPersonArgs): Promise<EmailPersonArgs> {
+async function settleAttachments(businessId: number, args: EmailPersonArgs): Promise<EmailPersonArgs> {
   const { attachFiles: _f, attachProblem: _p, ...rest } = args;
   const ids = attachIdsOf(args.attach);
   if (!ids.length) { const { attach: _a, ...none } = rest; return none; }
@@ -305,7 +305,7 @@ const SAME_ASK_MS = 30 * 60_000;
  * such, or, of several, those with the same subject. A "no longer available" message a signing
  * holds has its own path (verticals/realestate/entities/dealSigning.ts) and is left alone. Returns the line for Claude.
  */
-export async function replaceAddresslessHold(businessId: number, args: Record<string, unknown>, savedId: number, nowMs = Date.now()): Promise<string | null> {
+async function replaceAddresslessHold(businessId: number, args: Record<string, unknown>, savedId: number, nowMs = Date.now()): Promise<string | null> {
   const a = args as EmailPersonArgs;
   if (String(a.toProblem ?? "").trim() || !String(a.to ?? "").trim()) return null;
   const db = await getDb();
@@ -357,7 +357,7 @@ registerHoldSaved("email_person", async (businessId, args, savedId) => {
  * it twice. Once an email with an address is held, a pending draft of the same words is folded into it: status merged
  * (as the task merge keeps a duplicate: never done, never deleted, its words kept). Nothing else is touched.
  */
-export async function foldDraftInto(businessId: number, a: EmailPersonArgs, savedId: number): Promise<number[]> {
+async function foldDraftInto(businessId: number, a: EmailPersonArgs, savedId: number): Promise<number[]> {
   // The draft is the one Claude names by id (draftId, given back when the draft was kept); its words are never compared.
   const draftId = idOf(a.draftId);
   if (!String(a.to ?? "").trim() || a.toProblem || draftId == null) return [];

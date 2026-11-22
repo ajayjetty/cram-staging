@@ -13,8 +13,8 @@ import { getDb } from "../../db";
 import { keyBit } from "./identity";
 import { dealOpenWhere } from "./entities/deal";
 
-export const OFF_MARKET_AS = ["leased", "not_available"] as const;
-export type OffMarketAs = (typeof OFF_MARKET_AS)[number];
+const OFF_MARKET_AS = ["leased", "not_available"] as const;
+type OffMarketAs = (typeof OFF_MARKET_AS)[number];
 
 const sayDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);

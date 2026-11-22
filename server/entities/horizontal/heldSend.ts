@@ -20,15 +20,15 @@ import { recipientNow } from "../follows";
 import { sql } from "drizzle-orm";
 
 /** HeldDraft.kind, the kinds of message a trade holds (verticals/realestate/heldSend.ts). */
-export const HELD_SEND_KINDS = ["dispatch_vendor", "tenant_ack", "rent_link", "document", "tenant_text", "prospect_message", "broker_check", "offer_reply", "appointment_message"] as const;
-export const HELD_SEND_CHANNELS = ["sms", "email"] as const;
-export const HELD_SEND_STATUSES = ["held", "sent", "superseded", "withdrawn"] as const;
+const HELD_SEND_KINDS = ["dispatch_vendor", "tenant_ack", "rent_link", "document", "tenant_text", "prospect_message", "broker_check", "offer_reply", "appointment_message"] as const;
+const HELD_SEND_CHANNELS = ["sms", "email"] as const;
+const HELD_SEND_STATUSES = ["held", "sent", "superseded", "withdrawn"] as const;
 export type HeldSendStatus = (typeof HELD_SEND_STATUSES)[number];
 
 /** No length is put on a draft's words (rule 1). */
 const WHOLE = Number.MAX_SAFE_INTEGER;
 /** Which message to an appointment it is. */
-export const HELD_APPOINTMENT_WHICH = ["confirmation", "reminder"] as const;
+const HELD_APPOINTMENT_WHICH = ["confirmation", "reminder"] as const;
 /** The parts of the draft as written, by fact name: set when it is held, never changed after. */
 export const HELD_DRAFT_FACTS = ["title", "description", "body", "subject", "replyTo", "attachmentUrl", "attachmentFilename", "attachedDealId", "attachedDocumentId",
   "shareDocumentId", "shareBy", "afterClose", "ownWords", "restsDealId", "restsStamp", "restsWinnerId", "takenVacancyId", "takenProspectId",

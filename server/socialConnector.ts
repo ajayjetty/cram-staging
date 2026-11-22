@@ -37,7 +37,7 @@ import { getBusinessById, updateBusiness, getSocialConnection, upsertSocialConne
 import { optionalRead } from "./notRead";
 
 /** Platforms we publish to, in OUR vocabulary (matches socialPostPlatformEnum). */
-export type OurPlatform = "facebook" | "instagram" | "twitter" | "google" | "yelp";
+type OurPlatform = "facebook" | "instagram" | "twitter" | "google" | "yelp";
 
 /**
  * Our platform names → Zernio's. `null` = cannot auto-publish, stays assisted:
@@ -71,7 +71,7 @@ export function notPostedHere(platform: string | null | undefined): string | nul
  *  there is no such thing as a caption without a photo or video. */
 const REQUIRES_MEDIA = new Set(["instagram"]);
 
-export type ConnectorResult =
+type ConnectorResult =
   | { mode: "published"; id?: string }
   | { mode: "assisted"; error?: string };
 
@@ -146,7 +146,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T
  * Lazy on purpose: the review doc's cost plan says not to provision speculatively -
  * a business that never connects an account should never appear at the provider.
  */
-export async function ensureProfile(businessId: number): Promise<ApiResult<string>> {
+async function ensureProfile(businessId: number): Promise<ApiResult<string>> {
   const biz = await getBusinessById(businessId);
   if (!biz) return { ok: false, error: "Business not found." };
   const existing = (biz as any).socialProfileId as string | null | undefined;
@@ -171,34 +171,9 @@ export async function ensureProfile(businessId: number): Promise<ApiResult<strin
 
 // ─── Connect / list / disconnect ─────────────────────────────────────────────
 
-/**
- * Begin linking a platform. Returns the URL to send the owner to.
- *
- * NOTE the shape: Zernio does NOT take a redirect we construct, you call
- * `GET /connect/{platform}?profileId=…` and it hands back an `authUrl`. Building that
- * URL ourselves (my first attempt) would simply 404.
- */
-export async function initiateConnect(
-  businessId: number,
-  platform: OurPlatform,
-): Promise<ApiResult<string>> {
-  if (!isConnectorConfigured()) return { ok: false, error: "Social auto-publishing isn't set up yet." };
-  if (!supportsPlatform(platform)) {
-    return { ok: false, error: unavailableReason(platform, "x") ?? "Unsupported platform." };
-  }
-  const profile = await ensureProfile(businessId);
-  if (!profile.ok) return profile;
 
-  const target = PLATFORM_MAP[platform]!;
-  const res = await api<{ authUrl?: string; url?: string }>(
-    `/connect/${encodeURIComponent(target)}?profileId=${encodeURIComponent(profile.data)}`,
-  );
-  if (!res.ok) return res;
-  const url = res.data?.authUrl ?? res.data?.url;
-  return url ? { ok: true, data: url } : { ok: false, error: "Connector did not return an authorization URL." };
-}
 
-export type ConnectedAccount = { accountId: string; platform: string; name?: string; username?: string };
+type ConnectedAccount = { accountId: string; platform: string; name?: string; username?: string };
 
 /**
  * Accounts inside THIS business's profile.
@@ -239,41 +214,7 @@ export async function listConnectedAccounts(businessId: number): Promise<ApiResu
   return { ok: true, data: accounts };
 }
 
-/**
- * How many accounts are connected at the provider but sit OUTSIDE every profile we
- * manage, i.e. linked to the provider's own default profile rather than to a business.
- *
- * This exists because the failure it detects is silent and deeply confusing: connect an
- * account in the provider's dashboard instead of through our button and it lands in
- * their "Default" profile, `listConnectedAccounts` correctly filters it out for tenant
- * isolation, and the owner sees "nothing connected" while staring at a dashboard that
- * says otherwise. Worse, those accounts still consume the plan's account allowance, so
- * the next connect attempt fails with a billing error that names no cause.
- *
- * Returns a COUNT ONLY, never names or usernames: with one provider account behind many
- * businesses, an unassigned account may belong to a different tenant, and leaking who
- * they are to fix a setup problem would be a worse bug than the one being reported.
- */
-export async function unlinkedAccountCount(): Promise<number> {
-  if (!isConnectorConfigured()) return 0;
-  const profiles = await api<{ profiles?: any[] } | any[]>("/profiles");
-  if (!profiles.ok) return 0;
-  const rawProfiles = Array.isArray(profiles.data) ? profiles.data : (profiles.data?.profiles ?? []);
-  const ours = new Set(
-    rawProfiles
-      .filter((p: any) => String(p?.name ?? "").startsWith("cram_biz_"))
-      .map((p: any) => String(p?._id)),
-  );
 
-  const accounts = await api<{ accounts?: any[] } | any[]>("/accounts");
-  if (!accounts.ok) return 0;
-  const rawAccounts = Array.isArray(accounts.data) ? accounts.data : (accounts.data?.accounts ?? []);
-  return rawAccounts.filter((a: any) => {
-    // `profileId` comes back either as a bare id or as a populated object.
-    const pid = String(a?.profileId?._id ?? a?.profileId ?? "");
-    return !pid || !ours.has(pid);
-  }).length;
-}
 
 /**
  * Ad platforms the connector can link, keyed by OUR platform name.
@@ -342,7 +283,7 @@ export async function initiateAdConnect(
   return url ? { ok: true, data: url } : { ok: false, error: "Connector didn't return an authorization URL." };
 }
 
-export type ConnectorAdAccount = {
+type ConnectorAdAccount = {
   /** The provider's id for the linked ACCOUNT (what /ads/accounts is queried with). */
   accountId: string;
   /** The platform's own ad-account id, e.g. Meta's `act_123`. */
@@ -464,7 +405,7 @@ function ourPlatformFor(theirs: string): OurPlatform | null {
  * OUR profile rather than trusting anything on the callback URL, a callback is
  * attacker-reachable, an authenticated API read is not.
  */
-export async function syncConnections(businessId: number): Promise<ApiResult<number>> {
+async function syncConnections(businessId: number): Promise<ApiResult<number>> {
   const listed = await listConnectedAccounts(businessId);
   if (!listed.ok) return listed;
   let saved = 0;

@@ -170,7 +170,7 @@ function ageFor(a: Record<string, any>) {
  * reads its words to drop a sentence). The radius and age are stated in their own steps from the
  * stored strategy; a figure in this note is the crew's prose and is shown as written.
  */
-export function freshNote(note: unknown, _radiusMiles: number | null | undefined): string {
+function freshNote(note: unknown, _radiusMiles: number | null | undefined): string {
   return String(note ?? "").trim();
 }
 

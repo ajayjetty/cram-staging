@@ -20,7 +20,7 @@ import { useSyncExternalStore } from "react";
 
 export type Thread = number | "new" | null;
 
-export type InFlight = {
+type InFlight = {
   busy: boolean;
   /**
    * The turn being answered: its id (steps, live words, Stop) and when it was sent; the newest

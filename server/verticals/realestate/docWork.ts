@@ -184,7 +184,7 @@ export function letterHeldUntilSent(d: LetterHold | null | undefined): boolean {
   return (d?.kind === "loi" || d?.kind === "packet" || d?.kind === "form") && d.status === "ready" && d.heldUntilShared === true && !d.sharedAt;
 }
 /** A document's hold until he sends or shares it, as its columns keep it: the letter's mark and when it was shared; the gate's survey mark and release. */
-export type LetterHold = { kind?: unknown; status?: unknown; heldUntilShared?: boolean | null; sharedAt?: Date | string | null; gateHeldUntilShared?: boolean | null; releasedAt?: Date | string | null };
+type LetterHold = { kind?: unknown; status?: unknown; heldUntilShared?: boolean | null; sharedAt?: Date | string | null; gateHeldUntilShared?: boolean | null; releasedAt?: Date | string | null };
 
 /**
  * THE OLD OPEN LINKS (the owner's yes, 10-16; the desk's word, no date): the -35 and -37 fixes held only what was made
@@ -264,7 +264,7 @@ export async function heldLetter(businessId: number, id: number): Promise<{ id: 
 }
 
 /** The columns a document's hold until sent or shared is read from (LetterHold), for a select. */
-export const HOLD_COLUMNS = {
+const HOLD_COLUMNS = {
   heldUntilShared: deliverables.heldUntilShared, sharedAt: deliverables.sharedAt,
   gateHeldUntilShared: deliverables.gateHeldUntilShared, releasedAt: deliverables.releasedAt,
 };
@@ -555,16 +555,7 @@ export function blanksPassed(blanks: unknown): boolean {
 /** A template with at least one blank placed. Pure. */
 export const placedOn = (t: { placeholders?: unknown }): boolean => Array.isArray(t.placeholders) && t.placeholders.length > 0;
 
-export async function otherKindAsk(tpl: { id: number; name: string; kind: string; fileKey?: string | null }, want: "loi_lease" | "loi_purchase", confirmed: unknown): Promise<string | null> {
-  const letters = ["loi_lease", "loi_purchase"];
-  // parse-only: typed template kinds
-  if (!letters.includes(tpl.kind) || tpl.kind === want) return null;
-  // parse-only: coercing a typed boolean-ish arg
-  if (confirmed === true || (typeof confirmed === "string" && ["true", "yes"].includes(confirmed.trim().toLowerCase()))) return null;
-  // Its text whole (rule 1: no cut; the old line cut it at 8,000 characters).
-  const form = (await formText(tpl)).split(/\r?\n/).map((l) => l.trimEnd()).filter((l) => l.trim()).join("\n");
-  return resultLine({ notDrafted: { templateId: tpl.id, name: tpl.name, filedAs: tpl.kind, wanted: want }, confirmTakes: "his_word", ...(form ? { formText: form } : {}) });
-}
+
 
 /**
  * A WORD FILE OF HIS THAT IS NOT ONE OF HIS FORMS YET, SAID WHEN IT IS NAMED (the tester's #3656, 10-14: a dropped "Late Rent

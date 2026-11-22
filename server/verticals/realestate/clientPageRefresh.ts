@@ -48,7 +48,7 @@ export type Current = { fields: ListingFields; lastSeenAt: Date; lastFileName: s
 export type Origin = { fields: ListingFields; several: boolean };
 
 /** Every listing of a building in its newest export, each with its #id. Pure. */
-export function listingsOf(cur: Current): Candidate[] {
+function listingsOf(cur: Current): Candidate[] {
   return cur.listings;
 }
 
@@ -87,7 +87,7 @@ const sameMoney = (a: number | null | undefined, b: number | null | undefined) =
  * one that agrees on every stated fact and keeps its SF band or its rent; more than one such, or none,
  * is not told, and the property is left as it was and said. Never the building's first row. Pure.
  */
-export function whichListing(
+function whichListing(
   p: ClientPageProperty,
   cands: Candidate[],
   unit: "month" | "year" | null,
@@ -137,7 +137,7 @@ function inUnit(r: number | null, from: "month" | "year" | null, to: "month" | "
  * the uploads newer than the page, and the client's requirement. Returns the new sections and
  * the lines saying what changed (empty when nothing did).
  */
-export function refreshSections(
+function refreshSections(
   s: ClientPageSections,
   current: Map<string, Current>,
   uploads: NewUpload[],
@@ -238,7 +238,7 @@ const moneyIn = (s: string | null | undefined) => (String(s ?? "").match(/\d+(?:
  * How many of a survey's properties changed or left since it was made: a newer upload stating a
  * different SF, rent, structure or availability, or a newer export of its kind without it. Pure.
  */
-export function surveyChanges(
+function surveyChanges(
   props: SurveyProp[],
   rows: Array<{ propertyKey: string; address: string; fields: ListingFields; lastSeenAt: Date }>,
   uploads: NewUpload[],

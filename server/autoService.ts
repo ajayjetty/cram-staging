@@ -4,7 +4,7 @@
 // engine for auto shops, it turns a static customer list into a recurring-revenue
 // reminder machine. Deterministic (no LLM) so it's fast and trustworthy.
 
-export type ServicePrediction = {
+type ServicePrediction = {
   service: string;
   status: "overdue" | "due_soon" | "upcoming";
   detail: string; // human explanation ("~1,200 mi overdue", "due in 3 weeks")

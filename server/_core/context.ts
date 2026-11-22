@@ -7,7 +7,7 @@ import { getUserById } from "../db";
 // The authenticated user as exposed to tRPC resolvers. We deliberately omit
 // `passwordHash` so the credential can never leak out of a procedure, e.g.
 // `auth.me` returns `ctx.user` verbatim to the browser.
-export type SessionUser = Omit<User, "passwordHash">;
+type SessionUser = Omit<User, "passwordHash">;
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];

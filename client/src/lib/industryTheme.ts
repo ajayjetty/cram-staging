@@ -2,7 +2,7 @@
 // subtle dark-surface tint from it, so the whole app feels tailored to the business
 // while staying clean/minimal. Applied at runtime by overriding the :root --color-*
 // vars (works because index.css uses non-inline @theme → utilities read the vars).
-export type IndustryKey =
+type IndustryKey =
   | "dental" | "legal" | "medical" | "realestate" | "restaurant" | "retail" | "other";
 
 type Theme = { label: string; hue: number; chroma: number };

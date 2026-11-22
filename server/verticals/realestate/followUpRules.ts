@@ -30,7 +30,7 @@ import { CLIENT_ROLE, getProperty, partiesWithNames } from "./deals";
 import { nullsStated } from "../../entities/stated";
 
 
-export const FOLLOW_UP_PREFIX = "Follow-up: ";
+const FOLLOW_UP_PREFIX = "Follow-up: ";
 /** With no timing said: check in every six months; the review ask two weeks after the close, the referral ask three months after. */
 export const DEFAULTS = { everyDays: 182, reviewAfter: 14, referralAfter: 90 } as const;
 const DAY_MS = 86_400_000;
@@ -76,7 +76,7 @@ export function followUpLine(p: FollowUpPlan): string {
  * by its interval (past days skipped, not opened one by one); a review or referral ask is opened
  * once. Pure.
  */
-export function dueNow(p: FollowUpPlan, today: string): { open: Array<{ title: string; description: string }>; next: FollowUpPlan } {
+function dueNow(p: FollowUpPlan, today: string): { open: Array<{ title: string; description: string }>; next: FollowUpPlan } {
   const open: Array<{ title: string; description: string }> = [];
   const next = { ...p };
   if (p.everyDays && p.nextCheckIn && p.nextCheckIn <= today) {
@@ -101,7 +101,7 @@ export function dueNow(p: FollowUpPlan, today: string): { open: Array<{ title: s
 const store = async () => (await import("./entities")).FOLLOW_UP_STORE;
 
 /** A plan from its row's typed facts, with the client's lease as read from its own rows. Pure. */
-export function planFrom(p: Projection, lease: LeaseRecord | null = null): FollowUpPlan {
+function planFrom(p: Projection, lease: LeaseRecord | null = null): FollowUpPlan {
   const f = p.facts;
   const plan: FollowUpPlan = {
     dealId: Number(f.dealId), dealTitle: String(f.dealTitle ?? ""), client: String(f.client ?? ""), contactId: (f.contactId as number | null) ?? null,

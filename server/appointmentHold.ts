@@ -35,7 +35,7 @@ export function whenLabel(startsAt: Date | string, tz?: string | null): string {
   return new Date(startsAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: safeZone(tz) });
 }
 
-export type AppointmentWords = {
+type AppointmentWords = {
   /** The text message, and the line the email carries. */
   text: string;
   subject: string;

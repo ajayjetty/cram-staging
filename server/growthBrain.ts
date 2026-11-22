@@ -51,7 +51,7 @@ export function growthBrainEnabled(): boolean {
  * business, not a technical constant: it says an unhappy customer waiting on a
  * reply beats a draft waiting to be sent, which beats a page waiting to be tidied.
  */
-export const TYPE_BASE_SCORE: Record<string, number> = {
+const TYPE_BASE_SCORE: Record<string, number> = {
   review_reply: 95, // an unhappy review with no answer, reputation damage accruing right now
   review_reply_approve: 80, // the crew already wrote it; one click ships it
   send_campaign: 70,
@@ -73,12 +73,12 @@ export const TYPE_BASE_SCORE: Record<string, number> = {
 const DEFAULT_BASE = 30;
 
 /** Score floor/ceiling, keeps every path (heuristic and LLM) in one comparable range. */
-export const SCORE_MIN = 0;
-export const SCORE_MAX = 100;
+const SCORE_MIN = 0;
+const SCORE_MAX = 100;
 export const clampScore = (n: number): number =>
   Math.max(SCORE_MIN, Math.min(SCORE_MAX, Math.round(Number.isFinite(n) ? n : 0)));
 
-export type ScorableOpportunity = {
+type ScorableOpportunity = {
   type: string;
   /** How many underlying rows it covers (reviews, contacts, drafts…). */
   count?: number;
@@ -117,7 +117,7 @@ export type RankableOpportunity = ScorableOpportunity & {
   value?: string | null;
 };
 
-export type RankContext = {
+type RankContext = {
   businessName: string;
   /** The owner's goals, in their own vocabulary (see server/verticals.ts). */
   goals: string[];

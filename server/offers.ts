@@ -40,10 +40,7 @@ export function changeOffer(businessId: number, id: number, values: Record<strin
   return OFFER_STORE.write(businessId, id, values, { ...ctx, clear: nullsStated(values) });
 }
 
-/** Taken away by him: marked withdrawn, with its line on the record of changes; out of every read. Never deleted. */
-export function withdrawOffer(businessId: number, id: number, ctx: StoreCtx = {}): Promise<Written> {
-  return OFFER_STORE.remove(businessId, id, ctx);
-}
+
 
 /**
  * EVERY LIVE OFFER WHOSE END HAS PASSED, MARKED EXPIRED (the scheduler, every business): through each offer's store, its

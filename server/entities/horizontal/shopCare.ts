@@ -19,7 +19,7 @@ import { fact } from "../facts";
 
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
-export const SERVICE_STATUSES = ["completed", "declined", "recommended"] as const;
+const SERVICE_STATUSES = ["completed", "declined", "recommended"] as const;
 
 export const VEHICLE_SERVICE = defineEntity({
   name: "vehicle_service",
@@ -43,7 +43,7 @@ export const VEHICLE_SERVICE = defineEntity({
   display: { card: ["price", "service", "status", "performedAt"] },
 });
 
-export const INSPECTION_STATUSES = ["draft", "sent", "viewed", "approved"] as const;
+const INSPECTION_STATUSES = ["draft", "sent", "viewed", "approved"] as const;
 
 export const INSPECTION = defineEntity({
   name: "inspection",
@@ -68,8 +68,8 @@ export const INSPECTION = defineEntity({
   display: { card: ["status", "mileage", "summary"] },
 });
 
-export const ITEM_CONDITIONS = ["good", "attention", "urgent"] as const;
-export const ITEM_DECISIONS = ["approved", "declined"] as const;
+const ITEM_CONDITIONS = ["good", "attention", "urgent"] as const;
+const ITEM_DECISIONS = ["approved", "declined"] as const;
 
 export const INSPECTION_ITEM = defineEntity({
   name: "inspection_item",

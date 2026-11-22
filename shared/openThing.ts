@@ -4,7 +4,7 @@
  * label is the panel's own title; the id (or a document's slug) is how a tool names it.
  */
 export const OPEN_TYPES = ["deal", "document", "post", "design", "page", "list", "contact", "building", "record"] as const;
-export type OpenType = (typeof OPEN_TYPES)[number];
+type OpenType = (typeof OPEN_TYPES)[number];
 export type OpenThing = {
   type: OpenType; id?: number; slug?: string; label: string;
   /**

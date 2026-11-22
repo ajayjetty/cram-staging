@@ -373,7 +373,7 @@ const entriesOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v && typeof
 /**
  * The same as the SQL, on a part already read, for saying which records have none (countsOnFileSql). Pure.
  */
-export function countsOnFile(part: unknown, byKind = true): boolean {
+function countsOnFile(part: unknown, byKind = true): boolean {
   const list = entriesOf(part);
   return list.length > 0 && (!byKind || list.every((e) => e && typeof e === "object" && (e as { kind?: unknown }).kind != null));
 }
@@ -403,7 +403,7 @@ export function searchedFacts(c: EntityContract, filter: Record<string, unknown>
  * when a basis was asked. Read from the record's projection, at the part's path. Null: it has it, and the SQL compared it.
  * Pure.
  */
-export type NoneOf = { why: "none" } | { why: "other unit"; unit: string } | { why: "no basis" } | null;
+type NoneOf = { why: "none" } | { why: "other unit"; unit: string } | { why: "no basis" } | null;
 export function noneOf(s: Searched, facts: Record<string, unknown> | null): NoneOf {
   const t = s.target;
   const v = valueAt(facts ? facts[s.fact] : null, t.path);
@@ -460,7 +460,7 @@ export async function asUndoOf<T>(businessId: number, changeId: number, work: ()
  * registers one per change kind and op; it runs inside asUndoOf, so its writes are logged as the undo. It returns the
  * words said, and whether it put the change back (`undone: false` leaves the change as it was, applied).
  */
-export type DomainUndo = (businessId: number, change: { id: number; recordId: number; op: string; before: Record<string, unknown>; after: Record<string, unknown> }) => Promise<{ said: string; undone: boolean }>;
+type DomainUndo = (businessId: number, change: { id: number; recordId: number; op: string; before: Record<string, unknown>; after: Record<string, unknown> }) => Promise<{ said: string; undone: boolean }>;
 const DOMAIN_UNDO = new Map<string, DomainUndo>();
 export function registerDomainUndo(changeKind: string, ops: string[], fn: DomainUndo): void {
   for (const op of ops) DOMAIN_UNDO.set(`${changeKind}|${op}`, fn);
@@ -643,7 +643,7 @@ export async function changesUnder(businessId: number, key: string): Promise<Arr
 }
 
 /** Changes already made, said: each record by its name, each fact in his words with what it is now. Pure. */
-export function changesSaid(rows: Array<{ id: number; kind: string; patch: unknown; after: unknown }>): string {
+function changesSaid(rows: Array<{ id: number; kind: string; patch: unknown; after: unknown }>): string {
   return rows.map((r) => {
     if (r.kind === CUSTOM_VALUE_KIND || r.kind === CUSTOM_DEF_KIND) {
       const a = (r.after ?? {}) as { label?: string; value?: CustomValue | null; type?: string; unit?: string | null };
@@ -822,8 +822,8 @@ export type SearchOpts = {
   /** With groupBy: a figure, its average, lowest and highest over the records that state it. */
   measure?: string;
 };
-export type SearchGroup = { value: unknown; count: number; measure?: { stated: number; avg: number | null; min: number | null; max: number | null } };
-export type SearchResult = { total: number; missing: number; given: string[]; rows: Projection[]; groups?: SearchGroup[] };
+type SearchGroup = { value: unknown; count: number; measure?: { stated: number; avg: number | null; min: number | null; max: number | null } };
+type SearchResult = { total: number; missing: number; given: string[]; rows: Projection[]; groups?: SearchGroup[] };
 
 /**
  * A HELD ITEM DRAFTED FROM A RECORD RE-CHECKS IT: a line written on the record of changes of a kind a held item can
@@ -2158,7 +2158,7 @@ export function columnsOf(c: EntityContract, p: Projection): Record<string, unkn
  * store's own change kind, to refuse when a newer store change came since) and the work that puts the line back through
  * the store; it runs as this line's undo (asUndoOf), and the line is marked undone only when it was.
  */
-export type LegacyUndo = { contract: EntityContract; label: string; undo: (businessId: number, change: { id: number; recordId: number; op: string; before: Record<string, unknown> }) => Promise<{ said: string; undone: boolean }> };
+type LegacyUndo = { contract: EntityContract; label: string; undo: (businessId: number, change: { id: number; recordId: number; op: string; before: Record<string, unknown> }) => Promise<{ said: string; undone: boolean }> };
 const LEGACY_UNDO = new Map<string, LegacyUndo>();
 export function registerLegacyUndo(oldKind: string, u: LegacyUndo): void { LEGACY_UNDO.set(oldKind, u); }
 
@@ -2257,7 +2257,7 @@ async function undoAddOrRemove(businessId: number, c: EntityContract, change: { 
 
 /** The store of a registered entity, by its name; null when no store of that name is made. */
 /** What an erased line holds in place of its words (the erase door). */
-export const ERASED_LINE = { erased: true } as const;
+const ERASED_LINE = { erased: true } as const;
 
 /**
  * THE WORDS ON A RECORD'S LINES, ERASED (the erase door, R3 11-05): every line on the record of changes of these records of one
@@ -2297,7 +2297,7 @@ export async function rowOf<T = Record<string, unknown>>(c: EntityContract, busi
   return p ? (columnsOf(c, p) as T) : null;
 }
 
-export type FieldDefined = { ok: true; def: CustomDef; created: boolean; changeId: number | null } | { ok: false; refused: string };
+type FieldDefined = { ok: true; def: CustomDef; created: boolean; changeId: number | null } | { ok: false; refused: string };
 
 /**
  * A NEW FIELD ON A KIND OF RECORD (op add_field): checked against its form (a figure with its unit, a choice with its list),
@@ -2451,7 +2451,7 @@ export class RefusedWrite extends Error {
  * The same call run again (notRepeated, earlierCall): nothing was written. `words` are the first run's own answer when it
  * was kept (rememberCallResult), else what it changed; `result` is what the first run answered (a screen's data).
  */
-export class RepeatedCall extends RefusedWrite {
+class RepeatedCall extends RefusedWrite {
   readonly result: { words?: string; data?: unknown } | null;
   constructor(readonly earlier: Awaited<ReturnType<typeof changesUnder>>) {
     const result = callResultOf(earlier);

@@ -28,7 +28,7 @@ import { MORNING_ASK } from "../shared/knowledge";
 
 // ─── The payload ──────────────────────────────────────────────────────────────
 
-export type BriefingPayload = {
+type BriefingPayload = {
   /** The briefing's local date, "YYYY-MM-DD" in the owner's zone. */
   dateISO: string;
   /** The one warm sentence up top, model-written from the facts below. Empty when the
@@ -88,7 +88,7 @@ export function isBriefingDue(now: Date, tz: string, lastBriefingAt: Date | null
 }
 
 /** First non-empty line of a feed item, markdown + status-emoji decoration stripped. */
-export function briefingLine(content: string): string {
+function briefingLine(content: string): string {
   const first = (content ?? "").split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? "";
   return first
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")           // images // parse-only: markdown syntax
@@ -129,7 +129,7 @@ function briefingOutcome(content: string): string | undefined {
 }
 
 /** The minimal feed-row shape the since-mapper needs (so tests need no DB rows). */
-export type BriefingFeedRow = {
+type BriefingFeedRow = {
   feedType: string;
   agentType: string;
   content: string;
@@ -142,7 +142,7 @@ export type BriefingFeedRow = {
  * `sinceStartMs`, excluding the owner's own messages and earlier briefings, one
  * clean line each, every one of them. Deterministic.
  */
-export function mapFeedToSince(rows: BriefingFeedRow[], sinceStartMs: number): BriefingPayload["since"] {
+function mapFeedToSince(rows: BriefingFeedRow[], sinceStartMs: number): BriefingPayload["since"] {
   const out: BriefingPayload["since"] = [];
   for (const r of rows) {
     if (new Date(r.createdAt).getTime() < sinceStartMs) continue;
@@ -248,7 +248,7 @@ export async function buildBriefingPayload(
  * message), and when there is nothing to say the model is not asked and the opener is
  * empty. Exported for tests.
  */
-export async function writeOpener(biz: Pick<Business, "name">, p: BriefingPayload, skip?: boolean): Promise<string> {
+async function writeOpener(biz: Pick<Business, "name">, p: BriefingPayload, skip?: boolean): Promise<string> {
   // Nothing happened and nothing is waiting: there is nothing to be warm about, and a
   // model asked to be warm about nothing invents something. The sections say "quiet".
   if (skip || (!p.since.length && !p.needsYes.length && !p.today.length)) return "";

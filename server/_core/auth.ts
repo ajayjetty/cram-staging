@@ -54,7 +54,7 @@ const TOKEN_TTL = "30d";
  * When the password changes, the fingerprint no longer matches and every session made before, on every device, stops working
  * at its next request. Nothing is stored for it and nothing needs clearing.
  */
-export function passwordMark(passwordHash: string | null | undefined): string {
+function passwordMark(passwordHash: string | null | undefined): string {
   return createHash("sha256").update(String(passwordHash ?? "")).digest("hex").slice(0, 16);
 }
 

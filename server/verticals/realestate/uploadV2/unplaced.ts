@@ -18,7 +18,7 @@ const NEEDED: Array<{ fields: Array<keyof SuiteLine>; said: string }> = [
   { fields: ["availability"], said: "when it is available" },
 ];
 
-export type Unplaced = {
+type Unplaced = {
   /** Each key kept aside among the extras: the rows that hold it and one value as printed. */
   keptAside: Array<{ key: string; rows: number; example: string }>;
   /** Each needed field no row states, by its plain name. */

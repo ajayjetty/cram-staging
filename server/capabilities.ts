@@ -19,7 +19,7 @@ export type Capability =
   | "loyalty" // frequent-visit: food, cafés, salons, gyms, retail, dispensary
   | "auto";   // vehicle-aware CRM + predictive service + digital inspection
 
-export const BASE_CAPABILITIES: Capability[] = [
+const BASE_CAPABILITIES: Capability[] = [
   "assistant", "reviews", "reviewWall", "campaigns", "offers",
   "receptionist", "appointments", "social", "geo", "coMarketing", "analytics",
 ];

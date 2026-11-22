@@ -29,13 +29,13 @@ import { outsideScope, withBusinessScope } from "./tenant";
 import { withThread } from "./_core/threadScope";
 import { PLACE } from "./_core/place";
 
-export const QUEUED_KIND = "queued_turn";
+const QUEUED_KIND = "queued_turn";
 
 /** This process, on a row it is running. */
 const BOOT = randomUUID();
 
 /** What a waiting message is answered with: what the composer sends with any message. */
-export type QueuedInput = {
+type QueuedInput = {
   message: string;
   timezone?: string;
   runId: string;

@@ -31,9 +31,9 @@
 
 // The business NAME is not compared: picking a name out of the owner's prose needs a reading of
 // what the sentence claims, and no model reads these notes here (the pattern went 10-05).
-export type IdentityField = "phone" | "address" | "website";
+type IdentityField = "phone" | "address" | "website";
 
-export type IdentityDrift = {
+type IdentityDrift = {
   field: IdentityField;
   /** What the structured record says, the value we'd switch to. */
   profileValue: string;

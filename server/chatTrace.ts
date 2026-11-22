@@ -19,7 +19,7 @@ import { getDb } from "./db";
 import { chatTraces } from "../drizzle/schema";
 import { loginColumn } from "./_core/loginScope";
 
-export type TraceStep = {
+type TraceStep = {
   tool: string;
   args?: Record<string, unknown>;
   /** Truncated. This is a diagnostic record, not a second copy of the conversation. */
@@ -47,7 +47,7 @@ export type TraceStep = {
 export const TRACE_CALLERS = ["owner", "autopilot", "scheduled", "inbound", "background"] as const;
 export type TraceCaller = (typeof TRACE_CALLERS)[number];
 
-export type TraceInput = {
+type TraceInput = {
   businessId: number;
   /** Who the turn was for (TRACE_CALLERS); its row's `caller` column. */
   caller: TraceCaller;

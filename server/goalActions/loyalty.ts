@@ -24,20 +24,20 @@ import { backgroundWriteFailed, couldNotRead } from "../notRead";
 import type { DiffCard } from "../../shared/cards";
 import { forClaude } from "../whichOne";
 
-export type LoyaltyBiz = { id: number; name: string };
-export type LoyaltyArgs = { name?: string; threshold?: number; reward?: string; earnLabel?: string };
+type LoyaltyBiz = { id: number; name: string };
+type LoyaltyArgs = { name?: string; threshold?: number; reward?: string; earnLabel?: string };
 type Program = { name: string; threshold: number; reward: string; earnLabel: string; active: boolean };
 
 const EARN = new Set(["visit", "purchase"]);
 
 /** The program as a sentence, "10 visits earns a free session". */
-export function describeProgram(p: Pick<Program, "threshold" | "reward" | "earnLabel">): string {
+function describeProgram(p: Pick<Program, "threshold" | "reward" | "earnLabel">): string {
   const unit = EARN.has(p.earnLabel) ? p.earnLabel : "visit";
   return `${p.threshold} ${unit}${p.threshold === 1 ? "" : "s"} earns ${p.reward}`;
 }
 
 /** Pure: what this step would write, or why it must not. Exported for tests. */
-export function planProgram(existing: Program | null, args: LoyaltyArgs): { ok: true; next: Program; changed: boolean } | { ok: false; ask: string } {
+function planProgram(existing: Program | null, args: LoyaltyArgs): { ok: true; next: Program; changed: boolean } | { ok: false; ask: string } {
   const reward = (args.reward ?? existing?.reward ?? "").trim();
   const threshold = Number.isInteger(args.threshold) && (args.threshold as number) > 0 ? (args.threshold as number) : existing?.threshold;
   if (!reward || !threshold) {

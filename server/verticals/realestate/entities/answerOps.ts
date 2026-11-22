@@ -278,7 +278,7 @@ async function withdraw(businessId: number, row: RecordRow | null, patch: Patch)
   };
 }
 
-export const LISTING_CHECK_OPS: Record<string, OpSpec> = {
+const LISTING_CHECK_OPS: Record<string, OpSpec> = {
   record: {
     effect: "internal", creates: true, fields: [], form: RECORD_FORM, notOnCard: ["stated", "inferred", "showClient", "listingId"],
     describe: "keep what a listing broker (or he) said about one of his listings (listingId): still available, the rate (it becomes the listing's asking, its earlier asking kept as history), the day, the listing's facts, his note; every client page showing it follows. available no (goneAs leased when it leased) marks the space itself no longer available: out of available searches, marked on its shortlists, flagged on its open deals, each named",

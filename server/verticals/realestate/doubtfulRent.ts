@@ -7,7 +7,7 @@
  *
  * Needs five priced listings to know what the middle is. Pure.
  */
-export const DOUBTFUL_SHARE = 0.3;
+const DOUBTFUL_SHARE = 0.3;
 
 /** The middle of the stated rents (each above zero), or null with fewer than five. */
 export function rentMiddle(rents: Array<number | null | undefined>): number | null {

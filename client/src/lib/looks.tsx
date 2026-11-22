@@ -17,7 +17,7 @@ function tintVars(t: Tint): { surface: string; ink: string } {
  * ONE BUTTON SCALE (screen-rules M12, the owner 11-04: "huge buttons", every one sized by hand): one size, small; four kinds.
  * primary: the one main action of a screen. secondary: an action beside it. chip: a question or a choice. quiet: a text link.
  */
-export type BtnKind = "primary" | "secondary" | "chip" | "quiet";
+type BtnKind = "primary" | "secondary" | "chip" | "quiet";
 const BTN_SIZE = "px-3 py-1 text-[12.5px] leading-5 transition disabled:opacity-40";
 export function btn(kind: BtnKind): { className: string; style: CSSProperties } {
   if (kind === "primary") return { className: `rounded-lg font-medium ${BTN_SIZE}`, style: { background: "var(--shell-send)", color: "var(--shell-send-fg)" } };
@@ -30,7 +30,7 @@ export function btn(kind: BtnKind): { className: string; style: CSSProperties } 
  * A QUESTION'S KIND BY ITS COLOUR (v6, the owner's yes to the mockup, 11-04), on the one button scale: instant solid green, fill-in dashed
  * green (he picks its values first), in-context tinted green (about what is open), search blue, reason violet.
  */
-export type QuestionKind = "instant" | "fill" | "context" | "date" | "search" | "reason";
+type QuestionKind = "instant" | "fill" | "context" | "date" | "search" | "reason";
 export function kindChip(kind: QuestionKind): { className: string; style: CSSProperties } {
   const base = `rounded-full border ${BTN_SIZE} hover:bg-[var(--shell-hover)]`;
   const green = "var(--tint-green-fg)";

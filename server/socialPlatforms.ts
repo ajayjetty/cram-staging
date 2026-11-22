@@ -5,6 +5,6 @@
  * NOT_POSTED_PLATFORMS). Pure, no imports: the catalog reads it.
  */
 export const DRAFTED_PLATFORMS = ["facebook", "instagram", "twitter", "google", "yelp"] as const;
-export type DraftedPlatform = (typeof DRAFTED_PLATFORMS)[number];
+type DraftedPlatform = (typeof DRAFTED_PLATFORMS)[number];
 // parse-only: a typed platform enum
 export const isDraftedPlatform = (p: string): p is DraftedPlatform => (DRAFTED_PLATFORMS as readonly string[]).includes(p);

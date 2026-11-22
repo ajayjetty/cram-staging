@@ -72,7 +72,7 @@ const errText = (e: unknown): string => String((e as { message?: string })?.mess
  * rule the scheduled send applies (campaignSend.ts contactRecipients), written down once for the
  * count the owner approves and the list the send goes to.
  */
-export function whoTakesHisEmail<T extends { email?: string | null; optInEmail?: boolean | null; deletedAt?: Date | string | null }>(customers: T[]): T[] {
+function whoTakesHisEmail<T extends { email?: string | null; optInEmail?: boolean | null; deletedAt?: Date | string | null }>(customers: T[]): T[] {
   return customers.filter((c) => !!c.email && String(c.email).trim() !== "" && c.optInEmail === true && !c.deletedAt);
 }
 
@@ -413,7 +413,7 @@ export async function execRecordPartnerDeal(
 
 // ── share_partner_offer ─────────────────────────────────────────────────────────────
 
-export type SendNow = (campaignId: number, recipientEmails: string[]) => Promise<{ sent: number; failed: number }>;
+type SendNow = (campaignId: number, recipientEmails: string[]) => Promise<{ sent: number; failed: number }>;
 
 /**
  * His half of a joint offer to HIS OWN customers who take his email, after the owner's yes.
@@ -505,7 +505,7 @@ async function shareInner(biz: Biz, args: { campaignId?: unknown }, sendNow: Sen
  * and one whose partnership is not agreed were each held with "It will not go" as the hold's note. The reason,
  * or null when it can go.
  */
-export async function partnerOfferCannotGo(businessId: number, args: Record<string, unknown>): Promise<string | null> {
+async function partnerOfferCannotGo(businessId: number, args: Record<string, unknown>): Promise<string | null> {
   const id = idOf(args.campaignId);
   if (!id) return null;
   const camp = (await getCoMarketingCampaignsForBusiness(businessId)).find((c) => c.id === id);

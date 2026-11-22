@@ -25,7 +25,7 @@ import {
 } from "./db";
 import type { MediaAsset } from "../drizzle/schema";
 
-export const ASSET_LIMITS = {
+const ASSET_LIMITS = {
   /** Vision calls per scheduler tick, across all businesses. */
   extractionsPerTick: 3,
 } as const;
@@ -46,7 +46,7 @@ export interface Extraction {
   photo: boolean;
 }
 
-export function parseExtraction(raw: string): Extraction | null {
+function parseExtraction(raw: string): Extraction | null {
   if (!raw || typeof raw !== "string") return null;
   // parse-only: the JSON fence around a model's JSON
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");

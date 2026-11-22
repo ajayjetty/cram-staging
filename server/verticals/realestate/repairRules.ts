@@ -226,7 +226,7 @@ export function yearCostTotal(rows: Array<{ r: RepairRecord; f: RepairFacts }>, 
  * A REPEAT JOB, AS ITS ROW HOLDS IT (G3.5 R5: entities/repeatJob.ts, `repeatJobRecords`): `id` and `version` are the row's
  * own (the tick claims a due job on the version read), `taskId` the job's #id on his list; `next` is its nextOn.
  */
-export type RepeatJob = { id: number; version: number; taskId: number; businessId: number; what: string; propertyId: number; propertyLabel: string; trade?: RepairTrade; everyDays: number; next: string;
+type RepeatJob = { id: number; version: number; taskId: number; businessId: number; what: string; propertyId: number; propertyLabel: string; trade?: RepairTrade; everyDays: number; next: string;
   /**
    * In calendar months, the same day each time (the tester's #3677, 10-14: "every 3 months starting October 15" was every 90
    * days, next Jan 13). `anchorDay` is the day of the month it falls on; a month without it takes its last day. With these,
@@ -283,7 +283,7 @@ async function claimRepeat(j: RepeatJob, next: string): Promise<boolean> {
  * day on by its interval (past days are skipped, not opened one by one). Returns how many it
  * opened. The module calls it hourly; never throws.
  */
-export async function openDueRepeats(
+async function openDueRepeats(
   jobs: RepeatJob[],
   /** Today, or today for one business (each in its own time zone). */
   today: string | ((businessId: number) => Promise<string> | string),

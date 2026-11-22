@@ -30,14 +30,14 @@ export type LedgerEntry = {
 };
 
 /** A call's key: the tool and its arguments, key order not mattering. Pure. */
-export function stepKeyOf(tool: string, args: Record<string, unknown>): string {
+function stepKeyOf(tool: string, args: Record<string, unknown>): string {
   const sort = (v: unknown): unknown => Array.isArray(v) ? v.map(sort)
     : v && typeof v === "object" ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sort((v as Record<string, unknown>)[k])])) : v;
   return createHash("sha256").update(`${tool}|${JSON.stringify(sort(args ?? {}))}`).digest("hex").slice(0, 24);
 }
 
 /** The newest entry of each key, in the order the keys first appeared. Pure. */
-export function latestByKey(entries: LedgerEntry[]): Map<string, LedgerEntry> {
+function latestByKey(entries: LedgerEntry[]): Map<string, LedgerEntry> {
   const out = new Map<string, LedgerEntry>();
   for (const e of entries) out.set(e.key, e);
   return out;
@@ -59,7 +59,7 @@ async function append(rowId: number, entry: LedgerEntry): Promise<void> {
   });
 }
 
-export async function ledgerOf(rowId: number): Promise<LedgerEntry[]> {
+async function ledgerOf(rowId: number): Promise<LedgerEntry[]> {
   return outsideScope(async () => {
     const db = await getDb();
     if (!db) return [];

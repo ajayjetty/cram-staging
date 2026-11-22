@@ -28,7 +28,7 @@ import { namePossessive } from "../shared/possessive";
 export type { FlowStep };
 
 /** What every business has: drafts waiting to go, made this turn (since `sinceMs`) or ever (`all`). */
-export async function horizontalNextSteps(businessId: number, since: number | "all"): Promise<FlowStep[]> {
+async function horizontalNextSteps(businessId: number, since: number | "all"): Promise<FlowStep[]> {
   const after = since === "all" ? undefined : new Date(since);
   // Read through each kind's contract, newest first; made since the turn began when `since` is given.
   const drafts = await rowsOf<typeof campaigns.$inferSelect>(CAMPAIGN, businessId, { status: ["draft"] }, { where: after ? [gte(campaigns.createdAt, after)] : [] });

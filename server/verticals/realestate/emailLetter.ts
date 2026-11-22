@@ -40,8 +40,8 @@ export function splitRefusal(text: string): { forOwner: string; forModel: string
   return { forOwner, forModel: data.join("\n") };
 }
 
-export type EmailLetterStatus = "held" | "not_held" | "refused" | "waiting";
-export type EmailLetterOut = {
+type EmailLetterStatus = "held" | "not_held" | "refused" | "waiting";
+type EmailLetterOut = {
   status: EmailLetterStatus; said: string; refused?: string;
   dealId: number | null; documentId?: number;
   /** The task his yes answers: the held send's own (heldSends, the one path). */ heldTaskId?: number;
@@ -185,13 +185,4 @@ export async function holdSendAfter(ctx: CapabilityCtx, send: SendAsked, documen
   return row ? { status: "held", documentId, heldTaskId: row.taskId, said, line: heldLine } : { status: "not_held", documentId, said, line: notLine(said) };
 }
 
-/**
- * THE SAME WORK, CALLED BY THE KEY RUNNER (R3: `await fn(36, input)`, no model): the business by #id, the input typed; returns the typed
- * result. Held outside a conversation, so no conversation's "yes" answers it; it waits on Today.
- */
-export async function emailLetterFor(businessId: number, input: { dealId: number; toContactId: number; documentId?: number; note?: string }): Promise<EmailLetterOut> {
-  const { getBusinessById } = await import("../../db");
-  const biz = (await getBusinessById(businessId)) as { id: number; name: string } | null;
-  if (!biz) return { status: "refused", dealId: input.dealId ?? null, said: "", refused: `business #${businessId} is not on file` };
-  return emailLetter({ biz: { id: biz.id, name: biz.name }, said: "", claudeCall: false }, input);
-}
+

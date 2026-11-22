@@ -63,7 +63,7 @@ const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
  * Returns null on anything it doesn't fully understand, a half-parsed opening time is a
  * published falsehood about when a real business is open.
  */
-export function parseHoursLine(line: string): { day: string; opens: string; closes: string } | null {
+function parseHoursLine(line: string): { day: string; opens: string; closes: string } | null {
   const raw = (line || "").trim();
   // parse-only: day name at the start of an hours line (data format)
   const day = DAYS.find((d) => raw.toLowerCase().startsWith(d.toLowerCase()));
@@ -100,7 +100,7 @@ export function parseHoursLine(line: string): { day: string; opens: string; clos
  */
 const STOCK_PHOTO_HOSTS = ["images.unsplash.com", "unsplash.com", "images.pexels.com", "pexels.com", "placehold.co", "placeholder.com", "via.placeholder.com", "picsum.photos"];
 
-export function isStockPhoto(url: string): boolean {
+function isStockPhoto(url: string): boolean {
   try {
     const host = new URL(url).hostname.toLowerCase();
     // parse-only: host name
@@ -120,7 +120,7 @@ export function isStockPhoto(url: string): boolean {
  * The first version ended a published description mid-word, "...the person with a good job
  * an", which reads as a broken product rather than a considered summary.
  */
-export function truncateAtWord(text: string, max: number): string {
+function truncateAtWord(text: string, max: number): string {
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
   // Prefer a sentence end, then a word boundary, before falling back to a hard cut.
@@ -130,7 +130,7 @@ export function truncateAtWord(text: string, max: number): string {
   return `${(space > 0 ? cut.slice(0, space) : cut).trim()}…`;
 }
 
-export type SchemaResult = {
+type SchemaResult = {
   /** The JSON-LD block, pretty-printed and ready to paste. */
   code: string;
   /** Fields we could fill from real data, shown so the owner can see what it covers. */

@@ -27,7 +27,7 @@ const words = z.string();
 const PHOTO = z.string().nullable().optional();
 
 /** The website's words and photos, as siteBuilder.ts SiteContent keeps them. */
-export const SITE_CONTENT = z.object({
+const SITE_CONTENT = z.object({
   headline: words,
   tagline: words,
   about: words,
@@ -49,7 +49,7 @@ export const SITE_CONTENT = z.object({
 export const SOURCE_READS = ["finding their website", "reading their website", "the public web search", "copying their photos"] as const;
 
 /** One version that was live before, and when it went live. */
-export const SITE_VERSION = z.object({ at: z.string().min(1), content: SITE_CONTENT });
+const SITE_VERSION = z.object({ at: z.string().min(1), content: SITE_CONTENT });
 
 export const WEBSITE = defineEntity({
   name: "website",

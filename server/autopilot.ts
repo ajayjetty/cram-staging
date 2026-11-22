@@ -52,24 +52,24 @@ export const AUTOPILOT_STEPS_PER_DAY = 3;
 /** Work happens while the owner is awake to see it, 09:00 (inclusive) to 19:00
  *  (exclusive) in the BUSINESS's own timezone. An owner in Mumbai should never wake to
  *  a feed of things that happened at 3am their time. */
-export const WAKING_START_HOUR = 9;
-export const WAKING_END_HOUR = 19;
+const WAKING_START_HOUR = 9;
+const WAKING_END_HOUR = 19;
 
 /** The activity-log action the cap counts. A varchar, not an enum member, on purpose -
  *  same no-migration reasoning as the rest of the action vocabulary. */
-export const AUTOPILOT_LOG_ACTION = "autopilot_step";
+const AUTOPILOT_LOG_ACTION = "autopilot_step";
 
 /** Businesses one tick will drain, on a rotating cursor (the processGrowthLoop
  *  pattern), each costs a handful of reads plus at most ONE goal step. */
-export const AUTOPILOT_BUSINESSES_PER_TICK = 3;
+const AUTOPILOT_BUSINESSES_PER_TICK = 3;
 
 /** Only accounts whose owner signed in within a fortnight. Autonomous work for an
  *  abandoned signup is spend nobody will read; signing back in re-arms it next tick. */
-export const AUTOPILOT_ACTIVE_DAYS = 14;
+const AUTOPILOT_ACTIVE_DAYS = 14;
 
 // ─── The queue: derived, never managed ───────────────────────────────────────────────
 
-export type QueueItem = {
+type QueueItem = {
   businessId: number;
   missionId: number;
   missionTitle: string;
@@ -82,13 +82,13 @@ export type QueueItem = {
 
 /** Does this goal run on its own? Opt-in per goal via its typed column `missions.autopilot` (step 6). No flag = today's
  *  behaviour, unchanged. */
-export function missionAutopilotOn(mission: { status: string; autopilot: boolean | null }): boolean {
+function missionAutopilotOn(mission: { status: string; autopilot: boolean | null }): boolean {
   return mission.status === "active" && mission.autopilot === true;
 }
 
 /** A block that is a SEND or held step waiting for the owner's yes: the only kind that parks a goal. Read from the
  *  move's typed kind (missions.blockMove), never from the reason's words (g10c). */
-export function isApprovalBlock(move: { blockKind?: string | null }): boolean {
+function isApprovalBlock(move: { blockKind?: string | null }): boolean {
   return move.blockKind === "approval";
 }
 
@@ -133,13 +133,13 @@ export function deriveQueue(states: MissionState[]): QueueItem[] {
 // ─── Governor predicates, pure, a clock and rows in, a verdict out ──────────────────
 
 /** Ops kill switch, same escape-hatch pattern as DISABLE_BRIEFING_JOB. */
-export function autopilotDisabled(env: Record<string, string | undefined> = process.env): boolean {
+function autopilotDisabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.AUTOPILOT_DISABLED === "1";
 }
 
 /** The per-day cap, env-overridable. Anything unparseable falls back to the default -
  *  a typo in an env var must degrade to the blessed number, not to Infinity or 0. */
-export function stepsPerDayCap(env: Record<string, string | undefined> = process.env): number {
+function stepsPerDayCap(env: Record<string, string | undefined> = process.env): number {
   const raw = Number(env.AUTOPILOT_STEPS_PER_DAY);
   return Number.isInteger(raw) && raw > 0 ? raw : AUTOPILOT_STEPS_PER_DAY;
 }
@@ -155,7 +155,7 @@ function localDayKey(at: Date, tz: string): string {
  * the same local-day framing nowInZone/formatInZone give everything else. A UTC day
  * boundary would hand a Sydney business a fresh cap at 10am local and none after lunch.
  */
-export function dailyCapReached(
+function dailyCapReached(
   logs: Array<{ action: string; createdAt: Date | string }>,
   tz: string | null | undefined,
   now: Date = new Date(),
@@ -173,7 +173,7 @@ export function dailyCapReached(
 
 /** 09:00–19:00 in the business's own zone; with no zone on file it is never his waking hours (BUILD-1031 rule 4: never a default
  *  zone). Start inclusive, end exclusive: 09:00 works, 19:00 does not. */
-export function withinWakingHours(tz: string | null | undefined, now: Date = new Date()): boolean {
+function withinWakingHours(tz: string | null | undefined, now: Date = new Date()): boolean {
   if (!hasZone(tz)) return false;
   const hour = Number(
     new Intl.DateTimeFormat("en-US", { timeZone: safeZone(tz), hour: "2-digit", hourCycle: "h23" }).format(now),
@@ -183,7 +183,7 @@ export function withinWakingHours(tz: string | null | undefined, now: Date = new
 
 // ─── The headless runner, one goal step, no chat turn ───────────────────────────────
 
-export type HeadlessStepResult =
+type HeadlessStepResult =
   | {
       ok: true;
       action: string;
@@ -216,7 +216,7 @@ export type HeadlessStepResult =
  * Every attempt logs activityLogs action "autopilot_step" (actorType "ai"), that row IS
  * the daily-cap counter, so logging on failure is what makes the cap a real brake.
  */
-export async function runGoalStepHeadless(businessId: number, missionId: number): Promise<HeadlessStepResult> {
+async function runGoalStepHeadless(businessId: number, missionId: number): Promise<HeadlessStepResult> {
   const biz = await getBusinessById(businessId);
   if (!biz) return { ok: false, reason: "business not found" };
   const state = await getMission(businessId, missionId);
@@ -350,7 +350,7 @@ export async function runGoalStepHeadless(businessId: number, missionId: number)
 
 /** Round-robin slice for this tick, the growthLoop.selectLoopBatch shape, kept local so
  *  the pure half of this module stays import-light for tests. */
-export function rotateBatch<T>(all: T[], start: number, size: number): { batch: T[]; next: number } {
+function rotateBatch<T>(all: T[], start: number, size: number): { batch: T[]; next: number } {
   if (all.length === 0) return { batch: [], next: 0 };
   const batch: T[] = [];
   for (let i = 0; i < Math.min(size, all.length); i++) batch.push(all[(start + i) % all.length]);

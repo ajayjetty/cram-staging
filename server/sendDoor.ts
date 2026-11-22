@@ -48,7 +48,7 @@ export type Recipient = { to: string; name?: string | null; contactId?: number |
 export type Composed = { subject?: string; text: (r: Recipient) => string; html?: (r: Recipient) => string; /** No branded shell (a plain note). */ plain?: boolean;
   /** His files, sent as the files themselves (an email only). */ attachments?: Array<{ filename: string; content: Buffer }> };
 
-export type SendTry = { to: string; contactId: number | null; success: boolean; skipped?: boolean; already?: boolean; error?: string; messageId?: string; sid?: string;
+type SendTry = { to: string; contactId: number | null; success: boolean; skipped?: boolean; already?: boolean; error?: string; messageId?: string; sid?: string;
   /** Nothing was TRIED: the provider's duplicate check could not be made. */ unchecked?: true;
   /** It did not go for a reason on OUR side (our credentials, our account): never said to him as the reason. */ ourSide?: string;
   /** The provider's call threw (a timeout, a gateway error): it may have gone; a caller that retries later waits. */ threw?: true;
@@ -93,7 +93,7 @@ export function approvalRefused(a: SendApproval | null | undefined): string | nu
 }
 
 /** Whether only the account's owner may approve a send on this install (SEND_APPROVERS=owner). Unset: any signed-in person of the account. */
-export function onlyOwnerApproves(): boolean {
+function onlyOwnerApproves(): boolean {
   return (process.env.SEND_APPROVERS ?? "").trim().toLowerCase() === "owner";
 }
 
@@ -102,7 +102,7 @@ export function onlyOwnerApproves(): boolean {
  * pressed (the approval's own user), or the signed-in person of the chat turn. A send nobody is there for (a schedule, a
  * booking's confirmation, an enrolled sequence) was allowed when it was set up and is not asked again here.
  */
-export async function approverRefused(businessId: number, a: SendApproval): Promise<string | null> {
+async function approverRefused(businessId: number, a: SendApproval): Promise<string | null> {
   if (!onlyOwnerApproves()) return null;
   if (a.by !== "pressed" && a.by !== "said" && a.by !== "held_yes") return null;
   let userId: number | undefined = a.by === "pressed" ? a.userId : undefined;
@@ -230,14 +230,14 @@ export type OwnMailTo =
   | { kind: "owner"; businessId: number }
   | { kind: "owner_support_reply"; businessId: number };
 
-export const TEAM_INBOX = (process.env.SUPPORT_EMAIL ?? "").trim() || "support@example.com";
+const TEAM_INBOX = (process.env.SUPPORT_EMAIL ?? "").trim() || "support@example.com";
 
 /** Live is this server's place being production (place.ts placeOf); every other place is not live and sends only to the owner's inbox. */
-export async function isLiveApp(): Promise<boolean> {
+async function isLiveApp(): Promise<boolean> {
   return (await import("./_core/place")).PLACE === "production";
 }
 /** A text from an app that is not live: a text cannot reach the owner's inbox, so it does not go. */
-export const NOT_LIVE_TEXT = "Nothing was texted: this app is not the live app, and it sends only to the owner's inbox.";
+const NOT_LIVE_TEXT = "Nothing was texted: this app is not the live app, and it sends only to the owner's inbox.";
 
 /** The address an OwnMailTo reaches, read by code; null when there is none (nothing is sent). Throws when it cannot be read. */
 export async function ownMailAddress(to: OwnMailTo): Promise<string | null> {

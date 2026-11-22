@@ -51,7 +51,7 @@ export type CardAction = {
   answers?: { held: "change"; id: number; answer: "yes" | "no" };
 };
 
-export type CardTone = "good" | "gap" | "plain" | "warn";
+type CardTone = "good" | "gap" | "plain" | "warn";
 
 /**
  * THE RECORDS A CARD SHOWS, TYPED (L110, the owner's screen 10-23: six cards under one answer, four of them records only read
@@ -248,7 +248,7 @@ export type BlockedCard = {
  * a comparison task with no photos, where item #12 must be as reachable as #1, a carousel
  * hides everything past the first slide, which is exactly the ranking we computed.
  */
-export type ShortlistCard = {
+type ShortlistCard = {
   kind: "shortlist";
   /** The verdict: "12 of 227 listings fit." */
   title: string;
@@ -305,7 +305,7 @@ export type ShortlistCard = {
  * and, the point, the next moves as BUTTONS (score the options, add a detail), plus the
  * one thing it's waiting on (the right CoStar export), named.
  */
-export type RequirementCard = {
+type RequirementCard = {
   kind: "requirement";
   title: string;
   /** The trade space type, shown as a chip: "Flex · showroom + warehouse". */
@@ -389,7 +389,7 @@ export type MediaCard = {
  * kept): the draft's #id, its version, and the #id of the version it revises (null for a first one). For the phone to fold an
  * earlier version; never shown as an id.
  */
-export type DraftLine = { id: number; version: number; revises: number | null };
+type DraftLine = { id: number; version: number; revises: number | null };
 
 export type DraftCard = {
   kind: "draft";
@@ -479,7 +479,7 @@ export type OutboundCard = {
  * finished, never when it was merely dispatched, an owner who reads "done" and finds
  * nothing happened stops believing every other card in the product.
  */
-export type WorkCard = {
+type WorkCard = {
   kind: "work";
   title: string;
   state: "started" | "queued" | "waiting" | "done";
@@ -497,7 +497,7 @@ export type WorkCard = {
 
 export type TurnCard = ListCard | ReadoutCard | DiffCard | ScheduleCard | BlockedCard | ShortlistCard | RequirementCard | MediaCard | DraftCard | OutboundCard | WorkCard;
 
-export const CARD_KINDS = ["list", "readout", "diff", "schedule", "blocked", "shortlist", "requirement", "media", "draft", "outbound", "work"] as const;
+const CARD_KINDS = ["list", "readout", "diff", "schedule", "blocked", "shortlist", "requirement", "media", "draft", "outbound", "work"] as const;
 
 /** Runtime guard for anything read back off a feed row's metadata. */
 export function isTurnCard(x: unknown): x is TurnCard {

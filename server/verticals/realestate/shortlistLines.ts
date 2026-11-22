@@ -17,7 +17,7 @@ import type { MatchRow } from "./match";
 
 type Prop = Omit<ClientPageProperty, "checks" | "lat" | "lon">;
 /** One listing on the shortlist as code says it: its figures, what it meets, and its trade-offs. */
-export type ShortlistLine = { listingId: number; address: string; figures: string; meets: string[]; tradeOffs: string[] };
+type ShortlistLine = { listingId: number; address: string; figures: string; meets: string[]; tradeOffs: string[] };
 
 const dayOf = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : v instanceof Date ? v.toISOString().slice(0, 10) : null); // parse-only: an ISO day's shape
 const sayDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -89,7 +89,7 @@ export function rowWords(why: string, l: ShortlistLine): string {
 
 type Report = { id: number; reportDate: string | Date | null; towns: string[] | null; types: string[] | null; sfMin?: number | null; sfMax?: number | null };
 /** The search's size, typed: at least, at most (either may be missing). */
-export type SearchSize = { min: number | null; max: number | null };
+type SearchSize = { min: number | null; max: number | null };
 
 /** The search's size from its typed size need (requirement.ts: higher with upTo, or lower as the cap). Pure. */
 export function searchSizeOf(criteria: Array<{ attribute: string; direction?: string; required?: unknown; upTo?: number | null }>): SearchSize | null {

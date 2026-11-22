@@ -38,7 +38,7 @@ export type HeldStep = {
 };
 
 /** A step held outside any conversation (the autopilot, a Do it press): only a tap answers it. */
-export const NO_CONVERSATION = -1;
+const NO_CONVERSATION = -1;
 
 /** Only held steps inside the last turn answer a bare yes in chat; older ones wait for a tap. */
 const LAST_TURN_MS = 15 * 60_000;
@@ -255,7 +255,7 @@ export async function heldStepsInChat(businessId: number): Promise<Array<{ id: n
  * that follows the hold is the one that may be its yes; the hold is stale only once that message has had its
  * own reply, which means the turn after it has passed. Times compared; no words read. Pure.
  */
-export function answeredSince(heldAt: number, since: Array<{ at: number; role: string }>): boolean {
+function answeredSince(heldAt: number, since: Array<{ at: number; role: string }>): boolean {
   const next = since.filter((m) => m.role === "user" && m.at > heldAt).sort((a, b) => a.at - b.at)[0];
   return !!next && since.some((m) => m.role === "assistant" && m.at > next.at);
 }
@@ -309,26 +309,7 @@ export async function withCampaignSubjects<T extends { tool: string; args: Recor
   return steps.map((s) => (subjects.has(idOf(s)) ? { ...s, args: { ...s.args, campaignSubject: subjects.get(idOf(s)) } } : s));
 }
 
-/**
- * The gap those make, or null when nothing waits: counted from the rows, and EVERY ONE COUNTED IS NAMED (the desk,
- * 10-10, from the test lane's read: "what is waiting for me" counted the held emails and did not name a held
- * change to a record beside them). Each is named by what it is, short enough that twenty fit in one answer:
- * a held action by its title, a held change (`changes`) by its own line. Pure.
- */
-export function heldStepsGap(waiting: Array<{ id: number; line: string; title?: string }>, changes: Array<{ id: number; line: string }> = []): import("./gaps").Gap | null {
-  const n = waiting.length + changes.length;
-  if (!n) return null;
-  // A name ends the way its words end it; the list puts the full stop.
-  // parse-only: trailing full stop
-  const bare = (v: string) => { const t = v.split("**").join("").trim(); return t.endsWith(".") ? t.slice(0, -1) : t; };
-  return {
-    key: "step_held_for_yes", priority: "blocked", count: n, each: true,
-    said: `${n} ${n === 1 ? "thing is" : "things are"} written and waiting for your yes; nothing has run, been sent or been changed:`,
-    names: [...waiting.map((w) => bare(w.title ?? w.line)), ...changes.map((c) => bare(c.line))],
-    // In his words (2.6 S1): where each one is and what his taps do; the held items themselves are read by #id by the job that answers them.
-    next: { tool: null, say: "Each is under Waiting for you on Today, where Approve runs it and Not now sets it aside." },
-  };
-}
+
 
 /**
  * Takes a waiting item for running: only one caller gets it, and only while it still waits.

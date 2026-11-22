@@ -60,7 +60,7 @@ export function modelText(text: string): string {
   return String(text ?? "").split("\n\n").filter((p) => !p.trim().startsWith(FOR_CLAUDE_MARK)).join("\n\n").trim();
 }
 
-export function ownerLines(text: string): string[] {
+function ownerLines(text: string): string[] {
   const kept = String(text ?? "").split("\n\n").filter((p) => !p.trim().startsWith(FOR_CLAUDE_MARK)).join("\n\n").trim();
   // parse-only: our own "#<id>" mark, written by our own code beside a record's name; no word is read
   return kept ? kept.split("\n").map((l) => l.replace(/ ?\(#\d+\)/g, "").replace(/#\d+ ?/g, "").replace(/ {2,}/g, " ")) : [];
@@ -71,7 +71,7 @@ export function ownerLines(text: string): string[] {
  * "name every one in your answer" and the not-fits by #id, reached his screen): "owner_and_claude", its lines are printed under the reply
  * and handed to Claude; "claude_only", Claude reads it and nothing of it is printed (its rows are on the card under the reply).
  */
-export type ResultReader = "owner_and_claude" | "claude_only";
+type ResultReader = "owner_and_claude" | "claude_only";
 
 /**
  * A READ TOOL'S RESULT (plan 11-03, 2.3; MASTER (2)): its answer printed by code (printSaid), and the same lines as the data it hands

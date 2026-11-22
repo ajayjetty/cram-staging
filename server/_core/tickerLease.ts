@@ -28,7 +28,7 @@ import { PLACE } from "./place";
 
 type Db = NonNullable<Awaited<ReturnType<typeof getDb>>>;
 
-export type LeaseDeps = {
+type LeaseDeps = {
   db: () => Promise<Db | null>;
   /** This process. */
   me: string;
@@ -43,7 +43,7 @@ const rowsOf = (out: unknown): Array<Record<string, unknown>> => (Array.isArray(
 /** Where a claim ended: this process holds the lease, another one does, or it could not be told. */
 export type Held = "held" | "other" | "unknown";
 
-export function makeTickerLease(deps: LeaseDeps) {
+function makeTickerLease(deps: LeaseDeps) {
   const kind = "ticker";
   const label = `ticker:${deps.place}`.slice(0, 240);
   /** This process's own clock, at which the lease it last confirmed stops being trusted. */
@@ -137,9 +137,9 @@ export function makeTickerLease(deps: LeaseDeps) {
 }
 
 /** A lease lasts three minutes unrenewed: a server that dies is replaced within that. */
-export const LEASE_SECONDS = 180;
+const LEASE_SECONDS = 180;
 /** While a tick runs, the lease is renewed this often, so a long tick keeps it. */
-export const RENEW_MS = 45_000;
+const RENEW_MS = 45_000;
 
 const lease = makeTickerLease({
   db: () => getDb(),

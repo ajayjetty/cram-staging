@@ -19,12 +19,12 @@ import { inOneTransaction } from "./tenant";
 import { createTask, tasksOfKind, writeTask } from "./taskStore";
 
 /** The title a press-release draft is shown under (display only; the send finds its drafts by kind "pressRelease"). */
-export const PR_TITLE = "Press release: ";
+const PR_TITLE = "Press release: ";
 /** The title once he said send (display only; the row's kind becomes "pressReleaseSend"). */
 const SENT_TITLE = "Send the press release: ";
 
-export type Outlet = { name: string; email?: string | null };
-export type PressReleaseArgs = {
+type Outlet = { name: string; email?: string | null };
+type PressReleaseArgs = {
   headline?: unknown;
   body?: unknown;
   quote?: unknown;
@@ -36,7 +36,7 @@ type Biz = { id: number; name: string; address?: string | null; email?: string |
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 /** The outlets Claude named, as {name, email}; strings are names. Every one, no blanks. */
-export function outletsFrom(v: unknown): Outlet[] {
+function outletsFrom(v: unknown): Outlet[] {
   if (!Array.isArray(v)) return [];
   const out: Outlet[] = [];
   for (const o of v) {
@@ -59,7 +59,7 @@ function townOf(address?: string | null): string {
 }
 
 /** The release as it would be sent: our dateline, About and contact around Claude's words. */
-export function composeRelease(biz: Biz, r: { headline: string; body: string; quote?: string; quoteBy?: string }, nowMs = Date.now()): string {
+function composeRelease(biz: Biz, r: { headline: string; body: string; quote?: string; quoteBy?: string }, nowMs = Date.now()): string {
   // Rule 4: his time zone not on file is not guessed: the date is the UTC date, and says so.
   const zone = biz.timezone || null;
   const date = `${new Date(nowMs).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: zone ?? "UTC" })}${zone ? "" : " (UTC)"}`;

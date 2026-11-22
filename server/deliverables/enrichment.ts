@@ -13,9 +13,9 @@ import { ENV } from "../_core/env";
 import { demographicsFor, type Demographics } from "../demographics";
 import { optionalRead } from "../notRead";
 
-export type LatLng = { lat: number; lng: number };
+type LatLng = { lat: number; lng: number };
 
-export type TrafficCount = {
+type TrafficCount = {
   /** What the count is ON, a state highway, not the property's own street. */
   description: string;
   /** Annual Average Daily Traffic, vehicles per day. */
@@ -24,7 +24,7 @@ export type TrafficCount = {
   peakHour: number | null;
 };
 
-export type NearbyAnchor = { name: string; kind: string; meters: number; prominence: number };
+type NearbyAnchor = { name: string; kind: string; meters: number; prominence: number };
 
 export type Enrichment = {
   coords: LatLng | null;
@@ -58,7 +58,7 @@ const CALTRANS_AADT =
   "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/Traffic_AADT/FeatureServer/0/query";
 
 /** Parse the ArcGIS response into the single highest nearby count. Pure. */
-export function parseTrafficResponse(json: unknown): TrafficCount | null {
+function parseTrafficResponse(json: unknown): TrafficCount | null {
   const feats = (json as any)?.features;
   if (!Array.isArray(feats) || feats.length === 0) return null;
   let best: TrafficCount | null = null;
@@ -90,7 +90,7 @@ export function parseTrafficResponse(json: unknown): TrafficCount | null {
  * street volume, the document must say "nearest state highway", never imply the
  * number is frontage traffic. Local street counts come from the city, not here.
  */
-export async function trafficNear(coords: LatLng, fetchImpl: typeof fetch = fetch): Promise<TrafficCount | null> {
+async function trafficNear(coords: LatLng, fetchImpl: typeof fetch = fetch): Promise<TrafficCount | null> {
   const d = 0.02; // ~2.2km box
   const envelope = {
     xmin: coords.lng - d, ymin: coords.lat - d,
@@ -135,7 +135,7 @@ const ANCHOR_TYPES: Array<{ type: string; label: string; minProminence: number; 
 ];
 
 
-export async function anchorsNear(coords: LatLng, fetchImpl: typeof fetch = fetch): Promise<NearbyAnchor[]> {
+async function anchorsNear(coords: LatLng, fetchImpl: typeof fetch = fetch): Promise<NearbyAnchor[]> {
   const key = ENV.googleMapsApiKey;
   if (!key) return [];
   const found = new Map<string, NearbyAnchor>();

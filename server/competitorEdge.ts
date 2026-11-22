@@ -20,13 +20,13 @@
 import { invokeLLM } from "./_core/llm";
 import { extractJsonObject } from "./businessContext";
 
-export type ReviewedBusiness = {
+type ReviewedBusiness = {
   name: string;
   rating: number | null;
   reviews: Array<{ rating: number; text: string }>;
 };
 
-export type CompetitorEdge = {
+type CompetitorEdge = {
   /** What their reviewers praise that this business's reviews never mention. */
   theirEdge: string[];
   /** What this business is already praised for, the thing to lean on, not fix. */

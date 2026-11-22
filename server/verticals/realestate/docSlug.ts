@@ -35,10 +35,10 @@ import { urlWordFor } from "./documentKinds";
  * available" on the Testing deploy, the PDF, the Word file and the review page alike,
  * before any lookup ran. One pattern here, used by all of them.
  */
-export const DOC_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
-export const DOC_SLUG_MAX = 96;
+const DOC_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+const DOC_SLUG_MAX = 96;
 /** The width of deliverables.slug (drizzle/schema.ts): a document's link is never longer. */
-export const SLUG_COLUMN = 64;
+const SLUG_COLUMN = 64;
 
 /** True when a URL slug has a shape a document could have been given. */
 export function isDocSlug(slug: string): boolean {

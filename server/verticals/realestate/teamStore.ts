@@ -16,7 +16,7 @@ export type Role = (typeof ROLES)[number];
 /** `userId`: the person has a login on the account (New feature 83); without it, a name on the team only. */
 export type Member = { id: number; name: string; role?: Role | string; phone?: string; email?: string; userId?: number };
 /** One entry of a piece of work's history; `rowId`: the hand-off's own row, once written. */
-export type HeldEntry = { memberId: number; name: string; at: string; note?: string; rowId?: number };
+type HeldEntry = { memberId: number; name: string; at: string; note?: string; rowId?: number };
 /** One piece of work and everyone who has held it, oldest first; the last entry is who has it now. */
 export type Held = { kind: "task" | "deal"; id: number; history: HeldEntry[] };
 export type TeamFile = { members: Member[]; held: Held[] };

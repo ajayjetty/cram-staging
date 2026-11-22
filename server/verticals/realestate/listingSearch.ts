@@ -21,7 +21,7 @@ import { cellsOf } from "./listingCellStore";
 export { SNAPSHOT_FORM } from "./listingForms";
 
 /** Which of his uploads a listing must be in: any of `inFiles`, and every one of `inEveryFile` (upload #ids, typed by Claude). */
-export type InFiles = { inFiles?: number[]; inEveryFile?: number[] };
+type InFiles = { inFiles?: number[]; inEveryFile?: number[] };
 
 /** A listing with a live reading in one of `docs`, uploads on file. One SQL condition on the listings table. */
 const inFileOnFile = (businessId: number, docs: number[]): SQL => sql`${listings.id} = any(array(select ${listingHistory.listingId} from ${listingHistory} inner join ${businessDocuments} on ${businessDocuments.id} = ${listingHistory.documentId} where ${listingHistory.businessId} = ${businessId} and ${listingHistory.removedAt} is null and ${businessDocuments.removedAt} is null and ${inList(listingHistory.documentId, docs)}))`;

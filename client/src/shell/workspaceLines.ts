@@ -17,7 +17,7 @@ export function clockSaid(ms: number): string {
 export type RunningWork = { id: number; label: string; thread: number; elapsedSeconds: number };
 
 /** A line of what is happening now. */
-export type NowLine = { key: string; text: string };
+type NowLine = { key: string; text: string };
 
 /**
  * WHAT IS HAPPENING NOW IN THIS CHAT, AS LINES (M18, the owner, 10-21: every chat said "reading" while any one file was read).

@@ -39,20 +39,20 @@ import { dealOpen } from "./entities/deal";
 
 type Biz = { id: number; name: string; timezone?: string | null };
 
-export const LISTING_REPORT_HELD = "An activity report is shown to you before the owner of the building can open it.";
+const LISTING_REPORT_HELD = "An activity report is shown to you before the owner of the building can open it.";
 /** With no period said, the report covers this many days. */
-export const DEFAULT_DAYS = 30;
+const DEFAULT_DAYS = 30;
 /** The longest span of days it takes: ten years. A date said has no limit. */
-export const MAX_DAYS = 3660;
+const MAX_DAYS = 3660;
 
-export type ReportEnquiry = { who: string; on: string; source?: string; need?: string; stage: string };
+type ReportEnquiry = { who: string; on: string; source?: string; need?: string; stage: string };
 /** `at` orders it. A company's deal's showing with only its day said carries `day`; one held on a day he did not say, `dayUnknown` (at is the day it was recorded, for order and the period). */
 /** `attending`: who attended or attends, as kept on the showing (#3755). */
-export type ReportShowing = { who: string; at: string; status: string; feedback?: string; day?: string; dayUnknown?: true; attending?: string };
+type ReportShowing = { who: string; at: string; status: string; feedback?: string; day?: string; dayUnknown?: true; attending?: string };
 type ReportStanding = { by: "them" | "us"; on: string; terms: string; agreed?: boolean };
 /** One company's deal: the terms as they stand and who moved last, and the round before from the other side. Never called one side's offer: a round carries what nobody changed. */
 /** `discussed`: what the company asked or talked over that is not an offer, dated (exchange.ts, flow 2, 10-12). */
-export type ReportOffer = { company: string; dealId: number; stage: string; standing?: ReportStanding; before?: ReportStanding; discussed?: Array<{ on: string; said: string }> };
+type ReportOffer = { company: string; dealId: number; stage: string; standing?: ReportStanding; before?: ReportStanding; discussed?: Array<{ on: string; said: string }> };
 export type ListingReportSections = {
   title: string;
   listing: string;
@@ -81,7 +81,7 @@ export type ListingReportSections = {
   confidentiality: { needsOwner: boolean; said: string; releasedBy?: number; releasedAt?: string };
 };
 
-export type DealDay = {
+type DealDay = {
   id: number; title: string; kind: string | null; stage: string; outcome: string | null; archivedAt: Date | string | null; deletedAt: Date | string | null; openedAt: Date | string | null; closedAt: Date | string | null; company: string;
   /** When the COMPANY's first round was said: the day it came into negotiation. Null when it has made none (the listing's own asking, written when it was taken on, is not theirs). */
   firstRoundAt: Date | string | null;
@@ -104,7 +104,7 @@ const moved = (st: ReportStanding, us: string) => (st.agreed ? "agreed" : st.by 
  * side by side reads them, each deal's own days, the period, the zone, and his note.
  * A day counts when it is inside the period, both ends included, in the business's own zone.
  */
-export function computeListingReport(input: {
+function computeListingReport(input: {
   listing: string; dealKind: string; owner: string | null; asking: string | null;
   vacancies: Array<Pick<OpenLeasing, "prospects"> & { closed?: boolean }>; offers: OfferRow[]; deals: DealDay[];
   from: string; to: string; tz: string; note?: string; untied?: string;
@@ -187,7 +187,7 @@ export function computeListingReport(input: {
 }
 
 /** The report as the reply says it: the counts, and each line he would want to check before publishing. Pure. */
-export function sayReport(s: Omit<ListingReportSections, "confidentiality">, tz: string): string[] {
+function sayReport(s: Omit<ListingReportSections, "confidentiality">, tz: string): string[] {
   const word = s.dealKind === "listing_sale" ? "price" : "rent";
   // The year is said when the period runs across one: two Septembers read alike without it.
   const time = (at: string) => new Date(at).toLocaleString("en-US", { month: "long", day: "numeric", ...(s.from.slice(0, 4) !== s.to.slice(0, 4) ? { year: "numeric" as const } : {}), hour: "numeric", minute: "2-digit", timeZone: tz });
@@ -251,7 +251,7 @@ export type Period = { from: string } | { why: string };
  * back ending today, else the last thirty days. Code checks only the shape and that the day is behind
  * us. Pure.
  */
-export function periodStart(since: string, days: unknown, today: string): Period {
+function periodStart(since: string, days: unknown, today: string): Period {
   const back = (n: number) => new Date(new Date(`${today}T12:00:00Z`).getTime() - (n - 1) * 86_400_000).toISOString().slice(0, 10);
   if (since) {
     const from = isoDay(since);

@@ -45,7 +45,7 @@ export function monthOf(v: unknown): { key: string; label: string; first: string
 /**
  * Each unit for the month, from the tenancies: due, collected when it can be said, and what is said beside it. Pure.
  */
-export function unitsForMonth(tenancies: Tenancy[], month: { key: string; first: string }, /** Units with an open vacancy on file (leasing.ts): vacant when no tenant was in place (the test lane, 10-13: unit C was left off). */ vacancies: string[] = []): Array<UnitRow & { said: string }> {
+function unitsForMonth(tenancies: Tenancy[], month: { key: string; first: string }, /** Units with an open vacancy on file (leasing.ts): vacant when no tenant was in place (the test lane, 10-13: unit C was left off). */ vacancies: string[] = []): Array<UnitRow & { said: string }> {
   const byUnit = new Map<string, Tenancy[]>();
   for (const t of tenancies) {
     const u = (t.unit ?? "").trim() || "(no unit)";

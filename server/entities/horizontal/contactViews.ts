@@ -29,7 +29,7 @@ const when = (d: Date | string | null | undefined): string => {
  * How many a list names when he did not say (the owner, 10-01): a short book whole (at 11 customers ten named sent him elsewhere
  * for the eleventh), past twenty the first ten with the count of the rest. What he asks for is what he gets (rule 1). Pure.
  */
-export function customersShown(total: number, asked?: number): number {
+function customersShown(total: number, asked?: number): number {
   if (asked != null && Number.isFinite(asked) && asked >= 1) return Math.floor(asked);
   return total <= 20 ? Math.max(1, total) : 10;
 }

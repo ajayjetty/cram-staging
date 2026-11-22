@@ -36,18 +36,18 @@ import { isDuplicateRow } from "./_core/dbError";
 import { optionalRead } from "./notRead";
 import { inOneTransaction } from "./tenant";
 
-export const OUTREACH_PREFIX = "Outreach: ";
-export const PER_OUTREACH = 10;
+const OUTREACH_PREFIX = "Outreach: ";
+const PER_OUTREACH = 10;
 
 type Status = "drafted" | "sent" | "failed" | "dropped" | "stopped";
-export type OutreachPerson = { n: number; name: string; firstName: string; title: string | null; company: string; website: string | null; linkedin: string | null; email: string; status: Status; why?: string };
+type OutreachPerson = { n: number; name: string; firstName: string; title: string | null; company: string; website: string | null; linkedin: string | null; email: string; status: Status; why?: string };
 export type Outreach = { kind: string; place: string | null; role: string | null; subject: string; body: string; people: OutreachPerson[]; at: number };
 type Biz = { id: number; name: string };
 
 // ── Pure ───────────────────────────────────────────────────────────────────────
 
 /** The email for one person: his words with their first name and company filled in. Pure. */
-export function fillFor(text: string, p: Pick<OutreachPerson, "firstName" | "company">): string {
+function fillFor(text: string, p: Pick<OutreachPerson, "firstName" | "company">): string {
   return text.replace(/\{first_name\}/gi, p.firstName).replace(/\{company\}/gi, p.company); // parse-only: our own {first_name} template placeholders
 }
 
@@ -55,13 +55,13 @@ export function fillFor(text: string, p: Pick<OutreachPerson, "firstName" | "com
 export const unfilled = (text: string): boolean => /\{[a-z_]+\}/i.test(text); // parse-only: our own {placeholder} template syntax
 
 /** The token in a stop link: the business, the address, and our signature over both. Pure but for the secret. */
-export function stopToken(businessId: number, email: string): string {
+function stopToken(businessId: number, email: string): string {
   const e = Buffer.from(email.toLowerCase()).toString("base64url");
   const sig = createHmac("sha256", `stop:${ENV.jwtSecret}`).update(`${businessId}:${email.toLowerCase()}`).digest("base64url").slice(0, 22);
   return `${businessId}.${e}.${sig}`;
 }
 
-export function readStopToken(token: string): { businessId: number; email: string } | null {
+function readStopToken(token: string): { businessId: number; email: string } | null {
   const [b, e, sig] = String(token ?? "").split(".");
   const businessId = Number(b);
   if (!Number.isInteger(businessId) || !e || !sig) return null;
@@ -70,7 +70,7 @@ export function readStopToken(token: string): { businessId: number; email: strin
   return stopToken(businessId, email) === token ? { businessId, email } : null;
 }
 
-export const stopUrl = (businessId: number, email: string): string => `${ENV.appUrl.replace(/\/+$/, "")}/u/${stopToken(businessId, email)}`; // parse-only: URL syntax
+const stopUrl = (businessId: number, email: string): string => `${ENV.appUrl.replace(/\/+$/, "")}/u/${stopToken(businessId, email)}`; // parse-only: URL syntax
 
 /** The lines every outreach email ends with. Pure. */
 export function footer(o: { signature: string; business: string; address: string; stop: string }): string {
@@ -78,7 +78,7 @@ export function footer(o: { signature: string; business: string; address: string
 }
 
 /** The people found, as he reads them before Send. Pure. */
-export function previewLines(o: Outreach): string[] {
+function previewLines(o: Outreach): string[] {
   const live = o.people.filter((p) => p.status === "drafted");
   return live.flatMap((p) => [
     `${p.n}. ${p.name}${p.title ? `, ${p.title}` : ""}, ${p.company}${p.website ? ` (${p.website})` : ""}: ${p.email}`,
@@ -119,7 +119,7 @@ async function peopleOf(businessId: number, taskIds: number[]): Promise<Map<numb
   return out;
 }
 
-export async function outreachesOf(businessId: number) {
+async function outreachesOf(businessId: number) {
   // A failed read throws: never "there is no outreach #N", and never a person drafted again.
   const rows = await getTasksOfKind(businessId, "outreach");
   const people = await peopleOf(businessId, rows.map((t) => t.id));
@@ -333,7 +333,7 @@ export async function execSendOutreach(biz: Biz, args: Record<string, unknown>, 
  * arguments, "Send outreach. outreachId: 2.", a record number he should never read. Now: who it
  * reaches, how many, and the subject; or why it cannot go. Whole, so no argument is listed beside it.
  */
-export async function outreachHoldNote(businessId: number, args: Record<string, unknown>): Promise<string> {
+async function outreachHoldNote(businessId: number, args: Record<string, unknown>): Promise<string> {
   const id = Number(String(args.outreachId ?? "").replace(/^#/, "")); // parse-only: our own #id
   const o = (await outreachesOf(businessId)).find((x) => x.taskId === id);
   if (!o) return "This outreach is not on file, so nothing can go.";
@@ -350,7 +350,7 @@ registerHoldNote("send_outreach", (businessId, args) => outreachHoldNote(busines
  * one with no postal address in Settings were each held with that said in the hold's note, so his yes could
  * only have been refused. The reason, or null when it can go.
  */
-export async function outreachCannotGo(businessId: number, args: Record<string, unknown>): Promise<string | null> {
+async function outreachCannotGo(businessId: number, args: Record<string, unknown>): Promise<string | null> {
   const id = Number(String(args.outreachId ?? "").replace(/^#/, "")); // parse-only: our own #id
   const o = (await outreachesOf(businessId)).find((x) => x.taskId === id);
   if (!o) return "This outreach is not on file, so nothing can go. Nothing is held for your yes.";

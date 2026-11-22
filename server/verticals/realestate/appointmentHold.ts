@@ -29,7 +29,7 @@ import { heldDraftsBlock, type HeldDraft } from "./heldSend";
 import { byTask, heldRowsOf, insertHeldTask, markResolved, waitingOf } from "./heldSendStore";
 import { appendToRepair } from "./tenantOps";
 
-export type AppointmentMessages = "held" | "at_once";
+type AppointmentMessages = "held" | "at_once";
 /** The one word. "held": wait for his yes. "at_once": send as every other trade does. */
 export const APPOINTMENT_MESSAGES = "held" as AppointmentMessages;
 
@@ -96,7 +96,7 @@ export async function withdrawAppointmentMessages(
  * send to or the saved row cannot be found. A read or save that fails is thrown, never taken as
  * "nothing held" (G8). Nothing is sent.
  */
-export async function holdAppointmentMessage(
+async function holdAppointmentMessage(
   biz: { id: number; name: string; email?: string | null },
   appt: { id: number; customerId?: number | null; customerName: string; customerPhone?: string | null; customerEmail?: string | null; service?: string | null; startsAt: Date | string; dealId?: number | null },
   which: "confirmation" | "reminder",

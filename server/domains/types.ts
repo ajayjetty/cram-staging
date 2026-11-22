@@ -17,7 +17,7 @@ import type { VerticalKey } from "../verticals";
 import type { ClauseRule } from "../../shared/capabilities";
 
 /** A figure the trade computes, so a worker never has to know the formula itself. */
-export type CalculatorSpec = {
+type CalculatorSpec = {
   id: string;
   /** What a professional in this trade calls it. */
   label: string;
@@ -26,7 +26,7 @@ export type CalculatorSpec = {
 };
 
 /** A document this trade produces, and who signs it. */
-export type DocumentSpec = {
+type DocumentSpec = {
   kind: string;
   label: string;
   /** Who it goes to, in the trade's own words. */

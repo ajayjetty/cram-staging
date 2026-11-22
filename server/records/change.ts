@@ -46,7 +46,7 @@ import { waitsForHisYes } from "../../shared/gatedActions";
 import { resultLine } from "../sendResult";
 
 /** Said in place of a change when the records of that kind could not be read. */
-export const recordsNotRead = (plural: string): string => `Your ${plural} could not be read just now, so nothing was changed. Ask again in a moment.`;
+const recordsNotRead = (plural: string): string => `Your ${plural} could not be read just now, so nothing was changed. Ask again in a moment.`;
 
 export const CHANGE_RECORD = "change_record";
 
@@ -62,7 +62,7 @@ export const opRun = (kind: string, op: string): string => `${CHANGE_RECORD} ${k
  */
 export const STORED = "stored";
 
-export type ChangeArgs = {
+type ChangeArgs = {
   kind?: string;
   /** The record by its #id, from query_records, resolve_entity or a list. */
   targetId?: number | string;
@@ -74,7 +74,7 @@ export type ChangeArgs = {
 
 /** What the tool hands back: words for the owner, or the hand-built tool that does this op. */
 /** `held`: the change waits for the owner's yes, and the text ends with that question. */
-export type ChangeResult = {
+type ChangeResult = {
   text: string; held?: boolean;
   /** NOTHING WAS DONE (typed, never read off the words): turned back, a question asked, or refused by a store; the turn's saved
    *  step is then never replayed as done (turnSteps.ts), and the same call runs again once Claude has corrected it (T-9). */
@@ -101,7 +101,7 @@ const fieldWords = (f: string) => words(f).toLowerCase();
  * GMT-0700 (Pacific Daylight Time) → 2026-10-14T11:00"). `tz` is his zone (or the one every account without one is read
  * in); null when it could not be read: the time is then said in UTC and that is said, never guessed.
  */
-export type ChangeZone = { tz: string | null };
+type ChangeZone = { tz: string | null };
 export async function changeZoneOf(businessId: number): Promise<ChangeZone> {
   const { getBusinessById } = await import("../db");
   const { safeZone } = await import("../timezone");
@@ -148,7 +148,7 @@ const show = (v: unknown, zone?: ChangeZone) => (v === null || v === undefined |
 
 /** "An" before a word that starts with a vowel ("An appointment"), else "A" (the test lane's read, 10-11). Format only. Pure. */
 // parse-only: a or an, grammar of a word we print
-export const anOrA = (word: string): string => (["a", "e", "i", "o", "u"].includes(word.trim().charAt(0).toLowerCase()) ? "An" : "A");
+const anOrA = (word: string): string => (["a", "e", "i", "o", "u"].includes(word.trim().charAt(0).toLowerCase()) ? "An" : "A");
 
 /** The change, in one line and as rows for a card. `zone`: the business's, for a time on it (changeZoneOf). */
 export function describeChange(row: RecordRow, op: string, patch: Patch, before?: Record<string, unknown>, zone?: ChangeZone,
@@ -467,7 +467,7 @@ function card(row: RecordRow, kind: RecordKind, changes: Array<{ field: string; 
  * The record whole on a HELD change's card: every field as it reads now, each one asked for as now → asked (his words,
  * as the patch carries them), and the line for the held answer. Null without a whole reading. Pure.
  */
-export function heldWhole(
+function heldWhole(
   now: Awaited<ReturnType<NonNullable<RecordKind["whole"]>>>, patch: Patch,
 ): { changes: Array<{ field: string; before?: string; after: string }>; links: Array<{ label: string; link: string }>; line: string } | null {
   if (!now?.fields.length) return null;
@@ -484,7 +484,7 @@ export function heldWhole(
  * one as before → after; and its link. Null when the kind has no whole reading or it could not be read: the card then
  * shows the change alone. Pure over the two readings.
  */
-export function wholeChanges(
+function wholeChanges(
   before: Awaited<ReturnType<NonNullable<RecordKind["whole"]>>>, after: Awaited<ReturnType<NonNullable<RecordKind["whole"]>>>,
 ): { changes: Array<{ field: string; before?: string; after: string }>; links: Array<{ label: string; link: string }> } | null {
   if (!after?.fields.length) return null;

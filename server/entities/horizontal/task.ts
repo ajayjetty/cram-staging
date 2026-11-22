@@ -255,7 +255,7 @@ export const SAID_ON_A_TASK = ["title", "description", "platform", "priority", "
 
 const PLACE = (column: Col) => fact.integer({ label: "place", column, unit: "count", min: 0, describe: "Its place in the list, 0 first." });
 
-export const OUTREACH_PERSON_STATUSES = ["drafted", "sent", "failed", "dropped", "stopped"] as const;
+const OUTREACH_PERSON_STATUSES = ["drafted", "sent", "failed", "dropped", "stopped"] as const;
 
 /** One person an outreach found and writes to (was record.outreach.people). */
 export const OUTREACH_PERSON = defineEntity({
@@ -311,7 +311,7 @@ export const PRESS_OUTLET = defineEntity({
   display: { hide: { position: "its place is the list's order" }, card: ["name", "email"] },
 });
 
-export const SANDBOX_FILE_KINDS = ["upload", "photo"] as const;
+const SANDBOX_FILE_KINDS = ["upload", "photo"] as const;
 
 /** One of his files already in Claude's code sandbox, by the provider's file id (was record.sandbox). */
 export const SANDBOX_FILE = defineEntity({

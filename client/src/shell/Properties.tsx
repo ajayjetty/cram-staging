@@ -76,12 +76,12 @@ export function tenantSaid(t: BuildingOnFile["tenants"][number] | undefined): st
 }
 
 /** Where an open repair stands, as it is recorded. Pure. */
-export function repairSaid(r: NonNullable<BuildingOnFile["repairs"]>[number]): string {
+function repairSaid(r: NonNullable<BuildingOnFile["repairs"]>[number]): string {
   return r.state === "open" ? "Open, no vendor sent yet" : r.state === "with a vendor" ? "With a vendor" : "The message to a vendor is waiting for your yes";
 }
 
 /** One prospect's line: where they stand, the showing ahead, the next step, the last touch. */
-export function prospectLine(p: Vacancy["prospects"][number]): string {
+function prospectLine(p: Vacancy["prospects"][number]): string {
   return [
     p.stage,
     p.nextShowingAt ? `showing ${shortTime(p.nextShowingAt)}` : "",

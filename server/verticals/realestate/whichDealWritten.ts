@@ -20,7 +20,7 @@ const kindWords = (kind: string) => String(kind).replace(/_/g, " ");
  * deal the answer is about and nothing of what was done: a tool marks its deal as it begins to write, and what it
  * then did or could not do is the tool's own words, right under this line. Pure.
  */
-export function whichDealLine(deal: { title: string; kind: string }, clients: string[]): string {
+function whichDealLine(deal: { title: string; kind: string }, clients: string[]): string {
   return `The deal: **${deal.title}** (${kindWords(deal.kind)}${clients.length ? `, client ${clients.join(" and ")}` : ", no client on it yet"}).`;
 }
 

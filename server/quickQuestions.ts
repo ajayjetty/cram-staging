@@ -29,11 +29,11 @@ type Part = { heading: string; args: (days: Days) => QueryArgsTyped; /** One row
  * record open now (on). date: a dated read shown in Coming up, with the one action that moves it on (held for his yes). search, reason:
  * slots for the feature lane (R3), no parts here.
  */
-export type QuickGroup = "deals" | "clients" | "listings" | "documents" | "tours" | "contacts" | "website" | "notes" | "pm";
-export type QuickKind = "instant" | "fill" | "context" | "date" | "search" | "reason";
+type QuickGroup = "deals" | "clients" | "listings" | "documents" | "tours" | "contacts" | "website" | "notes" | "pm";
+type QuickKind = "instant" | "fill" | "context" | "date" | "search" | "reason";
 /** A fill-in field: a number or a month he types, or a choice picked from the values his records carry (a kind's field). */
-export type FillField = { name: string; label: string; type: "number" | "month" | "pick"; unit?: string; from?: { kind: string; field: string } };
-export type QuickQuestion = { id: string; label: string; title: string; parts: Part[]; subject?: "client" | "deal" | "space" | "document";
+type FillField = { name: string; label: string; type: "number" | "month" | "pick"; unit?: string; from?: { kind: string; field: string } };
+type QuickQuestion = { id: string; label: string; title: string; parts: Part[]; subject?: "client" | "deal" | "space" | "document";
   group?: QuickGroup; kind?: QuickKind; on?: "deal" | "client" | "space"; fields?: FillField[]; /** date: the action's words. */ action?: string };
 /** What a subject is picked from: a client by the search kept for them, a deal by itself; the open ones, by name. */
 const SUBJECT_KIND: Record<"client" | "deal" | "document", { kind: string; name: string }> = { client: { kind: "client_search", name: "label" }, deal: { kind: "deal", name: "title" }, document: { kind: "document", name: "title" } };
@@ -245,7 +245,7 @@ const GROUP_OF_WORKFLOW: Record<number, QuickGroup> = { 1: "listings", 2: "listi
 }
 
 /** THE GROUPS, IN THE PANEL'S ORDER, each with what unlocks it (Get started): a kind he must have at least one record of. */
-export const QUICK_GROUPS: Array<{ id: QuickGroup; label: string; needs: Array<{ kind: string; label: string }>; onlyWhenKept?: string }> = [
+const QUICK_GROUPS: Array<{ id: QuickGroup; label: string; needs: Array<{ kind: string; label: string }>; onlyWhenKept?: string }> = [
   { id: "deals", label: "Deals", needs: [{ kind: "deal", label: "Open a deal" }] },
   { id: "clients", label: "Clients", needs: [{ kind: "client_search", label: "Add a client and what they need" }] },
   { id: "listings", label: "Listings", needs: [{ kind: "upload", label: "Upload a market report" }, { kind: "market_listing", label: "Spaces read from a report" }] },
@@ -261,7 +261,7 @@ export const QUICK_GROUPS: Array<{ id: QuickGroup; label: string; needs: Array<{
  * DATE-DRIVEN (v6 D): dated reads shown in Coming up, each row with the one action that moves it on. The action sends its sentence into
  * the chat, where every send and change is held for his yes; a click here changes nothing.
  */
-export const DATE_READS: Array<{ id: string; heading: string; action: string; /** Narrowed to each active client search (openingForClients). */ matched?: true; args: (d: Days) => QueryArgsTyped }> = [
+const DATE_READS: Array<{ id: string; heading: string; action: string; /** Narrowed to each active client search (openingForClients). */ matched?: true; args: (d: Days) => QueryArgsTyped }> = [
   { id: "d_offers", heading: "Offer expires this week", action: "Remind", args: (d) => ({ kind: "termsRound", where: [{ field: "offerExpiresOn", op: "between", value: [d.today, d.weekEnd] }], select: ["offerExpiresOn", "dealId"], sort: [{ field: "offerExpiresOn", dir: "asc" }], limit: 500 }) },
   { id: "d_tour_confirm", heading: "Tour tomorrow, no confirmation sent", action: "Send the confirmation", args: (d) => ({ kind: "appointment", where: [{ field: "startsAt", op: "between", value: [d.tomorrow, d.tomorrow] }, { field: "confirmationSentAt", op: "is_empty" }], select: ["startsAt", "customerName", "dealId"], limit: 500 }) },
   { id: "d_move_in", heading: "Moving in within 90 days, no deal", action: "Run their match", args: (d) => ({ kind: "client_search", where: [{ field: "moveInBy", op: "between", value: [d.today, d.in90] }, { field: "dealId", op: "is_empty" }], select: ["moveInBy", "sizeMinSf", "areas"], limit: 500 }) },
@@ -280,7 +280,7 @@ export const DATE_READS: Array<{ id: string; heading: string; action: string; /*
  * same registry engine and card. "now_deal": the chat's current deal live (stage, next step, its latest round's terms). "coming_up":
  * tours, follow-ups due (overdue included) and offers expiring, today through six days on, soonest first.
  */
-export const PANEL_READS: QuickQuestion[] = [
+const PANEL_READS: QuickQuestion[] = [
   { id: "now_deal", label: "Now", title: "Now", subject: "deal",
     parts: [
       { heading: "Deal", args: (d) => ({ kind: "deal", ids: [d.subject!], select: ["stage", "propertyId", "suite", "nextStep", "nextStepAt"], includeClosed: true, limit: 1 }) },
@@ -305,10 +305,10 @@ function dealOf(kind: string, f: Record<string, unknown>): number | undefined {
   const n = Number(typeof v === "object" && v != null && "value" in v ? (v as { value: unknown }).value : v);
   return Number.isInteger(n) && n > 0 ? n : undefined;
 }
-export type QuickAnswer = { title: string; rows: QuickRow[] };
+type QuickAnswer = { title: string; rows: QuickRow[] };
 
 /** Today and six days on, in his zone (YYYY-MM-DD). Pure. */
-export function daysOf(tz: string, now: Date = new Date()): Omit<Days, "subject" | "letterKinds" | "fill"> {
+function daysOf(tz: string, now: Date = new Date()): Omit<Days, "subject" | "letterKinds" | "fill"> {
   const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   const on = (n: number) => day(new Date(now.getTime() + n * 86_400_000));
   const today = day(now);
@@ -575,7 +575,7 @@ async function keptRanking(businessId: number, searchId: number, kinds: RecordKi
 }
 
 /** THE SPACES HE CAN PICK FOR "DEALS ON THIS SPACE": the listings his deals are on (a listing is read by its #id only, outside match), by name. */
-export async function spaceSubjects(businessId: number, kinds: RecordKind[], tz: string): Promise<Array<{ id: number; name: string }>> {
+async function spaceSubjects(businessId: number, kinds: RecordKind[], tz: string): Promise<Array<{ id: number; name: string }>> {
   const { execQueryRecordsTyped } = await import("./records/queryRecords");
   const { storeFor } = await import("./entities/store");
   const ids = new Set<number>();

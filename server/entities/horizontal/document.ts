@@ -22,7 +22,7 @@ import { DRAWN_VERSIONS, TEMPLATE_KEYS } from "../../design/templates";
 import { entityStore } from "../store";
 import { entityView } from "../view";
 
-export const DOCUMENT_STATUSES = ["draft", "ready", "needs_owner", "failed", "withdrawn", "superseded"] as const;
+const DOCUMENT_STATUSES = ["draft", "ready", "needs_owner", "failed", "withdrawn", "superseded"] as const;
 
 /** No length is put on what it keeps (rule 1). */
 const WHOLE = Number.MAX_SAFE_INTEGER;

@@ -12,12 +12,12 @@ import {
 } from "lucide-react";
 
 // The metric keys the analytics card renders, each maps to a field on getSnapshot.
-export type SnapshotKey = "newContacts" | "avgRating" | "appointments" | "calls" | "reviewsReplied" | "campaigns";
+type SnapshotKey = "newContacts" | "avgRating" | "appointments" | "calls" | "reviewsReplied" | "campaigns";
 
-export type StatDef = { key: SnapshotKey; label: string; icon: LucideIcon; rate?: boolean };
+type StatDef = { key: SnapshotKey; label: string; icon: LucideIcon; rate?: boolean };
 
 // An accent = the industry's hue, as static Tailwind classes (so JIT keeps them).
-export type Accent = { text: string; bg: string; solid: string; border: string };
+type Accent = { text: string; bg: string; solid: string; border: string };
 
 const ACCENTS: Record<string, Accent> = {
   violet: { text: "text-violet-500", bg: "bg-violet-500/10", solid: "bg-violet-600", border: "border-violet-500/40" },
@@ -29,16 +29,9 @@ const ACCENTS: Record<string, Accent> = {
 
 // Per-metric colors, applied by index across the analytics card so each stat pops in
 // its own hue (blue / amber / violet / teal / rose / green). Static classes on purpose.
-export const METRIC_COLORS: { text: string; bg: string }[] = [
-  { text: "text-blue-500",   bg: "bg-blue-500/10" },
-  { text: "text-amber-500",  bg: "bg-amber-500/10" },
-  { text: "text-violet-500", bg: "bg-violet-500/10" },
-  { text: "text-teal-500",   bg: "bg-teal-500/10" },
-  { text: "text-rose-500",   bg: "bg-rose-500/10" },
-  { text: "text-green-500",  bg: "bg-green-500/10" },
-];
 
-export type IndustryProfile = {
+
+type IndustryProfile = {
   id: string;
   label: string;        // shown in the "This week" badge
   icon: LucideIcon;     // the industry mark (greeting + command bar + badge)

@@ -40,7 +40,7 @@ export async function realEstateFocus(businessId: number, _open?: OpenThing | nu
  * THE USE WORDS HIS LISTINGS WRITE, AS WRITTEN, WITH HOW MANY SPACES STATE EACH (the test lane, 10-07: whether "Warehouse" fits an
  * industrial client is Claude's to judge, so it is shown every value as written before it ranks). Null when he has no listings.
  */
-export async function useWordsOf(businessId: number): Promise<{ spaceUseWords: Array<{ word: string; spaces: number }>; spacesStatingNone: number } | null> {
+async function useWordsOf(businessId: number): Promise<{ spaceUseWords: Array<{ word: string; spaces: number }>; spacesStatingNone: number } | null> {
   // Each space-use word with how many of his listings state it, counted in the database (fix 4: no listing is read to count it).
   const rows = await (await import("./marketStore")).spaceUseCounts(businessId);
   const stated = rows.filter((r) => (r.use ?? "").trim()).sort((x, y) => y.n - x.n || String(x.use).localeCompare(String(y.use)));

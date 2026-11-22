@@ -18,7 +18,7 @@ const kept = new Map<number, { tz: string; at: number }>();
  * safeZone is the rule): a failed read throws that it could not be read just now, and none on file throws "Your time zone is not
  * set", so no day or time is worked out on Pacific's clock. Only a zone read and on file is kept, five minutes.
  */
-export async function zoneRead(businessId: number, now = Date.now()): Promise<{ tz: string; read: boolean }> {
+async function zoneRead(businessId: number, now = Date.now()): Promise<{ tz: string; read: boolean }> {
   const hit = kept.get(businessId);
   if (hit && now - hit.at < 5 * 60_000) return { tz: hit.tz, read: true };
   let row: { timezone?: string | null } | null | undefined;

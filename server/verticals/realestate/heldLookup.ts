@@ -13,7 +13,7 @@
 import { getTasksByBusiness } from "../../db";
 import { byTask, heldRowsOf } from "./heldSendStore";
 
-export type HeldTask = { id: number; title: string; status: string; description: string | null };
+type HeldTask = { id: number; title: string; status: string; description: string | null };
 
 /** Every task of the business, as stored. A read that fails is thrown. */
 export async function heldTasks(businessId: number): Promise<HeldTask[]> {

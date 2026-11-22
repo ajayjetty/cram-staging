@@ -53,21 +53,21 @@ import { kindOf } from "./propertyKinds";
 
 type Biz = { id: number; name: string; timezone?: string | null; email?: string | null };
 
-export const BROKER_CHECK_TITLE_PREFIX = "Broker check: ";
+const BROKER_CHECK_TITLE_PREFIX = "Broker check: ";
 /** An answer this recent is not asked for again unless he names the listing. */
 const FRESH_DAYS = 14;
 /** How long a sent check waits for an answer before it is something to chase, and may be asked again. */
-export const CHASE_AFTER_DAYS = 3;
+const CHASE_AFTER_DAYS = 3;
 const DAY_MS = 86_400_000;
 
 /** One listing on a check: its key, how it was named, who was asked, and the held message it is in (none when there was nobody to ask). */
-export type CheckedListing = {
+type CheckedListing = {
   key: string; address: string; broker: string; draftId: string | null;
   /** Its message was written for him to send from his own phone: the app holds and sends nothing, and it counts as asked from the day it was written. */
   yours?: true;
 };
-export type BrokerCheck = { searchId: number; client: string; at: string; listings: CheckedListing[] };
-export type CheckTask = BrokerCheck & { taskId: number; status: string; /** The messages held on its task (heldSendStore.ts). */ held: HeldRow[] };
+type BrokerCheck = { searchId: number; client: string; at: string; listings: CheckedListing[] };
+type CheckTask = BrokerCheck & { taskId: number; status: string; /** The messages held on its task (heldSendStore.ts). */ held: HeldRow[] };
 
 const text = (v: unknown, max = 200): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : ""); // parse-only: whitespace tidy
 const flagged = (v: unknown) => v === true || (typeof v === "string" && ["true", "yes"].includes(v.trim().toLowerCase())); // parse-only: coercing a typed yes/no argument
@@ -83,7 +83,7 @@ const low = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
  * extension) left off, so "(555) 010-0001 x123" is the same line as "555.010.0001". "" when
  * there are fewer than ten. Pure.
  */
-export function phoneTen(phone: string | null | undefined): string {
+function phoneTen(phone: string | null | undefined): string {
   const d = digits(phone);
   const body = d.length >= 11 && d.startsWith("1") ? d.slice(1) : d;
   return body.length >= 10 ? body.slice(0, 10) : "";
@@ -103,7 +103,7 @@ const who = (p: Pick<ClientPageProperty, "contact" | "leasingCompany">) => `${lo
  * it. Listings with no name at all but one number are one message to that number. A listing
  * with no broker stated and no number is in `nobody`. Pure.
  */
-export function groupByBroker(listings: ClientPageProperty[]): { groups: Array<{ key: string; listings: ClientPageProperty[] }>; nobody: ClientPageProperty[] } {
+function groupByBroker(listings: ClientPageProperty[]): { groups: Array<{ key: string; listings: ClientPageProperty[] }>; nobody: ClientPageProperty[] } {
   const groups: Array<{ key: string; listings: ClientPageProperty[] }> = [];
   const nobody: ClientPageProperty[] = [];
   for (const p of listings) {
@@ -137,7 +137,7 @@ export function notStated(p: Pick<ClientPageProperty, "parking" | "clearHeightFt
 }
 
 /** His own question as a sentence: one that ends with a question mark as he said it; anything else asked for. Pure. */
-export function askSentence(ask: string): string {
+function askSentence(ask: string): string {
   const t = ask.trim();
   if (t.endsWith("?")) return t.charAt(0).toUpperCase() + t.slice(1);
   const bare = t.endsWith(".") ? t.slice(0, -1) : t;
@@ -150,7 +150,7 @@ export function askSentence(ask: string): string {
  * lease type as the sheet writes it. No word in the cell decides it is a sublet (the owner's rule,
  * 10-05). Nothing is asked when the sheet gives no term. Pure.
  */
-export function termAsk(p: { leaseType?: string | null; leaseTerm?: string | null }): string[] {
+function termAsk(p: { leaseType?: string | null; leaseTerm?: string | null }): string[] {
   const term = (p.leaseTerm ?? "").trim();
   const type = (p.leaseType ?? "").trim();
   if (!term) return [];
@@ -166,7 +166,7 @@ export function termAsk(p: { leaseType?: string | null; leaseTerm?: string | nul
 export type Known = { rate?: { said: string; day: string; fresh: boolean }; on?: { said: string; day: string; fresh: boolean } };
 
 /** What is on file for one listing, from its answers. Null when nothing is. Pure. */
-export function knownOf(a: ListingAnswers | null | undefined, nowMs: number, tz: string): Known | null {
+function knownOf(a: ListingAnswers | null | undefined, nowMs: number, tz: string): Known | null {
   const all = a?.answers ?? [];
   const fresh = (at: string) => nowMs - new Date(at).getTime() < FRESH_DAYS * DAY_MS;
   const rate = [...all].reverse().find((x) => x.rate);
@@ -186,7 +186,7 @@ export function knownOf(a: ListingAnswers | null | undefined, nowMs: number, tz:
  * it is recent (`known`, by the listing's key). One paragraph, no line that starts with a dash (a
  * held block is split on those). Pure.
  */
-export function brokerMessage(
+function brokerMessage(
   from: string, listings: ClientPageProperty[], unit: "month" | "year" | null, asks: string[] = [], known: Map<string, Known> = new Map(),
 ): string {
   // A first name; a title ("Dr.") is not one, so the whole name is used.
@@ -232,10 +232,10 @@ export function brokerMessage(
 }
 
 /** Every way the client is named on file: the name, and each part of a label like "Jordan Pell - med spa". Pure. */
-export const clientNames = (client: string, label: string): string[] =>
+const clientNames = (client: string, label: string): string[] =>
   Array.from(new Set([client, ...label.split(" - ")].map((x) => x.trim()).filter((x) => x.length >= 3 && low(x) !== "this client")));
 /** Does this text carry the client's name? Pure. */
-export const namesClient = (t: string, clients: string[]): boolean => clients.some((c) => low(t).includes(low(c))); // exact-value: namesClient: the client's name never reaches a listing broker (privacy guard)
+const namesClient = (t: string, clients: string[]): boolean => clients.some((c) => low(t).includes(low(c))); // exact-value: namesClient: the client's name never reaches a listing broker (privacy guard)
 
 // ── The checks on file ───────────────────────────────────────────────────────────
 
@@ -243,7 +243,7 @@ export const namesClient = (t: string, clients: string[]): boolean => clients.so
  * Every broker check on the business's list, newest first, each with its held-message rows. A failed read throws:
  * it is never an empty list (G8, 10-17), and never "nothing was sent".
  */
-export async function brokerChecks(businessId: number): Promise<CheckTask[]> {
+async function brokerChecks(businessId: number): Promise<CheckTask[]> {
   // The check's own values on its task's typed columns, each listing a row of brokerCheckListings (step 6, 10-19).
   const rows = (await getTasksOfKind(businessId, "brokerCheck")).filter((t) => t.searchId != null && t.checkClient != null && t.checkedAt != null);
   const held = byTask(await heldRowsOf(businessId, { taskIds: rows.map((t) => t.id) }));
@@ -285,7 +285,7 @@ export type Standing =
  * Where one listing stands: the newest answer when it came after the last time it was asked;
  * else asked and not answered; else drafted and held; else not asked. Pure.
  */
-export function standingOf(key: string, checks: CheckTask[], answers: Map<string, ListingAnswers>): Standing {
+function standingOf(key: string, checks: CheckTask[], answers: Map<string, ListingAnswers>): Standing {
   const answer = latestAnswer(answers.get(key));
   // `drafted`: when the check that asked was written, which is before or when it was sent.
   let asked: { at: Date; drafted: Date; taskId: number; broker: string; searchId: number; yours?: boolean } | null = null;
@@ -392,7 +392,7 @@ export async function shortlistOf(businessId: number, search: { id: number }, in
 }
 
 /** The listings on this client's own broker checks, in the order they were asked, each once. Pure. */
-export function listingsOnChecks(checks: CheckTask[], searchId: number): Array<{ key: string; address: string }> {
+function listingsOnChecks(checks: CheckTask[], searchId: number): Array<{ key: string; address: string }> {
   const out: Array<{ key: string; address: string }> = [];
   for (const c of [...checks].filter((x) => x.searchId === searchId).sort((a, b) => a.taskId - b.taskId)) {
     for (const l of c.listings) if (!out.some((o) => o.key === l.key)) out.push({ key: l.key, address: l.address });
@@ -608,7 +608,7 @@ export async function execCheckListings(biz: Biz, args: Record<string, unknown>,
 type CheckGap = { key: string; priority: "aging"; count: number; said: string; names: string[]; next: { tool: string; say: string; press?: string; label?: string } };
 
 /** Listings asked about CHASE_AFTER_DAYS or more ago with no answer since, counted by broker. Pure. */
-export function brokerCheckGapFrom(checks: CheckTask[], answers: Map<string, ListingAnswers>, nowMs: number, tz: string): CheckGap | null {
+function brokerCheckGapFrom(checks: CheckTask[], answers: Map<string, ListingAnswers>, nowMs: number, tz: string): CheckGap | null {
   const waiting = new Map<string, { broker: string; addresses: string[]; at: Date; client: string }>();
   const seen = new Set<string>();
   for (const c of checks) {

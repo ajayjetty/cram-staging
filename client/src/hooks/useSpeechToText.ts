@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * talking, then a final result. The caller decides what to do with the text
  * (e.g. drop it into the command bar).
  */
-export type SpeechToText = {
+type SpeechToText = {
   supported: boolean;
   listening: boolean;
   /** The browser refused the microphone (denied, or no device). Cleared on the next start. */

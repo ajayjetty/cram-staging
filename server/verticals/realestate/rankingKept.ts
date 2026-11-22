@@ -27,7 +27,7 @@ import { convKey, persistConversationState, registerConversationState } from "..
  */
 const OLD_KEPT = 200;
 
-export type KeptRanking = {
+type KeptRanking = {
   /** When it was ranked, ISO. */
   at: string;
   /** The export or exports it was ranked from, as the reply named them. */
@@ -142,7 +142,7 @@ export async function saveKept(businessId: number, searchId: number, ranking: Ke
 // ── The client's reactions (0185, feature lane feature 1) ────────────────────────────────────────
 
 /** A reaction the client gave to a listing as it was shown on one of their shortlists, as its row keeps it. */
-export type ShortlistReaction = { rowId: number; rankingId: number; listingId: number | null; address: string; reaction: "like" | "pass"; note: string | null; at: string; via: "chat" | "page" };
+type ShortlistReaction = { rowId: number; rankingId: number; listingId: number | null; address: string; reaction: "like" | "pass"; note: string | null; at: string; via: "chat" | "page" };
 
 /**
  * EVERY REACTION THE CLIENT GAVE ON ANY SHORTLIST OF THIS SEARCH, the newest per listing (by its #id, else its address), newest first:

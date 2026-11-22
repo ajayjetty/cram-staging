@@ -19,7 +19,7 @@ import { backgroundWriteFailed } from "../../../notRead";
 /** The model's part, replaceable by a test's stand-in (the real calls otherwise). */
 export const modelPart: { sandbox?: SandboxCall; page?: PageCall } = {};
 
-export type UploadV2Outcome = { message: string; result: Record<string, unknown> };
+type UploadV2Outcome = { message: string; result: Record<string, unknown> };
 
 /** One document through the pipeline, to its save; the checks after the save run after it, on their own. Throws on a failed step. */
 export async function runUploadV2(a: { businessId: number; docId: number; fileName: string; name: string; text: string; createdAt: Date | string | null;
@@ -139,4 +139,4 @@ export async function runUploadV2(a: { businessId: number; docId: number; fileNa
 }
 
 /** The checks after the save, by account and upload, while they run (the golden test waits on them). */
-export const lastChecks = new Map<string, Promise<{ statusLine: string; flags: string[] } | null>>();
+const lastChecks = new Map<string, Promise<{ statusLine: string; flags: string[] } | null>>();

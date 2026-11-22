@@ -20,15 +20,15 @@ import { datedTodos, draftFollowUp } from "../eventRun";
 import { forClaude } from "../whichOne";
 import { HOW_TO_TYPE_A_DAY, readDayTime } from "../timezone";
 
-export type EventBiz = { id: number; name: string; vertical?: string | null; industry?: string; timezone?: string | null };
-export type EventArgs = { name?: string; eventDate?: string; description?: string };
+type EventBiz = { id: number; name: string; vertical?: string | null; industry?: string; timezone?: string | null };
+type EventArgs = { name?: string; eventDate?: string; description?: string };
 
 const ASK = `Nothing was drafted: no event name was passed.\n\n${forClaude("event_promotion_pack takes name and eventDate, the event he names; it drafts the announcement, the reminder and the day-of message.")}`;
 
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
 /** Pure: the schedule card and result. Exported for tests. */
-export function eventPackCard(name: string, eventDate: Date | null, campaigns: Array<{ id: number; title: string }>, now = Date.now()): { card: ScheduleCard; result: string } {
+function eventPackCard(name: string, eventDate: Date | null, campaigns: Array<{ id: number; title: string }>, now = Date.now()): { card: ScheduleCard; result: string } {
   const dayBefore = eventDate ? new Date(eventDate.getTime() - 86400000) : null;
   const dayAfter = eventDate ? new Date(eventDate.getTime() + 86400000) : null;
   const whens = [

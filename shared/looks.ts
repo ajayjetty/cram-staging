@@ -22,10 +22,10 @@
  * Pure. Shared by both clients' code and the server's.
  */
 
-export const DOC_LOOKS = ["letter", "form", "survey", "marketing", "report", "message"] as const;
+const DOC_LOOKS = ["letter", "form", "survey", "marketing", "report", "message"] as const;
 export type DocLook = (typeof DOC_LOOKS)[number];
 
-export const ACTION_LOOKS = ["send", "fill", "change", "open"] as const;
+const ACTION_LOOKS = ["send", "fill", "change", "open"] as const;
 export type ActionLook = (typeof ACTION_LOOKS)[number];
 
 /** A tint of the palette (shell.css --tint-<name> and --tint-<name>-fg; the phone's theme.ts tints). */
@@ -48,7 +48,7 @@ export const ACTION_LOOK: Record<ActionLook, Tint> = { send: "orange", fill: "vi
  * WHAT EACH TOOL A NEXT STEP RUNS DOES, AS AN ACTION (nextSteps.ts nextCard): by the tool's own name, our identifier, never his
  * words. A tool not named here has no action: its button is neutral.
  */
-export const ACTION_OF_TOOL: Readonly<Record<string, ActionLook>> = {
+const ACTION_OF_TOOL: Readonly<Record<string, ActionLook>> = {
   send_campaign: "send", send_outreach: "send", send_partner_pitch: "send", send_press_release: "send", send_review_requests: "send",
   fill_document: "fill", make_flyer: "fill", make_market_snapshot: "fill", draft: "fill", draft_blog_post: "fill",
   draft_partner_outreach: "fill", draft_press_release: "fill", draft_prospect_message: "fill", draft_rent_link: "fill", draft_review_response: "fill",

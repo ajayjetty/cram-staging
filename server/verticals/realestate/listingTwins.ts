@@ -13,13 +13,13 @@ import { noPartDiffers } from "./sameSpace";
 import { LISTING_VALUE_FACTS } from "./entities/marketListing";
 import type { MarketListingRow } from "./marketStore";
 
-export type TwinPair = {
+type TwinPair = {
   kept: { id: number; address: string; firstSeenAt: Date; propertyKey: string };
   marked: { id: number; address: string; firstSeenAt: Date };
   /** The values the kept listing has none of, taken from the marked one, by field. */
   fills: Record<string, unknown>;
 };
-export type TwinsPlan = { listingsBefore: number; listingsAfter: number; pairs: TwinPair[] };
+type TwinsPlan = { listingsBefore: number; listingsAfter: number; pairs: TwinPair[] };
 
 const blank = (v: unknown) => v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
 
@@ -80,7 +80,7 @@ export function oldImportPairs(listings: MarketListingRow[]): TwinsPlan & { unpa
 }
 
 /** His listings' pairs, read through the store; nothing written. */
-export async function twinsPlan(businessId: number): Promise<TwinsPlan> {
+async function twinsPlan(businessId: number): Promise<TwinsPlan> {
   const { marketListings } = await import("./marketStore");
   return twinsOf(await marketListings(businessId));
 }

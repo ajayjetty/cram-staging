@@ -28,7 +28,7 @@ import { blogUrl, postUrl } from "../../blogPages";
 const LISTING_KINDS = ["listing_lease", "listing_sale"];
 
 /** The one rule: his yes is on it and the deal is still in play. SQL, read by every page and by the sitemap. */
-export const ON_SITE: SQL = and(
+const ON_SITE: SQL = and(
   // deal-open-ok: the website's own rule for a listing shown on it (IMPACT-2.8 10.2.4), not whether a deal is open
   isNotNull(deals.onSiteAt), inArray(deals.kind, LISTING_KINDS), isNull(deals.outcome), isNull(deals.archivedAt),
   isNull(deals.deletedAt), isNull(deals.offMarketOn), isNull(deals.spaceGoneOn),
@@ -54,7 +54,7 @@ const day = (d: Date | string | null | undefined) => (d ? new Date(d).toLocaleDa
 const isoDay = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
 const sf = (n: number | null | undefined) => (n ? `${Math.round(n).toLocaleString("en-US")} SF` : "");
 
-export type SiteListing = Record<string, unknown> & {
+type SiteListing = Record<string, unknown> & {
   id: number; kind: string; title: string; suite: string | null; spaceSf: number | null; availableOn: string | null; showRentOnSite: boolean;
   onSiteAt: Date; updatedAt: Date; address: string; city: string | null; state: string | null; postalCode: string | null; buildingName: string | null;
 };
@@ -86,7 +86,7 @@ export async function siteListings(businessId: number, dealId?: number): Promise
 }
 
 /** Every listing his yes ever put on his site (on it now or not): a space that left answers 410 (gone), one never shown 404. */
-export async function everOnSite(businessId: number): Promise<SiteListing[]> {
+async function everOnSite(businessId: number): Promise<SiteListing[]> {
   const rows = await (await db()).select({ deal: deals, address: properties.address, city: properties.city, state: properties.state, postalCode: properties.postalCode, buildingName: properties.name })
     .from(deals).innerJoin(properties, and(eq(properties.id, deals.propertyId), eq(properties.businessId, deals.businessId)))
     .where(and(eq(deals.businessId, businessId), isNotNull(deals.onSiteAt), inArray(deals.kind, LISTING_KINDS)));
@@ -104,8 +104,8 @@ async function postsOf(businessId: number): Promise<Array<{ title: string; slug:
 
 // Every address is under his site's address words (s: businesses.siteSlug), never his account number.
 export const homeUrl = (base: string, s: string) => `${base}/${s}`;
-export const spacesUrl = (base: string, s: string) => `${base}/${s}/spaces`;
-export const townUrl = (base: string, s: string, town: string) => `${base}/${s}/spaces/${slugOf(town)}`;
+const spacesUrl = (base: string, s: string) => `${base}/${s}/spaces`;
+const townUrl = (base: string, s: string, town: string) => `${base}/${s}/spaces/${slugOf(town)}`;
 type Words = Pick<SiteListing, "id" | "address" | "suite" | "city"> & { kind?: string | null };
 const addressWords = (l: Words) => slugOf([l.address, suiteSaid(l.suite), l.city].filter(Boolean).join(" "));
 /**
@@ -113,7 +113,7 @@ const addressWords = (l: Words) => slugOf([l.address, suiteSaid(l.suite), l.city
  * "for lease" or "for sale" is added, and where that is the same too, its place among those (-2, -3, by the order they were listed).
  * `ever`: every space his site has had (everOnSite), so a space's words never change while it is shown. Pure.
  */
-export function spaceWords(l: Words, ever: Words[]): string {
+function spaceWords(l: Words, ever: Words[]): string {
   const all = ever.some((x) => x.id === l.id) ? ever : [...ever, l];
   const base = addressWords(l);
   const same = all.filter((x) => addressWords(x) === base);
@@ -123,7 +123,7 @@ export function spaceWords(l: Words, ever: Words[]): string {
   const n = sameKind.findIndex((x) => x.id === l.id);
   return `${base}-${kindWord(l)}${n > 0 ? `-${n + 1}` : ""}`;
 }
-export const listingUrl = (base: string, s: string, l: Words, ever: Words[]) => `${base}/${s}/space/${spaceWords(l, ever)}`;
+const listingUrl = (base: string, s: string, l: Words, ever: Words[]) => `${base}/${s}/space/${spaceWords(l, ever)}`;
 /** The same addresses by his business's #id, for callers outside the pages (a post's link, the deal's own links, the sitemap). */
 export async function spaceUrlFor(base: string, businessId: number, l: Words): Promise<string> {
   const { siteSlugOf } = await import("../../sitePublic");
@@ -203,7 +203,7 @@ const postLinks = (base: string, posts: Array<{ title: string; slug: string; pub
   posts.length ? `<h2>From the blog</h2><ul>${posts.map((p) => `<li><a href="${esc(postUrl(base, s, p.slug))}">${esc(p.title)}</a>${p.publishedAt ? ` (${esc(day(p.publishedAt))})` : ""}</li>`).join("")}</ul><p><a href="${esc(blogUrl(base, s))}">All posts</a></p>` : "";
 
 /** One space's page. */
-export async function renderListingPage(base: string, b: Biz, l: SiteListing, all: SiteListing[]): Promise<string> {
+async function renderListingPage(base: string, b: Biz, l: SiteListing, all: SiteListing[]): Promise<string> {
   const { asking, specs } = await factsOf(l);
   const url = listingUrl(base, b.slug, l, b.ever);
   const title = `${where(l)}: ${headline(l).charAt(0).toLowerCase()}${headline(l).slice(1)} | ${b.name}`;
@@ -238,7 +238,7 @@ ${postLinks(base, await postsOf(b.id), b.slug)}`;
 }
 
 /** One town's page, or every town's (town null). */
-export async function renderSpacesPage(base: string, b: Biz, all: SiteListing[], town: string | null): Promise<string> {
+async function renderSpacesPage(base: string, b: Biz, all: SiteListing[], town: string | null): Promise<string> {
   const here = town ? all.filter((l) => l.city === town) : all;
   const towns = Array.from(new Set(all.map((l) => l.city).filter((c): c is string => !!c)));
   const url = town ? townUrl(base, b.slug, town) : spacesUrl(base, b.slug);
@@ -283,7 +283,7 @@ export async function siteListingEntries(base: string, businessId: number): Prom
 
 /** The IndexNow request sender: the real one, or a stand-in in a proof. */
 let pingSender: (url: string, body: unknown) => Promise<number> = async (url, body) => (await fetch(url, { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) })).status;
-export function setPingSenderForProof(f: typeof pingSender): void { pingSender = f; }
+
 
 /**
  * A CHANGE TO HIS SITE'S LISTING PAGES (shown, taken off, a fact changed, won or gone): the sitemap is read again at once, and, only

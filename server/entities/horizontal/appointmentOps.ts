@@ -127,7 +127,7 @@ async function bookOp(businessId: number, _row: RecordRow | null, raw: Patch, ct
  * whole name exactly as stored (resolver.ts namedExactly, item 2.8), as candidates (`several`), never tied for the name. Read through
  * the contact's contract as his list is, only the rows of the #id or of that whole name.
  */
-export async function bookingContacts(businessId: number, saidName: string, cid: number | null) {
+async function bookingContacts(businessId: number, saidName: string, cid: number | null) {
   const customers = await rowsOf<typeof customersTable.$inferSelect>(CONTACT, businessId, { notStated: ["removedAt"] }, { where: [cid != null ? eq(customersTable.id, cid) : eq(customersTable.name, saidName)] });
   // Names on file shown as candidates with their #ids, by the whole name exactly as stored; nothing is tied by a name.
   const several = cid != null ? [] : namedExactly(customers, (c) => c.name, saidName);
@@ -141,7 +141,7 @@ export async function bookingContacts(businessId: number, saidName: string, cid:
  * none. Only the bookings that could overlap it are read (the whole-account reads, 10-23): not cancelled, starting before it ends,
  * ending after it starts, each a millisecond wider than the compare here, which is the rule.
  */
-export async function bookingClashes(businessId: number, startsAt: Date, durationMin: number | null | undefined) {
+async function bookingClashes(businessId: number, startsAt: Date, durationMin: number | null | undefined) {
   const span = (at: Date, min: number | null | undefined) => [at.getTime(), at.getTime() + (min ?? 30) * 60_000] as const;
   const [s0, e0] = span(startsAt, durationMin);
   const near = [ne(appointments.status, "cancelled"), lt(appointments.startsAt, new Date(e0 + 1)), sql`${appointments.startsAt} + coalesce(${appointments.durationMin}, 30) * interval '1 minute' > ${new Date(s0 - 1).toISOString()}::timestamptz`];

@@ -21,7 +21,7 @@ import { nullsStated } from "../../entities/stated";
 /** One item of a checklist. `id` and `position` are its row's own (bookkeeping), carried so a write knows the row. */
 export type MoveInItem = { name: string; done: boolean; doneOn?: string; note?: string; /** The repair this item became, on a unit turn (New feature 73). */ repairId?: number; id?: number; position?: number };
 /** One deduction from a turn's deposit; `id` and `position` are its row's own. */
-export type Deduction = { amount: number; why: string; id?: number; position?: number };
+type Deduction = { amount: number; why: string; id?: number; position?: number };
 /** The deposit accounting, each part as Claude typed it: the figures in dollars (numbers, g11), `returnBy` a day. */
 export type Deposit = { held?: number; deductions?: Deduction[]; returnBy?: string; returned?: number; /** He said there was no deposit (Improvement 59). */ none?: boolean;
   /** The return-by day on file when he said there was no deposit: kept, marked as no longer in force (no deposit, no return-by). */ returnByBefore?: string };

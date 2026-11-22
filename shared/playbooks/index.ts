@@ -33,14 +33,11 @@ export const SUBGOALS: Subgoal[] = [
 ];
 
 /** Every tactic, in catalog order (n = 1..142). */
-export const ALL_TACTICS: Tactic[] = [...GROW_TACTICS, ...MANAGE_TACTICS];
+const ALL_TACTICS: Tactic[] = [...GROW_TACTICS, ...MANAGE_TACTICS];
 
 const byKey = new Map<string, Tactic>(ALL_TACTICS.map((t) => [t.key, t]));
 
-/** The subgoals under one top-level goal, in catalog order. */
-export function subgoalsFor(goal: GoalKey): Subgoal[] {
-  return SUBGOALS.filter((s) => s.goal === goal);
-}
+
 
 /**
  * The tactics under a subgoal. `vertical` narrows the vertical-workflows entries to

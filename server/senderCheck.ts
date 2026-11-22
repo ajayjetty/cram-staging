@@ -11,7 +11,7 @@ import { businesses } from "../drizzle/schema";
 import { getDb } from "./db";
 
 /** Where he changes them, in his words (rule 9: no path on screen): the business fields of Settings, web and phone. */
-export const SENDER_SETTINGS = "Settings, under your business name and email (in the menu on the web and on the phone)";
+const SENDER_SETTINGS = "Settings, under your business name and email (in the menu on the web and on the phone)";
 
 type Sender = { name: string | null; email: string | null; askedAt: Date | null; confirmedAt: Date | null };
 async function senderOf(businessId: number): Promise<Sender> {
@@ -23,7 +23,7 @@ async function senderOf(businessId: number): Promise<Sender> {
 }
 
 /** His emails' sender in his words, and where to change it. Pure. */
-export function senderSaid(s: { name: string | null; email: string | null }): string {
+function senderSaid(s: { name: string | null; email: string | null }): string {
   const name = (s.name ?? "").trim(), email = (s.email ?? "").trim();
   return `Your emails are signed as ${name ? `"${name}"` : "no business name yet"}, and replies go to ${email || "no email yet"}. To change them, open ${SENDER_SETTINGS}.`;
 }

@@ -8,11 +8,7 @@
 export const CONTACT_TYPES = ["client", "prospect", "past client", "landlord", "tenant", "listing broker", "vendor"] as const;
 export type ContactType = (typeof CONTACT_TYPES)[number];
 
-/**
- * THE TYPED HOOK FOR THE BROKERS LIST (brokers-1024): the types that move to Brokers when it ships. Nothing reads it yet; the list
- * keeps them until then.
- */
-export const MOVES_TO_BROKERS: readonly ContactType[] = ["listing broker"];
+
 
 /** One role a person holds, as typed on its record. */
 export type RoleFact =

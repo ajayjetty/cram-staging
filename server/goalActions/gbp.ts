@@ -50,23 +50,23 @@ import { FAIR_HOUSING_RULES } from "../fairHousing";
 import { forClaude } from "../whichOne";
 import { registerHoldRefusal } from "../holdNotes";
 
-export type GbpBiz = {
+type GbpBiz = {
   id: number; name: string; industry?: string | null; description?: string | null; knowledgeBase?: string | null;
   phone?: string | null; website?: string | null;
   gmbAccessToken?: string | null; gmbRefreshToken?: string | null; gmbAccountId?: string | null;
   gmbLocationId?: string | null; gmbConnectedAt?: Date | string | null;
 };
 
-export type GbpState = "no_keys" | "not_connected" | "connected";
+type GbpState = "no_keys" | "not_connected" | "connected";
 
 /** Which of the three honest states this business is in. Exported for tests. */
-export function gbpState(biz: GbpBiz, hasKeys = !!(ENV.googleClientId && ENV.googleClientSecret)): GbpState {
+function gbpState(biz: GbpBiz, hasKeys = !!(ENV.googleClientId && ENV.googleClientSecret)): GbpState {
   if (!hasKeys) return "no_keys";
   return gmbConnected(biz) ? "connected" : "not_connected";
 }
 
 /** Pure: the card for a business that cannot post yet, and why. Exported for tests. */
-export function blockedCard(state: Exclude<GbpState, "connected">, what: string): BlockedCard {
+function blockedCard(state: Exclude<GbpState, "connected">, what: string): BlockedCard {
   return {
     kind: "blocked",
     title: state === "no_keys"
@@ -87,7 +87,7 @@ export function blockedCard(state: Exclude<GbpState, "connected">, what: string)
  * offered and held for his yes, and the yes could lead nowhere: with no access from Google there
  * is no listing to link. A fact for Claude, said the same from the hold and from the tool.
  */
-export const GBP_NOT_APPROVED = "Connecting a Google Business Profile is not available: Google has not approved our access to its Business Profile API, so there is nothing to connect, at his end or ours. "
+const GBP_NOT_APPROVED = "Connecting a Google Business Profile is not available: Google has not approved our access to its Business Profile API, so there is nothing to connect, at his end or ours. "
   + "What works today without it: replies to his Google reviews are drafted here for him to post on Google himself.";
 
 // Not held while Google has not approved our access: a yes could run nothing (holdNotes.ts).
@@ -148,13 +148,13 @@ export async function execConnectGoogleBusiness(biz: GbpBiz, userId: number): Pr
 
 // ── Row 14: the weekly listing post ────────────────────────────────────────────
 
-export type PostSource = { summary: string; from: string; ctaType?: "LEARN_MORE" | "CALL"; ctaUrl?: string; topicType?: "STANDARD" | "OFFER" };
+type PostSource = { summary: string; from: string; ctaType?: "LEARN_MORE" | "CALL"; ctaUrl?: string; topicType?: "STANDARD" | "OFFER" };
 
 /**
  * Pure: the post a record says, its own words (step 6, the owner's order 10-21: which record is Claude's, by its id; the
  * offer first, then the newest block, then a page was code's choice and is gone). Nothing invented: only what it published.
  */
-export function postSourceOf(input:
+function postSourceOf(input:
   | { kind: "offer"; offer: { title: string; description?: string | null; discountValue?: string | null } }
   | { kind: "block"; block: { title?: string; body?: string } }
   | { kind: "page"; page: { title: string; slug: string; heroSubhead?: string | null } },
@@ -258,14 +258,14 @@ export async function execGbpPost(biz: GbpBiz, userId: number, args: { offerId?:
 
 // ── Row 15: Q&A seeding ────────────────────────────────────────────────────────
 
-export type SeedQuestion = { question: string; answer: string; source: string; live?: string };
+type SeedQuestion = { question: string; answer: string; source: string; live?: string };
 
 /**
  * Pure: keep only pairs whose answer the business's own text actually contains, and whose
  * question came from real customer material. Exported for tests, this is the gate that
  * stops an invented policy landing on a public listing.
  */
-export function keepAnswerable(pairs: SeedQuestion[], corpus: string): SeedQuestion[] {
+function keepAnswerable(pairs: SeedQuestion[], corpus: string): SeedQuestion[] {
   const seen = new Set<string>();
   return pairs.filter((p) => {
     const q = p.question.trim();

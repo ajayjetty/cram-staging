@@ -45,8 +45,8 @@ const PAGE = 500;
  * note to Claude): each file still being added, read or opened, or read only in part. Null when all are in; a state that could not be read
  * is `{ unread: true }`, never all in (G8).
  */
-export type PartialOf = { unread: true } | { files: Array<{ fileName: string; state: string; kept?: number; total?: number }> };
-export async function partialOf(kind: RecordKind, businessId: number): Promise<PartialOf | null> {
+type PartialOf = { unread: true } | { files: Array<{ fileName: string; state: string; kept?: number; total?: number }> };
+async function partialOf(kind: RecordKind, businessId: number): Promise<PartialOf | null> {
   const partial = kind.query?.partial;
   if (!partial) return null;
   let files: PartialFile[];
@@ -357,7 +357,7 @@ const CONDITION = z.object({
 });
 
 /** A kind's views, each with what it shows and what it takes: said by describe (#48: 12,000 characters every round before). Pure. */
-export function viewsSaid(k: RecordKind): Array<{ view: string; shows: string; targetId?: true; viewArgs?: string[]; narrowedByWhere?: true }> {
+function viewsSaid(k: RecordKind): Array<{ view: string; shows: string; targetId?: true; viewArgs?: string[]; narrowedByWhere?: true }> {
   return Object.entries(k.views ?? {}).map(([n, v]) => ({ view: n, shows: v.describe, ...(v.one ? { targetId: true as const } : {}), ...(v.form ? { viewArgs: Object.keys(v.form) } : {}), ...(v.filtered ? { narrowedByWhere: true as const } : {}) }));
 }
 

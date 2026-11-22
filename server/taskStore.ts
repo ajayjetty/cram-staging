@@ -29,7 +29,7 @@ export const TASK_STORE = entityStore(TASK);
 export type TaskValues = Omit<Partial<InsertTask>, "id" | "businessId" | "createdAt" | "updatedAt" | "version">;
 
 /** An action waiting for its time, as the code that schedules it hands it over. */
-export type ScheduledAction = {
+type ScheduledAction = {
   action: string;
   /** The tool call's own arguments, checked by the tool's form (kept whole: scheduledArgs). */
   args?: Record<string, unknown> | null;
@@ -282,7 +282,7 @@ export async function claimTaskForProcessing(businessId: number, id: number): Pr
 }
 
 /** How long before a reminder's time its heads-up rings his phone (the owner's redesign, 10-22: "reminders 15 min before"). */
-export const HEADS_UP_MS = 15 * 60_000;
+const HEADS_UP_MS = 15 * 60_000;
 
 /**
  * THE REMINDERS WHOSE HEADS-UP IS DUE, of every business (the scheduler): a reminder on a list, not rung, not done, due within
@@ -331,7 +331,7 @@ export type DoneInput = { what: string; who: TaskDoneBy; kind: string; refType?:
  * One line on the Done tab, in the work's own transaction when it has one (a failure fails the work: never "done" without
  * its line, never a line without the work). A record finished again moves its line to now instead of adding a second.
  */
-export async function writeDoneLine(businessId: number, line: DoneInput): Promise<void> {
+async function writeDoneLine(businessId: number, line: DoneInput): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const row = {

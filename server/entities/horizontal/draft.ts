@@ -25,7 +25,7 @@ import { sql } from "drizzle-orm";
 
 /** The kinds of draft: an open list in the column (a new kind is a new renderer, never a new tool); these are the ones rendered. */
 export const DRAFT_KINDS = ["page", "post", "email", "document", "image", "reminder"] as const;
-export type DraftKind = (typeof DRAFT_KINDS)[number];
+type DraftKind = (typeof DRAFT_KINDS)[number];
 /** EACH KIND OF DRAFT'S COLOUR AND ICON ON EVERY SCREEN (shared/looks.ts, the colour map, L110): typed, one place for drafts. */
 export const DRAFT_LOOKS: Record<DraftKind, import("../../../shared/looks").DocLook> = {
   page: "marketing", post: "message", email: "message", document: "letter", image: "marketing", reminder: "message",
@@ -39,11 +39,11 @@ export type DraftActionName = (typeof DRAFT_ACTIONS)[number];
 /** How a bound figure is written on the page. */
 export const BINDING_FORMATS = ["number", "money", "date", "text"] as const;
 export type BindingFormat = (typeof BINDING_FORMATS)[number];
-export const FLAG_REASONS = ["not_read", "not_on_file", "no_address", "no_review_link", "no_recipient", "no_subject", "bad_recipient"] as const;
-export const ACTION_OUTCOMES = ["done", "failed"] as const;
+const FLAG_REASONS = ["not_read", "not_on_file", "no_address", "no_review_link", "no_recipient", "no_subject", "bad_recipient"] as const;
+const ACTION_OUTCOMES = ["done", "failed"] as const;
 /** What an email is for: a message to the people named, a campaign to a list of his contacts, or a review ask. */
 export const EMAIL_PURPOSES = ["message", "campaign", "review_ask"] as const;
-export type EmailPurpose = (typeof EMAIL_PURPOSES)[number];
+
 
 /** No length is put on his words (rule 1). */
 const WHOLE = Number.MAX_SAFE_INTEGER;

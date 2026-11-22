@@ -20,7 +20,7 @@ import { CAPABILITIES, type CapabilityKey } from "./nextMoves";
 import { shortSubject } from "./nextMoves";
 import type { ScoredMarketFind } from "./marketOpportunity";
 
-export type MarketOffer = {
+type MarketOffer = {
   /** Button text, a few words, verb first. */
   label: string;
   /** Which registered capability runs it. */
@@ -35,7 +35,7 @@ export type MarketOffer = {
  *
  * Kept as a builder rather than written at each call site so there is one place to change it.
  */
-export function outreachPrompt(partnerName: string, angle: string): string {
+function outreachPrompt(partnerName: string, angle: string): string {
   return `Draft an outreach email to ${partnerName} about ${angle}.`;
 }
 

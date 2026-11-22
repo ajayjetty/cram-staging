@@ -46,7 +46,7 @@ function unitOf(v: unknown): FigureUnit {
 }
 
 /** The figures Claude passed, by term, each checked for shape; what is not a figure is named. Pure. */
-export function figuresArg(v: unknown): { figures: TermFigures; refused: string[] } {
+function figuresArg(v: unknown): { figures: TermFigures; refused: string[] } {
   const figures: TermFigures = {};
   const refused: string[] = [];
   if (!v || typeof v !== "object" || Array.isArray(v)) return { figures, refused };

@@ -29,7 +29,7 @@ export function templateLine(t: PageTemplate): string {
   return `It is in the ${templateLabel(t)} look; ${others.join(" and ")} are the others.`;
 }
 
-export const PHOTOS_NOT_READ = "I could not read your photo library just now, so no photos were put on it. That is a fault on our side; ask again in a moment.";
+const PHOTOS_NOT_READ = "I could not read your photo library just now, so no photos were put on it. That is a fault on our side; ask again in a moment.";
 
 type PagePhotoRow = { id: number; kind: string; url: string; caption?: string | null };
 
@@ -50,7 +50,7 @@ export async function ownPagePhotos(businessId: number): Promise<Map<number, Pag
  * His photos by the #ids passed: the https addresses of his own; the ids that are not his photos; and his photos whose
  * stored address is not https, which a page cannot show (the test lane's ws78: said as not his, which they were).
  */
-export async function ownPhotoUrls(businessId: number, ids: unknown): Promise<{ urls: Array<{ url: string; caption?: string }>; notPhotos: string[]; notShown: string[] }> {
+async function ownPhotoUrls(businessId: number, ids: unknown): Promise<{ urls: Array<{ url: string; caption?: string }>; notPhotos: string[]; notShown: string[] }> {
   const asked = (Array.isArray(ids) ? ids : []).filter((x) => String(x ?? "").trim());
   const mine = asked.length ? await ownPagePhotos(businessId) : new Map<number, PagePhotoRow>();
   // parse-only: our own #id format
@@ -83,7 +83,7 @@ export const notShownLine = (notShown: string[]): string =>
     : notShown.length ? `Your photos ${notShown.join(", ")} could not be put on the page, so they were left off.` : "";
 
 /** A page's look, colour and sections, as pages.ts pageView reads them. */
-export type PageDress = { sections: MicrositeSection[]; look: PageTemplate | null; accent: string | null };
+type PageDress = { sections: MicrositeSection[]; look: PageTemplate | null; accent: string | null };
 
 /**
  * A website page with the look he named, its own colour and his photos: the look and colour set, the gallery's photos
@@ -137,4 +137,4 @@ export async function pageWithLook(
 
 /** A key figure, with what kind of figure it is: the record is checked by kind, never by the label's words (the desk, 10-12 night). */
 export type KeyFact = { kind?: string; label: string; value: string };
-export const FACT_KINDS = ["size", "rate", "price", "cap_rate", "noi", "occupancy", "tenants", "year_built", "type", "other"] as const;
+

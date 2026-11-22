@@ -25,7 +25,7 @@ import { rowsOf } from "./entities/store";
 
 /** The reserved business id our published list lived on, and still marks a published row in groupAsks. */
 export const PUBLISHED = 0;
-export type ListStatus = "open" | "planned" | "built";
+type ListStatus = "open" | "planned" | "built";
 const SHOWN: ListStatus[] = ["planned", "built"];
 
 // ── Where our published list is kept ──────────────────────────────────────────────
@@ -37,7 +37,7 @@ const SHOWN: ListStatus[] = ["planned", "built"];
 
 type Db = NonNullable<Awaited<ReturnType<typeof getDb>>>;
 /** A published item, in the old row's shape (its `asked` is our title, its `ran` our one line). */
-export type PublishedRow = { id: number; businessId: number; topic: string; asked: string; ran: string | null; timesAsked: number; votes: number; status: string; updatedAt: Date | string };
+type PublishedRow = { id: number; businessId: number; topic: string; asked: string; ran: string | null; timesAsked: number; votes: number; status: string; updatedAt: Date | string };
 
 let ownTable: { there: boolean; at: number } | null = null;
 const RECHECK_MS = 60_000;
@@ -154,10 +154,10 @@ export async function voteGap(businessId: number, id: number) {
   return row ?? null;
 }
 
-export type SharedItem = { id: number; title: string; description: string; status: ListStatus; votes: number; voted: boolean };
+type SharedItem = { id: number; title: string; description: string; status: ListStatus; votes: number; voted: boolean };
 
 /** Order for the shared list: on the list before built, then by votes. */
-export function sharedOrder(a: SharedItem, b: SharedItem): number {
+function sharedOrder(a: SharedItem, b: SharedItem): number {
   if (a.status !== b.status) return a.status === "planned" ? -1 : 1;
   return b.votes - a.votes || a.title.localeCompare(b.title);
 }
@@ -202,7 +202,7 @@ export async function voteShared(businessId: number, itemId: number): Promise<{ 
 
 // ── The staff view ────────────────────────────────────────────────────────────────
 
-export type StaffAsk = {
+type StaffAsk = {
   topic: string;
   /** Accounts that asked (not only voted). */
   accounts: number;
@@ -218,7 +218,7 @@ export type StaffAsk = {
 type Row = { id: number; businessId: number; topic: string; asked: string; ran: string | null; timesAsked: number; votes: number; status: string; updatedAt: Date | string };
 
 /** Rows in, one line per topic out: what was asked, by how many accounts, and what we published. */
-export function groupAsks(rows: Row[]): StaffAsk[] {
+function groupAsks(rows: Row[]): StaffAsk[] {
   const by = new Map<string, { accounts: Set<number>; voters: Set<number>; times: number; asks: Row[]; published: Row | null; lastAt: number }>();
   for (const r of rows) {
     const g = by.get(r.topic) ?? { accounts: new Set<number>(), voters: new Set<number>(), times: 0, asks: [], published: null, lastAt: 0 };

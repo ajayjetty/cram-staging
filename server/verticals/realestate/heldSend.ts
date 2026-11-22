@@ -50,9 +50,9 @@ import { backgroundWriteFailed } from "../../notRead";
 
 /** A send that stopped for a moment: still held, and the same approve_send tries it again (a fact for Claude). */
 /** Why a held email did not go when the business itself could not be read (the desk, 10-10). */
-export const PROFILE_NOT_READ = "your business's name and reply address could not be read just now, so it was not sent; it is still held";
+const PROFILE_NOT_READ = "your business's name and reply address could not be read just now, so it was not sent; it is still held";
 /** Said when a text of ours is not sent because the business's day could not be read. */
-export const ZONE_NOT_READ = "your business's time zone could not be read just now, so whether this text already went today could not be checked and it was not sent; it is still held";
+const ZONE_NOT_READ = "your business's time zone could not be read just now, so whether this text already went today could not be checked and it was not sent; it is still held";
 /** Said with a reason it did not go (2.6 S1): it is still held, and his yes again tries it again. In his words, no tool named. */
 const again = (when = ""): string => ` It is still held, and your yes again tries it${when}.`;
 
@@ -168,7 +168,7 @@ export function sentBlock(results: SendOutcome[], said: string, tz: string, supe
 
 // ── The arming switch ───────────────────────────────────────────────────────────
 
-export type SendPosture = { armed: boolean; why: string; needs: string[] };
+type SendPosture = { armed: boolean; why: string; needs: string[] };
 
 /**
  * May this server actually send, and what would it take.
@@ -184,7 +184,7 @@ export type SendPosture = { armed: boolean; why: string; needs: string[] };
  * Read at CALL time, never at import time, so a test (and a staging restart) can change
  * it without reloading the module.
  */
-export function liveSendPosture(): SendPosture {
+function liveSendPosture(): SendPosture {
   const flag = (process.env.TENANT_OPS_LIVE_SEND ?? "").trim().toLowerCase();
   const needs: string[] = [];
   if (!isTwilioConfigured()) needs.push("TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_PHONE_NUMBER (for texts)");
@@ -203,7 +203,7 @@ export function liveSendPosture(): SendPosture {
 
 // ── The transport seam ──────────────────────────────────────────────────────────
 
-export type HeldTransport = {
+type HeldTransport = {
   /**
    * `once`: the business and the day this yes was given. The same words to the same number on
    * the same business day go once (Bug 170): a second yes, or a yes given again because the
@@ -278,7 +278,7 @@ async function heldSurveyPdf(businessId: number, draft: HeldDraft): Promise<Arra
 }
 
 /** Said when a letter only he can open is approved with nobody signed in behind the yes. */
-export const LETTER_NEEDS_HIM = "the letter only you can open goes with it only on your own yes, and nobody was signed in behind this one, so nothing was sent. It is still waiting: send it yourself from your chat or the Sent page and it goes with the letter";
+const LETTER_NEEDS_HIM = "the letter only you can open goes with it only on your own yes, and nobody was signed in behind this one, so nothing was sent. It is still waiting: send it yourself from your chat or the Sent page and it goes with the letter";
 
 /**
  * The document our own attachment link names (/d/<slug>.pdf, the link this module writes), when it is one only he can
@@ -343,9 +343,9 @@ async function ownerInTurn(businessId: number): Promise<number | undefined> {
 let transport: HeldTransport = REAL_TRANSPORT;
 
 /** Said of a text that had already gone to this number today: after "sent", in the record and in the reply. */
-export const ALREADY_TODAY = "it had already gone to this number today, so it was not sent a second time";
+const ALREADY_TODAY = "it had already gone to this number today, so it was not sent a second time";
 /** The same for a message that goes once, with no day in it: an email, or a text in his own words. */
-export const ALREADY_GONE = "it had already gone, so it was not sent a second time";
+const ALREADY_GONE = "it had already gone, so it was not sent a second time";
 
 export type SendOutcome = {
   draft: HeldDraft;

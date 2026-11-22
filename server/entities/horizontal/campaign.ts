@@ -18,7 +18,7 @@ import { defineEntity, type EntityContract } from "../defineEntity";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const CAMPAIGN_CHANNELS = ["email", "sms", "social"] as const;
+const CAMPAIGN_CHANNELS = ["email", "sms", "social"] as const;
 export const CAMPAIGN_STATUSES = ["draft", "approved", "rejected", "sent", "scheduled", "withdrawn"] as const;
 export type CampaignChannel = (typeof CAMPAIGN_CHANNELS)[number];
 

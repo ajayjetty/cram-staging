@@ -37,7 +37,7 @@ export function gmbSyncDisabled(): boolean {
   return /^(1|true|yes|on)$/i.test((process.env.GMB_SYNC_DISABLED ?? "").trim());
 }
 
-export const GMB_SYNC_LIMITS = {
+const GMB_SYNC_LIMITS = {
   /**
    * Reviews arrive in days, not minutes, and every pull is a billed-quota call against an
    * API we are rationed on. Six hours is four checks a day per business, fast enough that
@@ -57,7 +57,7 @@ type SyncableBiz = {
 };
 
 /** Connected means we hold both halves, a token with no location cannot be read from. */
-export function isSyncable(b: SyncableBiz): boolean {
+function isSyncable(b: SyncableBiz): boolean {
   return !!(b.gmbAccessToken && b.gmbLocationId);
 }
 
@@ -82,7 +82,7 @@ async function markSynced(businessId: number, now: Date): Promise<void> {
  * refuses. A failing account that never stamps would be "due" on every tick forever -
  * one broken listing would then eat the whole slice and starve every healthy one.
  */
-export async function syncBusinessGmbReviews(
+async function syncBusinessGmbReviews(
   biz: SyncableBiz,
   now = new Date(),
 ): Promise<{ synced: number; total: number } | null> {

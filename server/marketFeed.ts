@@ -38,18 +38,18 @@ import { findNewNeighbours } from "./marketPlaces";
 import { textSearchBusinesses } from "./places";
 
 /** One pull a day. The world does not turn over faster than that for a local business. */
-export const REFRESH_TTL_MS = 24 * 60 * 60 * 1000;
+const REFRESH_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Resolutions one refresh is expected to bill; more are run and warned in the log, never left out. */
-export const RESOLUTIONS_WARN_AT = 25;
+const RESOLUTIONS_WARN_AT = 25;
 
 /** Engines whose `description` is the card's reason, not an article snippet. */
 const LIVE_SEARCH_SOURCES = new Set(["perplexity", "chatgpt", "google_ai"]);
 
 /** The opportunity types this module owns. Everything else in the table is someone else's. */
-export const MARKET_TYPES = ["market_event", "market_business", "market_news"] as const;
+const MARKET_TYPES = ["market_event", "market_business", "market_news"] as const;
 
-export type MarketCard = {
+type MarketCard = {
   id: number;
   kind: string;
   title: string;

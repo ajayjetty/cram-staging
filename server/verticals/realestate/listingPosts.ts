@@ -17,12 +17,12 @@ import { getDb } from "../../db";
 import { ENV } from "../../_core/env";
 import { suiteSaid } from "./deals";
 
-export type ListingEvent = "just_listed" | "just_leased";
+type ListingEvent = "just_listed" | "just_leased";
 
 type Facts = { id: number; kind: string; suite: string | null; spaceSf: number | null; spaceType: string | null; address: string | null; city: string | null; state: string | null; closedAt: Date | null };
 
 /** The words of the post, from typed facts only. Pure. */
-export function eventWords(e: ListingEvent, f: Facts): { title: string; body: string; summary: string } | null {
+function eventWords(e: ListingEvent, f: Facts): { title: string; body: string; summary: string } | null {
   if (!f.address) return null;
   const where = [f.address, suiteSaid(f.suite), [f.city, f.state].filter(Boolean).join(", ")].filter(Boolean).join(", ");
   const size = f.spaceSf ? `${Math.round(f.spaceSf).toLocaleString("en-US")} SF` : "";

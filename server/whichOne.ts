@@ -87,43 +87,4 @@ export function whichOne(o: {
     + `On file: ${list}${more ? ` (${more})` : ""}. Call it again with ${o.arg} set to one of these; if his words do not say which, ask him by its name.`);
 }
 
-/**
- * NOBODY BY THAT NAME: ONLY THE NAMES CLOSE TO IT (the owner's number one, 10-10: one client's information never
- * reaches another's; the desk's decisions, his to reverse).
- *
- * A name that found nobody handed Claude the ten records most recently added, whoever they were, with leave to
- * take one "under another spelling": a contact of another client, offered for being new. Now, looked for among
- * ALL of them and never the newest:
- *   - `close`: names close by the test the contact tools already use (closeName.ts: the name shortened, or the
- *     same words a letter or two off). Claude judges whether his words plainly mean one, and says the name it took.
- *   - `byAWord`, only when none is close that way: names with ONE word like a word he said ("Rosy Fetherstone",
- *     Rosalind Featherstone on file). These are a QUESTION TO HIM and nothing else: Claude does not take one by
- *     its own judging, and nothing is written, changed or added until he answers.
- *   - neither: nothing is offered, and what the tool already says stands, that nothing of that name is on file.
- * Empty then.
- */
-export function nobodyNamed(o: {
-  /** What he called it, as Claude passed it. */
-  said: string;
-  /** What the records are, plural: "contacts", "customers". */
-  what: string;
-  /** One of them: "contact", "customer". */
-  one: string;
-  /** The ones whose whole name is close to what he said, each "Name (added Oct 6)". */
-  close: Candidate[];
-  /** The ones with one word like a word he said: the name as on file, and its id. */
-  byAWord?: Array<{ id: number | string; name: string }>;
-}): string {
-  if (o.close.length) {
-    const list = o.close.map((c) => `#${c.id} ${c.line}`).join("; ");
-    return forClaude(`Nothing is named "${o.said}". Close to it among his ${o.what}: ${list}. `
-      + `If his words plainly mean ${o.close.length === 1 ? "this one" : "one of these"} under another spelling, use that one by its #id (or its name as on file) and tell him the name you took; `
-      + `if not, ask him which he means.`);
-  }
-  const like = o.byAWord ?? [];
-  if (!like.length) return "";
-  const names = like.map((c) => c.name);
-  return `There is no ${o.one} named ${o.said}. Did you mean ${names.length === 1 ? names[0] : `one of these: ${names.join(", ")}`}?`
-    + `\n\n${forClaude(`this is a question for him: put it to him and wait. ${like.map((c) => `#${c.id} ${c.name}`).join("; ")}. `
-      + `Do not take ${like.length === 1 ? "this one" : "any of these"} by your own judging; nothing is written, changed or added until he answers.`)}`;
-}
+

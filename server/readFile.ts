@@ -34,7 +34,7 @@ import { optionalRead } from "./notRead";
 import { notDone } from "./_core/notDone";
 
 /** How many files one page of the list names. `part` reads the next page. */
-export const LIST_FILES_MAX = 80;
+const LIST_FILES_MAX = 80;
 
 export type FileRow = {
   id: number; fileName: string; mimeType?: string | null; label?: string | null;
@@ -61,7 +61,7 @@ export function fileKind(fileName: string, mimeType?: string | null): string {
 }
 
 /** A size in the units a person reads: "14.2 MB", "380 KB". Pure. */
-export function fileSizeSay(bytes?: number | null): string {
+function fileSizeSay(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return "";
   return bytes >= 1024 * 1024
     ? `${(bytes / (1024 * 1024)).toLocaleString("en-US", { maximumFractionDigits: 1 })} MB`
@@ -103,7 +103,7 @@ const whenSay = (at: Date | string, tz?: string | null): string =>
   new Date(at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", ...shownZone(tz) });
 
 /** One file as a line of the list. Pure. */
-export function fileLine(f: FileRow, tz?: string | null): string {
+function fileLine(f: FileRow, tz?: string | null): string {
   const size = fileSizeSay(f.fileSize);
   const called = (f.label ?? "").trim();
   // What Claude named it when it came (the upload op name), when it was named.
@@ -113,7 +113,7 @@ export function fileLine(f: FileRow, tz?: string | null): string {
 }
 
 /** His messages that carried files, newest first, each with their ids (db.getFilesSentWithMessages). */
-export type SentWith = Array<{ messageId: number; at: Date | string; fileIds: number[] }>;
+type SentWith = Array<{ messageId: number; at: Date | string; fileIds: number[] }>;
 
 /**
  * THE FILES OF THE LATEST UPLOAD (Improvement 100; t5a, 10-05): the files that came with his
@@ -122,7 +122,7 @@ export type SentWith = Array<{ messageId: number; at: Date | string; fileIds: nu
  * recorded when he sent it; a file on no recorded message is in no upload. This is a fact about
  * the rows, not a reading of his sentence: Claude decides what he meant. Pure.
  */
-export function latestUpload(files: FileRow[], sent: SentWith = []): FileRow[] {
+function latestUpload(files: FileRow[], sent: SentWith = []): FileRow[] {
   const ids = new Set(files.map((f) => f.id));
   const newest = sent.find((m) => m.fileIds.some((id) => ids.has(id)));
   if (!newest) return [];
@@ -131,7 +131,7 @@ export function latestUpload(files: FileRow[], sent: SentWith = []): FileRow[] {
 }
 
 /** The list of the uploads, newest first, a page at a time. Pure. */
-export function listFilesSay(files: FileRow[], tz?: string | null, page = 1, sent: SentWith = []): string {
+function listFilesSay(files: FileRow[], tz?: string | null, page = 1, sent: SentWith = []): string {
   if (!files.length) {
     return "The owner has no uploaded documents on file (PDFs, spreadsheets, text files). Photos and videos are kept separately, as his media.";
   }
@@ -161,7 +161,7 @@ export function listFilesSay(files: FileRow[], tz?: string | null, page = 1, sen
  * The files a name means: its file name or its label, whole and exactly as stored (resolver.ts namedExactly, item 2.8). A name written
  * another way finds none, and the list of his files (read_file with no name) gives each by its #id. Pure.
  */
-export function filesNamed(files: FileRow[], name: string): FileRow[] {
+function filesNamed(files: FileRow[], name: string): FileRow[] {
   if (!name) return [];
   const whole = namedExactly(files, (f) => f.fileName, name);
   return whole.length ? whole : namedExactly(files, (f) => f.label, name);
@@ -274,7 +274,7 @@ export async function readFileTool(
 }
 
 /** How many pages a PDF's stored text has, by the "-- n of m --" mark our PDF reader writes after each. 0 for any other file. Pure. */
-export function pagesIn(text: string): number {
+function pagesIn(text: string): number {
   // parse-only: our own PDF reader's page marks, counted
   return (text.match(/(?:^|\n)-- \d+ of \d+ --(?=\n|$)/g) ?? []).length;
 }

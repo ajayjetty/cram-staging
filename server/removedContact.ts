@@ -35,7 +35,7 @@ import { hasZone, shownZone } from "./timezone";
 
 type Row = typeof customers.$inferSelect;
 /** Was this contact merged into another (and so never brought back by its name)? Reads the typed mark only (mergedIntoId, G3.4). */
-export const wasMerged = (c: { mergedIntoId?: number | null }) => c.mergedIntoId != null;
+const wasMerged = (c: { mergedIntoId?: number | null }) => c.mergedIntoId != null;
 const off = (c: Row) => !!(c as { deletedAt?: Date | null }).deletedAt;
 const mail = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
 const sameNumber = (a: string | null | undefined, b: string | null | undefined) => sameLine(a, b, ENV.twilioPhoneNumber);
@@ -63,10 +63,10 @@ export async function ruleCountsRemoved(): Promise<boolean> {
   }
 }
 
-export type RemovedHolder = { id: number; name: string | null; holds: "email" | "phone number" };
+type RemovedHolder = { id: number; name: string | null; holds: "email" | "phone number" };
 
 /** A contact taken off the list who carries this email or this number, whatever the rule; null when none does. */
-export async function removedHolding(businessId: number, email: string | null | undefined, phone: string | null | undefined, except?: number): Promise<RemovedHolder | null> {
+async function removedHolding(businessId: number, email: string | null | undefined, phone: string | null | undefined, except?: number): Promise<RemovedHolder | null> {
   const want = mail(email), line = (phone ?? "").trim();
   if (!want && !line) return null;
   const rows = (await rowsOf(businessId)).filter((c) => off(c) && c.id !== except);

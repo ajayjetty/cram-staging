@@ -19,13 +19,13 @@ import { displayDate, domainOf } from "./webResearch";
 import { getGrowthReadWindow, keepGrowthReadWindow } from "./db";
 import { modelFor, vendorAddress } from "./_core/models";
 
-export type IntelNews = { title: string; whyItMatters: string; sourceUrl: string; publishedAt?: string };
-export type IntelOpportunity = { description: string; sourceUrl: string; tool: string };
+type IntelNews = { title: string; whyItMatters: string; sourceUrl: string; publishedAt?: string };
+type IntelOpportunity = { description: string; sourceUrl: string; tool: string };
 // "week" = only news from the last week (default); "any" = the owner's toggle for when there's nothing fresh,
 // showing older news too. Stored on the snapshot so the tile's toggle reflects what's shown.
-export type IntelWindow = "week" | "any";
+type IntelWindow = "week" | "any";
 export type GrowthIntelPayload = { news: IntelNews[]; opportunities: IntelOpportunity[]; window?: IntelWindow };
-export type GrowthIntelResult = { payload: GrowthIntelPayload; generatedAt: Date; stale: boolean };
+type GrowthIntelResult = { payload: GrowthIntelPayload; generatedAt: Date; stale: boolean };
 
 // The DB keeps BOTH windows so switching between them is instant (no re-search) and survives reloads, each window is a
 // self-dated snapshot, refreshed independently: its day and country on the row, its news and ideas as rows of their own
@@ -254,13 +254,13 @@ const s = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " "
 const url = (v: unknown): string => (typeof v === "string" && /^https?:\/\//.test(v.trim()) ? v.trim() : "");
 
 /** Claude's country field held to its shape: two letters, upper case, or null. */
-export function countryCode(v: unknown): string | null {
+function countryCode(v: unknown): string | null {
   const c = typeof v === "string" ? v.trim().toUpperCase() : "";
   // parse-only: two-letter country code format
   return /^[A-Z]{2}$/.test(c) ? c : null;
 }
 
-export function normalisePayload(
+function normalisePayload(
   raw: unknown,
   ownDomain = "",
   country: string | null = null,

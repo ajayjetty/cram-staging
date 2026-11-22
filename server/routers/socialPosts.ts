@@ -71,7 +71,7 @@ function imageVersion(s: string): string {
 }
 
 /** Lightweight streaming URL for a post's image (versioned). */
-export function socialImageUrl(postId: number, dataUri: string): string {
+function socialImageUrl(postId: number, dataUri: string): string {
   return `/api/social-image/${postId}?v=${imageVersion(dataUri)}`;
 }
 

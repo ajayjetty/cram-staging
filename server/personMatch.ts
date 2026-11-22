@@ -37,7 +37,7 @@ export const PERSON = z.object({
  */
 // parse-only: printable ASCII kept, i and k left out, to narrow a read; the compare is the rule's own
 const coarseOf = (lowered: string) => lowered.replace(/[^!-hjl-~]/g, "");
-export const coarseSql = (col: SQLWrapper) => sql`regexp_replace(lower(${col}), '[^!-hjl-~]', '', 'g')`;
+const coarseSql = (col: SQLWrapper) => sql`regexp_replace(lower(${col}), '[^!-hjl-~]', '', 'g')`;
 /** The digits of a number as kept (a number's own digits, to narrow a read). */
 const digitsSql = (v: SQLWrapper | SQL) => sql`regexp_replace(coalesce(${v}, ''), '[^0-9]', '', 'g')`;
 
@@ -169,7 +169,7 @@ export async function holdersOf(businessId: number, what: { email?: string | nul
  * A NUMBER ADDED TO A CONTACT FOUND BY ITS EMAIL (RC1, the owner 10-23: never dropped): their own number when they have none, else one
  * of their other numbers, through the contact's store; a number another contact holds is not added, and that is said. The line said.
  */
-export async function numberAdded(businessId: number, c: { id: number; name: string; phone?: string | null; otherPhones?: string[] | null }, phone: string, onList: Array<{ id: number; name: string; email?: string | null; phone?: string | null; otherPhones?: string[] | null }>, said: string): Promise<string> {
+async function numberAdded(businessId: number, c: { id: number; name: string; phone?: string | null; otherPhones?: string[] | null }, phone: string, onList: Array<{ id: number; name: string; email?: string | null; phone?: string | null; otherPhones?: string[] | null }>, said: string): Promise<string> {
   const other = holderOf(onList, { phone }, c.id);
   if (other) return `The number ${phone} is ${other.by.name}'s on file (#${other.by.id}), so it was not added to ${c.name}.`;
   const { CONTACT_STORE } = await import("./entities/horizontal");

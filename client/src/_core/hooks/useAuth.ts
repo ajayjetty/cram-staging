@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 
 /** Where Sign out lands: the login screen. */
-export const SIGNED_OUT_TO = "/signin";
+const SIGNED_OUT_TO = "/signin";
 
-export type AuthUser = {
+type AuthUser = {
   id: number;
   email: string;
   name: string | null;

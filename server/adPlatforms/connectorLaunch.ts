@@ -75,7 +75,7 @@ function firstFilled(...vals: Array<string | null | undefined>): string {
   return "";
 }
 
-export type ConnectorApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
+type ConnectorApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
 /**
  * Turn a raw provider/Meta error into one the owner can act on, and, crucially, make it
@@ -87,7 +87,7 @@ export type ConnectorApiResult<T> = { ok: true; data: T } | { ok: false; error: 
  * your ad account… try again" it reads like our failure, so the owner retries forever.
  * Naming it as an account step, with the link, is the whole fix.
  */
-export function reframeLaunchError(raw: string): string {
+function reframeLaunchError(raw: string): string {
   const s = String(raw ?? "");
   // Meta billing/payment not set up (subcode 1359188, and the plain-language variants).
   if (/1359188/.test(s) || /payment method|billing and payment|add a valid payment/i.test(s)) { // parse-only: Meta API error code and its fixed error text
@@ -101,7 +101,7 @@ export function reframeLaunchError(raw: string): string {
 }
 
 /** The two ids `POST /ads/create` needs, plus the currency it will bill in. */
-export type ConnectorTarget = {
+type ConnectorTarget = {
   /** The provider's SocialAccount id, its `accountId`, NOT the platform's ad account. */
   accountId: string;
   /** The platform's own ad account id: Meta `act_<n>`, Google `<customer-id>`. */
@@ -153,7 +153,7 @@ export const canLaunchViaConnector = (platform: AdPlatform): boolean =>
  * Google is not media-gated here: it never reaches this file (see the gate above) and its
  * responsive search ads are text.
  */
-export function launchMediaBlocker(platform: AdPlatform, creatives: unknown): string | null {
+function launchMediaBlocker(platform: AdPlatform, creatives: unknown): string | null {
   return platform === "meta" ? metaLaunchMediaBlocker(creatives) : null;
 }
 
@@ -170,13 +170,13 @@ export function launchMediaBlocker(platform: AdPlatform, creatives: unknown): st
  * landing page or microsite anyway, which IS a traffic objective. Claiming a leads
  * objective we can't actually configure would just fail at create time.
  */
-export const CONNECTOR_GOAL: Record<string, string> = {
+const CONNECTOR_GOAL: Record<string, string> = {
   foot_traffic: "traffic",
   leads: "traffic",
   event: "engagement",
   awareness: "awareness",
 };
-export const connectorGoal = (goal?: string | null): string => CONNECTOR_GOAL[goal ?? ""] ?? "traffic";
+const connectorGoal = (goal?: string | null): string => CONNECTOR_GOAL[goal ?? ""] ?? "traffic";
 
 // ─── request builder (PURE, no network, no credentials) ─────────────────────
 
@@ -187,7 +187,7 @@ export const connectorGoal = (goal?: string | null): string => CONNECTOR_GOAL[go
  *, they are the tested source of truth for the derived numbers (budget SHARE, age range,
  * RSA padding) and this maps their output onto the provider's flatter request shape.
  */
-export function buildConnectorAdRequest(
+function buildConnectorAdRequest(
   platform: AdPlatform,
   ctx: LaunchContext,
   target: ConnectorTarget,
@@ -336,7 +336,7 @@ function buildGoogleConnectorRequest(
  * `{ ad: Ad }` for a single creative, or `{ ads: Ad[], platformCampaignId, platformAdSetId }`
  * for the multi-creative shape. Read both rather than betting on one.
  */
-export function parseCreateResponse(body: any): { campaignId: string | null; adsetId: string | null } {
+function parseCreateResponse(body: any): { campaignId: string | null; adsetId: string | null } {
   const first = body?.ad ?? (Array.isArray(body?.ads) ? body.ads[0] : null);
   const pick = (k: string): string | null => {
     const v = body?.[k] ?? first?.[k];
@@ -419,7 +419,7 @@ export async function resolveConnectorTarget(
 
 // ─── launch ──────────────────────────────────────────────────────────────────
 
-export type ConnectorLaunchOutcome =
+type ConnectorLaunchOutcome =
   | { ok: true; result: LaunchResult }
   | { ok: false; error: string; payloads: Record<string, unknown> };
 

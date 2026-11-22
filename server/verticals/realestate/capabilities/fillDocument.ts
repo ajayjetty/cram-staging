@@ -174,7 +174,7 @@ const ASKS: Partial<Record<DocumentKind, (ctx: CapabilityCtx, a: Record<string, 
 };
 
 /** Which documents run behind the conversation (their old tools' `slow`): the packet with its card. */
-export const SLOW_DOCUMENTS: Partial<Record<DocumentKind, { card?: true }>> = { packet: { card: true } };
+const SLOW_DOCUMENTS: Partial<Record<DocumentKind, { card?: true }>> = { packet: { card: true } };
 
 /** Every document this call carries, in order: the one `document` names first, then each other whose inputs the call carries. Pure. */
 const kindsOf = (args: Record<string, unknown>): DocumentKind[] => {

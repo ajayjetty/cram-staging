@@ -17,7 +17,7 @@ import { industryLabel, locationHint } from "./businessContext";
 import { isVideo } from "./media";
 import { brandImagePool } from "./postImage";
 
-export type PictureBiz = {
+type PictureBiz = {
   name: string;
   industry: string;
   vertical?: string | null;
@@ -31,9 +31,9 @@ export type PictureBiz = {
   brandTone?: string | null;
 };
 
-export type PictureUse = "post" | "design" | "ad" | "brochure";
+type PictureUse = "post" | "design" | "ad" | "brochure";
 
-export type PictureRequest = {
+type PictureRequest = {
   use: PictureUse;
   /** What the picture is about: the post's words, the flyer's headline, the ad's copy. */
   theme: string;
@@ -73,7 +73,7 @@ const USE: Record<PictureUse, (r: PictureRequest, who: string) => [string, strin
 };
 
 /** The one prompt: the use's line, then what every picture carries. Pure. */
-export function picturePrompt(biz: PictureBiz, r: PictureRequest): string {
+function picturePrompt(biz: PictureBiz, r: PictureRequest): string {
   const trade = biz.vertical || industryLabel(biz.industry);
   const [opening, style] = USE[r.use](r, `a ${trade} called "${biz.name}"`);
   const loc = locationHint(biz.address);

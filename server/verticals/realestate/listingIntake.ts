@@ -44,11 +44,11 @@ import { dealOpen } from "./entities/deal";
 
 type Biz = { id: number; name: string; timezone?: string | null };
 
-export const INTAKE_TITLE_PREFIX = "Listing intake: ";
+const INTAKE_TITLE_PREFIX = "Listing intake: ";
 export const LISTING_KINDS = new Set(["listing_lease", "listing_sale"]);
 
 /** One item; `id` is its row's (none until it is saved). */
-export type IntakeItem = { id?: number; name: string; have: boolean; on?: string; docId?: number; fileName?: string; note?: string };
+type IntakeItem = { id?: number; name: string; have: boolean; on?: string; docId?: number; fileName?: string; note?: string };
 export type Intake = {
   dealId: number; propertyId: number | null; label: string; sale: boolean; items: IntakeItem[];
   /** Closed because a deal on the listing was signed (Flow 2, 10-06): which deal, the day, and how the space went. Taken off when that signing falls through. */
@@ -65,7 +65,7 @@ const sayDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
 
 /** The starting list for a listing, from the kind of building, whether it is a sale, and whether the firm manages the
  *  building (its typed properties.managed: then the owner-only items are left out). Pure. */
-export function intakeItemsFor(propertyType: string | null | undefined, sale: boolean, managed = false): IntakeItem[] {
+function intakeItemsFor(propertyType: string | null | undefined, sale: boolean, managed = false): IntakeItem[] {
   return listingItems(kindOf(propertyType).family, sale, { managed }).map((name) => ({ name, have: false }));
 }
 
@@ -76,7 +76,7 @@ export function intakeItemsFor(propertyType: string | null | undefined, sale: bo
  * zoning have no place on the row, so they are always still to get. Pure.
  */
 export type BuildingFacts = { have: string[]; need: string[] };
-export function buildingFactsOnFile(p: { buildingSf?: number | null; yearBuilt?: number | null; propertyType?: string | null } | null | undefined): BuildingFacts {
+function buildingFactsOnFile(p: { buildingSf?: number | null; yearBuilt?: number | null; propertyType?: string | null } | null | undefined): BuildingFacts {
   const have: string[] = [];
   const need: string[] = [];
   if (p?.buildingSf) have.push(`size ${p.buildingSf.toLocaleString("en-US")} SF`); else need.push("size");
@@ -122,7 +122,7 @@ export async function factsOf(biz: Biz, i: Pick<Intake, "propertyId">): Promise<
  * kinds that are on these lists. His label for the file is not read for an item's name (the
  * removal pass, 10-05). Only items still missing. Pure.
  */
-export function itemForFile(items: IntakeItem[], fileKind: string | null): IntakeItem | null {
+function itemForFile(items: IntakeItem[], fileKind: string | null): IntakeItem | null {
   const open = items.filter((x) => !x.have);
   const wanted: Record<string, string[]> = {
     rent_roll: ["rent roll"],
@@ -272,7 +272,7 @@ function markFiles(r: Intake, docs: DocRow[], today: string): string[] {
  * The building's address as it is when the deal names no suite; the deal's name when there is no building.
  * The name is kept in the list and used in its title and every sentence about it. Pure.
  */
-export function intakeLabel(buildingAddress: string | null | undefined, deal: { title: string; suite: string | null }): string {
+function intakeLabel(buildingAddress: string | null | undefined, deal: { title: string; suite: string | null }): string {
   const address = String(buildingAddress ?? "").trim();
   if (!address) return deal.title;
   // The deal's own suite column (g12); neither its name nor the address is read for one.
@@ -342,7 +342,7 @@ export async function openIntakeForDeal(biz: Biz, dealId: number, opts: { asked?
  * Returns the line for the reply, or "" when there is no open intake or nothing matched.
  */
 /** What a filing marked on a listing's list, typed: the list, its deal and the items ticked. */
-export type IntakeTicked = { intakeId: number; dealId: number; items: string[] };
+type IntakeTicked = { intakeId: number; dealId: number; items: string[] };
 export async function markFiledDocument(biz: Biz, docId: number): Promise<{ line: string; ticked: IntakeTicked | null }> {
   const marks: { ticked: IntakeTicked | null } = { ticked: null };
   const line = await markFiled(biz, docId, (t) => { marks.ticked = t; });

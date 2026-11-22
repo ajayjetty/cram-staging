@@ -18,7 +18,7 @@ import { nullsStated } from "./entities/stated";
 export type Audience = Omit<CustomerSegment, "oldCriteria"> & { criteria: SegmentCriteria };
 
 /** The rules of a row, from their typed columns: a rule with no value is none. Pure. */
-export function criteriaOf(row: Pick<CustomerSegment, (typeof SEGMENT_RULES)[number]>): SegmentCriteria {
+function criteriaOf(row: Pick<CustomerSegment, (typeof SEGMENT_RULES)[number]>): SegmentCriteria {
   const out: Record<string, unknown> = {};
   for (const k of SEGMENT_RULES) if (row[k] != null) out[k] = row[k];
   return out as SegmentCriteria;
@@ -68,7 +68,4 @@ export async function changeAudience(businessId: number, id: number, patch: { na
   return wrote(await SEGMENT_STORE.update(businessId, id, facts, { ...ctx, clear: nullsStated(facts) }));
 }
 
-/** Taken away by him: marked removed, with its line on the record of changes. Never deleted. */
-export function removeAudience(businessId: number, id: number, ctx: StoreCtx = {}): Promise<Written> {
-  return SEGMENT_STORE.remove(businessId, id, ctx);
-}
+

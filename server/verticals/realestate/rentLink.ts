@@ -36,22 +36,22 @@ import { UNRESOLVED_LINK_MARKER, type HeldDraft } from "./heldSend";
 import { sayUnit } from "./units";
 
 /** No dash in what the owner reads (the house rule). Written only: a rent link's row is found by its kind, "rentLink". */
-export const RENT_LINK_TITLE_PREFIX = "Rent payment link: ";
+const RENT_LINK_TITLE_PREFIX = "Rent payment link: ";
 
 /** What a held rent link is, kept typed on its row (record.rentLink, g10a): what the waiting list says it is. */
-export type RentLinkRecord = { amount: number; periodLabel: string | null; propertyLabel: string; unit: string | null };
+type RentLinkRecord = { amount: number; periodLabel: string | null; propertyLabel: string; unit: string | null };
 /** "$2,400 for October at 88 Elm St, unit 4". Pure. */
 export const rentLinkSaid = (r: RentLinkRecord): string =>
   `${fmtRent(r.amount)}${r.periodLabel ? ` for ${r.periodLabel}` : ""} at ${r.propertyLabel}${r.unit ? `, ${sayUnit(r.unit)}` : ""}`;
 
-export const PLACEHOLDER_LINK =
+const PLACEHOLDER_LINK =
   `${UNRESOLVED_LINK_MARKER}, no payment provider is connected to this account]`;
 
 // ── What Claude passes ──────────────────────────────────────────────────────────
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export type RentAsk = {
+type RentAsk = {
   /** The amount, a number of dollars, as Claude passes it. Null when none was given. */
   amount: number | null;
   unit: string | null;
@@ -95,7 +95,7 @@ export function fmtRent(n: number): string {
 
 // ── The held draft ──────────────────────────────────────────────────────────────
 
-export type RentLinkInput = {
+type RentLinkInput = {
   bizName: string;
   propertyLabel: string;
   unit: string | null;

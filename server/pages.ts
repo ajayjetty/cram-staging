@@ -47,7 +47,7 @@ import type { MicrositeDetails } from "./micrositeDetails";
 const given = (v: unknown) => v !== null && v !== undefined && !(typeof v === "string" && !v.trim());
 
 /** Letters and digits of a name, as an address (/s/<slug>). parse-only: slug characters. Pure. */
-export function slugify(s: string): string {
+function slugify(s: string): string {
   // parse-only: slug / file name characters
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "page";
 }
@@ -59,7 +59,7 @@ export async function uniqueSlug(base: string): Promise<string> {
 }
 
 /** What a maker hands over: the page's facts by the contract's names, the facts it states among them. */
-export type NewPage = {
+type NewPage = {
   templateType: PageKind; title: string; slugBase: string;
   targetKeyword?: string | null; metaDescription?: string | null; heroHeadline?: string | null; heroSubhead?: string | null; ctaText?: string | null;
   sections: MicrositeSection[]; look?: PageTemplate | null; accent?: string | null; paletteKey?: string | null;
@@ -84,7 +84,7 @@ function factsOf(p: Omit<NewPage, "slugBase" | "details" | "growth"> & { slug: s
 /* ── The page's key figures and tables of facts: child rows (step 6, 10-19) ─────────────────────────────────────── */
 
 export type KeyFact = { label: string; value: string };
-export type FactTable = { heading: string; columns: string[]; rows: string[][] };
+type FactTable = { heading: string; columns: string[]; rows: string[][] };
 /** A page's key figures and tables of facts on file, in its order. */
 export type PageFigures = { keyFacts: KeyFact[]; tables: FactTable[] };
 
@@ -239,7 +239,7 @@ export async function keepGrowthState(businessId: number, id: number, growth: Si
 }
 
 /** A page's typed reading: what every reader of a page row takes from its own columns. */
-export type PageView = {
+type PageView = {
   sections: MicrositeSection[];
   /** None: a page made before the design keeps its first look. */
   look: PageTemplate | null;
@@ -271,7 +271,7 @@ type Retired = "oldContentJson" | "oldDetails" | "oldKeyFacts" | "oldFactTables"
  * screens read them (`contentJson`) and the facts it states as one object (`details`), from their own columns and its key
  * figures and tables from their rows (`figures`, pageFigures).
  */
-export function pageWire<T extends Record<string, unknown>>(row: T, figures: PageFigures): Omit<T, Retired> & { contentJson: MicrositeSection[]; details: MicrositeDetails; priceFree: boolean | null } {
+function pageWire<T extends Record<string, unknown>>(row: T, figures: PageFigures): Omit<T, Retired> & { contentJson: MicrositeSection[]; details: MicrositeDetails; priceFree: boolean | null } {
   const v = pageView(row);
   const { oldContentJson: _c, oldDetails: _d, oldKeyFacts: _k, oldFactTables: _t, ...rest } = row as Record<string, unknown>;
   return { ...(rest as Omit<T, Retired>), contentJson: v.sections, details: { ...v.details, keyFacts: figures.keyFacts, tables: figures.tables }, priceFree: v.details.free ?? null };
@@ -284,7 +284,7 @@ export async function pageWires<T extends Record<string, unknown> & { id: number
 }
 
 /** A line on the record of changes about a page, as undo reads it. */
-export type PageChangeLine = { id: number; kind: string; recordId: number; op: string; before: unknown; patch: unknown; after: unknown; status: string };
+type PageChangeLine = { id: number; kind: string; recordId: number; op: string; before: unknown; patch: unknown; after: unknown; status: string };
 
 /**
  * THE NEWEST CHANGE OF A KIND STILL ON A PAGE (op "grow": the last automatic site update): applied, not undone, no undo

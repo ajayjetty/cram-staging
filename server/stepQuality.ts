@@ -6,7 +6,7 @@
  * planner's words. The planner orders its steps, and a step that needs the owner's facts asks
  * for them when it starts, as every step does.
  */
-export type RankableMove = { title: string; detail?: string };
+type RankableMove = { title: string; detail?: string };
 
 export function rankMoves<T extends RankableMove>(moves: T[]): T[] {
   return [...(moves ?? [])];

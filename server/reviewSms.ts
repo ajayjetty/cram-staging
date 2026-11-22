@@ -11,7 +11,7 @@ import { outputForm } from "./_core/outputForms";
  * field: "wall" puts it on the public review wall, as a happy text always went; "owner" sends it
  * to the owner privately. No word list decides it.
  */
-export const REVIEW_TEXT_SCHEMA = outputForm({
+const REVIEW_TEXT_SCHEMA = outputForm({
   name: "review_text_route",
   schema: {
     type: "object",
@@ -25,10 +25,10 @@ export const REVIEW_TEXT_SCHEMA = outputForm({
   },
 });
 
-export type ReviewTextRoute = { route: "wall" | "owner"; /** As Claude read it; null when its answer gave none of the three (Rule 4). */ sentiment: "positive" | "neutral" | "negative" | null; reason: string };
+type ReviewTextRoute = { route: "wall" | "owner"; /** As Claude read it; null when its answer gave none of the three (Rule 4). */ sentiment: "positive" | "neutral" | "negative" | null; reason: string };
 
 /** Claude's form, read. Anything that is not the form is an error, said as one. */
-export function readReviewRoute(raw: string): ReviewTextRoute {
+function readReviewRoute(raw: string): ReviewTextRoute {
   const o = JSON.parse(raw) as Partial<ReviewTextRoute>;
   if (o?.route !== "wall" && o?.route !== "owner") throw new Error(`Claude's answer had no route: ${raw.slice(0, 120)}`);
   const sentiment = o.sentiment === "positive" || o.sentiment === "negative" || o.sentiment === "neutral" ? o.sentiment : null;
@@ -36,7 +36,7 @@ export function readReviewRoute(raw: string): ReviewTextRoute {
 }
 
 /** Where a customer's text goes, read by Claude. Throws the direct error when the call fails. */
-export async function routeReviewText(businessId: number, bizName: string, body: string): Promise<ReviewTextRoute> {
+async function routeReviewText(businessId: number, bizName: string, body: string): Promise<ReviewTextRoute> {
   const [{ invokeLLM }, { withUsage }] = await Promise.all([import("./_core/llm"), import("./_core/usageScope")]);
   const res = await withUsage({ businessId, feature: "reputation", purpose: "review_text" }, () => invokeLLM({
     purpose: "review_text",

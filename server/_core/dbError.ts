@@ -86,7 +86,7 @@ export const NOT_LOADED = "Something went wrong on our side, so that could not b
  * fields the runtime puts on one, and our one fixed marker by equality. An error of ours raised with a sentence
  * for him (a plain Error, one of our own classes, a refusal) is none of these and is sent as written, as before.
  */
-export const DATABASE_NOT_AVAILABLE = "Database not available";
+const DATABASE_NOT_AVAILABLE = "Database not available";
 
 export function isFaultNotOurs(e: unknown): boolean {
   if (!e || typeof e !== "object") return false;

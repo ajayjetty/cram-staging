@@ -15,7 +15,7 @@ import { couldNotRead, backgroundWriteFailed } from "../notRead";
 import { addTurnCard } from "../_core/turnPayload";
 import type { ListCard } from "../../shared/cards";
 
-export type BookingBiz = { id: number; name: string; openingHours?: string[]; phone?: string | null; twilioNumber?: string | null };
+type BookingBiz = { id: number; name: string; openingHours?: string[]; phone?: string | null; twilioNumber?: string | null };
 
 /** Pure: the card and the step result from the account's facts. Exported for tests. */
 /**
@@ -25,7 +25,7 @@ export type BookingBiz = { id: number; name: string; openingHours?: string[]; ph
  * file is a line of its own, or calls that were answered here (`callsAnswered`, counted from its call log; null
  * when that log could not be read). A number on the profile alone is said as that, and is not "ready".
  */
-export function bookingCard(biz: BookingBiz, upcoming: number, completed: number, callsAnswered: number | null = 0): { card: ListCard; result: string } {
+function bookingCard(biz: BookingBiz, upcoming: number, completed: number, callsAnswered: number | null = 0): { card: ListCard; result: string } {
   const hoursOk = (biz.openingHours ?? []).length > 0;
   const numberOk = !!biz.twilioNumber || (callsAnswered ?? 0) > 0;
   const numberMeta = biz.twilioNumber ? `dedicated line ${biz.twilioNumber}`

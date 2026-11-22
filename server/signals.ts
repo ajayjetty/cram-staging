@@ -30,7 +30,7 @@ import {
 import { refreshGmbToken } from "./gmb";
 import { optionalRead, backgroundWriteFailed } from "./notRead";
 
-export const SIGNAL_LIMITS = {
+const SIGNAL_LIMITS = {
   businessesPerTick: 3,
   /** Re-sync a business at most this often. */
   minSyncGapHours: 20,
@@ -46,13 +46,13 @@ export function signalsDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.SIGNALS_DISABLED === "1";
 }
 
-export type SignalRow = { channel: string; metric: string; value: number; day: string };
+type SignalRow = { channel: string; metric: string; value: number; day: string };
 
 const dayOf = (d: Date): string => d.toISOString().slice(0, 10);
 
 // ─── GBP performance (external) ─────────────────────────────────────────────────
 
-export const GBP_METRICS = [
+const GBP_METRICS = [
   "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH",
   "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
   "BUSINESS_IMPRESSIONS_DESKTOP_MAPS",
@@ -73,12 +73,12 @@ const GBP_METRIC_NAME: Record<string, string> = {
 };
 
 /** The four impression metrics roll up to "views" in summaries. */
-export const GBP_VIEW_METRICS = [
+const GBP_VIEW_METRICS = [
   "views_desktop_search", "views_mobile_search", "views_desktop_maps", "views_mobile_maps",
 ];
 
 /** Parse fetchMultiDailyMetricsTimeSeries JSON → normalized rows. Pure. */
-export function parseGbpTimeSeries(json: unknown): SignalRow[] {
+function parseGbpTimeSeries(json: unknown): SignalRow[] {
   const rows: SignalRow[] = [];
   const seriesList = (json as any)?.multiDailyMetricTimeSeries;
   if (!Array.isArray(seriesList)) return rows;
@@ -108,7 +108,7 @@ export function parseGbpTimeSeries(json: unknown): SignalRow[] {
 
 /** The stored gmbLocationId is v4-style ("accounts/…/locations/…"); the
  *  performance API wants just the trailing "locations/{id}". */
-export function performanceLocation(locationId: string | null | undefined): string | null {
+function performanceLocation(locationId: string | null | undefined): string | null {
   if (!locationId) return null;
   // parse-only: the Google location id path
   const m = locationId.match(/locations\/[^/]+$/);
@@ -117,7 +117,7 @@ export function performanceLocation(locationId: string | null | undefined): stri
 
 type Fetcher = typeof fetch;
 
-export async function syncGbpSignals(
+async function syncGbpSignals(
   biz: { id: number; gmbAccessToken?: string | null; gmbRefreshToken?: string | null; gmbLocationId?: string | null },
   fetchImpl: Fetcher = fetch,
   now = new Date(),
@@ -156,7 +156,7 @@ export async function syncGbpSignals(
 // ─── Internal derivation ────────────────────────────────────────────────────────
 
 /** Email engagement + review velocity as daily rows, last `backfillDays`. Pure. */
-export function deriveInternalRows(
+function deriveInternalRows(
   sends: Array<{ sentAt?: string | Date | null; openedAt?: string | Date | null; clickedAt?: string | Date | null }>,
   reviews: Array<{ reviewedAt?: string | Date | null }>,
   now = new Date(),
@@ -233,7 +233,7 @@ const METRIC_LABEL: Record<string, string> = {
 };
 
 /** The one delta worth interrupting the owner about, or null. Pure. */
-export function pickInsight(deltas: WeekDelta[]): WeekDelta | null {
+function pickInsight(deltas: WeekDelta[]): WeekDelta | null {
   for (const d of deltas) {
     if (d.deltaPct === null) continue;
     if (Math.abs(d.deltaPct) >= SIGNAL_LIMITS.insightMinDeltaPct && d.lastWeek >= SIGNAL_LIMITS.insightMinBaseline) {
@@ -243,7 +243,7 @@ export function pickInsight(deltas: WeekDelta[]): WeekDelta | null {
   return null;
 }
 
-export function insightMessage(d: WeekDelta): string {
+function insightMessage(d: WeekDelta): string {
   const label = `${CHANNEL_LABEL[d.channel] ?? d.channel} ${METRIC_LABEL[d.metric] ?? d.metric}`;
   const dir = (d.deltaPct ?? 0) >= 0 ? "up" : "down";
   return `📊 Your ${label} are ${dir} ${Math.abs(d.deltaPct ?? 0)}% week over week (${d.lastWeek} → ${d.thisWeek}).`;
@@ -278,7 +278,7 @@ export async function runSignalsTick(now = new Date()): Promise<void> {
   });
 }
 
-export async function syncBusinessSignals(businessId: number, now = new Date()): Promise<void> {
+async function syncBusinessSignals(businessId: number, now = new Date()): Promise<void> {
   const biz = await getBusinessById(businessId);
   if (!biz) return;
 

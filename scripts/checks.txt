@@ -117,3 +117,4 @@ scripts/check-row-deletes.mjs
 scripts/tool-risks.ts
 scripts/check-docs.mjs
 scripts/check-optional-reads.mjs
+scripts/check-unused-exports.mjs

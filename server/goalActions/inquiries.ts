@@ -32,13 +32,13 @@ import { addTurnCard } from "../_core/turnPayload";
 import { isOpenAt } from "../hoursEdit";
 import type { ListCard } from "../../shared/cards";
 
-export type InquiryBiz = { id: number; name: string; openingHours?: string[]; timezone?: string | null };
+type InquiryBiz = { id: number; name: string; openingHours?: string[]; timezone?: string | null };
 
-export type CallRow = { id: number; callerName?: string | null; callerPhone?: string | null; summary?: string | null; actionTaken?: string | null; createdAt: Date | string };
+type CallRow = { id: number; callerName?: string | null; callerPhone?: string | null; summary?: string | null; actionTaken?: string | null; createdAt: Date | string };
 export type LeadRow = { id: number; name?: string | null; email?: string | null; phone?: string | null; message?: string | null; source?: string | null; createdAt: Date | string };
 export type DraftRow = { payload?: unknown; status?: string; createdAt: Date | string };
 
-export type Inquiry = {
+type Inquiry = {
   kind: "call" | "form" | "chat";
   who: string;
   what: string;
@@ -58,7 +58,7 @@ const HOUR = 3_600_000;
  * Pure: every call and form/chat lead of the window, longest waiting first. Exported for tests.
  * Whether one was settled or junk is in its words, which Claude reads; code does not.
  */
-export function openInquiries(input: {
+function openInquiries(input: {
   calls: CallRow[];
   leads: LeadRow[];
   drafts: DraftRow[];
@@ -122,7 +122,7 @@ const ago = (ms: number, now: number): string => {
 };
 
 /** Pure: the digest card and the step result. Exported for tests. */
-export function digestCard(biz: { name: string }, rows: Inquiry[], opts: { windowHours: number; hoursKnown: boolean; now?: number }): { card: ListCard; result: string } {
+function digestCard(biz: { name: string }, rows: Inquiry[], opts: { windowHours: number; hoursKnown: boolean; now?: number }): { card: ListCard; result: string } {
   const now = opts.now ?? Date.now();
   const openMissed = rows.filter((r) => r.afterHours === false).length;
   const afterHours = rows.filter((r) => r.afterHours === true).length;

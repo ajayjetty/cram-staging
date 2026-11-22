@@ -20,7 +20,7 @@ const ACCEPT = ".pdf,.docx,.xlsx,.xls,.csv,.txt,.md";
 const MAX_MB = MAX_DOCUMENT_MB;
 const MAX_BYTES = MAX_MB * 1024 * 1024;
 
-export function useChatAttachment() {
+function useChatAttachment() {
   const vertical = trpc.dashboard.getVerticalModule.useQuery(undefined, { staleTime: 5 * 60_000 });
   const addDocument = trpc.business.addDocument.useMutation();
   const [file, setFile] = useState<File | null>(null);
@@ -69,38 +69,6 @@ export function toBase64(file: File): Promise<string> {
 
 type Att = ReturnType<typeof useChatAttachment>;
 
-export function AttachButton({ att, disabled, className = "" }: { att: Att; disabled?: boolean; className?: string }) {
-  if (!att.enabled) return null;
-  return (
-    <>
-      <input ref={att.inputRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => att.pick(e.target.files?.[0])} />
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => att.inputRef.current?.click()}
-        title="Attach a file (send it with a message)"
-        aria-label="Attach a file"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 ${className}`}
-      >
-        <Paperclip className="h-4 w-4" />
-      </button>
-    </>
-  );
-}
 
-export function AttachmentChip({ att, hasText }: { att: Att; hasText: boolean }) {
-  if (!att.enabled || !att.file) return null;
-  return (
-    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-      <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1 text-primary">
-        <FileText className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">{att.file.name}</span>
-        <button type="button" onClick={att.clear} aria-label="Remove file" className="rounded hover:bg-primary/20">
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </span>
-      {!hasText && <span className="text-muted-foreground">Say what it's for, then send.</span>}
-      {att.uploading && <span className="text-muted-foreground">Uploading…</span>}
-    </div>
-  );
-}
+
+

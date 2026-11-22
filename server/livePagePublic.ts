@@ -35,7 +35,7 @@ function shortDate(iso?: string | null): string {
 }
 
 /** One block → HTML. Shared by the full page and the embed so they can never drift. */
-export function renderBlock(b: LivePageBlock): string {
+function renderBlock(b: LivePageBlock): string {
   const when = shortDate(b.publishedAt);
   const until = shortDate(b.expiresAt);
   return `<article class="blk blk-${esc(b.kind)}">
@@ -68,7 +68,7 @@ const sharedCss = (primary: string, secondary: string) => `
  * data-attributes on the container, all visitor/assistant text is rendered with
  * textContent, never innerHTML.
  */
-export function renderSamWidget(businessId: number, bizName: string): string {
+function renderSamWidget(businessId: number, bizName: string): string {
   return `<button id="samfab" aria-expanded="false">💬 Chat with us</button>
 <div id="sampanel" role="dialog" aria-label="Chat" data-biz="${esc(String(businessId))}" data-name="${esc(bizName)}">
   <div class="samhead"><b>Sam · ${esc(bizName)}</b><span>AI assistant. Answers from the business's info; the owner can reply here too.</span></div>
@@ -173,7 +173,7 @@ export function renderSamWidget(businessId: number, bizName: string): string {
  * band, because it renders inside someone's existing site. A one-line header keeps
  * attribution honest without shouting over the host page.
  */
-export function renderLiveEmbed(
+function renderLiveEmbed(
   biz: { id: number; name?: string | null } & Record<string, unknown>,
   blocks: LivePageBlock[],
   opts: { pageUrl: string },

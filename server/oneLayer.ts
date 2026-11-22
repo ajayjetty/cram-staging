@@ -18,7 +18,7 @@ import { STEP_ACTION_NAMES } from "./stepActions";
 const LINK_LINE = /^[^\n:]{1,60}:\s*https?:\/\/\S+\s*$/;
 
 /** Every link line in the tools' text, each address once, in order: kept under an answer for the phone. */
-export function linkLinesOf(texts: string[]): string[] {
+function linkLinesOf(texts: string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const t of texts) {
@@ -40,9 +40,9 @@ export function linkLinesOf(texts: string[]): string[] {
  * produce (CLAUDE.md, prompting rule 1).
  */
 /** About how many words fit in one answer (chatRouter.ts ANSWER_CAP, 6,000 tokens): said to Claude so it ends an answer itself, at a clean point. */
-export const ANSWER_ROOM_WORDS = 4000;
+const ANSWER_ROOM_WORDS = 4000;
 export const CONTINUE_SAY = "Continue the answer from where it stopped. Read the records again for what is left.";
-export const ANSWER_ROOM = `One answer has room for about ${ANSWER_ROOM_WORDS.toLocaleString("en-US")} words: put what he asked for first, and when it will not all fit, stop at a clean point (the end of a sentence, a row or a section, never inside one), say plainly what is still to come, and make your first next step {"action":"continue"}.`;
+const ANSWER_ROOM = `One answer has room for about ${ANSWER_ROOM_WORDS.toLocaleString("en-US")} words: put what he asked for first, and when it will not all fit, stop at a clean point (the end of a sentence, a row or a section, never inside one), say plainly what is still to come, and make your first next step {"action":"continue"}.`;
 
 export const NOTE_RULES = [
   "HOW TO END EVERY ANSWER. Write your answer to the owner in plain words. Then, on its own last",
@@ -79,7 +79,7 @@ export const NOTE_RULES = [
 ].join("\n");
 
 /** `replaces`: the earlier fact a correction replaces, in Claude's words; code archives it (keptFact). */
-export type AnswerNote = {
+type AnswerNote = {
   did: string[];
   /** Each failure the answer reports, by the tool of this turn whose result says it (the owner, 10-23: a reply about a failure comes only from that turn's tool results). */
   failed: Array<{ tool: string; what: string }>;

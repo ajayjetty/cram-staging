@@ -15,17 +15,17 @@
  * from a test. Personal emails are never asked for.
  */
 
-export type ApolloCompany = { name: string; website: string | null; industry: string | null; size: number | null; town: string | null };
+type ApolloCompany = { name: string; website: string | null; industry: string | null; size: number | null; town: string | null };
 export type ApolloPerson = { id: string; name: string; firstName: string; title: string | null; linkedin: string | null; company: ApolloCompany };
-export type ApolloEmail = { email: string | null; checked: boolean };
+type ApolloEmail = { email: string | null; checked: boolean };
 
-export type ApolloService = {
+type ApolloService = {
   searchPeople(q: { titles: string[]; keywords: string; places: string[]; perPage: number }): Promise<ApolloPerson[]>;
   workEmail(personId: string): Promise<ApolloEmail>;
 };
 
 const BASE = "https://api.apollo.io/api/v1";
-export const apolloKey = (): string => (process.env.APOLLO_API_KEY ?? "").trim();
+const apolloKey = (): string => (process.env.APOLLO_API_KEY ?? "").trim();
 
 let stand: ApolloService | null = null;
 

@@ -31,8 +31,8 @@ import type { Applied, ApplyCtx, Fact, OpSpec, Patch, QuerySpec, RecordKind, Rec
 import type { Effect } from "../../shared/gatedActions";
 
 /** The operations every contract's door has, made from the contract. */
-export const GENERATED_OPS = ["update", "remove"] as const;
-export type GeneratedOp = (typeof GENERATED_OPS)[number];
+const GENERATED_OPS = ["update", "remove"] as const;
+type GeneratedOp = (typeof GENERATED_OPS)[number];
 
 /**
  * A CONTRACT'S OWN DOOR RULES (G3.13): the kind is the contract's (its name, label, fields, filters, reads and writes, all
@@ -78,13 +78,13 @@ export function rowOfProjection(c: EntityContract, p: { id: number; label: strin
 const PROJECTED = new WeakMap<Fact, { c: EntityContract; p: Pick<Projection, "facts" | "custom" | "asWritten"> }>();
 
 /** A record made by factOf, as he reads it on screen (display.ts): "" for a fact made otherwise. Pure. */
-export function factShown(f: Fact, tz: string): string {
+function factShown(f: Fact, tz: string): string {
   const at = PROJECTED.get(f);
   return at ? displayLine(displayOf(at.c, at.p, tz)) : "";
 }
 
 /** A record made by factOf, as its card says it (display.ts cardOf): null for a fact made otherwise or a contract with no card. Pure. */
-export function factCard(f: Fact, tz: string) {
+function factCard(f: Fact, tz: string) {
   const at = PROJECTED.get(f);
   return at ? cardOf(at.c, at.p, tz) : null;
 }
@@ -184,7 +184,7 @@ export function querySpecOf(c: EntityContract): QuerySpec {
  * each read through its own store, and every measure, split and date any of them has. A measure of a fact only some of them
  * keep counts only their records (Measure.appliesTo), so a record of the others is never said to be missing it. Pure.
  */
-export function querySpecOfContracts(contracts: EntityContract[]): QuerySpec {
+function querySpecOfContracts(contracts: EntityContract[]): QuerySpec {
   const [first] = contracts;
   if (contracts.length === 1) return querySpecOf(first);
   const each = contracts.map((c) => ({ c, q: querySpecOf(c) }));

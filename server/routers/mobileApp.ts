@@ -64,7 +64,7 @@ import { MAX_DOCUMENT_MB } from "../../shared/fileSize";
  * the owner asked for in chat that waits for their word stays here until they answer it,
  * whichever conversation it was asked in. Picking up other held work is block 3.
  */
-export async function heldChanges(businessId: number) {
+async function heldChanges(businessId: number) {
   const db = await getDb();
   if (!db) return [];
   // EVERY ONE STILL HELD, HOWEVER OLD (the desk, 10-15: no window hides a held thing from him; it read this week only).

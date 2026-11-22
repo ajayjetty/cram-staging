@@ -13,7 +13,7 @@ const n = (x: number) => x.toLocaleString("en-US");
 type Export = Awaited<ReturnType<typeof marketExports>>[number];
 
 /** How the note of an export no listings could be read out of begins (index.ts, onDocument). */
-export const NO_LISTINGS_READ = "I could not read listings out of";
+const NO_LISTINGS_READ = "I could not read listings out of";
 
 /**
  * WHAT AN EXPORT IS, THE MOMENT IT LANDS (New feature 37, the owner 09-29: "check it against

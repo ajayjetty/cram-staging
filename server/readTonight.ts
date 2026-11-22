@@ -17,7 +17,7 @@ import { formatInZone, safeZone, wallClockToUtc, zoneParts } from "./timezone";
 export const NIGHT_ENDS_HOUR = 6;
 
 /** When a read added now starts under his setting: null when it is off, or when now is inside his night (read at once). Pure. */
-export function readAfterOf(setting: { readReportsTonight: boolean; readTonightHour: number; timezone?: string | null }, now: Date = new Date()): Date | null {
+function readAfterOf(setting: { readReportsTonight: boolean; readTonightHour: number; timezone?: string | null }, now: Date = new Date()): Date | null {
   if (!setting.readReportsTonight) return null;
   const tz = safeZone(setting.timezone);
   const p = zoneParts(now, tz);

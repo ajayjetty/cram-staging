@@ -21,8 +21,8 @@
  *      either way: he reads those before any client does.)
  *    THE DESK'S DECISION, 10-01: "at_once".
  */
-export type BrokerTexts = "from_the_app_on_his_yes" | "his_own_phone";
-export type AnswerOnPage = "at_once" | "on_his_yes";
+type BrokerTexts = "from_the_app_on_his_yes" | "his_own_phone";
+type AnswerOnPage = "at_once" | "on_his_yes";
 // (Written as a cast so the compiler keeps both ways in view: every branch on these stays checked.)
 export const BROKER_TEXTS = "his_own_phone" as BrokerTexts;
 export const ANSWER_ON_A_PUBLISHED_PAGE = "at_once" as AnswerOnPage;

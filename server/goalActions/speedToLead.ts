@@ -38,7 +38,7 @@ export type LeadRow = {
 
 /** Form sources the bridge carries into the CRM. `audit_tool` is a prospect of the audit
  *  page, not a customer inquiry, so it stays out. */
-export const BRIDGED_LEAD_SOURCES = new Set(["landing_page", "web_assistant"]);
+const BRIDGED_LEAD_SOURCES = new Set(["landing_page", "web_assistant"]);
 
 
 /** The one write both halves share. Returns "created" | "exists" | "unreachable". */
@@ -73,17 +73,17 @@ export async function mirrorLeadToCrm(
 }
 
 /** Pure: the leads the reconcile pass considers, form leads inside Vic's fresh window. */
-export function freshFormLeads(leads: LeadRow[], now = Date.now()): LeadRow[] {
+function freshFormLeads(leads: LeadRow[], now = Date.now()): LeadRow[] {
   const cutoff = now - VIC_LIMITS.freshLeadHours * 3_600_000;
   return leads
     .filter((l) => BRIDGED_LEAD_SOURCES.has(l.source) && new Date(l.createdAt).getTime() >= cutoff)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
-export type LeadOutcome = { name: string; when: Date | string; status: "draft waiting" | "already drafted" | "no email or phone" | "over today's cap" | "Vic is off" | "reached in the last 30 days" };
+type LeadOutcome = { name: string; when: Date | string; status: "draft waiting" | "already drafted" | "no email or phone" | "over today's cap" | "Vic is off" | "reached in the last 30 days" };
 
 /** Pure: the card. Exported for tests. */
-export function speedToLeadCard(outcomes: LeadOutcome[], draftedNow: number, vicOff: boolean): { card: ListCard; result: string } {
+function speedToLeadCard(outcomes: LeadOutcome[], draftedNow: number, vicOff: boolean): { card: ListCard; result: string } {
   const n = outcomes.length;
   const waiting = outcomes.filter((o) => o.status === "draft waiting" || o.status === "already drafted").length;
   const title = vicOff

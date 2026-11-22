@@ -17,9 +17,9 @@ import { addTurnCard } from "../_core/turnPayload";
 import type { DiffCard } from "../../shared/cards";
 import { forClaude } from "../whichOne";
 
-export type LivePageBiz = { id: number; name: string; website?: string | null };
+type LivePageBiz = { id: number; name: string; website?: string | null };
 
-export async function livePageUrls(businessId: number): Promise<{ publicUrl: string; embedUrl: string; snippet: string }> {
+async function livePageUrls(businessId: number): Promise<{ publicUrl: string; embedUrl: string; snippet: string }> {
   const base = String(ENV.appUrl ?? "").replace(/\/$/, ""); // parse-only: a URL's trailing slash
   // His site's home address (0174: /<siteSlug>, sitePublic.ts), never his account number.
   const publicUrl = await (await import("../sitePublic")).siteHomeUrlOf(businessId, base);
@@ -29,7 +29,7 @@ export async function livePageUrls(businessId: number): Promise<{ publicUrl: str
 }
 
 /** Pure: the card and the step result. Exported for tests. */
-export function livePageCard(biz: LivePageBiz, blocks: number, urls: Awaited<ReturnType<typeof livePageUrls>>): { card: DiffCard; result: string } {
+function livePageCard(biz: LivePageBiz, blocks: number, urls: Awaited<ReturnType<typeof livePageUrls>>): { card: DiffCard; result: string } {
   const card: DiffCard = {
     kind: "diff",
     title: `Your Live Page is up: ${blocks ? `${blocks} block${blocks === 1 ? "" : "s"} on it` : "nothing published on it yet"}`,

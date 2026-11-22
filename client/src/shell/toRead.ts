@@ -21,7 +21,7 @@ export type ToReadItem = {
 export const TO_READ_UNDER = "For you to read. None of these needs a yes.";
 
 /** How many show before "and N more", as on the phone. */
-export const TO_READ_SHOWN = 6;
+const TO_READ_SHOWN = 6;
 
 /** Where one item opens: a file or a page in a new tab (`url`), a deal on this screen (`link`), or nothing. */
 export function opensAt(r: ToReadItem): { url?: string; link?: string } {

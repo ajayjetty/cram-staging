@@ -65,7 +65,7 @@ export function phoneE164(s: string | null | undefined): string {
  * Across businesses because a webhook has no session: the To number is the only key we get. The row's propertyId is
  * read in its own business before it is believed.
  */
-export async function propertyForLine(to: string) {
+async function propertyForLine(to: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const [line] = await db.select().from(textingLines)
@@ -93,7 +93,7 @@ export async function keptNoteIds(businessId: number): Promise<Set<number>> {
 // an emergency. Claude reads the text now and fills the fields below (Improvement 34); code
 // only checks each field is one it knows.
 
-export type TenantTextReading = {
+type TenantTextReading = {
   kind: "repair" | "message";
   /** The issue in a word or two, from the tenant's text ("leak", "no heat"). */
   issue: string | null;
@@ -108,7 +108,7 @@ const READ_TOOL = "file_tenant_text";
  * The typed form Claude fills for one tenant text: the one form, read by zod (G3.15b). Each field is as Claude filled it,
  * whole (rule 1: no cut of the issue or the unit); a trade or urgency off its list is refused by the form, never taken.
  */
-export const TENANT_TEXT_FORM = z.object({
+const TENANT_TEXT_FORM = z.object({
   kind: z.enum(["repair", "message"]),
   issue: z.string().optional().describe("The problem in one to three words, from the text, e.g. \"leak\", \"no heat\", \"broken lock\". Empty for a message."),
   category: openWord(REPAIR_TRADES, "The trade that fixes it.").optional(),
@@ -117,7 +117,7 @@ export const TENANT_TEXT_FORM = z.object({
 });
 
 /** The typed form Claude fills for one tenant text. */
-export const TENANT_TEXT_TOOL = {
+const TENANT_TEXT_TOOL = {
   type: "function" as const,
   function: {
     name: READ_TOOL,
@@ -131,7 +131,7 @@ export const TENANT_TEXT_TOOL = {
  * Claude's filled form, read by its zod form (G3.15b: the hand reader and its 40- and 12-character cuts are deleted). A
  * form that does not pass is thrown with the form's own reason: no reading is made up in place of Claude's. Pure.
  */
-export function readingOfForm(args: unknown): TenantTextReading {
+function readingOfForm(args: unknown): TenantTextReading {
   const r = TENANT_TEXT_FORM.safeParse(args);
   if (!r.success) throw new Error(`Claude's tenant-text form did not pass its check: ${r.error.issues.map((i) => `${i.path.join(".") || "form"}: ${i.message}`).join("; ")}`);
   const a = r.data;
@@ -144,7 +144,7 @@ export function readingOfForm(args: unknown): TenantTextReading {
  * Claude reads the text. A failed call throws its own error, and a reply without the filled
  * form throws too: no reading is made up in place of Claude's.
  */
-export async function readTenantText(body: string): Promise<TenantTextReading> {
+async function readTenantText(body: string): Promise<TenantTextReading> {
   // The whole text (rule 1): nothing of what the tenant wrote is cut before Claude reads it.
   const text = String(body ?? "").trim();
   const { invokeLLM } = await import("../../_core/llm");
@@ -168,7 +168,7 @@ export async function readTenantText(body: string): Promise<TenantTextReading> {
 // ── Repair requests (rows in the shared tasks table) ────────────────────────────
 
 /** The title a repair's task carries on his list. Written for him to read; never read back to find or describe a repair. */
-export const REPAIR_TITLE_PREFIX = "Repair request: ";
+const REPAIR_TITLE_PREFIX = "Repair request: ";
 /** A repair's task title: what it is, where. Pure. */
 export const repairTitle = (issue: string, propertyLabel: string): string => `${REPAIR_TITLE_PREFIX}${issue} at ${propertyLabel}`.slice(0, 512);
 
@@ -248,7 +248,7 @@ export function repairStatusWords(r: Pick<RepairRecord, "status" | "heldDispatch
 }
 
 /** A vendor message drafted on this record and none sent. Read from its held-message rows (heldSendStore.ts). Pure. */
-export function dispatchHeldOnly(held: HeldRow[] | undefined): boolean {
+function dispatchHeldOnly(held: HeldRow[] | undefined): boolean {
   const vendor = (held ?? []).filter((r) => r.draft.kind === "dispatch_vendor");
   if (!vendor.length) return false;
   return !vendor.some((r) => r.status === "sent");

@@ -22,7 +22,7 @@
 import { backgroundWriteFailed } from "../notRead";
 import { createHash } from "node:crypto";
 
-export type Pointer =
+type Pointer =
   | { kind: "private"; key: string; print: string }
   | { kind: "public"; url: string }
   | null;
@@ -34,11 +34,11 @@ export function pagePrint(html: string): string {
   return createHash("sha256").update(html).digest("hex").slice(0, 24);
 }
 
-export function pointerFor(key: string, print: string): string {
+function pointerFor(key: string, print: string): string {
   return `${PRIVATE}${key}#${print}`;
 }
 
-export function readPointer(value: string | null | undefined): Pointer {
+function readPointer(value: string | null | undefined): Pointer {
   const v = (value ?? "").trim();
   if (!v) return null;
   if (v.startsWith(PRIVATE)) {
@@ -68,7 +68,7 @@ export function keyOfPublicUrl(url: string, storageBase: string): string | null 
   return key && key.includes("/") && !key.split("/").includes("..") ? key : null;
 }
 
-export type PdfDeps = {
+type PdfDeps = {
   /** Render the page to a PDF, or null when PDFs cannot be made on this instance. */
   render: (html: string) => Promise<Buffer | null>;
   /** Store privately, returning the key. Throws when storage is not available. */

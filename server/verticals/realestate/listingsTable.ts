@@ -139,7 +139,7 @@ const keepOnly = (custom: CustomValues, keys: Set<string>): CustomValues => Obje
  * is written. Then each reading of this file the file no longer has is
  * MARKED taken off (never deleted), and its listing rebuilt; a listing no reading holds any more is marked too.
  */
-export type RowsWritten = { written: number;
+type RowsWritten = { written: number;
   /** The listings this file's rows wrote, counted by what each was before (T-2, 10-20): new to his listings, back on them after
    * being taken off, or on file already and written from this file. Each counted once, from rows whose change committed. */
   listingsMade: number; listingsBack: number; listingsUpdated: number;
@@ -166,14 +166,14 @@ export class FileNotSaved extends Error {
 }
 
 /** A value a file gives that differs from the listing's value on file: its listing, the fact by its label, both values as said. */
-export type ValueDiffers = { listing: string; label: string; onFile: string; inFile: string; file: string };
+type ValueDiffers = { listing: string; label: string; onFile: string; inFile: string; file: string };
 
 /**
  * WHERE A LISTING'S READING COMES FROM (0081; the owner, 10-21: "listing belongs to listing, not a document"): one of his files, or
  * what he said in chat (change_record, under its change set). A chat reading is his word: the values it states are written over
  * what is on file, each change on its line; a file's are written only where the listing has none, a difference noted.
  */
-export type ListingSource = { kind: "file"; id: number; fileName: string;
+type ListingSource = { kind: "file"; id: number; fileName: string;
   /**
    * THE NEWER DOCUMENT WINS: on a listing on file, what its readings give (the
    * newest by the document's own day, else its upload time) is written over what is on file, so an older document saved later
@@ -924,7 +924,7 @@ const withoutNulls = (f: Record<string, unknown>) => Object.fromEntries(Object.e
  * Every file Claude named columns for, newest first, with its map: a listings file, whatever else is said of it. A file
  * never named is not here. No text: the import reads the text of the files it reads, and nothing else does (G3.14b).
  */
-export async function namedExportHeads(businessId: number): Promise<Array<{ id: number; fileName: string; createdAt: Date | string | null; columns: ColumnMap }>> {
+async function namedExportHeads(businessId: number): Promise<Array<{ id: number; fileName: string; createdAt: Date | string | null; columns: ColumnMap }>> {
   const docs = await getBusinessDocumentKeys(businessId);
   const maps = await columnMapsOf(businessId);
   return docs.filter((d) => maps.has(d.id) && d.charCount != null && Number(d.charCount) > 0)
@@ -1084,7 +1084,7 @@ export function newAndOnFileSaid(made = 0, back = 0, updated = 0): string {
 }
 
 /** The fact for Claude: the files in his listings now, each with its count, and the files this turn has not named yet. Pure. */
-export function filesSentSaid(inNow: Array<{ fileName: string; rows: number }>, naming: Array<{ id: number; fileName: string }>): string | null {
+function filesSentSaid(inNow: Array<{ fileName: string; rows: number }>, naming: Array<{ id: number; fileName: string }>): string | null {
   const out: string[] = [];
   if (inNow.length) {
     const list = [...inNow].sort((x, y) => x.fileName.localeCompare(y.fileName));

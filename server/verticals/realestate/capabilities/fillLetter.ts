@@ -19,12 +19,12 @@ import { TEMPLATE } from "../entities/template";
 import { factSlot } from "../../../entities/factSlot";
 
 export const FILL_LETTER = "fill_letter";
-export const LINK_FORM_BLANKS = "link_form_blanks";
+const LINK_FORM_BLANKS = "link_form_blanks";
 
 /** The letter forms fill_letter fills: a lease letter of intent (a proposal to lease is one), a purchase offer. */
 export const LETTER_FORM_KINDS = ["loi_lease", "loi_purchase"] as const;
 /** Every field a letter form's blank can be linked to, and "optional" for a blank that prints as written. */
-export const BLANK_FIELDS = [OPTIONAL_BLANK, ...Array.from(new Set<string>([...TERM_KEYS, ...RECORD_BLANK_FIELDS]))] as [string, ...string[]];
+const BLANK_FIELDS = [OPTIONAL_BLANK, ...Array.from(new Set<string>([...TERM_KEYS, ...RECORD_BLANK_FIELDS]))] as [string, ...string[]];
 
 const FILL_LETTER_CAPABILITY = defineCapability({
   name: FILL_LETTER,

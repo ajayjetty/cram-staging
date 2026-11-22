@@ -10,7 +10,7 @@ import type { USE_KINDS } from "./entities/vocabularies";
 
 type UseKind = (typeof USE_KINDS)[number];
 
-export const SPACE_USE_TABLE: Readonly<Record<string, readonly UseKind[]>> = {
+const SPACE_USE_TABLE: Readonly<Record<string, readonly UseKind[]>> = {
   // The values of the realtor's office and retail exports on file (a test account, 10-30), each as written.
   "Office": ["office"],
   "RETAIL": ["retail"],
@@ -51,14 +51,4 @@ export function kindsOfSpaceUse(value: string | null | undefined): UseKind[] | n
   return k ? [...k] : null;
 }
 
-/** The kinds of every value together (a search's use words), or null when any one is not in the table. Pure. */
-export function kindsOfAll(values: readonly string[] | null | undefined): UseKind[] | null {
-  if (!values?.length) return null;
-  const all = new Set<UseKind>();
-  for (const v of values) {
-    const k = kindsOfSpaceUse(v);
-    if (!k) return null;
-    for (const x of k) all.add(x);
-  }
-  return Array.from(all);
-}
+

@@ -76,7 +76,7 @@ export type RentFigures = { amount: number; per: "month" | "year"; yearlyRisePct
 export type Quoted = { value: string; quote: string; page?: number; source?: "lease" | "amendment"; origin?: "upload" | "chat"; scanned?: true; signed?: true; readOn?: string; verified?: boolean };
 
 /** Every term of a read, marked by where it came from. Pure. */
-export function markFrom(t: LeaseTerms, origin: "upload" | "chat", scanned = false, signed = false, /** The day of this read, kept on a term read from a file. */ on = ""): LeaseTerms {
+function markFrom(t: LeaseTerms, origin: "upload" | "chat", scanned = false, signed = false, /** The day of this read, kept on a term read from a file. */ on = ""): LeaseTerms {
   const mark = <T extends Quoted>(x: T): T => ({ ...x, origin, ...(scanned ? { scanned: true as const } : {}), ...(signed ? { signed: true as const } : {}), ...(origin === "upload" && on ? { readOn: on } : {}),
     verified: signed && origin === "upload" && x.page != null });
   const out: LeaseTerms = { ...t };
@@ -91,7 +91,7 @@ export function markFrom(t: LeaseTerms, origin: "upload" | "chat", scanned = fal
  * signed is behind any of them, and each unmarked term reads as agreed, not signed yet. Where a document is on the row,
  * chat and the upload cannot be told apart for an old term, and it stays unmarked. A term's own origin is never changed. Pure.
  */
-export function unsignedWhereNoFile(t: LeaseTerms, leaseDocumentId: number | null | undefined): LeaseTerms {
+function unsignedWhereNoFile(t: LeaseTerms, leaseDocumentId: number | null | undefined): LeaseTerms {
   if (leaseDocumentId != null) return t;
   const mark = <T extends Quoted>(x: T): T => (x.origin ? x : { ...x, origin: "chat" });
   const out: LeaseTerms = { ...t };
@@ -147,12 +147,12 @@ type Kept = LeaseRecord;
 
 /** How a term's signed state is said: signed as passed; else where it came from, never signed for having a file. Pure. */
 // A term read from a file says that fact and its day when the day is kept (Quoted.readOn), no claim of signed or not.
-export const signedSaid = (x: Quoted): string => (x.signed ? ", signed" : x.origin === "chat" ? ", agreed, not signed yet" : x.origin === "upload" ? `, read from the lease file${x.readOn ? ` on ${leaseDaySaid(x.readOn)}` : ""}` : "")
+const signedSaid = (x: Quoted): string => (x.signed ? ", signed" : x.origin === "chat" ? ", agreed, not signed yet" : x.origin === "upload" ? `, read from the lease file${x.readOn ? ` on ${leaseDaySaid(x.readOn)}` : ""}` : "")
   // Verified or not, as typed when it was kept (Quoted.verified); a term kept before the mark says neither.
   + (x.verified === true ? `, verified (signed file, page ${x.page})` : x.verified === false ? ", unverified" : "");
 
 /** The kept lease with an unsigned amendment's terms put beside it as proposed; the lease's terms untouched. Pure. */
-export function withProposed(kept: Kept, terms: LeaseTerms, on: string): Kept {
+function withProposed(kept: Kept, terms: LeaseTerms, on: string): Kept {
   return { ...kept, proposed: [...(kept.proposed ?? []), { terms, on }] };
 }
 
@@ -174,7 +174,7 @@ function proposedStillNote(kept: Kept | null | undefined): string {
 }
 
 /** The proposed terms kept beside the lease, said each with its day, only the terms it states. Pure. */
-export function sayProposed(kept: Pick<Kept, "proposed"> | null | undefined): string[] {
+function sayProposed(kept: Pick<Kept, "proposed"> | null | undefined): string[] {
   return (kept?.proposed ?? []).flatMap((p) => [
     `Proposed, agreed and not signed yet (said ${leaseDaySaid(p.on)}); not in force, the lease's own terms above stand:`,
     ...sayTerms(p.terms, [], true).map((l) => `  ${l}`),
@@ -202,7 +202,7 @@ const heard = (lines: string[]) => lines.map((l) => l.replace(/: not recorded fr
 export const todayIn = (biz: { timezone?: string | null }, at = new Date()): string => at.toLocaleDateString("en-CA", { timeZone: safeZone(biz.timezone) });
 
 /** What was sent and not kept, each with why: a term in a form that could not be read is named too (Flow 4 row 3). Pure. */
-export function notKeptLines(left: string[], unread: string[]): string[] {
+function notKeptLines(left: string[], unread: string[]): string[] {
   const lines = [...left, ...unread.map((u) => `${u}: came in a form I could not read`)];
   return lines.length ? ["Not kept:", ...lines.map((l) => `- ${l}`)] : [];
 }
@@ -213,7 +213,7 @@ const flagged = (v: unknown) => v === true || (typeof v === "string" && ["true",
  * One value as Claude passed it, with the lease's words it read it from (the owner, 10-05: nothing
  * checks them against the lease or each other). `why` says what was left out, for the reply. Pure.
  */
-export function checkQuoted(input: Record<string, unknown> | string | null | undefined, _lease: string, label: string, /** A term the lease's words state whole (a rent step, an option): its words stand as its value when no value came (Flow 4 row 3). */ wordsAreValue = false): { kept: Quoted | null; why?: string; unread?: boolean } {
+function checkQuoted(input: Record<string, unknown> | string | null | undefined, _lease: string, label: string, /** A term the lease's words state whole (a rent step, an option): its words stand as its value when no value came (Flow 4 row 3). */ wordsAreValue = false): { kept: Quoted | null; why?: string; unread?: boolean } {
   if (!input) return { kept: null };
   // READ AS CLAUDE SENDS IT: a term with the lease's words under another name ("words",
   // "text") is read; a term whose value cannot be told (words alone, another form) was taken as no
@@ -234,7 +234,7 @@ export function checkQuoted(input: Record<string, unknown> | string | null | und
 }
 
 /** Every term Claude sent, as sent, shape checked. Pure. */
-export function readTerms(args: Record<string, unknown>, lease: string): { terms: LeaseTerms; left: string[]; unread: string[]; notKept: Array<keyof LeaseTerms> } {
+function readTerms(args: Record<string, unknown>, lease: string): { terms: LeaseTerms; left: string[]; unread: string[]; notKept: Array<keyof LeaseTerms> } {
   const left: string[] = [];
   const one = (raw: unknown, label: string, wordsAreValue = false) => {
     const r = checkQuoted(raw as Record<string, unknown> | string | null, lease, label, wordsAreValue);
@@ -311,7 +311,7 @@ const stepDay = (s: { from: string; fromOn?: string }) => s.fromOn ?? s.from.tri
 export { rentByYear, rentYears };
 
 /** Kept terms with an amendment's on top: a term it states replaces the lease's, marked as from it. Pure. */
-export function withAmendment(base: LeaseTerms, amend: LeaseTerms, on = ""): LeaseTerms {
+function withAmendment(base: LeaseTerms, amend: LeaseTerms, on = ""): LeaseTerms {
   return noticeFollowsEnd(base, keepReplaced(base, amendedTerms(base, amend), on), amend, on);
 }
 
@@ -339,7 +339,7 @@ function noticeFollowsEnd(base: LeaseTerms, out: LeaseTerms, read: LeaseTerms, o
 }
 
 /** Each option notice day this save moved with the end (noticeFollowsEnd), said with its new day and its old. Pure. */
-export function noticeMovedLines(before: LeaseTerms, after: LeaseTerms): string[] {
+function noticeMovedLines(before: LeaseTerms, after: LeaseTerms): string[] {
   const fresh = (after.replaced ?? []).slice((before.replaced ?? []).length).filter((r) => r.term === "optionNotice");
   return fresh.flatMap((r) => {
     const o = (after.options ?? []).find((x) => x.quote === r.was.quote && x.noticeBy);
@@ -348,7 +348,7 @@ export function noticeMovedLines(before: LeaseTerms, after: LeaseTerms): string[
 }
 
 /** The day as far before `newEnd` as `day` was before `oldEnd`: in months when the days of the month line up, else in days. Pure. */
-export function sameDistanceBefore(oldEnd: string, day: string, newEnd: string): string {
+function sameDistanceBefore(oldEnd: string, day: string, newEnd: string): string {
   const parts = (iso: string) => iso.split("-").map(Number) as [number, number, number];
   const last = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
   const [ey, em, ed] = parts(oldEnd), [dy, dm, dd] = parts(day), [ny, nm, nd] = parts(newEnd);
@@ -393,7 +393,7 @@ function amendedTerms(base: LeaseTerms, amend: LeaseTerms): LeaseTerms {
  * An amendment's rent steps passed with no `replaces`, beside lease steps still in force: Claude is told
  * which lease steps stand, so it says which the amendment replaces (Flow 4 regression, 10-06). "" otherwise. Pure.
  */
-export function replacesNote(base: LeaseTerms, amend: LeaseTerms): string {
+function replacesNote(base: LeaseTerms, amend: LeaseTerms): string {
   if (!amend.rentSteps?.length || amend.rentSteps.some((a) => a.replaces?.length)) return "";
   const standing = (base.rentSteps ?? []).filter((x) => x.source !== "amendment" && !x.replacedBy && !amend.rentSteps!.some((a) => stepDay(a) === stepDay(x)));
   if (!standing.length) return "";
@@ -406,7 +406,7 @@ export function replacesNote(base: LeaseTerms, amend: LeaseTerms): string {
  * first, so a call that only added a missed repair wiped the dates, rent, option and deposit. A
  * term an amendment put on top is never taken back by a read of the lease under it. Pure.
  */
-export function withReread(base: LeaseTerms, again: LeaseTerms, on = ""): LeaseTerms {
+function withReread(base: LeaseTerms, again: LeaseTerms, on = ""): LeaseTerms {
   return noticeFollowsEnd(base, keepReplaced(base, rereadTerms(base, again), on), again, on);
 }
 function rereadTerms(base: LeaseTerms, again: LeaseTerms): LeaseTerms {
@@ -432,7 +432,7 @@ function rereadTerms(base: LeaseTerms, again: LeaseTerms): LeaseTerms {
 }
 
 /** What a later save of the lease kept from before, for the reply: the terms it did not restate. Pure. */
-export function keptFromBefore(base: LeaseTerms, again: LeaseTerms): string[] {
+function keptFromBefore(base: LeaseTerms, again: LeaseTerms): string[] {
   const names: Record<Exclude<keyof LeaseTerms, "replaced">, string> = { start: "the start", end: "the end", rentSteps: "the rent steps", options: "the options", nnn: "the triple-net terms", deposit: "the deposit", insurance: "the insurance", repairs: "who repairs what", premises: "the premises", dated: "the day the lease is dated" };
   return (Object.keys(names) as Array<Exclude<keyof LeaseTerms, "replaced">>).filter((k) => {
     const b = base[k]; const a = again[k];
@@ -443,7 +443,7 @@ export function keptFromBefore(base: LeaseTerms, again: LeaseTerms): string[] {
 /** The dates the terms put on Today, each with when it comes up. Pure; days are ISO dates. */
 /** `after`: what is said after the day ("the rent changes on January 1, 2027: <the step's words>"), for a step with no figures. */
 /** `from`: the kept term the date comes from, with its words and where they came from (the task it makes says it). */
-export type LeaseDate = { kind: string; what: string; on: string; showFrom: string; after?: string; from?: Quoted };
+type LeaseDate = { kind: string; what: string; on: string; showFrom: string; after?: string; from?: Quoted };
 export function datesOf(t: LeaseTerms, today: string): LeaseDate[] {
   const out: LeaseDate[] = [];
   const end = t.end?.on ?? null;
@@ -485,7 +485,7 @@ export function datesOf(t: LeaseTerms, today: string): LeaseDate[] {
 
 /** The terms as he reads them, each with the lease's words. Pure. */
 /** A sentence joined after a name that ends in its own full stop ("Harlow Seed Co.") keeps one stop, never two. Pure. */
-export const oneStop = (text: string) => text.replace(/([A-Za-z])\.\.(?!\.)/g, "$1."); // parse-only: double full stop
+const oneStop = (text: string) => text.replace(/([A-Za-z])\.\.(?!\.)/g, "$1."); // parse-only: double full stop
 
 export function sayTerms(t: LeaseTerms, /** Terms sent this time and not kept (Flow 4 row 3): never said as "not in the lease". */ notKept: Array<keyof LeaseTerms> = [],
   /** Only the terms it states (a proposal beside the lease): nothing said for a term it does not carry. */ statedOnly = false): string[] {
@@ -576,7 +576,7 @@ type LeaseOwner = { key: { tenancyId: number } | { dealId: number }; name: strin
  * its window at 16:00 UTC, as before; a window already open shows at the next 16:00 UTC after now,
  * never at once. Pure.
  */
-export function showsAt(showFrom: string, now = new Date()): Date {
+function showsAt(showFrom: string, now = new Date()): Date {
   const at = new Date(`${showFrom}T16:00:00Z`);
   if (at.getTime() > now.getTime()) return at;
   const next = new Date(`${now.toISOString().slice(0, 10)}T16:00:00Z`);
@@ -597,7 +597,7 @@ export function showsAt(showFrom: string, now = new Date()): Date {
 /** A lease date as a line says it: what, on its day, and the step's words after the day when it has them. Pure. */
 const dateLine = (d: { what: string; on: string; after?: string }) => `${d.what} on ${sayDay(d.on)}${d.after ? `: ${d.after}` : ""}`;
 
-export function sayReminders(shown: Array<{ what: string; on: string; shows: Date; after?: string }>, missed: Array<{ what: string; on: string; after?: string }> = [], unsure = false,
+function sayReminders(shown: Array<{ what: string; on: string; shows: Date; after?: string }>, missed: Array<{ what: string; on: string; after?: string }> = [], unsure = false,
   /** His reminders left as they were, and the ones moved to a new day (remindersFor). */ also: { keptAsWere?: string[]; moved?: string[]; wordsDiffer?: string[]; replaced?: string[]; made?: string[]; unchanged?: string[] } = {}): string {
   // EVERY REMINDER BY WHAT HAPPENED TO IT (the realtor's #3762): made, moved, retired, left as it was.
   const said = [
@@ -635,7 +635,7 @@ type Reminded = { shown: Array<{ what: string; on: string; shows: Date; after?: 
   /** Each reminder this read made, moved or retired, by id, with how it was before, so the lease change's undo can put it back. */
   touched?: TouchedReminder[] };
 /** A reminder a lease read changed: made new, moved to another day, or retired as replaced; `was`, the row before (moved, retired). */
-export type TouchedReminder = { id: number; how: "made" | "moved" | "retired"; title: string;
+type TouchedReminder = { id: number; how: "made" | "moved" | "retired"; title: string;
   /** The row before, as its typed columns had it (a line kept before G3.5 has no aboutDay or madeFrom*: those are left as they are). */
   /** What it came to, its typed columns (step 6); none on a line kept before step 6, whose outcome is left as it is on undo. */
   was?: { title: string; status: string; remindedAt: string | null; dueAt: string | null; description: string | null;
@@ -644,7 +644,7 @@ export type TouchedReminder = { id: number; how: "made" | "moved" | "retired"; t
 const noneReminded = (dates: ReturnType<typeof datesOf>): Reminded => ({ shown: [], missed: dates.map(({ what, on, after }) => ({ what, on, ...(after ? { after } : {}) })), unsure: true });
 
 /** The record a lease reminder is made from (taskTies.ts madeFrom): kind and #id, the term, and the term said with its words. Pure. */
-export function madeFromLease(who: LeaseOwner, d: LeaseDate): TaskMadeFrom {
+function madeFromLease(who: LeaseOwner, d: LeaseDate): TaskMadeFrom {
   const key = "tenancyId" in who.key ? { kind: "tenancy", id: who.key.tenancyId } : { kind: "deal", id: who.key.dealId };
   const q = d.from;
   const where = q?.source === "amendment" ? `the amendment to the lease of ${who.name}` : `the lease of ${who.name}`;
@@ -748,7 +748,7 @@ async function leaseNotKept(biz: Biz, e: unknown, who: string): Promise<string> 
   return `The lease of ${who} could not be kept just now. Nothing was changed: no term and no reminder was written.\n\n${forClaude("tell him that plainly. lease_terms again with the same arguments records it.")}`;
 }
 
-export type LeaseTermsArgs = Record<string, unknown>;
+type LeaseTermsArgs = Record<string, unknown>;
 
 const termsSent = (args: Record<string, unknown>) => TERM_KEYS.some((k) => args[k] != null);
 

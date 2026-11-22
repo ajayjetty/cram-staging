@@ -21,9 +21,9 @@ import { addTurnCard } from "../_core/turnPayload";
 import type { ReadoutCard } from "../../shared/cards";
 import { averageStars } from "../../shared/reviewWords";
 
-export type VelocityBiz = { id: number; name: string; googleReviewCount?: number | null; gmbConnectedAt?: Date | string | null };
+type VelocityBiz = { id: number; name: string; googleReviewCount?: number | null; gmbConnectedAt?: Date | string | null };
 /** Where the reviews on file come from: none arrive from Google until its profile is connected. */
-export type ReviewSource = { connected: boolean; googleCount?: number | null };
+type ReviewSource = { connected: boolean; googleCount?: number | null };
 type ReviewRow = { rating: number | null; reviewedAt?: Date | string | null; createdAt: Date | string };
 
 const WEEK = 7 * 86_400_000;
@@ -33,7 +33,7 @@ const at = (r: ReviewRow): number => {
   return isNaN(d.getTime()) ? new Date(r.createdAt).getTime() : d.getTime();
 };
 
-export type Velocity = {
+type Velocity = {
   thisWeek: number;
   /** Average per week over the four weeks BEFORE this one. */
   weeklyAverage: number;
@@ -45,7 +45,7 @@ export type Velocity = {
 };
 
 /** Pure: the counts. Exported for tests. */
-export function computeVelocity(rows: ReviewRow[], now = Date.now()): Velocity {
+function computeVelocity(rows: ReviewRow[], now = Date.now()): Velocity {
   const inWeek = (k: number) => rows.filter((r) => { const t = at(r); return t > now - (k + 1) * WEEK && t <= now - k * WEEK; });
   const thisWeek = inWeek(0);
   const prior = [1, 2, 3, 4].map((k) => inWeek(k).length);
@@ -59,7 +59,7 @@ export function computeVelocity(rows: ReviewRow[], now = Date.now()): Velocity {
 }
 
 /** Pure: the readout card and the step result. Exported for tests. */
-export function velocityCard(biz: { name: string }, v: Velocity, marketMedianTotal: number | null, source?: ReviewSource): { card: ReadoutCard; result: string } {
+function velocityCard(biz: { name: string }, v: Velocity, marketMedianTotal: number | null, source?: ReviewSource): { card: ReadoutCard; result: string } {
   const pace = v.weeklyAverage === 0
     ? (v.thisWeek > 0 ? "good" : "gap")
     : v.thisWeek >= v.weeklyAverage ? "good" : v.thisWeek === 0 ? "gap" : "warn";

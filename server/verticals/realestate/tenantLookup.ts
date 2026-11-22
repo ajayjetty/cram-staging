@@ -12,7 +12,7 @@ import { sayUnit } from "./units";
 type Building = { id: number; address: string | null; name?: string | null; city?: string | null };
 
 /** The buildings he manages and who is in them, as data with ids: every building and every tenant (rule 1: none left out). Pure. */
-export function managedOf(tenancies: Tenancy[], buildings: Building[]): { buildingsManaged: Array<{ propertyId: number; address: string | null; tenants: Array<{ tenancyId: number; name: string; unit: string | null }> }> } | null {
+function managedOf(tenancies: Tenancy[], buildings: Building[]): { buildingsManaged: Array<{ propertyId: number; address: string | null; tenants: Array<{ tenancyId: number; name: string; unit: string | null }> }> } | null {
   if (!tenancies.length) return null;
   const byBuilding = new Map<number, Tenancy[]>();
   for (const t of tenancies) byBuilding.set(t.propertyId, [...(byBuilding.get(t.propertyId) ?? []), t]);

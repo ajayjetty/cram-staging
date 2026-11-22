@@ -18,8 +18,8 @@ import { fact } from "../facts";
 import { entityStore } from "../store";
 import { z } from "zod";
 
-export const MEDIA_KINDS = ["photo", "video"] as const;
-export const MEDIA_STATUSES = ["pending", "ready", "failed", "held", "rejected"] as const;
+const MEDIA_KINDS = ["photo", "video"] as const;
+const MEDIA_STATUSES = ["pending", "ready", "failed", "held", "rejected"] as const;
 /** How it came: his upload on the web or the phone, an import from his site, a picture made by an edit or by code, a visitor's (held for his yes),
  *  the public copy of a photo in his knowledge (its location and camera details taken out, 0130), or sent with one of his chat messages. */
 export const MEDIA_CAME_BY = ["web", "app", "import", "edit", "code", "visitor", "knowledge", "chat"] as const;

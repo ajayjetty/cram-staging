@@ -50,10 +50,10 @@ export const QUIET_DAYS = {
 };
 
 /** How far back an enquiry still counts as live work rather than history. */
-export const ENQUIRY_WINDOW_DAYS = 14;
+const ENQUIRY_WINDOW_DAYS = 14;
 
 /** Exactly the rows the gaps are computed from. Nothing derived, nothing summarised. */
-export type HorizontalSignals = {
+type HorizontalSignals = {
   /** Campaigns written and never sent. Named, because the owner picks one. */
   draftedCampaigns: Array<{ id: number; title: string }>;
   /** Replies to reviews, written and never approved. */
@@ -326,7 +326,7 @@ const key = (v: string | null | undefined): string | null => {
  * the one class of lie every other guard in this product misses.
  */
 /** Whole days from one calendar day to another, both YYYY-MM-DD (negative when `to` is the earlier). Pure. */
-export function daysApart(fromIso: string, toIso: string): number {
+function daysApart(fromIso: string, toIso: string): number {
   return Math.round((Date.parse(`${toIso}T12:00:00Z`) - Date.parse(`${fromIso}T12:00:00Z`)) / 86_400_000);
 }
 

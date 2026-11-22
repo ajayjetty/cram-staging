@@ -29,7 +29,7 @@ import { strictForClaude, strictForm, unNullable } from "./claudeBrain";
 type Mark = { type: "ephemeral"; ttl?: "1h" };
 
 /** What the request needs from the library, so a test can stand in for it. */
-export type ClaudeMessages = {
+type ClaudeMessages = {
   create(body: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, opts?: { signal?: AbortSignal }): Promise<Anthropic.Beta.BetaMessage>;
   stream(body: Omit<Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, "stream">, opts?: { signal?: AbortSignal }): {
     on(event: "text", fn: (delta: string) => void): unknown;
@@ -44,14 +44,11 @@ export const claudeKey = (): string => (process.env.ANTHROPIC_API_KEY ?? "").tri
 export const isClaudeModel = (model: string | undefined | null): boolean => /^(anthropic\/)?claude-/i.test(String(model ?? "").trim()); // parse-only: a model id's form
 
 /** A Claude model named with a vendor prefix or dots, as Claude's own service names it. */
-export function claudeModelId(model: string): string {
+function claudeModelId(model: string): string {
   return model.trim().replace(/^anthropic\//i, "").replace(/\./g, "-"); // parse-only: a model id's form
 }
 
-/** Whether this call goes through the official library: a Claude model, and the key is set. */
-export function goesToClaude(model: string | undefined | null): boolean {
-  return !!claudeKey() && isClaudeModel(model);
-}
+
 
 /** Models that take a system message later in the conversation (the others get it in the system text). */
 const MID_SYSTEM = /^claude-(opus-(4-8|5|5-5)|sonnet-5-5|fable-5|fable-5-1|mythos-5|mythos-5-1)$/;
@@ -59,12 +56,12 @@ const MID_SYSTEM = /^claude-(opus-(4-8|5|5-5)|sonnet-5-5|fable-5|fable-5-1|mytho
 const NO_FORCED_CHOICE = /^claude-(opus-5-5|sonnet-5-5|fable-5-1|mythos-5-1)$/;
 
 /** A part of our request Claude cannot take (a picture of a type it does not read): said as the error. */
-export class ClaudeRequestRefused extends Error {
+class ClaudeRequestRefused extends Error {
   readonly claudeRefused = true;
 }
 
 /** What rides on an assistant message between rounds of one turn: Claude's own blocks, as they came. */
-export type ClaudeCarry = { content: Anthropic.Beta.BetaContentBlock[]; prefix: string };
+type ClaudeCarry = { content: Anthropic.Beta.BetaContentBlock[]; prefix: string };
 
 // ── Our request, in Claude's shape ────────────────────────────────────────────
 
@@ -127,7 +124,7 @@ const isThinking = (b: { type: string }) => b.type === "thinking" || b.type === 
  * server_tool_use is kept when a block of the same reply answers its id,
  * and an answer is kept when its call is there. Everything else is kept as it came. Pure.
  */
-export function pairedServerBlocks<T extends { type: string }>(content: T[]): T[] {
+function pairedServerBlocks<T extends { type: string }>(content: T[]): T[] {
   const idOf = (b: T) => String((b as { id?: unknown }).id ?? "");
   const answers = (b: T) => b.type !== "tool_result" && typeof (b as { tool_use_id?: unknown }).tool_use_id === "string";
   const asked = new Set(content.filter((b) => b.type === "server_tool_use").map(idOf));
@@ -136,7 +133,7 @@ export function pairedServerBlocks<T extends { type: string }>(content: T[]): T[
 }
 
 /** What a reasoning block was written against: the system text and the tools. Marks do not count. */
-export function prefixOf(system: Array<{ text: string }>, tools: Array<{ name: string; description?: string; input_schema: unknown }>): string {
+function prefixOf(system: Array<{ text: string }>, tools: Array<{ name: string; description?: string; input_schema: unknown }>): string {
   const body = JSON.stringify({
     system: system.map((s) => s.text),
     tools: tools.map((t) => [t.name, t.description ?? "", t.input_schema]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
@@ -152,9 +149,9 @@ function forcedInWords(choice: ToolChoice): string {
 }
 
 /** Claude's code sandbox (no beta header): Python, with the libraries Claude chooses; no internet. */
-export const CODE_EXECUTION: Anthropic.Beta.Messages.BetaCodeExecutionTool20260521 = { type: "code_execution_20260521", name: "code_execution" };
+const CODE_EXECUTION: Anthropic.Beta.Messages.BetaCodeExecutionTool20260521 = { type: "code_execution_20260521", name: "code_execution" };
 
-export type ClaudeRequest = {
+type ClaudeRequest = {
   model: string;
   max_tokens: number;
   system: Anthropic.Beta.BetaTextBlockParam[];
@@ -355,7 +352,7 @@ export function claudeCostUsd(model: string, u: Counts): number {
  * what was read from the store and written to it. The times after the total are known only for a streamed call.
  * Nothing he sees and nothing Claude is told comes from this. Pure.
  */
-export function callTimingLine(c: {
+function callTimingLine(c: {
   model: string; purpose?: string; totalMs: number; started?: number; first?: number; firstWord?: number;
   content?: Array<{ type: string; thinking?: string }>; usage?: Counts;
 }): string {
@@ -377,7 +374,7 @@ const FINISH: Record<string, string> = {
 };
 
 /** Claude's reply as the result llm.ts returns: words, tool calls, why it stopped, the counts. Pure. */
-export function fromClaudeReply(reply: Anthropic.Beta.BetaMessage, prefix: string): InvokeResult {
+function fromClaudeReply(reply: Anthropic.Beta.BetaMessage, prefix: string): InvokeResult {
   let text = "";
   const calls: ToolCall[] = [];
   /** What Claude's answer cited, word for word, and from which file (Improvement 125). */
@@ -427,7 +424,7 @@ export function fromClaudeReply(reply: Anthropic.Beta.BetaMessage, prefix: strin
 let testMessages: ClaudeMessages | null = null;
 
 /** The workspace a key not scoped to one uses (Bug 374): ANTHROPIC_WORKSPACE_ID, or "" when unset. */
-export const claudeWorkspace = (): string => (process.env.ANTHROPIC_WORKSPACE_ID ?? "").trim();
+const claudeWorkspace = (): string => (process.env.ANTHROPIC_WORKSPACE_ID ?? "").trim();
 
 /**
  * WHAT THE LIBRARY IS MADE WITH. A key that is not scoped to a workspace was refused on every call
@@ -452,13 +449,13 @@ async function claudeMessages(): Promise<ClaudeMessages> {
 }
 
 /** Pauses after which each further one is warned in the log. A paused turn is always carried on to its end; the caller's timeout bounds it. */
-export const PAUSES_WARN_AT = 4;
+const PAUSES_WARN_AT = 4;
 
 /**
  * pause_turn: the paused reply is sent back as the assistant's turn so far, in the same sandbox, and
  * the parts are joined into one reply with their counts added. Any other stop is returned as it is.
  */
-export async function carryOnPaused(
+async function carryOnPaused(
   messages: ClaudeMessages,
   body: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming,
   reply: Anthropic.Beta.BetaMessage,

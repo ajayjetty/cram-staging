@@ -13,7 +13,7 @@ import type { Task } from "../drizzle/schema";
 import { TASK_WAITS_ON, type TaskWaitsOn } from "./entities/horizontal/taskVocabulary";
 import type { TaskValues } from "./taskStore";
 
-export type TieKind = TaskWaitsOn;
+type TieKind = TaskWaitsOn;
 /**
  * `said`: the thing ("the rent", "the leaking sink repair"); `on`: whose and where, as he reads it ("Broadway Coffee
  * (Suite A), 1200 Pier Ave"), with the tenancy's and the building's ids beside it.

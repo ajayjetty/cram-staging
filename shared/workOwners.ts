@@ -21,7 +21,7 @@
  */
 import type { CrewMemberId } from "./crew";
 
-export type WorkOwner = {
+type WorkOwner = {
   /** The crew member, or null when no existing role honestly covers it. */
   owner: CrewMemberId | null;
   /** The agentType written on the receipt. Must be one the owner actually claims. */
@@ -32,7 +32,7 @@ export type WorkOwner = {
   blockedOn?: string;
 };
 
-export const WORK_OWNERS = {
+const WORK_OWNERS = {
   // ── Marketing pieces. A flyer is a flyer in any industry. ────────────────────
   property_flyer: {
     owner: "maya", agentType: "marketer",
@@ -98,7 +98,7 @@ export const WORK_OWNERS = {
   },
 } as const satisfies Record<string, WorkOwner>;
 
-export type WorkKind = keyof typeof WORK_OWNERS;
+type WorkKind = keyof typeof WORK_OWNERS;
 
 /** The agentType to write on a receipt. Never type one by hand. */
 export function agentTypeFor(kind: WorkKind): string {

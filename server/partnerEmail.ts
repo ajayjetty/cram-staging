@@ -32,7 +32,7 @@ export type EmailSource = {
   via: "mailto" | "text";
 };
 
-export type PartnerEmailResult = {
+type PartnerEmailResult = {
   email: string | null;
   source: EmailSource | null;
   /** Everything we saw, best first, useful when the owner wants to pick a different one. */
@@ -58,7 +58,7 @@ const REJECT_DOMAIN =
 
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
-export function isUsableEmail(raw: string): boolean {
+function isUsableEmail(raw: string): boolean {
   const email = raw.trim().toLowerCase();
   if (!email || email.length > 254) return false;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return false; // parse-only: email syntax
@@ -79,7 +79,7 @@ export function isUsableEmail(raw: string): boolean {
  * a published mailto: beats text. The address's own words (info@, hello@) are never ranked
  * (the owner's rule 14, 10-16); every candidate stays in the result.
  */
-export function scoreEmail(email: string, source: EmailSource, siteHost: string): number {
+function scoreEmail(email: string, source: EmailSource, siteHost: string): number {
   let score = 0;
   const domain = email.toLowerCase().split("@")[1];
   if (siteHost && domain && (domain === siteHost || domain.endsWith(`.${siteHost}`) || siteHost.endsWith(`.${domain}`))) score += 40;
@@ -128,7 +128,7 @@ async function fetchHtml(url: string): Promise<string | null> {
 }
 
 /** Pull every plausible address out of one page, tagged with how it was written. */
-export function extractEmailsFromHtml(html: string, pageUrl: string, label: string): Array<{ email: string; source: EmailSource }> {
+function extractEmailsFromHtml(html: string, pageUrl: string, label: string): Array<{ email: string; source: EmailSource }> {
   const out: Array<{ email: string; source: EmailSource }> = [];
   const seen = new Set<string>();
 

@@ -49,7 +49,7 @@ export type ContactInput = {
   kind?: "company" | "person" | null;
 };
 /** The facts only a door of the store's own sets (a removal, a merge, a tie, the referral program), never a form's. */
-export type ContactDomainInput = ContactInput & {
+type ContactDomainInput = ContactInput & {
   removedAt?: Date | string | null; mergedIntoId?: number | null; referralCode?: string | null;
 };
 
@@ -61,7 +61,7 @@ const TEXT_BLANK_IS_NONE = new Set(["name", "email", "phone", "address", "city",
  * rule counts "" as a value: the second contact given "" was refused). For a create, none is left out; for a change, none
  * takes the fact off. Keys the contract does not have are refused by its form, never dropped here. Pure.
  */
-export function contactFacts(input: ContactDomainInput, mode: "create" | "update"): Record<string, unknown> {
+function contactFacts(input: ContactDomainInput, mode: "create" | "update"): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, raw] of Object.entries(input)) {
     if (raw === undefined) continue;
@@ -89,7 +89,7 @@ async function carriedOptOuts(businessId: number, email: string | null, phone: s
   return optOutsHeldByRemoved(businessId, email, phone, except).catch((e) => { throw optOutsNotRead(businessId, e); });
 }
 
-export type AddOpts = {
+type AddOpts = {
   /** Where the contact came from (manual, csv_import, web_assistant, outreach...): the row's bookkeeping, not a fact. */
   source?: string;
   /** His sentence, kept with the change. */
@@ -126,7 +126,7 @@ export async function addContactWritten(businessId: number, input: ContactInput,
   return w;
 }
 
-export type ChangeOpts = {
+type ChangeOpts = {
   said?: string;
   /** The op the change is logged as ("update" by default). */
   op?: string;
@@ -195,7 +195,7 @@ export function holderOf<T extends { id: number; email?: string | null; phone?: 
 
 // ── Removal: one behaviour, every door ──────────────────────────────────────────────
 
-export type Removal =
+type Removal =
   | { ok: true; name: string; /** What the trade took them off (their roles on deals), said by the trade. */ alsoOff: string[] }
   | { ok: false; missing: true }
   | { ok: false; /** They hold roles on deals and the door did not say "anyway". */ onDeals: Array<{ id: number; title: string; role: string }> }

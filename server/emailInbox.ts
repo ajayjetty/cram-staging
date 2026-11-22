@@ -82,7 +82,7 @@ export function reportsAddressFor(
 }
 
 /** Which account a reports address belongs to: its id, only when it is a reports address with its sig right. */
-export function reportsBusinessIdFromAddress(address: string, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
+function reportsBusinessIdFromAddress(address: string, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
   if (!domain) return null;
   const addr = bareAddress(address);
   const at = addr.lastIndexOf("@");
@@ -98,7 +98,7 @@ export function reportsBusinessIdFromAddress(address: string, domain = ENV.inbou
 }
 
 /** The first address in To, Cc or Received-for that is an account's reports address. */
-export function reportsAccountOf(addresses: Array<string | null | undefined>, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
+function reportsAccountOf(addresses: Array<string | null | undefined>, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
   for (const a of addresses) {
     if (!a) continue;
     const id = reportsBusinessIdFromAddress(a, domain, secret);
@@ -118,7 +118,7 @@ export function inboxAddressFor(
 }
 
 /** "Dana K <Dana@Example.com>" → "dana@example.com". */
-export function bareAddress(s: string | null | undefined): string {
+function bareAddress(s: string | null | undefined): string {
   const raw = String(s ?? "").trim();
   const lt = raw.lastIndexOf("<");
   const gt = raw.lastIndexOf(">");
@@ -136,7 +136,7 @@ export function displayName(s: string | null | undefined): string | null {
 }
 
 /** Which account this address belongs to: its id, and only when its sig is right. */
-export function businessIdFromAddress(address: string, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
+function businessIdFromAddress(address: string, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
   if (!domain) return null;
   const addr = bareAddress(address);
   const at = addr.lastIndexOf("@");
@@ -152,7 +152,7 @@ export function businessIdFromAddress(address: string, domain = ENV.inboundEmail
 }
 
 /** The first address in To, Cc or Received-for that names an account. */
-export function accountOf(addresses: Array<string | null | undefined>, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
+function accountOf(addresses: Array<string | null | undefined>, domain = ENV.inboundEmailDomain, secret = linkSecret(ENV.jwtSecret)): number | null {
   for (const a of addresses) {
     if (!a) continue;
     const id = businessIdFromAddress(a, domain, secret);
@@ -203,7 +203,7 @@ export function whyNotAnswered(input: {
 // ── The body ─────────────────────────────────────────────────────────────────
 
 /** Plain text from an HTML body, for mail that has no text part. */
-export function htmlToText(html: string): string {
+function htmlToText(html: string): string {
   return html
     // parse-only: HTML to text
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
@@ -223,12 +223,12 @@ export function htmlToText(html: string): string {
 }
 
 /** A conversation key for a sender: their address, hashed to fit and to keep it out of URLs. */
-export function senderKey(address: string): string {
+function senderKey(address: string): string {
   return crypto.createHash("sha256").update(bareAddress(address)).digest("base64url").slice(0, 43);
 }
 
 /** "Re: " once, never "Re: Re: ". */
-export function replySubject(subject: string | null | undefined, businessName: string): string {
+function replySubject(subject: string | null | undefined, businessName: string): string {
   const s = String(subject ?? "").trim();
   if (!s) return `Your message to ${businessName}`;
   // parse-only: the mail Re: prefix, so it is not doubled
@@ -237,9 +237,9 @@ export function replySubject(subject: string | null | undefined, businessName: s
 
 // ── The fuse: at most three answers an hour in one conversation ──────────────
 
-export const EMAIL_REPLIES_PER_HOUR = 3;
+const EMAIL_REPLIES_PER_HOUR = 3;
 
-export function repliesInLastHour(rows: Array<{ sender: string; createdAt: Date | string }>, now = Date.now()): number {
+function repliesInLastHour(rows: Array<{ sender: string; createdAt: Date | string }>, now = Date.now()): number {
   const hourAgo = now - 60 * 60 * 1000;
   return rows.filter((r) => r.sender === "agent" && new Date(r.createdAt).getTime() > hourAgo).length;
 }
@@ -304,12 +304,12 @@ async function attachmentsOf(emailId: string): Promise<ReceivedAttachment[] | nu
 }
 
 /** How an attachment becomes an upload of his: business.addDocument run as him (set by the server, _core/index.ts). */
-export type ReportUploader = (user: { id: number }, input: { fileName: string; mimeType?: string; contentBase64: string; uploadedVia: "email" }) => Promise<{ id?: number; said?: string } | unknown>;
+type ReportUploader = (user: { id: number }, input: { fileName: string; mimeType?: string; contentBase64: string; uploadedVia: "email" }) => Promise<{ id?: number; said?: string } | unknown>;
 let reportUploader: ReportUploader | null = null;
 export function setReportUploader(run: ReportUploader): void { reportUploader = run; }
 
 /** Why mail to his reports address is not read, or null when it is: his own, his business's or a team member's address, DMARC passed. Pure. */
-export function whyReportNotRead(input: { from: string; dmarc: string | null | undefined; allowed: Array<string | null | undefined> }): string | null {
+function whyReportNotRead(input: { from: string; dmarc: string | null | undefined; allowed: Array<string | null | undefined> }): string | null {
   const allowed = input.allowed.map((a) => bareAddress(a)).filter(Boolean);
   // parse-only: address equality with his own and his team's addresses on file
   if (!allowed.includes(bareAddress(input.from))) return "it is not from your own address or a team member's on file";

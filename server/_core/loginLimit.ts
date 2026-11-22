@@ -19,10 +19,10 @@
  * removed, and when it is full a new key is not stored (an email is also cut off at 320
  * characters before it gets here, so a key is never large).
  */
-export const LOGIN_WINDOW_MS = 15 * 60_000;
-export const MAX_PER_PAIR = 10;
-export const MAX_PER_ADDRESS = 30;
-export const MAX_PER_EMAIL = 100;
+const LOGIN_WINDOW_MS = 15 * 60_000;
+const MAX_PER_PAIR = 10;
+const MAX_PER_ADDRESS = 30;
+const MAX_PER_EMAIL = 100;
 /** The longest an email address can be. Anything longer is not one, and is never stored. */
 export const EMAIL_MAX = 320;
 const MAX_KEYS = 20_000;
@@ -38,7 +38,7 @@ const counted = (email: string, address: string): Array<[string, number, "email"
 
 export { addressOf } from "./rateLimit";
 
-export type LoginGate = { blocked: false } | { blocked: true; minutes: number; by: "email" | "address" };
+type LoginGate = { blocked: false } | { blocked: true; minutes: number; by: "email" | "address" };
 
 export function loginGate(email: string, address: string, now = Date.now()): LoginGate {
   for (const [key, max, by] of counted(email, address)) {

@@ -17,7 +17,7 @@ import { businesses, microsites, users } from "../drizzle/schema";
 import { getDb } from "./db";
 import { esc, jsonLd } from "./micrositePublic";
 
-export type BlogPost = { id: number; title: string; slug: string; metaDescription: string | null; publishedAt: Date | null; updatedAt: Date | null; dealId: number | null };
+type BlogPost = { id: number; title: string; slug: string; metaDescription: string | null; publishedAt: Date | null; updatedAt: Date | null; dealId: number | null };
 type Biz = { id: number; name: string; address: string | null; phone: string | null; email: string | null; ownerName: string | null;
   /** His site's address words (0174). */ slug: string;
   /** His home page is public (sitePublic.ts siteOpen): only then is it linked. */ open: boolean };
@@ -64,7 +64,7 @@ const author = (base: string, b: Biz) => (b.ownerName ? { "@type": "Person", "@i
 const publisher = (base: string, b: Biz) => ({ "@type": "Organization", "@id": `${home(base, b)}#agent`, name: b.name, url: b.open ? home(base, b) : blogUrl(base, b.slug), ...(b.address ? { address: b.address } : {}), ...(b.phone ? { telephone: b.phone } : {}) });
 
 /** One post's BlogPosting, as its own page and the blog page give it. Pure. */
-export function blogPosting(base: string, b: Biz, p: BlogPost) {
+function blogPosting(base: string, b: Biz, p: BlogPost) {
   const url = postUrl(base, b.slug, p.slug);
   return {
     "@type": "BlogPosting", "@id": `${url}#post`, url, mainEntityOfPage: url, headline: p.title,
@@ -99,7 +99,7 @@ ${others.length ? `<p>More posts:</p><ul>${others.map((x) => `<li><a href="${esc
 }
 
 /** The blog page: every published post, newest first, made on the server. */
-export async function renderBlogIndex(base: string, b: Biz, posts: BlogPost[]): Promise<string> {
+async function renderBlogIndex(base: string, b: Biz, posts: BlogPost[]): Promise<string> {
   const url = blogUrl(base, b.slug);
   const links = await tradeLinks(base, b.id, null);
   const last = posts.reduce<Date | null>((m, p) => { const t = p.updatedAt ?? p.publishedAt; return t && (!m || new Date(t) > m) ? new Date(t) : m; }, null);

@@ -18,7 +18,7 @@ import { entityAttributeDefs, entityAttributeValues } from "../drizzle/schema";
 import { getDb } from "./db";
 import type { Col } from "./entities/facts";
 
-export type ValueAsWords = {
+type ValueAsWords = {
   /** The contract's name ("market_listing"), or his field's kind of record. */ entity: string;
   /** The record's #id. */ recordId: number;
   /** The fact's name, or his field's key. */ field: string;
@@ -46,7 +46,7 @@ const SHAPES: Array<[string, RegExp]> = [
 ];
 
 /** The kind a value wholly is (money, size, count, percent, day), or null when it is words. Pure. */
-export function figureKept(value: string): string | null {
+function figureKept(value: string): string | null {
   if (!value || value.length > LONGEST) return null;
   // parse-only: the check's report, by the shapes above; it decides nothing that runs
   for (const [kind, shape] of SHAPES) if (shape.test(value)) return kind;
@@ -94,7 +94,7 @@ export async function valuesAsWords(businessId: number): Promise<ValueAsWords[]>
 }
 
 /** One line for each value kept as words. Pure. */
-export const valuesAsWordsLines = (found: ValueAsWords[]): string[] =>
+const valuesAsWordsLines = (found: ValueAsWords[]): string[] =>
   found.map((v) => `${v.entity} #${v.recordId} ${v.field} (${v.where === "field" ? "his field" : "column"}): "${v.value}" is ${v.kind}`);
 
 /** After an upload's read has landed: the check, logged; it stops nothing (uploadAgainstReading.ts logUploadChecks). */

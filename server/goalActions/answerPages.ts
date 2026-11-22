@@ -40,14 +40,14 @@ import type { ListCard } from "../../shared/cards";
 import { FAIR_HOUSING_RULES } from "../fairHousing";
 import { couldNotRead, backgroundWriteFailed } from "../notRead";
 
-export type AnswerBiz = {
+type AnswerBiz = {
   id: number; name: string; industry?: string | null;
   knowledgeBase?: string | null; websiteSummary?: string | null; crewMemory?: string | null;
   brandStyleNotes?: string | null; openingHours?: string[]; [k: string]: unknown;
 };
 
 /** A line of what customers said, as handed to Claude: the text and where it came from. */
-export type AskedLine = { text: string; source?: Material["source"] };
+type AskedLine = { text: string; source?: Material["source"] };
 
 export type Answered = { question: string; answer: string; asks: number; sources: Material["source"][] };
 export type Unanswered = { question: string; asks: number; sources: Material["source"][] };
@@ -62,7 +62,7 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
  * same thing, so the count of asks and their sources are read off its grouping, not guessed
  * from shared words. An answer is kept only when it is verbatim in the business's own text.
  */
-export function readAnswerItems(
+function readAnswerItems(
   parsed: { items?: Array<{ question?: unknown; from?: unknown; answerQuote?: unknown }> } | null,
   lines: AskedLine[],
   corpus: string,
@@ -139,7 +139,7 @@ Return STRICT JSON only, shaped like this example:
 const SOURCE_WORD: Record<Material["source"], string> = { call: "on the phone", form: "on your website", chat: "in chat", review: "in a review" };
 
 /** Pure: the card and the step result for a built page. Exported for tests. */
-export function answerPageCard(input: {
+function answerPageCard(input: {
   kind: "faq" | "qa";
   page: { title: string; slug: string } | null;
   answered: Answered[];

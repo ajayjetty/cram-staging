@@ -42,11 +42,11 @@ import type { TaskDoneBy } from "../../entities/horizontal/taskVocabulary";
 import { dealInBook } from "./entities/deal";
 
 
-export const CLOSING_TITLE_PREFIX = "Closing: ";
+const CLOSING_TITLE_PREFIX = "Closing: ";
 /** Who a step can wait on: the closing contract's one list (entities/closing.ts). */
 export { WAITS_ON, type WaitsOn, type ClosingKind } from "./entities/closing";
 /** A coming date shows on Today this many days ahead. */
-export const COMING_DAYS = 7;
+const COMING_DAYS = 7;
 
 /**
  * A step: done (and the day), the day it is due, who it waits on (and by name), his notes, and his uploads that show it
@@ -63,7 +63,7 @@ export type Closing = {
  * have delivery or keys to go); "lost"; or "gone" (archived, deleted or merged away). A closing
  * whose deal is lost or gone is not on Today and is listed apart, until he ends it.
  */
-export type DealState = "open" | "won" | "lost" | "gone";
+type DealState = "open" | "won" | "lost" | "gone";
 /**
  * A closing as read with its task: `record` is the closing's rows as read (its version the guard for the write back,
  * closingStore.ts saveClosing), never changed by a reader; `taskStatus` the task's own status on his list.
@@ -269,9 +269,9 @@ export function findStep(steps: ClosingStep[], name: string): { step: ClosingSte
  * on the deal, and move them onto the step when a closing opens). One line a note in the deal's own notes, under a
  * prefix of ours; nothing else of the call is kept (a step cannot be done or dated with no closing).
  */
-export const KEPT_NOTE = "For the closing, ";
+const KEPT_NOTE = "For the closing, ";
 /** The kept lines of a deal's notes: each with its step, its note and the day it was said. Pure. */
-export function keptNotes(notes: string | null | undefined): Array<{ line: string; step: string; note: string; day: string }> {
+function keptNotes(notes: string | null | undefined): Array<{ line: string; step: string; note: string; day: string }> {
   return String(notes ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith(KEPT_NOTE)).flatMap((line) => {
     const m = /^(.+?): (.+) \(said (.+)\)$/.exec(line.slice(KEPT_NOTE.length));
     return m ? [{ line, step: m[1], note: m[2], day: m[3] }] : [];
@@ -315,7 +315,7 @@ type ClosingGap = { key: string; priority: "overdue" | "aging"; count: number; s
  * gone): steps whose date has passed and are not done; and steps whose date is inside the next
  * COMING_DAYS days. Pure.
  */
-export function closingGapsFrom(all: Array<Closing & { closed: boolean; dealState?: DealState }>, today: string): ClosingGap[] {
+function closingGapsFrom(all: Array<Closing & { closed: boolean; dealState?: DealState }>, today: string): ClosingGap[] {
   const open = all.filter(isLive);
   const rows = open.flatMap((c) => left(c).filter((s) => !!s.dueOn).map((s) => ({ c, s })));
   const until = shiftDay(today, COMING_DAYS);

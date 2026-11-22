@@ -35,10 +35,10 @@ import { invokeLLM } from "./_core/llm";
 import { modelFor } from "./_core/models";
 import { extractJsonObject } from "./businessContext";
 
-export type BriefSource = { title: string; url: string; date?: string };
+type BriefSource = { title: string; url: string; date?: string };
 
 /** One evidence step, as the brief reads it: the prose without its sources block, plus the sources. */
-export type BriefEvidence = { n: number; title: string; findings: string; sources: BriefSource[] };
+type BriefEvidence = { n: number; title: string; findings: string; sources: BriefSource[] };
 
 export type Verdict = "go" | "not_yet" | "go_if";
 
@@ -102,7 +102,7 @@ const SYSTEM =
   "If the evidence is thin, the brief says so and the verdict is 'not_yet' or 'go_if' with what would settle it. Output STRICT JSON only.";
 
 /** The prompt, pure and exported so the shape is testable without a call. */
-export function buildBriefPrompt(
+function buildBriefPrompt(
   biz: { name: string; industry?: string | null; address?: string | null },
   topic: string,
   evidence: BriefEvidence[],
@@ -145,7 +145,7 @@ Return STRICT JSON only, in exactly that shape.`;
 const VERDICTS = new Set<Verdict>(["go", "not_yet", "go_if"]);
 
 /** Parse and vet the model's brief. Exported so the rules are testable without a call. */
-export function parseBrief(text: string, evidenceSteps: number[] = [1, 2, 3, 4]): DecisionBrief | null {
+function parseBrief(text: string, evidenceSteps: number[] = [1, 2, 3, 4]): DecisionBrief | null {
   const o = extractJsonObject(text) as Record<string, unknown> | null;
   if (!o) return null;
   const verdict = String(o.verdict ?? "").trim() as Verdict;
@@ -216,7 +216,7 @@ export function parseBrief(text: string, evidenceSteps: number[] = [1, 2, 3, 4])
  * What the result card renders, the brief, plus what only the moves know: each step's
  * title and how many sources it carried, and the move to tick when the owner parks it.
  */
-export type ResearchBriefPayload = {
+type ResearchBriefPayload = {
   verdict: Verdict;
   headline: string;
   confidence: "solid" | "thin";

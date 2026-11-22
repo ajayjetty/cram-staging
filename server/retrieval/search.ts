@@ -36,7 +36,7 @@ export type Hit = {
 /** How deep each search goes before fusion. Wider than the final cut on purpose: a
  *  passage ranked 30th by one search and 2nd by the other is exactly what fusion is for. */
 export const DEPTH = 40;
-export const DEFAULT_LIMIT = 8;
+const DEFAULT_LIMIT = 8;
 
 /**
  * Postgres drops English stop words when it builds a tsvector, so passing them into a
@@ -62,7 +62,7 @@ const sanitize = (t: string): string[] =>
  * to_tsvector marks everything D. That mistake cost a whole debugging round where the
  * lexical half silently returned nothing on every question.
  */
-export function buildTsQuery(question: string): string {
+function buildTsQuery(question: string): string {
   const words = sanitize(question ?? "");
   const own = Array.from(new Set(words.filter((w) => w.length > 2 && !TS_STOP.has(w)))).slice(0, 24);
   return own.join(" | ");

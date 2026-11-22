@@ -27,9 +27,9 @@ async function requireBiz(userId: number) {
 }
 
 /** What the screen says when what waits for his yes for an appointment could not be read, so nothing was withdrawn. */
-export const NOT_WITHDRAWN = "What waits for your yes for this appointment could not be read just now, so it was not taken back. Look under Waiting for you on Today before you approve anything for it.";
+const NOT_WITHDRAWN = "What waits for your yes for this appointment could not be read just now, so it was not taken back. Look under Waiting for you on Today before you approve anything for it.";
 /** What the screen says when a confirmation could not be held for his yes. */
-export const NOT_HELD = "The confirmation could not be held for your yes just now, so nothing is waiting and nothing was sent.";
+const NOT_HELD = "The confirmation could not be held for your yes just now, so nothing is waiting and nothing was sent.";
 
 /**
  * WHAT WAITS FOR AN APPOINTMENT IS TAKEN BACK, OR IT IS SAID THAT IT COULD NOT BE (the build lane's sweep, 10-10; the

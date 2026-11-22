@@ -17,7 +17,7 @@ import { inputsView, readDocumentValues, valuesOf } from "./documentValues";
 import { askRows, requirementRows } from "./requirement";
 import { readingOfCopy } from "./entities/search";
 
-export type DraftChange = { name: string; was: string | null; now: string | null };
+type DraftChange = { name: string; was: string | null; now: string | null };
 
 type Inputs = Record<string, unknown> | null | undefined;
 
@@ -68,7 +68,7 @@ function itemLine(item: Record<string, unknown>): string {
 }
 
 /** The fields of one draft, by name: its filled fields when it has them, else its plain inputs. Pure. */
-export function draftFields(inputs: Inputs): Map<string, string | null> {
+function draftFields(inputs: Inputs): Map<string, string | null> {
   const out = new Map<string, string | null>();
   const fields = (inputs as { fields?: unknown } | null)?.fields;
   if (Array.isArray(fields) && fields.length) {
@@ -146,7 +146,7 @@ function formsKey(v: unknown): string {
   if (typeof v === "string") { try { list = JSON.parse(v); } catch { list = null; } }
   return Array.isArray(list) ? Array.from(new Set(list.map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0))).sort((x, y) => x - y).join(",") : "";
 }
-export function subjectOf(inputs: Inputs): Subject {
+function subjectOf(inputs: Inputs): Subject {
   const i = (inputs ?? {}) as { templateId?: unknown; templateIds?: unknown; tenancyId?: unknown; dealId?: unknown; searchId?: unknown; clientName?: unknown };
   return { templateId: Number(i.templateId) || null, tenancyId: Number(i.tenancyId) || null, dealId: Number(i.dealId) || null, searchId: Number(i.searchId) || null, client: typeof i.clientName === "string" ? i.clientName : "", forms: formsKey(i.templateIds) };
 }
@@ -174,7 +174,7 @@ const STOCK_TITLES = new Set(["Availability Survey", "Properties for Lease"]);
  *     before its search was recorded on it is still found by its own title.
  * Pure.
  */
-export function sameSubject(doc: { title: string; inputs: Inputs }, earlier: { title: string; inputs: Inputs }): boolean {
+function sameSubject(doc: { title: string; inputs: Inputs }, earlier: { title: string; inputs: Inputs }): boolean {
   const a = subjectOf(doc.inputs), b = subjectOf(earlier.inputs);
   if ((a.templateId || b.templateId) && a.templateId !== b.templateId) return false;
   // A PACKET IS A DRAFT OF A PACKET OF THE SAME FORMS (the test lane's Flow 5, 10-15: the Pemberly form's packet was

@@ -40,7 +40,7 @@ type StepLike = { title: string; detail?: string | null; tacticKey?: string | nu
 export type { GoalOfStep } from "./demoPlans";
 
 /** How one goal step runs. */
-export type GoalStepRoute =
+type GoalStepRoute =
   /** The loop does it, told the step (and the pinned tool, when the library row names one). */
   | { via: "loop"; useTool?: string }
   /** The curated plan pins the action and its arguments: it just runs. */
@@ -69,7 +69,7 @@ const LOOP_ACTIONS = new Set<string>(GOAL_LOOP_ACTIONS);
  * Moved here from the old goal executor (goalExecutor.ts, deleted G3.14a), whose own model call picked an action from a
  * menu: every goal step that needs a model goes to the one tool loop now, on the chat and on the autopilot alike.
  */
-export type MovePin =
+type MovePin =
   | { kind: "action"; action: GoalRunnableAction; tacticKey: string }
   /** A change to his records by a named kind and op (Tactic.op): the loop makes it, held for his yes. */
   | { kind: "record"; op: { kind: string; op: string }; tacticKey: string }
@@ -139,14 +139,14 @@ export function goalStepInstruction(missionTitle: string, move: { n: number; tit
  * What an owner step tells the owner: the library row's own instruction for THIS business
  * (a forwarding step needs this business's number), else the step's detail, else its title.
  */
-export function ownerStepNote(move: StepLike, tacticKey: string | null, biz: OwnerStepBiz, platformNumber?: string | null): string {
+function ownerStepNote(move: StepLike, tacticKey: string | null, biz: OwnerStepBiz, platformNumber?: string | null): string {
   const instruction = tacticKey ? ownerInstructionFor(tacticKey, biz, platformNumber) : null;
   const note = (instruction ?? move.detail ?? "").trim() || `This one's yours: ${move.title}.`;
   return note;
 }
 
 /** What to say when the step pressed is no longer there. */
-export function noStepReply(mission: MissionState | null): string {
+function noStepReply(mission: MissionState | null): string {
   if (!mission) {
     return "That goal is not running any more, so there is no step to do. A goal can be started from your dashboard.";
   }
@@ -159,7 +159,7 @@ export function noStepReply(mission: MissionState | null): string {
 
 type RunOut<P> = { note: string; held: boolean; pending?: P } | { blockedToOwner: string };
 
-export type GoalStepTurnInput<P extends object> = {
+type GoalStepTurnInput<P extends object> = {
   biz: OwnerStepBiz & { id: number; industry?: string | null; address?: string | null; timezone?: string | null };
   /** The goal this turn belongs to, or null when the step pressed names none that is running. */
   mission: MissionState | null;
@@ -183,7 +183,7 @@ export type GoalStepTurnInput<P extends object> = {
   run: (action: string, args: Record<string, unknown>) => Promise<RunOut<P>>;
 };
 
-export type GoalStepTurnResult<P> = {
+type GoalStepTurnResult<P> = {
   reply: string;
   replyFeedId: number | null;
   actions: string[];
@@ -205,7 +205,7 @@ const quietly = async <T>(p: Promise<T>, onError: T, label: string): Promise<T> 
 };
 
 /** What one goal step that needs no model did (doGoalStep). */
-export type GoalStepDone<P> = {
+type GoalStepDone<P> = {
   reply: string;
   actions: string[];
   pendings: P[];

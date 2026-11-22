@@ -8,9 +8,9 @@
  */
 
 // The minimal shape we read. Real rows are DashboardFeedItem; tests pass literals.
-export type ActivityEntryLike = { agentType?: string | null };
+type ActivityEntryLike = { agentType?: string | null };
 
-export type ActivitySummary = {
+type ActivitySummary = {
   total: number;
   /** Raw feed agentType → count. Display grouping (agentType → crew member) is the UI's job. */
   byAgent: Record<string, number>;

@@ -7,7 +7,7 @@
  * file, and nothing checks Claude's words against it (the owner, 10-05). What is not passed is
  * not said, and nothing here is saved anywhere.
  */
-export type BrochureFacts = {
+type BrochureFacts = {
   address: string | null;
   size: string | null;
   rent: string | null;

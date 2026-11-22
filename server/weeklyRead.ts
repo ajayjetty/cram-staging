@@ -19,7 +19,7 @@ import { outsideScope } from "./tenant";
 /** The two accounts nobody samples: the realtor's live account and the owner's own test account. */
 export const NEVER_READ = [35, 36];
 
-export type ReadTurn = {
+type ReadTurn = {
   traceId: number; businessId: number; businessName: string; at: Date;
   said: string; tools: string[]; outcome: string; reason: string | null; reply: string | null; flagged: boolean;
 };
@@ -32,14 +32,14 @@ export function spread<T>(rows: T[], max: number): T[] {
 }
 
 /** The reply's first lines, for the page. Pure. */
-export function firstLines(text: string | null, lines = 4, max = 600): string {
+function firstLines(text: string | null, lines = 4, max = 600): string {
   if (!text) return "(no reply on file)";
   const kept = text.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim()).slice(0, lines).join("\n");
   return kept.length > max ? `${kept.slice(0, max)}…` : kept;
 }
 
 /** The tools a trace's steps name, in order, each once. Pure. */
-export function toolsOf(steps: unknown): string[] {
+function toolsOf(steps: unknown): string[] {
   const out: string[] = [];
   for (const s of Array.isArray(steps) ? steps : []) {
     const t = typeof (s as { tool?: unknown })?.tool === "string" ? (s as { tool: string }).tool : "";

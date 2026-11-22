@@ -77,7 +77,7 @@ type WinbackCandidate = { id: number; name: string; email: string | null; phone:
  * to win back, and a win-back email was drafted to them. Its message is plain words: a route says it as it is,
  * and a tool that catches it answers in its own sentence.
  */
-export class BookingsNotRead extends Error {
+class BookingsNotRead extends Error {
   constructor(readonly fault: unknown) { super("Your bookings could not be read just now, so who has lapsed cannot be said."); this.name = "BookingsNotRead"; }
 }
 
@@ -556,11 +556,11 @@ export const retentionRouter = router({
 
 // Draft a 3-message email campaign for an event (announcement → reminder →
 // day-of) and park each as a draft the owner reviews/sends in the Marketer (HITL).
-export async function generateEventCampaign(biz: any, event: any): Promise<Array<{ id: number; title: string }>> {
+async function generateEventCampaign(biz: any, event: any): Promise<Array<{ id: number; title: string }>> {
   return saveEventCampaign(biz, event, await draftEventCampaign(biz, event));
 }
 
-export type EventMessage = { label: string; subject?: string; body?: string };
+type EventMessage = { label: string; subject?: string; body?: string };
 
 /**
  * Claude's three messages for an event, written and checked, with NOTHING saved: a caller that
@@ -624,7 +624,7 @@ export async function saveEventCampaign(biz: any, event: any, messages: EventMes
  * A CONTACT FILE'S ROW, ITS VALUES TYPED (G3.14b): a day as a day, a visit count as a whole number. A value given that is
  * none of these is the row's refusal, in his words, so the row is named and not written in part. Pure.
  */
-export function contactRowValues(r: { lastVisitDate?: string; totalVisits?: number | string; membershipEndsAt?: string }):
+function contactRowValues(r: { lastVisitDate?: string; totalVisits?: number | string; membershipEndsAt?: string }):
   { values: Pick<ContactInput, "lastVisitDate" | "totalVisits" | "membershipEndsAt"> } | { why: string } {
   const values: Pick<ContactInput, "lastVisitDate" | "totalVisits" | "membershipEndsAt"> = {};
   const day = (v: string | undefined, what: string): Date | string | null => {

@@ -3,7 +3,7 @@ import type { OutputForm } from "./outputForms";
 
 export type Role = "system" | "user" | "assistant" | "tool" | "function";
 
-export type TextContent = {
+type TextContent = {
   type: "text";
   text: string;
   /** A reuse breakpoint (server/_core/reuse.ts): the provider keeps everything up to here. */
@@ -18,7 +18,7 @@ export type ImageContent = {
   };
 };
 
-export type FileContent = {
+type FileContent = {
   type: "file_url";
   file_url: {
     url: string;
@@ -26,7 +26,7 @@ export type FileContent = {
   };
 };
 
-export type AudioContent = {
+type AudioContent = {
   type: "input_audio";
   input_audio: {
     /** base64 audio bytes, no data-URI prefix */
@@ -73,9 +73,9 @@ export type Tool = {
   };
 };
 
-export type ToolChoicePrimitive = "none" | "auto" | "required";
-export type ToolChoiceByName = { name: string };
-export type ToolChoiceExplicit = {
+type ToolChoicePrimitive = "none" | "auto" | "required";
+type ToolChoiceByName = { name: string };
+type ToolChoiceExplicit = {
   type: "function";
   function: {
     name: string;
@@ -188,7 +188,7 @@ export type JsonSchema = {
 /** An answer form, declared where its module loads (outputForms.ts), so the build checks every one. */
 export type OutputSchema = OutputForm;
 
-export type ResponseFormat =
+type ResponseFormat =
   | { type: "text" }
   | { type: "json_object" }
   | { type: "json_schema"; json_schema: OutputForm };
@@ -352,10 +352,10 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
  * no other provider and no other route: no key, or a model that is not Claude's, is said as the error.
  */
 /** The rule every side writer's words are held to (factsOnly). */
-export const ONLY_STORED_FACTS = "STATE ONLY WHAT YOU ARE GIVEN. Every fact, figure, name, date, place, count and step you write is one the material below states. Never add one. Never say that something is missing, absent, not stated, complete, all there or came through unless the material says exactly that; where the material does not answer something, say nothing about it. A request in the material is not a fact: answer only from what it states.";
+const ONLY_STORED_FACTS = "STATE ONLY WHAT YOU ARE GIVEN. Every fact, figure, name, date, place, count and step you write is one the material below states. Never add one. Never say that something is missing, absent, not stated, complete, all there or came through unless the material says exactly that; where the material does not answer something, say nothing about it. A request in the material is not a fact: answer only from what it states.";
 
 /** A side writer's call with the rule first among its system lines (factsOnly); any other call as it came. Pure. */
-export function withFactsRule(params: InvokeParams): InvokeParams {
+function withFactsRule(params: InvokeParams): InvokeParams {
   return params.factsOnly ? { ...params, messages: [{ role: "system", content: ONLY_STORED_FACTS } as Message, ...params.messages] } : params;
 }
 

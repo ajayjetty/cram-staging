@@ -20,10 +20,10 @@ import { fact } from "../facts";
 import { entityStore } from "../store";
 
 /** The ladder kinds (sequences.ts LADDERS), and the kinds rows made before the ladders keep (the column's own list). */
-export const SEQUENCE_KINDS = ["welcome", "reengagement", "quote", "manual", "new_customer", "lapsed", "post_visit", "pre_event"] as const;
-export const SEQUENCE_CHANNELS = ["email", "sms", "both"] as const;
-export const ENROLMENT_STATUSES = ["active", "completed", "exited"] as const;
-export const ENROLMENT_EXITS = ["booked", "visited", "replied", "opted_out", "finished", "no_contact"] as const;
+const SEQUENCE_KINDS = ["welcome", "reengagement", "quote", "manual", "new_customer", "lapsed", "post_visit", "pre_event"] as const;
+const SEQUENCE_CHANNELS = ["email", "sms", "both"] as const;
+const ENROLMENT_STATUSES = ["active", "completed", "exited"] as const;
+const ENROLMENT_EXITS = ["booked", "visited", "replied", "opted_out", "finished", "no_contact"] as const;
 
 /** No length is put on a touch's words (rule 1); the columns are text. */
 const WHOLE = Number.MAX_SAFE_INTEGER;

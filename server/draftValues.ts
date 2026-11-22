@@ -18,7 +18,7 @@ export type Binding = { marker: string; viewName: string; rowId: number; columnN
 export type BoundValue = Binding & { value: unknown; shown: string | null; found: boolean };
 
 /** A bound figure the views cannot answer: a view or column that is not there (the binding is refused before anything is saved). */
-export type BindingFault = { marker: string; why: string };
+type BindingFault = { marker: string; why: string };
 
 /** The postgres.js transaction handle, as much of it as is used here. */
 type Tx = { unsafe: (q: string, args?: unknown[]) => Promise<Array<Record<string, unknown>>> };
@@ -48,7 +48,7 @@ function idColumnOf(cols: string[]): string | null {
 }
 
 /** The figure as it is written on a page. Null: not on file. Pure. */
-export function shownValue(value: unknown, format: BindingFormat): string | null {
+function shownValue(value: unknown, format: BindingFormat): string | null {
   if (value == null || (typeof value === "string" && !value.trim())) return null;
   if (format === "text") return String(value);
   if (format === "date") {

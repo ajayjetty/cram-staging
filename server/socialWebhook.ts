@@ -37,7 +37,7 @@ function safeEqual(a: string, b: string): boolean {
  * the exact header format isn't pinned in the public docs, so we tolerate both rather
  * than reject a valid delivery on formatting.
  */
-export function verifySignature(rawBody: string, header: string | undefined, secret: string): boolean {
+function verifySignature(rawBody: string, header: string | undefined, secret: string): boolean {
   if (!secret || !header) return false;
   const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
   // parse-only: signature header prefix
@@ -45,7 +45,7 @@ export function verifySignature(rawBody: string, header: string | undefined, sec
   return safeEqual(offered, expected);
 }
 
-export type WebhookEvent = {
+type WebhookEvent = {
   event?: string;
   accountId?: string;
   profileId?: string;
@@ -54,7 +54,7 @@ export type WebhookEvent = {
 };
 
 /** Which of our concerns an event maps to. Unknown events are ignored, not guessed at. */
-export function classifyEvent(name: string | undefined): "disconnected" | "connected" | "post_failed" | null {
+function classifyEvent(name: string | undefined): "disconnected" | "connected" | "post_failed" | null {
   const e = (name ?? "").toLowerCase();
   // parse-only: the provider's own event type codes
   if (/account\.(disconnected|revoked|expired|error)/.test(e)) return "disconnected";
@@ -66,11 +66,11 @@ export function classifyEvent(name: string | undefined): "disconnected" | "conne
 }
 
 /** Pull whatever account id the payload carries, whichever shape it arrives in. */
-export function accountIdOf(evt: WebhookEvent): string | null {
+function accountIdOf(evt: WebhookEvent): string | null {
   return evt.accountId ?? evt.account?.id ?? evt.platforms?.[0]?.accountId ?? null;
 }
 
-export async function handleSocialWebhook(req: Request, res: Response) {
+async function handleSocialWebhook(req: Request, res: Response) {
   const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : String(req.body ?? "");
   const sig = req.header("x-zernio-signature") ?? req.header("x-late-signature") ?? req.header("x-signature");
   if (!verifySignature(raw, sig ?? undefined, ENV.socialConnectorWebhookSecret)) {

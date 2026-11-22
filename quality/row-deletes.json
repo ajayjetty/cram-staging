@@ -8,7 +8,6 @@
   { "file": "server/db.ts", "table": "pushTokens", "count": 1, "reason": "A phone signs out or its token expires. A device token, not a record." },
   { "file": "server/db.ts", "table": "sendingDomains", "count": 1, "reason": "The owner disconnects their own sending domain. A connection setting, set up again by connecting." },
   { "file": "server/db.ts", "table": "adAccountConnections", "count": 1, "reason": "The owner disconnects an ad account. A stored token, removed on disconnect so it cannot be used." },
-  { "file": "server/db.ts", "table": "socialConnections", "count": 1, "reason": "The owner disconnects a social account. A stored token, removed on disconnect so it cannot be used." },
   { "file": "server/conversationState.ts", "table": "conversationState", "count": 1, "reason": "What a chat remembers between turns is cleared when it is forgotten. Working memory of a chat, rebuilt from the conversation." },
   { "file": "server/retrieval/index.ts", "table": "documentChunks", "count": 2, "reason": "The search index of a file or note. A cache of text that is rebuilt from its source; removed when the source is removed or re-read." }
 ]

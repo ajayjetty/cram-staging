@@ -22,8 +22,8 @@ import { buildBusinessContext, extractJsonObject, industryLabel } from "./busine
 export type GoalStep = { title: string; detail?: string };
 
 /** Fewer than this is not a plan; the range is what the model is asked for, and every step it gives is kept. */
-export const MIN_STEPS = 3;
-export const MAX_STEPS = 6;
+const MIN_STEPS = 3;
+const MAX_STEPS = 6;
 
 type BizLike = {
   name: string;
@@ -77,7 +77,7 @@ Return STRICT JSON only:
  * Returns [] rather than a partial plan when the answer is unusable: two vague half-steps
  * would look like a plan while being worth less than one, so the caller says it failed.
  */
-export function parseGoalSteps(text: string, goalTitle: string): GoalStep[] {
+function parseGoalSteps(text: string, goalTitle: string): GoalStep[] {
   const obj = extractJsonObject(text) as { steps?: unknown } | null;
   const raw = Array.isArray(obj?.steps) ? obj!.steps : [];
   const goal = norm(goalTitle);

@@ -100,22 +100,10 @@ function familyOfTerms(fields: string[]): "purchase" | "lease" | null {
 /** The term family of a deal, by its stored kind compared exactly (a sale listing or a buyer rep is a purchase), never a pattern. */
 const familyOfKind = (kind: string | null | undefined): "purchase" | "lease" => (isPurchaseKind(kind) ? "purchase" : "lease");
 
-/** What carries a lost deal on: only new terms, or his word (the desk's decision on Bug 244). */
-export const LOST_CARRY_ON = `\n\n${resultLine({ lost: true, onHisWord: true }, [{ job: "change_a_record", kind: "deal", args: { op: "close", patch: { outcome: "reopen" } } }, { job: "save_round" }])}`;
+
 const lostWhenWhy = (lostOn: string, reason: string): string => (lostOn ? ` (${lostOn}${reason ? `: ${reason}` : ""})` : reason ? ` (${reason})` : "");
 
-/**
- * When and why a deal was marked lost, from its own record, as it is said in brackets after
- * "is marked lost": " (October 1: they went with a cheaper building)". "" when neither is on it.
- * The day from its typed closedAt, the why from the close's own line on the record of changes (dealWrites.ts endedWhy,
- * the one reader op propose uses too); never a "Lost: " line read out of his notes (the lifecycle's rule 4, 10-20).
- */
-export async function lostFacts(businessId: number, deal: { id: number; closedAt?: unknown }): Promise<string> {
-  const tz = safeZone(((await getBusinessById(businessId)) as { timezone?: string | null } | null)?.timezone);
-  const { endedWhy } = await import("./entities/dealWrites");
-  const was = await endedWhy(businessId, deal as never, tz);
-  return lostWhenWhy(was.on, was.why);
-}
+
 
 /**
  * TERMS OF THE OTHER SIDE OF THE TRADE, ON A DEAL THAT IS NEITHER A LEASE NOR A PURCHASE BY ITS STORED KIND, ARE
@@ -123,7 +111,7 @@ export async function lostFacts(businessId: number, deal: { id: number; closedAt
  * that changes it. On a lease deal or a purchase deal they are turned back before anything is written, on the
  * owner's word of 10-10 (kindFits.ts), so this note is never reached there. Pure.
  */
-export function termsKindNote(deal: { id: number; kind: string } | null | undefined, fields: string[]): string {
+function termsKindNote(deal: { id: number; kind: string } | null | undefined, fields: string[]): string {
   const family = familyOfTerms(fields);
   if (!deal || !family || familyOfKind(deal.kind) === family) return "";
   // ONE TABLE DECIDES BOTH (the test lane, 10-10: a packet on a sale listing was told its commission and listing
@@ -136,7 +124,7 @@ export function termsKindNote(deal: { id: number; kind: string } | null | undefi
 
 // ── Draft an addendum ───────────────────────────────────────────────────────────
 
-export type AddendumArgs = {
+type AddendumArgs = {
   deal?: string;
   dealId?: number | string;
   contractTitle?: string;

@@ -179,14 +179,7 @@ export function roundWithListingAsking<R extends RoundLike>(deal: DealForAsking,
   return isAskingRow(round) ? withAskingOver(round, ask) : round;
 }
 
-/**
- * One deal's rounds as readers show them (roundsWithListingAsking), its people read to tell the listing's own deal from a
- * company's. A deal that is no listing, or keeps no asking, is returned as it is, with nothing more read. A failed read throws.
- */
-export async function shownRoundsOf<R extends RoundLike>(businessId: number, deal: DealForAsking, rounds: R[]): Promise<R[]> {
-  if (!askingAsTerms(deal)) return rounds;
-  return roundsWithListingAsking(deal, rounds, isOwnListingDeal(deal.kind, await partiesFor(businessId, deal.id)));
-}
+
 
 /** One deal's newest round as readers show it (roundWithListingAsking), its people read the same way. A failed read throws. */
 export async function shownLatestOf<R extends RoundLike>(businessId: number, deal: DealForAsking, round: R | null | undefined): Promise<R | null> {
@@ -365,7 +358,7 @@ export type ListingDeal = {
  * deal beside it (Flow 2, 10-06). Null when the first deal has a company (one opened before this
  * rule, or a listing whose first deal named the company). Pure.
  */
-export function listingOwnId(deals: Array<Pick<ListingDeal, "id" | "other">>): number | null {
+function listingOwnId(deals: Array<Pick<ListingDeal, "id" | "other">>): number | null {
   const first = [...deals].sort((a, b) => a.id - b.id)[0];
   return first && !first.other.length ? first.id : null;
 }
@@ -400,7 +393,7 @@ export async function dealsOnListing(businessId: number, kind: string, propertyI
  * deal on the listing (Bug 300). A failed read throws, for every caller (G8; Bug 696: a door that opens a deal
  * when none is found must not take a failed read for "none"). `_strict` changes nothing; old calls still pass it.
  */
-export async function archivedOnListing(businessId: number, kind: string, propertyIds: Iterable<number | null | undefined>, suite: string | null | undefined, _strict?: boolean): Promise<Array<{ id: number; title: string; stage: string; notes: string | null; other: Array<{ contactId: number; name: string }> }>> {
+async function archivedOnListing(businessId: number, kind: string, propertyIds: Iterable<number | null | undefined>, suite: string | null | undefined, _strict?: boolean): Promise<Array<{ id: number; title: string; stage: string; notes: string | null; other: Array<{ contactId: number; name: string }> }>> {
   const roles = LISTING_ROLES[kind];
   const ids = new Set(Array.from(propertyIds).filter((n): n is number => typeof n === "number"));
   if (!roles || !ids.size) return [];
@@ -543,19 +536,7 @@ export async function enquirersOf(businessId: number, propertyId: number | null 
     .filter((l) => l.propertyId === propertyId).flatMap((l) => l.prospects).map((p) => ({ name: p.name, ...(p.company ? { company: p.company } : {}) }));
 }
 
-/**
- * Claude's typed company for a listing round: its contact #id (companyId), its name as said, and confirmed: true for a
- * company not on file (g9a). No word of his is read to check it. Null when neither id nor name was passed.
- */
-export const typedCompany = (company: unknown, companyId?: unknown, confirmed?: unknown): RoundCompany | null => {
-  const name = typeof company === "string" ? company.trim() : "";
-  // parse-only: our own #id digits as Claude passed them
-  const idText = String(companyId ?? "").replace(/^#/, "").trim();
-  const id = /^\d+$/.test(idText) ? Number(idText) : null; // parse-only: our own #id digits
-  if (!name && id == null) return null;
-  const isNew = confirmed === true || String(confirmed ?? "").trim().toLowerCase() === "true";
-  return { name, ...(id != null ? { id } : {}), ...(isNew ? { isNew } : {}) };
-};
+
 
 /**
  * The check for any tool that writes a round on a listing deal: the deal read with its listing, and whose round this

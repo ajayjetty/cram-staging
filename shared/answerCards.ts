@@ -46,7 +46,7 @@ function dealsShown(c: Loose): Set<number> {
  *    the old Tuesday time", never sent). A row's meta is shown only when marked fromRecords (nextSteps.ts nextCard); one written by Claude,
  *    on cards kept before 10-24 too, is not shown. The stored card is kept whole. Pure.
  */
-export function reasonsByCode<C extends Loose>(c: C): C {
+function reasonsByCode<C extends Loose>(c: C): C {
   if (!isNext(c) || !Array.isArray(c.rows)) return c;
   return { ...c, rows: (c.rows as Array<Record<string, unknown>>).map((r) => (r && r.meta != null && r.fromRecords !== true ? (({ meta: _m, ...rest }) => rest)(r) : r)) };
 }
@@ -56,7 +56,7 @@ export function reasonsByCode<C extends Loose>(c: C): C {
  *    with no typed action (server/stepActions.ts) was written by Claude before 10-25 and is not shown, with its row; a Next card left
  *    with none is not shown. The stored card is kept whole. Pure.
  */
-export function labelsByCode<C extends Loose>(c: C): C | null {
+function labelsByCode<C extends Loose>(c: C): C | null {
   if (!isNext(c) || !Array.isArray(c.actions)) return c;
   const keep = (c.actions as Array<Record<string, unknown>>).map((a) => !!a && typeof a.action === "string" && !!a.action);
   if (keep.every(Boolean)) return c;
@@ -66,7 +66,7 @@ export function labelsByCode<C extends Loose>(c: C): C | null {
 }
 
 /** The card with at most BUTTONS_ON_A_CARD buttons: a Next card's rows go with its buttons. Pure. */
-export function withTwoButtons<C extends Loose>(c: C): C {
+function withTwoButtons<C extends Loose>(c: C): C {
   const actions = Array.isArray(c.actions) ? c.actions : null;
   if (!actions || actions.length <= BUTTONS_ON_A_CARD) return c;
   const rows = isNext(c) && Array.isArray(c.rows) ? { rows: (c.rows as unknown[]).slice(0, BUTTONS_ON_A_CARD) } : {};
@@ -79,7 +79,7 @@ export function withTwoButtons<C extends Loose>(c: C): C {
  * title, every change on it (a field changed twice says its first before and its last after), the links of both, and at most
  * BUTTONS_ON_A_CARD buttons. A change waiting for his yes is never joined to one made. By the cards' typed marks only. Pure.
  */
-export function oneCardPerChange<C extends Loose>(cards: ReadonlyArray<C>): C[] {
+function oneCardPerChange<C extends Loose>(cards: ReadonlyArray<C>): C[] {
   type Diff = { kind?: unknown; opens?: unknown; status?: { label?: unknown } | null; changes?: Array<{ field: string; before?: string; after: string }>; links?: Array<{ label: string; link: string }>; actions?: unknown[] };
   const target = (c: C): string | null => {
     const d = c as Diff & { record?: { kind?: unknown; id?: unknown } };

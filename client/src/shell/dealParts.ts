@@ -6,7 +6,7 @@
  */
 
 /** What each part of a deal says in its place when it could not be read. */
-export const DEAL_PART_SAID: Record<string, string> = {
+const DEAL_PART_SAID: Record<string, string> = {
   terms: "The terms could not be read just now",
   building: "The building could not be read just now",
   people: "The people on it could not be read just now",
@@ -48,7 +48,7 @@ export function draftOffer(
 }
 
 /** What the Clients list says, above its rows, for each part it could not read. */
-export const CLIENT_PART_SAID: Record<string, string> = {
+const CLIENT_PART_SAID: Record<string, string> = {
   searches: "Clients with a search on file could not be read just now, so only clients on an open deal are listed.",
   deals: "Open deals could not be read just now, so a client with only a deal is not listed and no client shows theirs.",
   made: "Surveys and client pages could not be read just now.",

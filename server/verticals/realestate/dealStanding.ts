@@ -18,8 +18,8 @@
  */
 import { isLostStage, isWonStage, stageNow } from "../../../shared/dealStage";
 
-export type StandingSay = "open" | "under negotiation" | "signed" | "closed won" | "lost";
-export type StandingGroup = "open" | "closed" | "lost";
+type StandingSay = "open" | "under negotiation" | "signed" | "closed won" | "lost";
+type StandingGroup = "open" | "closed" | "lost";
 export type Standing = { say: StandingSay; group: StandingGroup };
 
 const GROUP_OF: Record<StandingSay, StandingGroup> = {

@@ -23,7 +23,7 @@ const COLUMNS = {
 };
 
 /** His hours rows on file, in order, read in the write's own transaction (saveHours compares before it writes). */
-export async function hoursRowsOn(businessId: number, tx: Db): Promise<HoursRow[]> {
+async function hoursRowsOn(businessId: number, tx: Db): Promise<HoursRow[]> {
   return tx.select(COLUMNS).from(businessHours).where(and(eq(businessHours.businessId, businessId), isNull(businessHours.removedAt))).orderBy(businessHours.position);
 }
 

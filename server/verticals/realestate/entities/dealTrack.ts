@@ -21,8 +21,8 @@ const DEAL_PARENT = { fact: "dealId", to: () => DEAL as unknown as EntityContrac
 const dealRef = (column: never) => fact.ref({ label: "deal", column, to: "deal", describe: "The deal's #id." });
 const placeFact = (column: never) => fact.integer({ label: "place", column, unit: "count", min: 0, describe: "Its place in the deal's list, oldest first, from 0." });
 
-export const STAGE_MOVE_BY = ["claude", "owner", "deal"] as const;
-export const SHOWING_STATUSES_ON_DEAL = ["held", "booked", "cancelled", "no_show"] as const;
+const STAGE_MOVE_BY = ["claude", "owner", "deal"] as const;
+const SHOWING_STATUSES_ON_DEAL = ["held", "booked", "cancelled", "no_show"] as const;
 
 export const DEAL_STAGE_MOVE = defineEntity({
   name: "dealStageMove",

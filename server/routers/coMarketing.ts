@@ -122,7 +122,7 @@ Return ONLY the message text.`;
  * short and plain for a text, talking points (not prose) for a call, one line for
  * walking in. We only SEND email; the rest we write and the owner delivers.
  */
-export type OutreachChannel = "email" | "sms" | "call" | "visit";
+type OutreachChannel = "email" | "sms" | "call" | "visit";
 
 const CHANNEL_BRIEF: Record<Exclude<OutreachChannel, "email">, string> = {
   // say-ok: an instruction to the model, not words to him
@@ -455,7 +455,7 @@ const PER_CATEGORY = 3;
  * Same Places machinery, same email discovery, completely different ranking and pitch.
  * Conflating the two is why "find me businesses" used to only ever mean co-marketing.
  */
-export type DiscoveryMode = "partner" | "customer";
+type DiscoveryMode = "partner" | "customer";
 
 export async function findPartnersFor(
   biz: any,
@@ -1040,7 +1040,7 @@ export async function offerPartnerStanding(businessId: number, camp: { partnerBu
  * several writes, any of which can fail quietly, and the old page's buttons never ran the
  * chat's checks. An offer stood down, or one whose partnership was declined, is not sent.
  */
-export async function jointOfferBlocked(businessId: number, camp: { status?: string | null; partnerBusinessId?: number | null; partnerName?: string | null }): Promise<string | null> {
+async function jointOfferBlocked(businessId: number, camp: { status?: string | null; partnerBusinessId?: number | null; partnerName?: string | null }): Promise<string | null> {
   const partner = String(camp.partnerName ?? "").trim() || "the partner";
   if (camp.status === "archived") return `this joint offer with ${partner} was stood down`;
   if ((await offerPartnerStanding(businessId, camp)) === "declined") return `the partnership with ${partner} was declined`;
@@ -1057,7 +1057,7 @@ export async function jointOfferBlocked(businessId: number, camp: { status?: str
  * and with the partnerships unreadable a declined partner read as not declined; either way the scheduled send
  * went out. The scheduler stops the send when this throws (scheduledSendStopped, below).
  */
-export async function jointSendBlocked(businessId: number, campaign: { id: number; status?: string | null }): Promise<string | null> {
+async function jointSendBlocked(businessId: number, campaign: { id: number; status?: string | null }): Promise<string | null> {
   const camp = ((await getCoMarketingCampaignsForBusiness(businessId)) as any[]).find((c) => c.sentCampaignId === campaign.id);
   if (!camp) return null;
   return (await jointOfferBlocked(businessId, camp)) ?? (campaign.status !== "scheduled" ? "it was taken off the schedule" : null);
@@ -1067,7 +1067,7 @@ export async function jointSendBlocked(businessId: number, campaign: { id: numbe
 export const PARTNERSHIP_NOT_READ = "whether your partnership still stands could not be read just now";
 
 /** What he reads when that check could not be made at the moment of sending. */
-export const JOINT_OFFER_NOT_READ = "whether it is a joint offer that was stood down could not be read just now";
+const JOINT_OFFER_NOT_READ = "whether it is a joint offer that was stood down could not be read just now";
 
 /**
  * Whether a scheduled campaign must not go, as the scheduler asks it at the moment of sending: the reason it was
@@ -1124,7 +1124,7 @@ export async function endPartnershipFor(biz: any, id: number): Promise<{ ok: tru
 }
 
 /** The branded "accept the deal" landing for an invite token. appUrl, never the Twilio domain. */
-export function inviteLinkOf(token: string): string {
+function inviteLinkOf(token: string): string {
   const base = (ENV.appUrl || "https://example.com").replace(/\/$/, ""); // parse-only: a URL's trailing slash
   return `${base}/invite/${token}`;
 }

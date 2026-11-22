@@ -79,7 +79,7 @@ export function claimsArg(v: unknown, _text?: string): { claims: OmClaims; refus
 
 // ─── What the document's own figures compute to ─────────────────────────────────
 
-export type OmComputed = {
+type OmComputed = {
   /** Their NOI over their price, as a percentage. The cap rate they actually stated. */
   capFromNoiAndPrice: number | null;
   /** Their stated income minus their stated expenses. What NOI should be, by them. */
@@ -123,7 +123,7 @@ export type CritiqueRow = {
   note: string;
 };
 
-export type OmCritique = {
+type OmCritique = {
   title: string;
   rows: CritiqueRow[];
   /** The findings, each carrying its arithmetic. */
@@ -259,7 +259,7 @@ export function critiqueOm(claims: OmClaims): OmCritique {
 
 // ─── Side by side ───────────────────────────────────────────────────────────────
 
-export type CompareSide = { name: string; claims: OmClaims };
+type CompareSide = { name: string; claims: OmClaims };
 
 export type CompareRow = {
   label: string;

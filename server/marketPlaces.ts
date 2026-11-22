@@ -37,7 +37,7 @@ const SWEEP_CATEGORIES = [
 ];
 
 /** Places searches one sweep is expected to bill; more run and are warned in the log, never left out. */
-export const SWEEP_QUERIES_WARN_AT = 6;
+const SWEEP_QUERIES_WARN_AT = 6;
 
 /**
  * Sweep nearby categories, return only the listings this business has NOT seen before.

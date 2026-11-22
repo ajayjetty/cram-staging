@@ -7,7 +7,7 @@
  * in and read as ours. The characters that make a link, an image, emphasis or a tag are
  * dropped, so the words are words wherever a screen draws markdown.
  */
-export const OUTSIDE_NOTE_MAX = 500;
+const OUTSIDE_NOTE_MAX = 500;
 
 export function outsideWords(v: unknown, max = OUTSIDE_NOTE_MAX): string | null {
   // parse-only: whitespace and character cleanup for display

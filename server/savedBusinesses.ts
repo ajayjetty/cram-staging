@@ -23,7 +23,7 @@ import { SAVED_BUSINESS } from "./entities/horizontal/inbox";
 import { rowsOf } from "./entities/store";
 
 export type Relationship = "lead" | "partner";
-export type SavedStatus = "saved" | "contacted" | "won" | "dropped";
+type SavedStatus = "saved" | "contacted" | "won" | "dropped";
 
 /** Everything a card knows about a business, as offered for saving. */
 export type SaveInput = {
@@ -52,7 +52,7 @@ export type SaveInput = {
  * partner is a normal change of mind, not an error.
  */
 /** A saved row as the screens and the phone have always read it: its rating and distance said as they were, from the figures. */
-export type SavedBusinessShown = Omit<SavedBusiness, "rating" | "distanceMiles"> & { rating: string | null; distanceMiles: string | null };
+type SavedBusinessShown = Omit<SavedBusiness, "rating" | "distanceMiles"> & { rating: string | null; distanceMiles: string | null };
 const shown = (r: SavedBusiness): SavedBusinessShown => ({
   ...r,
   rating: r.ratingValue != null ? String(r.ratingValue) : null,

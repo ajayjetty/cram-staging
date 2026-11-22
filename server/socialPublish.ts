@@ -26,7 +26,7 @@ import { forClaude, idOf, passed, whichOne } from "./whichOne";
 
 type Biz = NonNullable<Awaited<ReturnType<typeof getBusinessByUserId>>>;
 
-export type ApproveResult = { status: "queued" | "manual_required"; blockedReason: string | null; platform: string; scheduledAt: Date | null };
+type ApproveResult = { status: "queued" | "manual_required"; blockedReason: string | null; platform: string; scheduledAt: Date | null };
 
 /**
  * Approve one post. Queued when the connector can publish to that platform for this
@@ -72,7 +72,7 @@ export async function approveSocialPost(
   return { status, blockedReason: blocked ?? null, platform: post.platform, scheduledAt: opts.scheduledAt ?? null };
 }
 
-export type PostSocialArgs = { postId?: number | string; post?: string; when?: string; platform?: string };
+type PostSocialArgs = { postId?: number | string; post?: string; when?: string; platform?: string };
 
 /** The drafts as candidates for Claude, newest first, each with its #id. */
 const draftCandidates = (drafts: Array<{ id: number; platform: string; content: string }>) =>

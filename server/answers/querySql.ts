@@ -53,7 +53,7 @@ export type Source = { of: "suite" | "property" | "contact"; id: number; documen
  * arrays. Casts between ordinary types and the operators of pg_catalog are allowed as well. Nothing that reads the system, changes
  * a setting, runs SQL from text, sleeps, locks or writes is here.
  */
-export const ALLOWED_FUNCTIONS: readonly string[] = [
+const ALLOWED_FUNCTIONS: readonly string[] = [
   // aggregates
   "count", "sum", "avg", "min", "max", "string_agg", "array_agg", "json_agg", "jsonb_agg", "json_object_agg", "jsonb_object_agg",
   "bool_and", "bool_or", "every", "stddev", "stddev_pop", "stddev_samp", "variance", "var_pop", "var_samp",
@@ -101,7 +101,7 @@ type IdKind = keyof typeof TREE_KEYS;
  * key's id is the number after it. A list of operators (a row comparison's `:opnos (o 96 97)`) gives each. An id read where none
  * is meant can only add an object to check, so the read errs toward refusing. Pure.
  */
-export function idsInTree(tree: string): Record<IdKind, number[]> {
+function idsInTree(tree: string): Record<IdKind, number[]> {
   const out: Record<IdKind, Set<number>> = { relation: new Set(), func: new Set(), operator: new Set(), type: new Set() };
   const kindOf = new Map<string, IdKind>();
   for (const k of Object.keys(TREE_KEYS) as IdKind[]) for (const key of TREE_KEYS[k]) kindOf.set(key, k);
@@ -223,7 +223,7 @@ class Answered extends Error { constructor(public readonly answer: SqlAnswer) { 
  * Run one SELECT of Claude's for one business. `client` is the app's own postgres client (server/db.ts getSql, outside any tenant
  * scope); the transaction scopes itself. Never throws for a bad query: a refusal or a failure is the answer, said plainly.
  */
-export async function runQuerySql(client: { begin: (fn: (tx: Tx) => Promise<unknown>) => Promise<unknown> }, businessId: number, text: string, offset = 0): Promise<SqlAnswer> {
+async function runQuerySql(client: { begin: (fn: (tx: Tx) => Promise<unknown>) => Promise<unknown> }, businessId: number, text: string, offset = 0): Promise<SqlAnswer> {
   const from = Number.isInteger(offset) && offset > 0 ? offset : 0;
   if (!Number.isInteger(businessId) || businessId <= 0) throw new Error(`Refusing to scope the database to ${JSON.stringify(businessId)}`);
   const query = String(text ?? "").trim();

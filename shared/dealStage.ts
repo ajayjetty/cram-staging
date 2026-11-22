@@ -69,16 +69,14 @@ export const isWonStage = (s: string | null | undefined): boolean => s === "won"
 export const isLostStage = (s: string | null | undefined): boolean => s === "lost";
 /** Over: won, lost, or a management deal ended. An active management deal is in play. Pure. */
 export const isEndedStage = (s: string | null | undefined): boolean => isWonStage(s) || isLostStage(s) || s === "ended";
-/** The stages a deal of no kind in particular is over at, for a query's "not in" (with the word stored before 0119). */
-export const ENDED_STAGE_WORDS = ["won", "lost", "ended", "closed"] as const;
+
 
 /** A stage in his words, by the one label map. Pure. */
 export function stageLabel(kind: string | null | undefined, stored: string | null | undefined): string {
   return STAGE_LABEL[stageNow(kind, stored)];
 }
 
-/** Whether a stage is on a kind's own list. Pure. */
-export const onListOf = (kind: string | null | undefined, stage: string): boolean => (STAGE_LIST[kindOf(kind)] as readonly string[]).indexOf(stage) >= 0;
+
 
 /**
  * WHAT HAPPENED ON A DEAL, TYPED: the events that move its stage.

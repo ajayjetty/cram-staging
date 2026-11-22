@@ -29,7 +29,7 @@ const STORED: Record<string, Kind> = {
   "medical office": "medical", "student housing": "student", "affordable housing": "affordable",
 };
 
-export type KindOf = { kind: Kind | null; family: Family; label: string; home: boolean };
+type KindOf = { kind: Kind | null; family: Family; label: string; home: boolean };
 
 /** A building's stored kind, read. One with none, or one this list does not know, is commercial as before. */
 export function kindOf(stored: string | null | undefined): KindOf {
@@ -117,7 +117,7 @@ export const BUILDING_FACTS_ITEM = "building facts (size, year built, parking, z
 
 /** What only an outside owner gives: left out when the firm manages the building (L34, 10-22: "List suite 5" on his own
  *  managed building asked him for proof of ownership and a signed listing agreement). */
-export const OWNER_ONLY_ITEMS = ["signed listing agreement", "proof of ownership and who can sign"] as const;
+const OWNER_ONLY_ITEMS = ["signed listing agreement", "proof of ownership and who can sign"] as const;
 
 export function listingItems(family: Family, sale: boolean, opts: { managed?: boolean } = {}): string[] {
   const every = [

@@ -36,7 +36,7 @@ import { registerPlainWords, type PlainWords } from "../heldPlainWords";
 
 export type Tier = "record" | "draft" | "outbound";
 /** A Game Plan play's tool (drizzle/schema.ts strategy items' `tool`). */
-export type PlayTool = "receptionist" | "reviews" | "reviewRequests" | "campaigns" | "geo" | "social" | "microsite" | "ads";
+type PlayTool = "receptionist" | "reviews" | "reviewRequests" | "campaigns" | "geo" | "social" | "microsite" | "ads";
 export type Approval = "prepares" | "releases" | "held";
 
 /** The business the work is for, and what the turn knows of it. `said` is his own sentence, "" for a step nobody watched. */
@@ -182,7 +182,7 @@ export function choice<const T extends readonly [string, ...string[]]>(choices: 
 
 // ── The declaration ──────────────────────────────────────────────────────────────────────────────────────────────
 
-export type CapabilitySpec<S extends z.ZodRawShape> = {
+type CapabilitySpec<S extends z.ZodRawShape> = {
   /** The tool's name: plain words, snake_case, unique across every module. */
   name: string;
   /** The step line while it works, in his words ("Drafting the letter"); never a tool's name. */

@@ -99,7 +99,7 @@ export function trackOf(kind: string | null | undefined): { name: TrackName; lab
 export type StageMove = { stage: string; at: string; reason: string; by: "claude" | "owner" | "deal" };
 /** Their full agreement read against the agreed terms (the round's op from_file with agreement: true): the upload, by its id, and when. */
 /** `scanned`: their agreement was a scan, its terms read off its pages by Claude (documentLimits SCAN_CHECK). */
-export type AgreementRead = { uploadId: number; fileName: string; at: string; scanned?: true };
+type AgreementRead = { uploadId: number; fileName: string; at: string; scanned?: true };
 /**
  * A SHOWING ON A COMPANY'S OWN DEAL (R11, the owner's go 10-12: the realtor's "the restaurant toured" on a company's deal
  * on his listing had nowhere to go; Claude opened a second record for the company on a vacancy). Held or ahead. `at` is

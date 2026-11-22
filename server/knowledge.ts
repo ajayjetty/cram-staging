@@ -35,7 +35,7 @@ export { PRIVACY_PROMISE, MORNING_ASK, KNOWLEDGE_LINK_KINDS } from "../shared/kn
 export const USAGE_WORDS: Record<KnowledgeUsage, string> = { private: "private", internal: "internal", publishable: "approved for public use" };
 
 /** The records an entry can be tied to, by kind, with the noteLinks column each is kept in and the stores that name it. */
-export type KnowledgeLinkKind = typeof KNOWLEDGE_LINK_KINDS[number];
+type KnowledgeLinkKind = typeof KNOWLEDGE_LINK_KINDS[number];
 export type KnowledgeLink = { kind: KnowledgeLinkKind; id: number };
 const LINK_COLUMN: Record<KnowledgeLinkKind, "propertyId" | "listingId" | "contactId" | "dealId" | "searchId" | "tenancyId"> = {
   property: "propertyId", listing: "listingId", contact: "contactId", deal: "dealId", search: "searchId", tenancy: "tenancyId",
@@ -78,7 +78,7 @@ async function dbOrThrow() {
 }
 
 /** The flags as their columns, all ten (a flag not passed is false). Pure. */
-export function flagColumns(flags: readonly SensitivityFlag[]): Record<string, boolean> {
+function flagColumns(flags: readonly SensitivityFlag[]): Record<string, boolean> {
   return Object.fromEntries(SENSITIVITY_KEYS.map((k) => [SENSITIVITY_FLAGS[k].column, flags.indexOf(k) >= 0]));
 }
 
@@ -88,7 +88,7 @@ export function flagsOf(row: Record<string, unknown>): SensitivityFlag[] {
 }
 
 /** Why this use cannot be set, or null: publishable needs the entry read, no flag or his override. Pure. */
-export function usageFault(usage: KnowledgeUsage, flags: readonly SensitivityFlag[], override: boolean, read: boolean): string | null {
+function usageFault(usage: KnowledgeUsage, flags: readonly SensitivityFlag[], override: boolean, read: boolean): string | null {
   if (usage !== "publishable") return null;
   if (!read) return "it has not been read for what is sensitive in it yet: pass sensitivity with every flag that fits (an empty list when none).";
   if (flags.length && !override) return `it is marked ${flags.map((f) => SENSITIVITY_FLAGS[f].words).join(", ")}, so it is never used publicly unless he says, for this entry, to use it anyway (then pass override true).`;
@@ -169,7 +169,7 @@ async function makePublicCopy(businessId: number, photo: typeof mediaAssets.$inf
 }
 
 /** How long a link to one of his private photos opens it, in seconds. */
-export const PRIVATE_PHOTO_LINK_SECONDS = 600;
+const PRIVATE_PHOTO_LINK_SECONDS = 600;
 
 /**
  * HIS ORIGINAL, MADE PRIVATE: its file is moved from the
@@ -277,7 +277,7 @@ export const shortDay = (at: Date | string, tz: string): string => new Date(at).
 
 // ── Keeping an entry ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type KeptEntry = { id: number; summary: string; usage: KnowledgeUsage; flags: SensitivityFlag[]; links: Array<KnowledgeLink & { name: string }>; photo: { kept: boolean; publicCopy: boolean; why?: string } | null; repeated?: true };
+type KeptEntry = { id: number; summary: string; usage: KnowledgeUsage; flags: SensitivityFlag[]; links: Array<KnowledgeLink & { name: string }>; photo: { kept: boolean; publicCopy: boolean; why?: string } | null; repeated?: true };
 
 /**
  * KEEP ONE ENTRY: checked (its use against its flags, every tie on file, the photo his), its photo's public copy made, then the
@@ -398,7 +398,7 @@ export async function entriesBetween(businessId: number, start: Date, end: Date,
 }
 
 /** One entry by its #id, as shown, or null. */
-export async function entryById(businessId: number, id: number, tz: string): Promise<EntryShown | null> {
+async function entryById(businessId: number, id: number, tz: string): Promise<EntryShown | null> {
   const rows = await rowsOf<NoteRow>(NOTE, businessId, {}, { where: [eq(notes.id, id)] });
   return (await shownOf(businessId, rows, tz))[0] ?? null;
 }
@@ -451,7 +451,7 @@ export function entryLine(e: EntryShown): string {
 /** Why a change was not made, typed for the screens' own words. */
 export type ChangeFault = "not_on_file" | "not_his" | "flagged" | "unread" | "bad_link" | "refused";
 
-export type ChangeInput = {
+type ChangeInput = {
   words?: string | null; summary?: string | null; kind?: string | null; sensitivity?: SensitivityFlag[] | null;
   links?: KnowledgeLink[] | null; extras?: KnowledgeExtra[] | null; usage?: KnowledgeUsage | null; override?: boolean | null;
 };
@@ -682,12 +682,12 @@ async function eraseTurns(businessId: number, turnIds: string[], line: string, t
 // ── Deleting an entry ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** What a reply of Claude's says once it was taken out whole with an entry he deleted (L124b, the owner's A, 10-25). */
-export const ERASED_REPLY = "This reply used something you deleted, so it was taken out.";
+const ERASED_REPLY = "This reply used something you deleted, so it was taken out.";
 /** What a draft says once its words were erased with an entry he deleted. */
-export const ERASED_DRAFT = "This draft used something you told us and then deleted, so its words were erased.";
+const ERASED_DRAFT = "This draft used something you told us and then deleted, so its words were erased.";
 /** A line of the record of changes once erased. */
 
-export type Erased = { id: number; day: string; kind: string | null; drafts: number; sent: Array<{ what: string; when: string }>; photos: number; /** The conversation's rows erased, by place. */ conversation: Record<string, number> };
+type Erased = { id: number; day: string; kind: string | null; drafts: number; sent: Array<{ what: string; when: string }>; photos: number; /** The conversation's rows erased, by place. */ conversation: Record<string, number> };
 
 /** Every version of an entry: the ones it corrected and the ones that corrected it. */
 async function versionsOf(businessId: number, id: number): Promise<NoteRow[]> {
@@ -812,7 +812,7 @@ export async function eraseEntry(businessId: number, id: number, ctx: { userId?:
 
 // ── Entries a draft uses ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type QuotedEntry = { id: number; summary: string; words: string; usage: KnowledgeUsage; extras: NoteRow["extras"] };
+type QuotedEntry = { id: number; summary: string; words: string; usage: KnowledgeUsage; extras: NoteRow["extras"] };
 
 /**
  * THE ENTRIES A DRAFT USES, CHECKED (drafts.ts saveDraft, draftAct.ts at the hold and the run): each on file, standing, and never
@@ -894,5 +894,4 @@ export async function approveQuoted(businessId: number, draftId: number, approve
   return n;
 }
 
-/** The kinds as a list for a form's line. */
-export const KIND_LIST = KNOWLEDGE_KINDS.join(", ");
+

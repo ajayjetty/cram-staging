@@ -73,7 +73,7 @@ export const BLANK_NAME: Record<string, { name: string; say: string }> = {
  * missing seller "Landlord: the landlord's legal name"). The names a blank takes on a sale deal, by the
  * deal's stored kind (isPurchaseKind); every other blank as BLANK_NAME.
  */
-export const SALE_BLANK_NAME: Record<string, { name: string; say: string }> = {
+const SALE_BLANK_NAME: Record<string, { name: string; say: string }> = {
   $landlordName: { name: "Seller", say: "the seller's legal name" },
   $tenantName: { name: "Buyer", say: "the buyer's legal name" },
 };
@@ -92,12 +92,12 @@ const forOwnerOf = (d: ForDeal): boolean | undefined => (typeof d === "string" &
  * list). On a buyer's deal the seller, on a tenant's the landlord, on a listing for sale the buyer, on a listing
  * for lease the tenant. With only sale or lease known, both of that deal's parties are said, which is still true.
  */
-export const OTHER_PARTY_NAMES: Array<{ name: string; say: string }> = [
+const OTHER_PARTY_NAMES: Array<{ name: string; say: string }> = [
   { name: "Seller", say: "the seller's legal name" }, { name: "Landlord", say: "the landlord's legal name" },
   { name: "Buyer", say: "the buyer's legal name" }, { name: "Tenant", say: "the tenant's legal name" },
   { name: "Seller or buyer", say: "the legal name of the party across the table" }, { name: "Landlord or tenant", say: "the legal name of the party across the table" },
 ];
-export function otherPartyNamed(deal: ForDeal): { name: string; say: string } {
+function otherPartyNamed(deal: ForDeal): { name: string; say: string } {
   const sale = saleOf(deal), forOwner = forOwnerOf(deal);
   const name = forOwner === undefined ? (sale ? "Seller or buyer" : "Landlord or tenant") : forOwner ? (sale ? "Buyer" : "Tenant") : sale ? "Seller" : "Landlord";
   return OTHER_PARTY_NAMES.find((n) => n.name === name)!;
@@ -160,11 +160,7 @@ export function sayForBlank(name: string): string | null {
   return SAY_BY_NAME.get(name) ?? null;
 }
 
-/** "Premises (the size in square feet)", or the name alone when nothing is known of it. */
-export function blankWithSay(name: string): string {
-  const say = sayForBlank(name);
-  return say ? `${name} (${say})` : name;
-}
+
 
 /** Each blank's line, for the boxes that fill them. */
 export function blankHints(names: string[]): Record<string, string> {

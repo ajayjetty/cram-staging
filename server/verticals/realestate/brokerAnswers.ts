@@ -55,8 +55,8 @@ export type BrokerAnswer = {
   facts?: BrokerFacts;
 };
 /** The facts a client's needs check, as the export names them (requirement.ts). */
-export type BrokerFacts = { dockDoors?: number; clearHeightFt?: number; parkingSpaces?: number; sizeSf?: number };
-export const BROKER_FACT_KEYS = ["dockDoors", "clearHeightFt", "parkingSpaces", "sizeSf"] as const;
+type BrokerFacts = { dockDoors?: number; clearHeightFt?: number; parkingSpaces?: number; sizeSf?: number };
+const BROKER_FACT_KEYS = ["dockDoors", "clearHeightFt", "parkingSpaces", "sizeSf"] as const;
 export type ListingAnswers = {
   address: string; answers: BrokerAnswer[];
   /** Answers taken back (a wrong listing, a wrong figure), kept with the day they were taken back. No page or count reads them. */
@@ -208,7 +208,7 @@ export function availabilityAnswered(a: BrokerAnswer): boolean {
 }
 
 /** What a client reads of a listing's answers, and what a page marks with it. */
-export type ClientView = {
+type ClientView = {
   /** The day of the answer the line is written from. */
   at: string;
   line: string;
@@ -321,7 +321,7 @@ export async function listingsOnFile(businessId: number): Promise<ListingOnFile[
  * export: which space is gone is not known (brokerCheck says the same). By index, with the day
  * it was said. Empty when no answer is on file; a failed read throws.
  */
-export async function goneListings(businessId: number, rows: Array<{ address: string; zip: string | null }>, tz: string): Promise<Map<number, string>> {
+async function goneListings(businessId: number, rows: Array<{ address: string; zip: string | null }>, tz: string): Promise<Map<number, string>> {
   const out = new Map<number, string>();
   const answers = await allAnswers(businessId);
   if (!answers?.size) return out;
@@ -342,8 +342,8 @@ export async function goneListings(businessId: number, rows: Array<{ address: st
  * address has more than one listing: which space is not known, as goneListings). Empty when none is on file; a failed
  * read throws. Pure over what it reads.
  */
-export type BrokerSaid = { facts: BrokerFacts; at: string; from?: string; /** The newest asking rate a broker gave, as kept ("$3.75 NNN"). */ rate?: string };
-export async function brokerFacts(businessId: number, rows: Array<{ address: string; zip: string | null }>): Promise<Map<number, BrokerSaid>> {
+type BrokerSaid = { facts: BrokerFacts; at: string; from?: string; /** The newest asking rate a broker gave, as kept ("$3.75 NNN"). */ rate?: string };
+async function brokerFacts(businessId: number, rows: Array<{ address: string; zip: string | null }>): Promise<Map<number, BrokerSaid>> {
   const out = new Map<number, BrokerSaid>();
   const answers = await allAnswers(businessId);
   if (!answers?.size) return out;
@@ -369,7 +369,7 @@ export async function brokerFacts(businessId: number, rows: Array<{ address: str
  * The figure and the lease structure of a kept rate, from the form sayRate writes it in ("$3.75 NNN", "$3.75",
  * "$3.75 triple net"): the figure Claude typed, never read out of a sentence. Null when it is not that form. Pure.
  */
-export function rateParts(rate: string | undefined): { perSf: number; basis?: string } | null {
+function rateParts(rate: string | undefined): { perSf: number; basis?: string } | null {
   if (!rate || rate.charAt(0) !== "$") return null;
   const [figure, ...rest] = rate.slice(1).trim().split(" ");
   const n = Number(figure.split(",").join(""));
@@ -379,7 +379,7 @@ export function rateParts(rate: string | undefined): { perSf: number; basis?: st
 }
 
 /** One option with what its listing broker stated filled into the export's blanks; the export's own figures stand. Each filled one is named on `brokerSaid`. Pure. */
-export function filledFromBroker<T extends { label: string; attributes: Record<string, unknown> }>(o: T, s: BrokerSaid | undefined): T {
+function filledFromBroker<T extends { label: string; attributes: Record<string, unknown> }>(o: T, s: BrokerSaid | undefined): T {
   if (!s) return o;
   const blank = (v: unknown) => v === undefined || v === null || String(v).trim() === "";
   const filled: string[] = BROKER_FACT_KEYS.filter((k) => s.facts[k] !== undefined && blank(o.attributes[k]));

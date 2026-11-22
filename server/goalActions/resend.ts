@@ -20,7 +20,7 @@ import { addTurnCard } from "../_core/turnPayload";
 import { couldNotRead, backgroundWriteFailed } from "../notRead";
 import type { DiffCard } from "../../shared/cards";
 
-export type ResendBiz = { id: number; name: string };
+type ResendBiz = { id: number; name: string };
 type Sent = { id: number; title: string; content: string; campaignType: string; status: string; sentAt?: Date | string | null };
 type Send = { campaignId: number; customerId?: number | null; status: string; openedAt?: Date | string | null };
 
@@ -28,7 +28,7 @@ type Send = { campaignId: number; customerId?: number | null; status: string; op
  * Pure: the campaign Claude named by its #id and who of it did not open (step 6, the owner's order 10-21: never the newest
  * campaign by itself). Why not, when it cannot be resent. Exported for tests.
  */
-export function resendOf(campaigns: Sent[], sends: Send[], campaignId: number): { campaign: Sent; nonOpeners: number[]; sent: number; opened: number } | { not: string } {
+function resendOf(campaigns: Sent[], sends: Send[], campaignId: number): { campaign: Sent; nonOpeners: number[]; sent: number; opened: number } | { not: string } {
   const c = campaigns.find((x) => x.id === campaignId);
   if (!c) return { not: `There is no campaign #${campaignId}.` };
   if (c.campaignType !== "email" || c.status !== "sent") return { not: `"${c.title}" has not gone out as an email, so there is nobody who did not open it.` };
@@ -40,7 +40,7 @@ export function resendOf(campaigns: Sent[], sends: Send[], campaignId: number): 
 }
 
 /** Pure: the card and the step result. Exported for tests. */
-export function resendCard(pick: Exclude<ReturnType<typeof resendOf>, { not: string }>, newTitle: string): { card: DiffCard; result: string } {
+function resendCard(pick: Exclude<ReturnType<typeof resendOf>, { not: string }>, newTitle: string): { card: DiffCard; result: string } {
   const { campaign, nonOpeners, sent, opened } = pick;
   const card: DiffCard = {
     kind: "diff",

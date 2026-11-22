@@ -28,7 +28,7 @@ import { indexChunks, removeSource } from "./retrieval/index";
 import { NOTE } from "./entities/horizontal/note";
 import { rowsOf } from "./entities/store";
 
-export type NoteSubjectType = "business" | "property" | "tenant" | "owner" | "contact" | "document" | "deal";
+type NoteSubjectType = "business" | "property" | "tenant" | "owner" | "contact" | "document" | "deal";
 export const SUBJECT_TYPES: NoteSubjectType[] = ["business", "property", "tenant", "owner", "contact", "document", "deal"];
 
 export type NoteRow = {
@@ -46,7 +46,7 @@ export type NoteRow = {
 };
 
 /** The kinds of record a note can be filed on, by id (notes.subjectType with notes.subjectId). */
-export const NOTE_RECORD_KINDS = ["contact", "property", "deal"] as const;
+const NOTE_RECORD_KINDS = ["contact", "property", "deal"] as const;
 export type NoteRecordKind = typeof NOTE_RECORD_KINDS[number];
 
 /**
@@ -78,7 +78,7 @@ export function subjectKeyOf(label: string): string {
 
 // ── Writing ───────────────────────────────────────────────────────────────────
 
-export type NewNote = {
+type NewNote = {
   body: string;
   subjectType?: NoteSubjectType;
   subjectLabel?: string | null;
@@ -92,7 +92,7 @@ export type NewNote = {
 };
 
 /** A note that says the same thing about the same subject is not a second note. */
-export function isSameNote(a: { body: string; subjectKey: string }, b: { body: string; subjectKey: string }): boolean {
+function isSameNote(a: { body: string; subjectKey: string }, b: { body: string; subjectKey: string }): boolean {
   if (a.subjectKey !== b.subjectKey) return false;
   const norm = (s: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); // parse-only: whitespace and line breaks
   return norm(a.body) === norm(b.body);

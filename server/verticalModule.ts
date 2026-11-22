@@ -40,7 +40,7 @@ import { capabilitiesFor, capabilityFor, capabilityOwner, capabilityReads, onlyD
 
 export type VerticalModule = string;
 
-export function isVerticalModule(key: string | null | undefined): key is VerticalModule {
+function isVerticalModule(key: string | null | undefined): key is VerticalModule {
   // parse-only: membership in a typed list of ids, keys or enum values
   return !!key && moduleIds().includes(key);
 }
@@ -239,17 +239,7 @@ export async function toolIsAllowed(businessId: number, tool: string): Promise<b
  * have never been told the shape of. A finder that throws is swallowed to empty, a
  * trade's reader failing must not take down the horizontal half of the same reply.
  */
-/** The trade's own lines for "what changed since", through the same seam as its gaps. */
-export async function moduleRecentFor(businessId: number, sinceMs: number, untilMs?: number): Promise<string[]> {
-  const mod = moduleById(await moduleForBusiness(businessId));
-  if (!mod?.recent) return [];
-  try {
-    return await mod.recent(businessId, sinceMs, untilMs);
-  } catch (e: unknown) {
-    console.warn(`[recent] ${mod.id} could not read its book: ${e instanceof Error ? e.message : "unknown"}`);
-    return [];
-  }
-}
+
 
 /** The same, read strictly: null when the account's trade keeps no records of its own; a read that fails THROWS. */
 export async function moduleRecentStrict(businessId: number, sinceMs: number, untilMs?: number): Promise<string[] | null> {

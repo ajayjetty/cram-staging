@@ -18,7 +18,7 @@ import { fact } from "../facts";
 
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
-export const PUNCH_FOR = ["visit", "purchase"] as const;
+const PUNCH_FOR = ["visit", "purchase"] as const;
 
 export const LOYALTY_PROGRAM = defineEntity({
   name: "loyalty_program",
@@ -41,7 +41,7 @@ export const LOYALTY_PROGRAM = defineEntity({
   display: { card: ["threshold", "reward", "active"] },
 });
 
-export const REFERRAL_STATUSES = ["landed", "joined", "rewarded"] as const;
+const REFERRAL_STATUSES = ["landed", "joined", "rewarded"] as const;
 
 export const REFERRAL = defineEntity({
   name: "referral",
@@ -66,9 +66,9 @@ export const REFERRAL = defineEntity({
   display: { card: ["refereeName", "status", "joinedAt"] },
 });
 
-export const FEEDBACK_SENTIMENTS = ["positive", "neutral", "negative"] as const;
-export const FEEDBACK_SOURCES = ["web", "sms", "email"] as const;
-export const FEEDBACK_MEDIA = ["text", "audio", "video"] as const;
+const FEEDBACK_SENTIMENTS = ["positive", "neutral", "negative"] as const;
+const FEEDBACK_SOURCES = ["web", "sms", "email"] as const;
+const FEEDBACK_MEDIA = ["text", "audio", "video"] as const;
 
 export const FEEDBACK = defineEntity({
   name: "feedback",

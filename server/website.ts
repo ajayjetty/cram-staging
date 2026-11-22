@@ -173,9 +173,9 @@ export function seoReadiness(signals: WebsiteSignals): { score: number; checks: 
  * record they are about, not in the business's notes, and the button says website. A site
  * that reads as empty is said so, never papered over.
  */
-export type WebsiteAddition = { fact: string; from: string };
+type WebsiteAddition = { fact: string; from: string };
 
-export type WebsiteRead = {
+type WebsiteRead = {
   additions: WebsiteAddition[]; pagesRead: number; usedWebsite: boolean;
   /** How many pages of the site were found, read or not; more are read on ask (`pages`). */
   pagesFound: number;

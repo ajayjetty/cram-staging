@@ -26,7 +26,7 @@ import type { FileKind } from "./fileKind";
  * in an external survey, a client page, a public marketing piece or a caller's answer without his
  * yes for that send. Every other file is his to use anywhere.
  */
-export const CONFIDENTIAL_KINDS: FileKind[] = [
+const CONFIDENTIAL_KINDS: FileKind[] = [
   "personal_financial_statement",
   "title_report",
   "disclosure",
@@ -46,7 +46,7 @@ export type ConfidentialSource = {
   unnamed?: boolean;
 };
 
-export type Leak = {
+type Leak = {
   /** The figure or name that appears in both places. */
   value: string;
   /** The file it also appears in. */
@@ -125,12 +125,12 @@ function publicFigures(text: string): Set<string> {
  * so every survey carrying a rent that ends in a zero cent was held as a leak of its own
  * export's figure. Compared as numbers rounded to cents, the same amount is the same figure.
  */
-export function asAmount(bare: string): string {
+function asAmount(bare: string): string {
   const n = Number(bare);
   return Number.isFinite(n) ? (Math.round(n * 100) / 100).toFixed(2) : bare;
 }
 
-export function findLeaks(
+function findLeaks(
   outward: string,
   sources: ConfidentialSource[],
   parties: string[] = [],

@@ -80,7 +80,7 @@ export type GoalIntent = "reputation" | "acquire" | "retain" | "convert" | "visi
  * chose those words), then the vertical's, deduped. Never empty, `verticals.ts`
  * always resolves a profile.
  */
-export function goalVocabulary(biz: { industry?: string | null; vertical?: string | null; name?: string | null; goalKeys?: string[] | null }): string[] {
+function goalVocabulary(biz: { industry?: string | null; vertical?: string | null; name?: string | null; goalKeys?: string[] | null }): string[] {
   // `businesses.goalKeys`, a typed list of the keys he picked (0045).
   const raw = biz.goalKeys ?? [];
   const owner = raw
@@ -114,7 +114,7 @@ export function resolveGoalKey(
 }
 
 /** Title-case the first letter only, goal keys are phrases, not headlines. */
-export function goalLabel(goalKey: string): string {
+function goalLabel(goalKey: string): string {
   return goalKey ? goalKey.charAt(0).toUpperCase() + goalKey.slice(1) : "";
 }
 
@@ -156,7 +156,7 @@ export function matchStrategyItem(
  * and come first, which is what a live run against the Demo account actually did.
  * Everything else falls back to the tool match.
  */
-export function resolveStrategyItemId(
+function resolveStrategyItemId(
   sourceRef: OppRef | null | undefined,
   tool: string | null | undefined,
   plays: Array<{ id: number; tool: string | null; status: string }>,
@@ -169,17 +169,17 @@ export function resolveStrategyItemId(
  * WHAT A DERIVED OPPORTUNITY WAS READ FROM: the kind of record, its #id, the #ids of several, how many. Kept on the row as
  * typed columns (opportunities.refKind, refId, refIds, refCount; step 6, 10-19), never one JSON value.
  */
-export type OppRef = { kind: string; id?: number; ids?: number[]; count?: number };
+type OppRef = { kind: string; id?: number; ids?: number[]; count?: number };
 
 /** A derived opportunity's ref as the row's typed columns. Pure. */
-export function refColumns(r: OppRef): { refKind: string; refId: number | null; refIds: number[] | null; refCount: number | null } {
+function refColumns(r: OppRef): { refKind: string; refId: number | null; refIds: number[] | null; refCount: number | null } {
   return { refKind: r.kind, refId: r.id ?? null, refIds: r.ids?.length ? r.ids : null, refCount: r.count ?? null };
 }
 
 // ─── Derivation ──────────────────────────────────────────────────────────────
 
 /** The owner-facing shape the Opportunities page renders. */
-export type BoardOpp = {
+type BoardOpp = {
   id: string; // display id, the persisted row id once it has one
   oppId: number | null; // persisted opportunities.id, or null in derive-only mode
   title: string;
@@ -203,7 +203,7 @@ export type BoardOpp = {
 };
 
 /** A derived opportunity, before it's been persisted or scored. */
-export type DerivedOpp = {
+type DerivedOpp = {
   type: string;
   /** Deterministic identity within a business, this is what makes a row durable. */
   sourceKey: string;
@@ -223,7 +223,7 @@ export type DerivedOpp = {
   retrospective?: boolean;
 };
 
-export type DerivationResult = {
+type DerivationResult = {
   derived: DerivedOpp[];
   hero: { name: string; goal: string; needsCount: number; oppCount: number };
   /** True only when EVERY source read succeeded, gates the auto-resolve sweep. */
@@ -252,7 +252,7 @@ type DeriveBusiness = {
  * degraded read looks exactly like "that work no longer exists" to the caller -
  * and acting on that would invent outcomes that never happened.
  */
-export async function deriveOpportunities(biz: DeriveBusiness): Promise<DerivationResult> {
+async function deriveOpportunities(biz: DeriveBusiness): Promise<DerivationResult> {
   const failed = new Set<string>();
   // soft() swallows the rejection (by design), so tap the promise BEFORE it to
   // record which source degraded, then hand the same promise to soft().
@@ -693,7 +693,7 @@ function playIntent(tool: string | null | undefined): GoalIntent {
  * caller can fall back to pure derive-on-read, persistence is an enhancement,
  * never a dependency of the page rendering.
  */
-export async function syncOpportunities(
+async function syncOpportunities(
   businessId: number,
   derived: DerivedOpp[],
   opts: { clean: boolean; plays: Array<{ id: number; tool: string | null; status: string }> },
@@ -742,7 +742,7 @@ export async function syncOpportunities(
 
 // ─── The board (what the page renders) ───────────────────────────────────────
 
-export type OpportunityBoard = {
+type OpportunityBoard = {
   hero: { name: string; goal: string; needsCount: number; oppCount: number } | null;
   needs: BoardOpp[];
   motion: BoardOpp[];
@@ -835,7 +835,7 @@ export async function buildOpportunityBoard(biz: DeriveBusiness): Promise<Opport
  * reads all drift slowly, so a daily re-rank keeps rankings honest without paying to
  * re-derive an unchanged answer.
  */
-export const RANK_REFRESH_MS = 20 * 60 * 60 * 1000; // 20h, under a day, so it lands at varying times
+const RANK_REFRESH_MS = 20 * 60 * 60 * 1000; // 20h, under a day, so it lands at varying times
 
 /**
  * Should we spend an LLM call on this business right now?
@@ -945,7 +945,7 @@ export async function rankBusinessOpportunities(
 }
 
 /** One-line human summary of a stored outcome (its typed columns), for the brain's history block. */
-export function describeOutcome(o: { outcomeStatus?: string | null; outcomeDetail?: string | null }): string {
+function describeOutcome(o: { outcomeStatus?: string | null; outcomeDetail?: string | null }): string {
   const status = o.outcomeStatus || "not on file"; // Rule 4: an outcome not on file is never said as completed
   const detail = o.outcomeDetail ? `: ${o.outcomeDetail}` : "";
   return `${status}${detail}`;
@@ -1081,7 +1081,7 @@ export async function recordActionOutcome(businessId: number, action: string, de
  * by someone actually opening the Opportunities page instead (see `dashboard.
  * getOpportunities`), which makes the spend proportional to people, not to rows.
  */
-export async function runGrowthLoopForBusiness(
+async function runGrowthLoopForBusiness(
   biz: DeriveBusiness,
   opts: { analytics?: string | null; rank?: boolean } = {},
 ): Promise<{ derived: number; ranked: number; credited: number }> {
@@ -1095,7 +1095,7 @@ export async function runGrowthLoopForBusiness(
 /** How many businesses one tick will process. Bounded so a large account list can
  *  never turn the 60s tick into a runaway job (each business costs ~14 reads + at
  *  most one small LLM call). The cursor rotates, so every business is reached. */
-export const LOOP_BUSINESSES_PER_TICK = 3;
+const LOOP_BUSINESSES_PER_TICK = 3;
 let cursor = 0;
 
 /** Round-robin slice of the business list for this tick. Exported for testing. */

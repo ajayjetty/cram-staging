@@ -23,7 +23,7 @@ import { forClaude } from "../../whichOne";
  * TWO PLACES THAT READ ALIKE (L170, the owner's rule; DECISIONS 1en): kept as one counted line tagged 2.1, 1dw's own fallback, since the
  * typed naming form has no place for it and its case is in neither letter key. Rides with the naming form where a map is named (formCheck.ts).
  */
-export const LOOK_ALIKE_PLACES = forClaude(`Two places that read alike (two "Date:" lines) whose own lines and his words do not say which is which: ask him ONE short question naming both lines as the form prints them, then go on with his answer; never ask him to change, rename or upload the form again (L170)`);
+const LOOK_ALIKE_PLACES = forClaude(`Two places that read alike (two "Date:" lines) whose own lines and his words do not say which is which: ask him ONE short question naming both lines as the form prints them, then go on with his answer; never ask him to change, rename or upload the form again (L170)`);
 /** A result that hands Claude the naming form, with the look-alike places rule after it (L170). Pure. */
 export const withLookAlikeRule = (line: string): string => `${line}\n${LOOK_ALIKE_PLACES}`;
 
@@ -45,7 +45,7 @@ export class MapNotConfirmed extends Error {
 }
 
 /** One place of a form's map, as it prints on this letter. */
-export type MapPlace = { /** Its place in the form's map, as link_form_blanks takes it (0 is the first); none for a place no blank covers yet. */ at?: number; place: string; fills: string | null; everyPlace?: boolean | null; toPlace?: string;
+type MapPlace = { /** Its place in the form's map, as link_form_blanks takes it (0 is the first); none for a place no blank covers yet. */ at?: number; place: string; fills: string | null; everyPlace?: boolean | null; toPlace?: string;
   /** What it is linked to now, typed: the field, the fill and whether every place it stands is the same. */ linkedNow?: { field: string | null; fill: string | null; everyPlace: boolean | null }; prints?: string; headerNotFilled?: string; notOnFile?: boolean;
   /** A line of the form that prints its own figure, as written (generate.ts linesWithOwnFigures). */ asWritten?: boolean; /** How it is filled, typed (L174). */ fillKind?: "deal" | "by_hand" | "signing" };
 
@@ -72,7 +72,7 @@ export function mapToConfirmAsk(form: string, map: MapPlace[], opts: { formId: n
 }
 
 /** The fields a place with no field yet can take from his own records: his name (Settings), his firm, the date; optional for one he fills by hand. */
-export const OWN_PLACES = ["$agentName", "$brokerName", "$today", "optional"] as const;
+const OWN_PLACES = ["$agentName", "$brokerName", "$today", "optional"] as const;
 
 /** A template none of whose blanks is placed yet: Claude reads it once and names them (blanks). */
 export class NoBlanksPlaced extends Error {

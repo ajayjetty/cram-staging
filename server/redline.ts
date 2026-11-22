@@ -25,7 +25,7 @@ export type TrackedChange = {
   context: string;
 };
 
-export const CHANGES_HEADING = "# Tracked changes in this file";
+const CHANGES_HEADING = "# Tracked changes in this file";
 
 const decode = (s: string) => s
   // parse-only: XML entities
@@ -46,7 +46,7 @@ const textOf = (xml: string): string => {
 };
 
 /** The tracked changes in a document.xml. Pure. */
-export function changesInXml(xml: string): TrackedChange[] {
+function changesInXml(xml: string): TrackedChange[] {
   const out: TrackedChange[] = [];
   // A change mark with nothing inside (a paragraph mark inserted, kept in its formatting) carries no
   // words, and left in, the pattern below would run on from it into the plain text after it.

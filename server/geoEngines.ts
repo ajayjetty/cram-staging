@@ -23,9 +23,9 @@ import { optionalRead } from "./notRead";
 import { modelFor, vendorAddress } from "./_core/models";
 import { GEO_VISIBILITY_SAID, type GeoVisibility } from "./entities/horizontal/readings";
 
-export type GeoEngineKey = "chatgpt" | "perplexity" | "google_ai";
+type GeoEngineKey = "chatgpt" | "perplexity" | "google_ai";
 
-export type EngineProbe = {
+type EngineProbe = {
   engine: GeoEngineKey;
   label: string;
   status: "ok" | "not_configured" | "error";
@@ -53,7 +53,7 @@ export type EngineProbe = {
  * `prompt` is the message that makes it happen, so the owner acts by clicking rather than
  * working out how to phrase it.
  */
-export type GeoAction = {
+type GeoAction = {
   text: string;
   /** "crew", we can do this now. "owner", it needs their login, their site, or their call. */
   who: "crew" | "owner";
@@ -63,7 +63,7 @@ export type GeoAction = {
   label?: string;
 };
 
-export type GeoResult = {
+type GeoResult = {
   geoScore: number;
   /** Each engine's standing, a choice of GEO_VISIBILITY (kept typed: geoAuditReports.*Standing). */
   chatgptVisibility: GeoVisibility;
@@ -211,7 +211,7 @@ function buildRecommendations(
  * owner as a "Your move" card. The gap stays named; the words describe the outcome, and
  * the fix is the crew's (generate_schema_markup), never an instruction.
  */
-export function siteTopIssues(website: string | null | undefined, signals: WebsiteSignals | null): string[] {
+function siteTopIssues(website: string | null | undefined, signals: WebsiteSignals | null): string[] {
   const issues: string[] = [];
   if (!website) issues.push("No website for AI engines to cite");
   else if (signals && !signals.reachable) issues.push("Website couldn't be reached");
@@ -223,10 +223,10 @@ export function siteTopIssues(website: string | null | undefined, signals: Websi
 }
 
 /** One engine's answer to one query, as the probe fetched it. */
-export type EngineAnswer = { engine: GeoEngineKey; kind: GeoQueryKind; text: string };
+type EngineAnswer = { engine: GeoEngineKey; kind: GeoQueryKind; text: string };
 
 /** What Claude read in one answer: is the business named with real knowledge, where, and who else. */
-export type AnswerReading = { named: boolean; rank?: number; rivals: string[] };
+type AnswerReading = { named: boolean; rank?: number; rivals: string[] };
 
 /**
  * Claude reads every engine answer once: whether it names the business with real knowledge
@@ -257,7 +257,7 @@ async function readEngineAnswers(answers: EngineAnswer[], selfName: string): Pro
 }
 
 /** Claude's reply, held to its shape: one reading per answer, by its number. */
-export function parseAnswerReadings(raw: string, count: number): AnswerReading[] {
+function parseAnswerReadings(raw: string, count: number): AnswerReading[] {
   const obj = extractJsonObject(raw) as { answers?: unknown } | null;
   if (!obj || !Array.isArray(obj.answers)) throw new Error("GEO answer read: the model returned no answers list");
   const out: AnswerReading[] = Array.from({ length: count }, () => ({ named: false, rivals: [] }));
@@ -277,7 +277,7 @@ export function parseAnswerReadings(raw: string, count: number): AnswerReading[]
 }
 
 /** Rivals tallied by how many answers named them, most-named first; every one named, unless a caller asks for fewer. */
-export function tallyRivals(readings: AnswerReading[], limit?: number): { name: string; mentions: number }[] {
+function tallyRivals(readings: AnswerReading[], limit?: number): { name: string; mentions: number }[] {
   const tally = new Map<string, { name: string; mentions: number }>();
   for (const r of readings) {
     for (const name of r.rivals) {
@@ -330,7 +330,7 @@ export function cityFromAddress(address?: string | null): string {
  * Deterministic on purpose. These are the measuring instrument: if they change between runs
  * the score is not comparable, and if the model writes them they drift every time.
  */
-export function strangerQueries(niche: string, city: string): GeoQuery[] {
+function strangerQueries(niche: string, city: string): GeoQuery[] {
   const where = city ? ` in ${city}` : "";
   return [
     { kind: "category", text: `What are the best ${niche}${where}?` },
@@ -340,7 +340,7 @@ export function strangerQueries(niche: string, city: string): GeoQuery[] {
   ];
 }
 
-export async function composeGeoQueries(input: {
+async function composeGeoQueries(input: {
   businessName: string;
   industryLabel: string;
   address?: string | null;
@@ -419,7 +419,7 @@ export async function composeGeoQueries(input: {
  * did change its answer, which is worth 11 points of movement. These are two separate fixes
  * for two separate faults: freezing stops drift, Wilson stops overclaiming.
  */
-export function wilsonLowerBound(successes: number, n: number, z = 1.96): number {
+function wilsonLowerBound(successes: number, n: number, z = 1.96): number {
   if (n <= 0) return 0;
   const p = successes / n;
   const denom = 1 + (z * z) / n;
@@ -500,7 +500,7 @@ const ENGINES: { key: GeoEngineKey; label: string; configured: () => boolean; as
 
 /** One query's raw outcome: the engine's answer text, or the error that stopped it. */
 type Fetched = { query: string; kind: GeoQueryKind; answer?: string; errored?: boolean };
-export type EngineFetch = { e: { key: GeoEngineKey; label: string }; status: EngineProbe["status"]; error?: string; fetched: Fetched[] };
+type EngineFetch = { e: { key: GeoEngineKey; label: string }; status: EngineProbe["status"]; error?: string; fetched: Fetched[] };
 
 /** Ask one engine every query. Reading the answers is Claude's, in readEngineAnswers. */
 async function fetchEngine(e: (typeof ENGINES)[number], queries: GeoQuery[]): Promise<EngineFetch> {
@@ -540,7 +540,7 @@ async function fetchEngine(e: (typeof ENGINES)[number], queries: GeoQuery[]): Pr
 }
 
 /** One engine's score, from Claude's reading of each answer (aligned with `f.fetched`). */
-export function scoreEngine(f: EngineFetch, readings: (AnswerReading | undefined)[]): EngineProbe {
+function scoreEngine(f: EngineFetch, readings: (AnswerReading | undefined)[]): EngineProbe {
   const { e } = f;
   if (f.status !== "ok") {
     return { engine: e.key, label: e.label, status: f.status, mentions: 0, total: 0, visibility: "not_analyzed", queries: [], ...(f.error ? { error: f.error } : {}) };

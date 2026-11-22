@@ -77,7 +77,7 @@ export const HORIZONTAL_ENTITIES: EntityContract[] = [TASK as unknown as EntityC
  */
 // His uploads are a record kind of the trade that names its files (10-18: realestate registers UPLOAD; entities/uploadDoor.ts).
 // 0045: a Live Page's blocks and a service's recall interval, each its own row now, written through its store.
-export const STORE_ONLY_ENTITIES: EntityContract[] = [VEHICLE, DESIGN, PAGE_SECTION, GOAL_STEP, NOTE_PAGE, LIVE_BLOCK_ENTITY, RECALL_INTERVAL,
+const STORE_ONLY_ENTITIES: EntityContract[] = [VEHICLE, DESIGN, PAGE_SECTION, GOAL_STEP, NOTE_PAGE, LIVE_BLOCK_ENTITY, RECALL_INTERVAL,
   // Step 6 (10-19): a contact's ties, rows of their own written through their store by the contact door's op tie and a merge.
   CONTACT_TIE,
   // A draft's rows (0102): written only by the draft door (drafts.ts) and its action (draftAct.ts).

@@ -16,7 +16,7 @@ import { formatVoiceProfile, voiceProfileOf, type VoiceColumns } from "../../voi
 import { FAIR_HOUSING_RULES } from "../../fairHousing";
 import { fmtInt } from "./offeringMemorandum";
 
-export type FlyerPurpose = "for_lease" | "for_sale";
+type FlyerPurpose = "for_lease" | "for_sale";
 
 export type FlyerHighlight = { label: string; value: string };
 
@@ -62,7 +62,7 @@ export type FlyerSections = {
   contact: { name: string | null; phone: string | null; email: string | null; licenseNumber: string | null };
 };
 
-export const PURPOSE_LABEL: Record<FlyerPurpose, string> = {
+const PURPOSE_LABEL: Record<FlyerPurpose, string> = {
   for_lease: "For Lease",
   for_sale: "For Sale",
 };
@@ -70,7 +70,7 @@ export const PURPOSE_LABEL: Record<FlyerPurpose, string> = {
 export const purposeSaid = (p: FlyerPurpose | null | undefined): string => (p ? PURPOSE_LABEL[p] : "");
 
 /** The facts strip, built only from what the broker actually supplied. */
-export function flyerFacts(i: FlyerInputs): FlyerHighlight[] {
+function flyerFacts(i: FlyerInputs): FlyerHighlight[] {
   const out: FlyerHighlight[] = [];
   if (i.availableSf?.trim()) out.push({ label: "Available", value: i.availableSf.trim() });
   if (i.askingPrice?.trim()) {
@@ -90,7 +90,7 @@ export function flyerFacts(i: FlyerInputs): FlyerHighlight[] {
  */
 export type FlyerAgain = { headline: string; blurb: string; said: string };
 
-export function buildFlyerPrompt(
+function buildFlyerPrompt(
   biz: { name: string } & VoiceColumns,
   inputs: FlyerInputs,
   facts: FlyerHighlight[],
@@ -138,7 +138,7 @@ Respond with ONLY a JSON object, no code fences:
 {"headline": "...", "blurb": "..."}`}`;
 }
 
-export function parseFlyerProse(raw: string): { headline: string; blurb: string; changed?: string[] } | null {
+function parseFlyerProse(raw: string): { headline: string; blurb: string; changed?: string[] } | null {
   if (!raw) return null;
   // parse-only: code fences around JSON
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");

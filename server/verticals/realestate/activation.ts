@@ -30,7 +30,7 @@ export async function realEstateWins(businessId: number): Promise<ActivationStep
 // ── The core flows, finished (New feature 93) ───────────────────────────────────
 
 /** One flow as a step: done when every piece is; `why` lists the pieces, `say` begins the first one not done. Pure. */
-export function flowStep(key: string, label: string, pieces: Array<{ label: string; done: boolean; say: string }>): ActivationStep {
+function flowStep(key: string, label: string, pieces: Array<{ label: string; done: boolean; say: string }>): ActivationStep {
   const next = pieces.find((p) => !p.done);
   return {
     key, label,

@@ -437,7 +437,7 @@ export async function whoSignedAsk(businessId: number, d: DealRec): Promise<stri
 }
 
 /** The deals a signing closed on its listing (each names it by its typed tie, lostToDealId), archived ones too. */
-export async function closedBySigning(businessId: number, d: DealRec): Promise<DealRec[]> {
+async function closedBySigning(businessId: number, d: DealRec): Promise<DealRec[]> {
   if (!isListingKind(d.kind) || d.propertyId == null) return [];
   const rows = await rowsOf<typeof deals.$inferSelect>(LISTING, businessId, { kind: [d.kind], propertyId: [d.propertyId] });
   // The typed tie is the deal's own column (lostToDealId; step 6).

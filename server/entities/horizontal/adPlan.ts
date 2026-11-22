@@ -17,7 +17,7 @@ import { z } from "zod";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const AD_PLAN_STATUSES = ["draft", "live", "archived"] as const;
+const AD_PLAN_STATUSES = ["draft", "live", "archived"] as const;
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
 const WORD = z.string();

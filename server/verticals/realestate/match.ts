@@ -55,9 +55,9 @@ import type { ListCard } from "../../../shared/cards";
 export const NEAR_SIZE = APPROX_TOLERANCE;
 
 // "unverified" is Rule 4's unknown (build-1031): the word the matching key reads (scripts/keys/match.key.ts), kept until the desk rules on it.
-export type NeedStatus = "met" | "unmet" | "unverified";
-export type MatchVerdict = "fit" | "not_on_file" | "size_fits_no_rent" | "near_miss" | "not_fit";
-export type MatchRequirement = { need: string; must: boolean; status: NeedStatus; reason: string };
+type NeedStatus = "met" | "unmet" | "unverified";
+type MatchVerdict = "fit" | "not_on_file" | "size_fits_no_rent" | "near_miss" | "not_fit";
+type MatchRequirement = { need: string; must: boolean; status: NeedStatus; reason: string };
 export type MatchRow = {
   listingId: number; address: string; space: string | null; town: string | null;
   verdict: MatchVerdict; requirements: MatchRequirement[];
@@ -80,7 +80,7 @@ export type MatchRow = {
   /** The card's short verdict, figures first ("Fit · $2.94 to $3.36/SF/mo NNN · 2,085 SF contiguous", "Near miss · $0.50 over"). */
   short: string;
 };
-export type MatchResult = {
+type MatchResult = {
   searchId: number; searchLabel: string; needs: string[]; listingsRead: number;
   /** The search's rent need, by its label, when it has one (the size-fits group is the one with only that not on file). */
   rentNeed?: string;
@@ -90,9 +90,9 @@ export type MatchResult = {
   sizeFitsNoRent: MatchRow[]; nearMiss: MatchRow[]; notFit: MatchRow[];
   lines: string[];
 };
-export type MatchInput = { searchId: number; inFiles?: number[] };
-export type CompareInput = { listingIds: number[]; searchId?: number };
-export type CompareResult = {
+type MatchInput = { searchId: number; inFiles?: number[] };
+type CompareInput = { listingIds: number[]; searchId?: number };
+type CompareResult = {
   costs: CostRow[];
   /** The cheapest among the spaces whose monthly total holds every cost on file, a space that is not a fit of the search left out; null when none. */
   cheapest: number | null;

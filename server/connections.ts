@@ -19,7 +19,7 @@ import { rowsOf } from "./entities/store";
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** Every business's connections. */
-export async function sharedConnections(businessId: number): Promise<Connection[]> {
+async function sharedConnections(businessId: number): Promise<Connection[]> {
   const biz = (await getBusinessById(businessId)) as { gmbAccessToken?: string | null } | null;
   const googleReady = !!ENV.googleClientId && !!ENV.googleClientSecret;
   // His contacts and his imported chat histories (by their typed source, item 2.8), each through its contract.

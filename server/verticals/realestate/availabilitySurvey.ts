@@ -89,7 +89,7 @@ export type SurveyInputs = {
 };
 
 /** Whether this text names any of these clients, as a whole name. */
-export function namesAnother(text: string, others: string[]): boolean {
+function namesAnother(text: string, others: string[]): boolean {
   // exact-value: the guard that keeps another client's name out of a survey's cover note
   const t = ` ${(text ?? "").toLowerCase().replace(/[^a-z0-9&']+/g, " ")} `;
   return others.some((o) => {
@@ -101,7 +101,7 @@ export function namesAnother(text: string, others: string[]): boolean {
 }
 
 /** The cover note without any sentence that names another client (Bug 60). */
-export function withoutOtherClients(note: string, others: string[]): string {
+function withoutOtherClients(note: string, others: string[]): string {
   if (!others.length || !namesAnother(note, others)) return note;
   // exact-value: the guard that keeps another client's name out of a survey's cover note
   return (note.match(/[^.!?]+[.!?]*\s*/g) ?? [note]).filter((sen) => !namesAnother(sen, others)).join("").trim();
@@ -145,7 +145,7 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export type RatePeriod = "mo" | "yr" | "unknown";
+type RatePeriod = "mo" | "yr" | "unknown";
 
 /** What a space's rate is quoted in: its typed unit, per SF. An unknown unit prints no period. Pure. */
 export function rateUnit(s: Pick<SurveySpace, "rateUnit">): { period: RatePeriod; perSf: boolean } {
@@ -159,11 +159,11 @@ function unitLabel(u: { period: RatePeriod; perSf: boolean }): string {
 }
 
 /** One kind of rent on the survey: its name as the export writes it, its range, and who asks it. */
-export type KindRange = { kind: string | null; range: string; spaces: number; addresses: string[] };
+type KindRange = { kind: string | null; range: string; spaces: number; addresses: string[] };
 
 /** The kind of rent the client's own brief was quoted against ("$2.50 NNN"), when it names one. */
 /** `copy`: the client's needs as the survey kept them (a typed copy, or the says one made before kept). */
-export function clientRentKind(copy: unknown): string | null {
+function clientRentKind(copy: unknown): string | null {
   const read = readingOfCopy(copy);
   if (!read) return null;
   const c = (read.criteria as ReadCriterion[]).find((x) => (x.attribute === "rentPerSf" || x.attribute === "monthlyBudget") && x.structure);
@@ -182,7 +182,7 @@ const rangeSaid = (u: UnitRange): string =>
  * same rules as before: one range per unit, never folded; one range per kind of rent when two or more kinds are asked, the
  * client's own kind first, then the kind most spaces ask, then the order they first appear, spaces naming no kind last. Pure.
  */
-export function summaryFrom(f: SurveyFigures, clientKind?: string | null): SurveySections["summary"] {
+function summaryFrom(f: SurveyFigures, clientKind?: string | null): SurveySections["summary"] {
   const named = f.kinds.filter((k) => k.label);
   const client = (clientKind ?? "").toLowerCase();
   // resolver-ok: the order of a survey's kinds of space for display, not a record

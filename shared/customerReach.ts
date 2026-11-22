@@ -10,10 +10,7 @@ const onFile = (v: string | null | undefined): boolean => !!String(v ?? "").trim
 export const canEmail = (c: { email?: string | null; optInEmail?: boolean | null }): boolean => onFile(c.email) && !!c.optInEmail;
 export const canText = (c: { phone?: string | null; optInSms?: boolean | null }): boolean => onFile(c.phone) && !!c.optInSms;
 
-/** The card's word for email: why not, when not. */
-export function emailReach(c: { email?: string | null; optInEmail?: boolean | null }): string {
-  return !onFile(c.email) ? "No email on file" : c.optInEmail ? "Yes" : "No";
-}
+
 /** The card's word for texts: why not, when not. */
 export function textReach(c: { phone?: string | null; optInSms?: boolean | null }): string {
   return !onFile(c.phone) ? "No phone on file" : c.optInSms ? "Yes" : "No";

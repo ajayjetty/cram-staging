@@ -269,7 +269,7 @@ async function importComps(businessId: number, _row: RecordRow | null, patch: Pa
   };
 }
 
-export const COMP_OPS: Record<string, OpSpec> = {
+const COMP_OPS: Record<string, OpSpec> = {
   import: {
     effect: "internal", creates: true, fields: [], form: IMPORT_FORM,
     describe: "read a comps export of his (fileId) into his comps: lease or sale, the file's own heading for each field; read again, its rows are brought up to it",

@@ -18,15 +18,15 @@ import { invalidateCrawlerFiles, publicBase } from "../crawlerFiles";
 import type { ReadoutCard } from "../../shared/cards";
 import { couldNotRead, backgroundWriteFailed } from "../notRead";
 
-export type HostedPage = {
+type HostedPage = {
   id: number; title: string; slug: string; status: string;
   metaDescription?: string | null; heroHeadline?: string | null; targetKeyword?: string | null;
 };
 
-export type PageGap = { id: number; title: string; slug: string; missing: string[] };
+type PageGap = { id: number; title: string; slug: string; missing: string[] };
 
 /** Pure: which published pages lack what. Exported for tests. */
-export function pageGaps(pages: HostedPage[]): { published: number; gaps: PageGap[] } {
+function pageGaps(pages: HostedPage[]): { published: number; gaps: PageGap[] } {
   const live = pages.filter((p) => p.status === "published");
   const gaps: PageGap[] = [];
   for (const p of live) {
@@ -42,7 +42,7 @@ export function pageGaps(pages: HostedPage[]): { published: number; gaps: PageGa
 }
 
 /** Pure: the readout. Exported for tests. */
-export function readinessCard(
+function readinessCard(
   biz: { id: number; name: string },
   base: string,
   published: number,

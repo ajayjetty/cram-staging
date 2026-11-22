@@ -6,8 +6,8 @@
  * it reads a document with read_file and knows which photos "these" are. Pictures first, then
  * documents, each as one line. Pure.
  */
-export type AttachedPhoto = { id: number; kind: string; name?: string | null };
-export type AttachedDocument = {
+type AttachedPhoto = { id: number; kind: string; name?: string | null };
+type AttachedDocument = {
   id: number; fileName: string;
   /** When it was first on file: a file sent again is the one on file (Improvement 136). */
   onFileSince?: Date | string | null;
@@ -18,7 +18,7 @@ export type AttachedDocument = {
 };
 
 /** A file whose row is older than this was on file before this message: it was sent again. */
-export const SENT_AGAIN_AFTER_MS = 10 * 60 * 1000;
+const SENT_AGAIN_AFTER_MS = 10 * 60 * 1000;
 
 export function attachedTurn(words: string, photos: AttachedPhoto[], documents: AttachedDocument[], now = new Date(),
   /** The trade names its files (its upload op name): files not named yet are named in this turn. */
@@ -73,7 +73,7 @@ export function hisWordsOf(turn: string | null | undefined): string {
   return String(turn ?? "").split("\n\n").filter((p) => { const t = p.trim(); return !t.startsWith("📎") && !t.startsWith("[For you, not the owner:"); }).join("\n\n").trim();
 }
 
-export const IN_HAND_MS = 5 * 60 * 1000;
+const IN_HAND_MS = 5 * 60 * 1000;
 
 /** The files a running turn is handling: "business:conversation:file" to when it took them. */
 const inHand = new Map<string, number>();

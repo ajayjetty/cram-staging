@@ -46,7 +46,7 @@ export const CENSUS_ATTRIBUTION =
  * bare 5-digit number somewhere in a street address must not be read as a ZIP, "1900
  * McCarthy Blvd" has a 4-digit number, but "12345 Some Road, Springfield" does not.
  */
-export function zipFromAddress(address: string | null | undefined): string | null {
+function zipFromAddress(address: string | null | undefined): string | null {
   const a = (address ?? "").trim();
   if (!a) return null;
   // "…, CA 95035" or "…, CA 95035-1234", optionally followed by ", USA".
@@ -55,7 +55,7 @@ export function zipFromAddress(address: string | null | undefined): string | nul
 }
 
 /** ACS marks suppressed/unavailable figures with large negative sentinels, not null. */
-export function acsValue(raw: unknown): number | null {
+function acsValue(raw: unknown): number | null {
   const n = typeof raw === "number" ? raw : parseFloat(String(raw ?? ""));
   if (!Number.isFinite(n)) return null;
   // -666666666, -999999999, -888888888 … anything hugely negative is a suppression code.
@@ -85,7 +85,7 @@ export type Demographics = {
  * field quietly becomes null forever. Each one is verified against the official variables
  * list before being added; see server/demographics.test.ts for the shape guarantees.
  */
-export const ACS_VARS = {
+const ACS_VARS = {
   population: "B01003_001E",
   medianAge: "B01002_001E",
   medianHouseholdIncome: "B19013_001E",
@@ -111,7 +111,7 @@ export const ACS_VARS = {
 } as const;
 
 /** Sum a set of ACS fields, returning null when none of them were usable. */
-export function sumFields(row: Record<string, unknown>, ids: readonly string[]): number | null {
+function sumFields(row: Record<string, unknown>, ids: readonly string[]): number | null {
   let total = 0;
   let seen = 0;
   for (const id of ids) {
@@ -134,7 +134,7 @@ export function share(part: number | null, whole: number | null): number | null 
  * Exported separately from the fetch so the mapping is testable against a fixture, the
  * part most likely to break silently is the column alignment, not the HTTP call.
  */
-export function parseAcs(rows: string[][], zip: string): Demographics | null {
+function parseAcs(rows: string[][], zip: string): Demographics | null {
   if (!Array.isArray(rows) || rows.length < 2) return null;
   const [header, values] = rows;
   const row: Record<string, unknown> = {};

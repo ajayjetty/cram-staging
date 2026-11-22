@@ -17,7 +17,7 @@ import { backgroundWriteFailed } from "./notRead";
 import { opRun } from "./records/change";
 
 /** The job's name, for starting it again after a restart (jobs.ts startAgainWith). */
-export const IMPORT_FILE_JOB = "import_file";
+const IMPORT_FILE_JOB = "import_file";
 
 /**
  * THE CHAT A FILE WAS SENT IN (tracker 21-25 T5, L117; businessDocuments.threadId, 0231), or null when it kept none: the chat a read

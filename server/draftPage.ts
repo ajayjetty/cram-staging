@@ -50,7 +50,7 @@ function inline(escaped: string): string {
  * THE PAGE'S BODY FROM ITS WORDS: a line starting "# ", "## " or "### " is a heading, "- " or "* " a point in a list, a blank line
  * ends a paragraph. Each marker is its bound figure as written now, or "not on file". Everything is escaped first. Pure.
  */
-export function pageBody(content: string, values: Map<string, BoundValue>): string {
+function pageBody(content: string, values: Map<string, BoundValue>): string {
   // The figures go in after the escape, each by a mark of ours no text can hold.
   const figures: string[] = [];
   const marked = (() => {
@@ -125,7 +125,7 @@ function firstWords(body: string): string {
 }
 
 /** The whole page, from one version and its figures as read now. Pure. */
-export function renderDraftPage(version: DraftRow, values: BoundValue[], opts: { canonical: string; draft: boolean }): string {
+function renderDraftPage(version: DraftRow, values: BoundValue[], opts: { canonical: string; draft: boolean }): string {
   const byMarker = new Map(values.map((v) => [v.marker, v] as const));
   const body = pageBody(version.content, byMarker);
   const title = (version.title ?? "").trim() || "Page";

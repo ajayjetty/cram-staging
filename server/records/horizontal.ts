@@ -70,10 +70,10 @@ import { forClaude } from "../whichOne";
 import { backgroundWriteFailed, optionalRead } from "../notRead";
 
 /** Said when an appointment is to be moved and the business's time zone could not be read: nothing is moved. */
-export const ZONE_NOT_READ_NOT_MOVED = "Your business's time zone could not be read just now, so the appointment was not moved: the time you gave could not be placed in your own zone.";
+const ZONE_NOT_READ_NOT_MOVED = "Your business's time zone could not be read just now, so the appointment was not moved: the time you gave could not be placed in your own zone.";
 
 /** Said on a move or a cancel when what is waiting for the appointment could not be read or withdrawn. */
-export const appointmentWaitingNotRead = (who: string, why: string): string =>
+const appointmentWaitingNotRead = (who: string, why: string): string =>
   `A message to ${who} may still be waiting for your yes: what is waiting for this appointment could not be read just now, so nothing was withdrawn. It is checked against the appointment again when it is sent, and one that ${why} will not go.`;
 
 /** One customer as stored, taken off the list or not: the writer reads it before and after. */
@@ -333,7 +333,7 @@ async function timeOf(businessId: number, said: string): Promise<Date | null> {
  * Said to Claude, and readable by the owner: why an existing task was not handed to our team.
  * Under 200 characters: a tool's failure reaches Claude cut at that length (server/chatRouter.ts).
  */
-export const NEEDS_BRIEF = "Nothing was changed. A task for our team needs a brief and this one has none. File it new with op add (kind manager_only, with briefSteps, briefNeeds, briefDone), then mark this one done.";
+const NEEDS_BRIEF = "Nothing was changed. A task for our team needs a brief and this one has none. File it new with op add (kind manager_only, with briefSteps, briefNeeds, briefDone), then mark this one done.";
 
 /**
  * THE TASK'S DOOR (G3.13: the task contract's kind). Only his own plain tasks: a kept record that rides on a task row (a lead,
@@ -468,7 +468,7 @@ const taskDoor: DoorOverlay = {
  * next week" is Claude's to work out from the appointment's own time, which the records show it
  *; no code reads "same time" out of his words any more (the hardcoding audit, 10-05).
  */
-export const readMove = (words: string, tz: string | undefined): Date | null => { const r = readDayTime(words, tz); return r?.timeGiven ? r.at : null; };
+const readMove = (words: string, tz: string | undefined): Date | null => { const r = readDayTime(words, tz); return r?.timeGiven ? r.at : null; };
 
 /** The op the undo of a move is applied under: back to the stored moment it was at (registered undo below). */
 const MOVE_BACK = "move_back";
@@ -796,7 +796,7 @@ export function campaignSubject(content: string | null | undefined): string {
   return first.replace(SUBJECT_MARK, "").trim();
 }
 /** The words with a new subject in place of their first line; a "Subject:" mark or a heading's marks on that line are kept. */
-export function withCampaignSubject(content: string | null | undefined, subject: string): string {
+function withCampaignSubject(content: string | null | undefined, subject: string): string {
   const lines = String(content ?? "").split("\n");
   const at = lines.findIndex((l) => l.trim().length > 0);
   if (at < 0) return subject;

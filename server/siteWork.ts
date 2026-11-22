@@ -201,7 +201,7 @@ async function ownPhotos(bizId: number): Promise<OwnPhoto[]> {
  * carries its photos' ids on its row, so that batch exactly; otherwise none is marked. It
  * only marks the candidates shown to Claude; it never chooses them (the audit, 10-05).
  */
-export function justSent(photos: OwnPhoto[], lastBatch: number[] | null): OwnPhoto[] {
+function justSent(photos: OwnPhoto[], lastBatch: number[] | null): OwnPhoto[] {
   if (!photos.length || !lastBatch?.length) return [];
   return photos.filter((p) => lastBatch.includes(p.id)); // parse-only: a list of ids
 }

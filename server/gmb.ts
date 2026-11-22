@@ -286,7 +286,7 @@ export async function fetchGmbReviews(
 const GMB_V4 = "https://mybusiness.googleapis.com/v4";
 const GMB_QANDA = "https://mybusinessqanda.googleapis.com/v1";
 
-export type GmbWriteResult =
+type GmbWriteResult =
   | { ok: true; id?: string; url?: string }
   | { ok: false; reason: "not_connected" | "no_quota" | "not_verified" | "auth" | "error" | "too_long"; detail: string };
 
@@ -294,7 +294,7 @@ export type GmbWriteResult =
  * GOOGLE'S OWN LIMITS, IN CHARACTERS. Text over one is never cut to fit (the owner's rule 1, 10-13: what he
  * approves is exactly what goes, whole): it is not sent, and he is told how long it is and what Google takes.
  */
-export const GOOGLE_MAX = { reviewReply: 4096, post: 1500, answer: 4096 } as const;
+const GOOGLE_MAX = { reviewReply: 4096, post: 1500, answer: 4096 } as const;
 
 /** Null when it fits; else the refusal, nothing sent. Pure. */
 export function overGoogleMax(kind: keyof typeof GOOGLE_MAX, text: string): Extract<GmbWriteResult, { ok: false }> | null {

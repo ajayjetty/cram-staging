@@ -61,7 +61,7 @@ export type ArtifactPreview = {
 };
 
 /** The rich pieces one answer can contain. Each is optional; most turns have none. */
-export type TurnPayload = {
+type TurnPayload = {
   /** What this turn made, in the order it made it. See ArtifactPreview. */
   previews?: ArtifactPreview[];
   /** Local competitor table, density and demographics. */
@@ -245,7 +245,7 @@ export function noteDocumentMade(id: number): void {
   if (scope && !scope.closed) (scope.documentsMade ??= []).push(id);
 }
 /** A document job this turn queued behind it (2.7 G1): its tool, the deal or client search it makes its document for, and a send kept with it. */
-export type QueuedDocumentJob = { documentJob: string; dealId?: number; searchId?: number; send?: { toContactId: number; note?: string | null } };
+type QueuedDocumentJob = { documentJob: string; dealId?: number; searchId?: number; send?: { toContactId: number; note?: string | null } };
 /**
  * A DOCUMENT JOB QUEUED BY THIS TURN (2.7 G1; routers.ts, where a slow tool's work is queued): kept on the turn so a send asked in a later round
  * of the same message is kept with it (sendWaits.ts); the job reads its send when it starts. Returns the entry itself; outside a turn, an

@@ -22,10 +22,10 @@ import { entityStore } from "../store";
 
 const WHOLE = Number.MAX_SAFE_INTEGER;
 /** A decision brief's verdict and how much its evidence carries (researchBrief.ts Verdict). */
-export const BRIEF_VERDICTS = ["go", "not_yet", "go_if"] as const;
-export const BRIEF_CONFIDENCE = ["solid", "thin"] as const;
+const BRIEF_VERDICTS = ["go", "not_yet", "go_if"] as const;
+const BRIEF_CONFIDENCE = ["solid", "thin"] as const;
 /** Where a step stands (drizzle/schema.ts missionMoves.status). */
-export const GOAL_STEP_STATUSES = ["todo", "doing", "blocked", "done", "skipped"] as const;
+const GOAL_STEP_STATUSES = ["todo", "doing", "blocked", "done", "skipped"] as const;
 /** The crew's progress on a step, kept by the goal's own doors (missions.ts), never passed. */
 const GOAL_STEP_PROGRESS = { status: 1, result: 1, tacticKey: 1, planStep: 1, agentType: 1, blockedReason: 1, blockKind: 1, startedAt: 1, doneAt: 1 } as const;
 
@@ -78,7 +78,7 @@ export const GOAL_STEP = defineEntity({
 
 export const GOAL_STEP_STORE = entityStore(GOAL_STEP);
 
-export const BRIEF_LINE_PARTS = ["reason", "blocker", "summary", "tile"] as const;
+const BRIEF_LINE_PARTS = ["reason", "blocker", "summary", "tile"] as const;
 
 /**
  * ONE LINE OF A DECISION BRIEF (was missionMoves.brief's reasons, blockers, stepSummaries and tiles; step 6): a reason

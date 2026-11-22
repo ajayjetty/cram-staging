@@ -20,7 +20,7 @@ import { sayUnit } from "./units";
  * its row carries and nothing else: won, lost, taken off his lists (kept as withdrawn), or deleted from chat
  * (the test lane's read, 10-10: a deal taken off his lists still read as live). Pure.
  */
-export function standingOn(role: string, title: string, outcome: string | null | undefined, deleted = false): string {
+function standingOn(role: string, title: string, outcome: string | null | undefined, deleted = false): string {
   const state = deleted ? " (deleted)" : outcome === "won" ? " (closed)" : outcome === "lost" ? " (lost)" : outcome === "withdrawn" ? " (taken off your lists)" : "";
   return `the ${role.split("_").join(" ")} on ${title.trim()}${state}`;
 }
@@ -30,7 +30,7 @@ export function standingOn(role: string, title: string, outcome: string | null |
  * a building he manages read "on no deal of yours", true and silent on their being his tenant). From the tenancy's
  * row: one that is over or has not begun says so. Pure.
  */
-export function tenantOf(t: { unit?: string | null; address: string; status?: string | null }): string {
+function tenantOf(t: { unit?: string | null; address: string; status?: string | null }): string {
   const where = `${t.unit?.trim() ? `in ${sayUnit(t.unit)} ` : ""}at ${t.address.trim()}`;
   return t.status === "past" ? `a past tenant ${where}` : t.status === "future" ? `a tenant to come ${where}` : `the tenant ${where}`;
 }

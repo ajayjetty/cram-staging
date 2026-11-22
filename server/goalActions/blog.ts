@@ -44,7 +44,7 @@ import { notOnFile, PostRefused, readFigures, type FigureAsked, type FigureSlot 
 import { linksOf } from "../siteLinks";
 import { toolResult, type ToolResult } from "../capabilities/result";
 
-export type BlogBiz = {
+type BlogBiz = {
   id: number; name: string; industry?: string | null;
   knowledgeBase?: string | null; websiteSummary?: string | null; crewMemory?: string | null; brandStyleNotes?: string | null;
   /** His opening hours as lines (businessRow.ts, from businessHours). */
@@ -90,13 +90,13 @@ export function answerCorpus(biz: BlogBiz): string {
     .join("\n").replace(/\s+/g, " ").trim();
 }
 
-export type PickedQuestion = { question: string; quote: string; source: Material["source"]; answerQuote: string | null };
+type PickedQuestion = { question: string; quote: string; source: Material["source"]; answerQuote: string | null };
 
 // parse-only: punctuation and case, for the verbatim-quote check
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 
 /** Pure: the quote the model cites must really be in the material. Exported for tests. */
-export function quoteIsReal(material: Material[], quote: string): Material | null {
+function quoteIsReal(material: Material[], quote: string): Material | null {
   const q = norm(quote);
   if (q.length < 12) return null;
   // parse-only: verbatim-quote check: the quote must be copied from the material, no meaning read
@@ -157,14 +157,14 @@ Return STRICT JSON only: {"question":"...?","quote":"<exact line from A>","answe
 
 const SOURCE_LABEL: Record<Material["source"], string> = { call: "a phone call your receptionist took", form: "a message on one of your page forms", chat: "a chat with Sam on your Live Page", review: "one of your reviews" };
 
-export type BlogOrigin =
+type BlogOrigin =
   | { kind: "record"; source: Material["source"]; quote: string; answerQuote: string }
   | { kind: "error"; what: string; message: string }
   | { kind: "unanswered"; source: Material["source"]; question: string; quote: string }
   | { kind: "none" };
 
 /** Pure: the card. Exported for tests. */
-export function blogCard(
+function blogCard(
   post: { id: number; title: string; slug: string; held?: boolean } | null,
   origin: BlogOrigin,
   base: string,

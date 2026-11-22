@@ -23,7 +23,7 @@ import { invokeLLM } from "../../_core/llm";
 import { cachedPlaces } from "../../placesCache";
 import { extractJsonObject } from "../../businessContext";
 
-export type Understanding = {
+type Understanding = {
   /** The space type in a broker's words: "flex (showroom + warehouse)", "restaurant", … */
   spaceUse?: string;
   /** A front/back or percentage split, as the client put it. */

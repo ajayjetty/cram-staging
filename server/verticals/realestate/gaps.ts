@@ -49,10 +49,10 @@ import { dealOpen } from "./entities/deal";
  * simply waiting on a third party, which the owner already knows about and did not ask
  * to be reminded of.
  */
-export const STALE_DEAL_DAYS = 21;
+const STALE_DEAL_DAYS = 21;
 
 /** How long a dispatched repair may stay open before it reads as forgotten. */
-export const STALE_DISPATCH_DAYS = 7;
+const STALE_DISPATCH_DAYS = 7;
 
 /** One round of terms, in the shape `standing()` reads. */
 type Round = {
@@ -113,7 +113,7 @@ const lastMovedMs = (d: DealBookRow): number => {
  * Only OPEN deals are considered. A closed deal with no letter is not a gap, it is
  * history, and counting it would make every number here grow for ever.
  */
-export function realEstateGapsFrom(book: DealBookRow[], repairs: RepairRow[], nowMs: number): Gap[] {
+function realEstateGapsFrom(book: DealBookRow[], repairs: RepairRow[], nowMs: number): Gap[] {
   const open = book.filter((d) => dealOpen(d));
   const out: Gap[] = [];
 

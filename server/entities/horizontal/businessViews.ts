@@ -214,7 +214,7 @@ export function windowFrom(days: unknown): { days: number; label: string } {
  * A PAST PERIOD, BY ITS DAYS (the test lane's H2 23, 10-13: "what happened in September"): from and to as YYYY-MM-DD, days
  * in his zone, the first from its start and the last to its end. Null when from is not a day, or to is before it. Pure.
  */
-export function rangeFrom(from: unknown, to: unknown, tz: string, nowMs = Date.now()): { since: Date; until: Date; label: string } | null {
+function rangeFrom(from: unknown, to: unknown, tz: string, nowMs = Date.now()): { since: Date; until: Date; label: string } | null {
   const day = (v: unknown) => { const t = String(v ?? "").trim(); const [y, m, d] = t.split("-").map(Number); return t.length === 10 && y > 1900 && m >= 1 && m <= 12 && d >= 1 && d <= 31 ? { y, m, d } : null; };
   const a = day(from);
   if (!a) return null;

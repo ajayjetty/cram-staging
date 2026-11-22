@@ -16,7 +16,7 @@ import type { ParsedExport } from "./scoreWork";
 import { exportUseOf, exportUsesOf } from "./understand";
 import type { ShownZone } from "../../zone";
 
-export type ExportFile = { id: number; fileName: string; createdAt: Date | string | null; contentHash?: string | null };
+type ExportFile = { id: number; fileName: string; createdAt: Date | string | null; contentHash?: string | null };
 type Parsed = ParsedExport;
 type Attrs = Record<string, number | string | null>;
 export type Listing = { id: string; label: string; attributes: Attrs; file: string; also: string[]; otherListings?: Attrs[] };
@@ -63,13 +63,13 @@ export function fieldsOf(options: Array<{ attributes: Attrs }>): string[] {
   return FIELDS.filter(([attr]) => options.some((o) => filled(o.attributes, attr))).map(([, words]) => words);
 }
 
-export type InventoryFile = {
+type InventoryFile = {
   fileName: string; uploadedAt: string; kind: string | null; listings: number;
   /** Every Space Use its rows state, with its count, most first (audit category E: a mixed file said with its numbers). */
   uses?: Array<{ use: string; rows: number }>;
   fields: string[]; notRead: string[]; rentUnit: "year" | "month" | undefined; problem?: string;
 };
-export type Inventory = { files: InventoryFile[]; shared: Array<{ label: string; files: string[] }>; total: number };
+type Inventory = { files: InventoryFile[]; shared: Array<{ label: string; files: string[] }>; total: number };
 
 /** Every export on file, newest first, and the properties found in more than one. */
 export function inventoryOf<F extends ExportFile>(files: F[], parse: (f: F) => Parsed, /** The zone its upload times are shown in. */ zone: ShownZone): Inventory {
@@ -110,7 +110,7 @@ export function inventoryOf<F extends ExportFile>(files: F[], parse: (f: F) => P
  * is another export and stays. `keysOf` gives a file's property keys; without it, the name
  * alone decides. `all` is newest first, as marketExports gives it. Pure.
  */
-export function splitExports<T extends { fileName: string }>(all: T[], keysOf?: (e: T) => Set<string>): { current: T[]; setAside: Array<{ file: T; gone: number }> } {
+function splitExports<T extends { fileName: string }>(all: T[], keysOf?: (e: T) => Set<string>): { current: T[]; setAside: Array<{ file: T; gone: number }> } {
   const current: T[] = [];
   const setAside: Array<{ file: T; gone: number }> = [];
   const nameOf = (e: T) => (e.fileName ?? "").trim().toLowerCase();

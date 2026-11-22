@@ -54,10 +54,10 @@ export type FieldRow = {
   name?: string | null; label?: string | null; field?: string | null; value?: string | null;
   state: "ok" | "missing" | "untraced"; say?: string | null; token?: string | null; said?: string | null; naming?: boolean | null;
 };
-export type LinkRole = "put_on" | "company" | "template" | "listing" | "replaced_by";
-export const LINK_ROLES: readonly LinkRole[] = ["put_on", "company", "template", "listing", "replaced_by"];
+type LinkRole = "put_on" | "company" | "template" | "listing" | "replaced_by";
+const LINK_ROLES: readonly LinkRole[] = ["put_on", "company", "template", "listing", "replaced_by"];
 /** A filled paper's own values. */
-export type PaperValues = {
+type PaperValues = {
   blanks?: string[] | null; onForm?: string[] | null; leaseDated?: string | null;
   packetKey?: string | null; packetKind?: string | null; contents?: string[] | null; earlierFileKeys?: string[] | null;
   /** The round of terms a letter states, by #id (dealTerms.id). */
@@ -66,14 +66,14 @@ export type PaperValues = {
 /** A flyer's own values: what it printed, and the look, headline and blurb composed for it. */
 export type FlyerValues = FlyerInputs & { look?: string | null; headline?: string | null; blurb?: string | null };
 /** An owner statement's own values, with its figures as computed. */
-export type StatementValues = LandlordReportInputs & { financials?: Partial<ReportFinancials> | null };
+type StatementValues = LandlordReportInputs & { financials?: Partial<ReportFinancials> | null };
 /** A survey's own values and its places as shown. */
-export type SurveyValues = { presentedBy?: string | null; criteria?: string | null; sourceName?: string | null; coverBasis?: string | null; basedOn?: string | null;
+type SurveyValues = { presentedBy?: string | null; criteria?: string | null; sourceName?: string | null; coverBasis?: string | null; basedOn?: string | null;
   /** The client search's open tasks as shown, and each one's task id (0199). */
   followUps?: string[] | null; followUpTaskIds?: number[] | null; properties?: SurveyProperty[] };
-export type ClientPageValues = { sourceName?: string | null; fromSurvey?: boolean | null; client?: string | null; look?: string | null; rentUnit?: "month" | "year" | null; sourceAt?: string | null };
-export type OmReviewValues = { sourceFileName?: string | null; comparedFileName?: string | null; claims?: OmClaims | null };
-export type DetailValues = {
+type ClientPageValues = { sourceName?: string | null; fromSurvey?: boolean | null; client?: string | null; look?: string | null; rentUnit?: "month" | "year" | null; sourceAt?: string | null };
+type OmReviewValues = { sourceFileName?: string | null; comparedFileName?: string | null; claims?: OmClaims | null };
+type DetailValues = {
   listingKey?: string | null; periodFrom?: string | null; periodTo?: string | null; note?: string | null;
   propertyLabel?: string | null; periodLabel?: string | null; audience?: "owner" | "tenant" | null; audienceName?: string | null;
   scope?: string | null; draftLabel?: string | null;
@@ -454,7 +454,7 @@ export async function printedAddresseesOf(businessId: number, ids: number[]): Pr
  * THE CLIENT A DOCUMENT IS FOR, BY THE RECORDS IT WAS MADE FROM: the search's typed client, else the deal's client by the
  * typed party the deal's kind gives (its primary one first). Null when neither names one: nothing is guessed.
  */
-export async function clientOfDocument(businessId: number, from: { searchId: number | null; dealId: number | null }): Promise<number | null> {
+async function clientOfDocument(businessId: number, from: { searchId: number | null; dealId: number | null }): Promise<number | null> {
   if (from.searchId != null) {
     const { listSearches, listArchivedSearches } = await import("./scoreWork");
     const s = [...await listSearches(businessId), ...await listArchivedSearches(businessId)].find((x) => x.id === from.searchId);
@@ -726,7 +726,7 @@ export async function valuesOf(businessId: number, id: number, parts?: readonly 
 // ── The old shape, for the readers that go over every value ─────────────────────
 
 /** The row's own columns a document's values were kept beside. */
-export type DocumentColumns = Pick<Deliverable, "id" | "kind" | "title"> & Partial<Pick<Deliverable,
+type DocumentColumns = Pick<Deliverable, "id" | "kind" | "title"> & Partial<Pick<Deliverable,
   "dealId" | "searchId" | "tenancyId" | "templateId" | "fromUploadId" | "propertyId" | "fileKey" | "fileName" | "clientName" | "heldUntilShared" | "sharedAt" | "sharedById" | "offMarket">>;
 
 /**

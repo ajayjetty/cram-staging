@@ -46,8 +46,8 @@ const PAGE_WORDS: ReadonlySet<string> = new Set(["heroHeadline", "heroSubhead", 
 export const TEMPLATES = [...LANDING_KINDS, "post"] as const;
 
 /** What a `post` may be made of, and the order: the answer, the questions around it, where to find us. */
-export const POST_SECTION_TYPES = new Set<string>(["rich_text", "faq", "map_hours", "cta_banner"]);
-export const POST_SKELETON = ["rich_text", "faq", "map_hours"];
+const POST_SECTION_TYPES = new Set<string>(["rich_text", "faq", "map_hours", "cta_banner"]);
+const POST_SKELETON = ["rich_text", "faq", "map_hours"];
 
 async function requireBiz(userId: number) {
   const biz = await getBusinessByUserId(userId);
@@ -447,7 +447,7 @@ export async function generateMicrosite(
  * business site, distinct from event/seasonal landing pages; one per business, ever
  * (siteGrowth.ensureSiteDraft enforces that by existence).
  */
-export const HOME_TEMPLATE_TYPE: PageKind = "home";
+const HOME_TEMPLATE_TYPE: PageKind = "home";
 
 export async function draftBusinessSite(biz: any, growth?: SiteGrowthState) {
   const content = await generateContent(

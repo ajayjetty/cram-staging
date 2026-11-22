@@ -743,7 +743,7 @@ export async function insertChatMessage(data: InsertChatMessage) {
  * sent..."). Everything from our note's fixed start on is ours (attachedTurn.ts), cut here, on a new title and on one
  * stored before. Nothing of his is read for meaning. Pure.
  */
-export function titleOfTurn(text: string): string {
+function titleOfTurn(text: string): string {
   // The file's id we write beside its name (attachedTurn.ts, "name (file #4)") is ours too: no id on screen (Flow 5, 10-15).
   // parse-only: cuts our own note marker and our own "(file #n)" id from a thread title
   return text.split("[For you, not the owner:")[0].replace(/ \(file #\d+\)/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
@@ -921,7 +921,7 @@ export async function getFilesSentWithMessages(businessId: number, limit = 40): 
 // ideas as rows of their own, written over on each refresh (step 6, 10-19; see drizzle/schema.ts + server/growthIntel.ts).
 
 /** One window of a growth read, as it was kept: its news and ideas in order, when it was made and the country read for it. */
-export type GrowthReadWindow = {
+type GrowthReadWindow = {
   news: Array<{ title: string; whyItMatters: string; sourceUrl: string; publishedAt?: string }>;
   opportunities: Array<{ description: string; sourceUrl: string; tool: string }>;
   generatedAt: string;
@@ -1274,11 +1274,7 @@ export async function insertContactEvent(data: import("../drizzle/schema").Inser
   await db.insert(contactEvents).values(data);
 }
 
-export async function getContactEventsByBusinessId(businessId: number) {
-  const db = await getDb();
-  if (!db) return [];
-  return db.select().from(contactEvents).where(eq(contactEvents.businessId, businessId));
-}
+
 
 // ─── Campaign sends (per-recipient email tracking) ────────────────────────────
 /** Record one recipient's send. Best-effort: tracking must never fail a real send. */
@@ -1867,7 +1863,7 @@ export async function getBusinessDocumentOf(businessId: number, id: number) {
  * before and an after. It used to fetch every note, task and document (the documents
  * WITH their text) twice per write tool to compare lengths. A count is a count.
  */
-export type BusinessRowCounts = {
+type BusinessRowCounts = {
   notes: number; tasks: number; documents: number;
   microsites: number; socialPosts: number; campaigns: number; offers: number; media: number; customers: number;
   rounds: number; changes: number;
@@ -1964,8 +1960,8 @@ export async function deleteBusinessDocument(id: number, businessId: number) {
 }
 
 // Legacy alias kept for test compatibility
-export const upsertUser = createUser as unknown as (data: InsertUser) => Promise<void>;
-export const getUserByOpenId = getUserByEmail;
+
+
 
 // ─── Customers ────────────────────────────────────────────────────────────────
 
@@ -2124,12 +2120,12 @@ export async function slugExists(slug: string) {
  * WHO A PLAN REACHES AND ITS ADS, AS EVERY READER READS THEM (step 6, 10-19): `audience` and `creatives` in the shape they
  * always had, assembled from the plan's typed columns and its adCreatives rows; written back into them the same way.
  */
-export type AdAudience = { radiusMiles?: number; ageBrackets?: string[]; gender?: string; interests?: string[]; keywords?: string[]; customNote?: string };
-export type AdCreative = { platform?: string; headline?: string; primaryText?: string; description?: string; imageUrl?: string; videoUrl?: string };
+type AdAudience = { radiusMiles?: number; ageBrackets?: string[]; gender?: string; interests?: string[]; keywords?: string[]; customNote?: string };
+type AdCreative = { platform?: string; headline?: string; primaryText?: string; description?: string; imageUrl?: string; videoUrl?: string };
 type AdPlanRow = typeof adStrategies.$inferSelect;
-export type AdPlan = Omit<AdPlanRow, "oldPlatforms" | "oldAudience" | "oldCreatives" | "audienceRadiusMiles" | "audienceAgeBrackets" | "audienceGender" | "audienceInterests" | "audienceKeywords" | "audienceNote"> & { audience: AdAudience; creatives: AdCreative[] };
+type AdPlan = Omit<AdPlanRow, "oldPlatforms" | "oldAudience" | "oldCreatives" | "audienceRadiusMiles" | "audienceAgeBrackets" | "audienceGender" | "audienceInterests" | "audienceKeywords" | "audienceNote"> & { audience: AdAudience; creatives: AdCreative[] };
 /** A plan's write as its callers give it: its columns, with `audience` and `creatives` in their shape. */
-export type AdPlanWrite = Partial<Omit<InsertAdStrategy, "oldPlatforms" | "oldAudience" | "oldCreatives">> & { audience?: unknown; creatives?: unknown };
+type AdPlanWrite = Partial<Omit<InsertAdStrategy, "oldPlatforms" | "oldAudience" | "oldCreatives">> & { audience?: unknown; creatives?: unknown };
 
 const AD_CREATIVE_ROWS = { table: adCreatives, parent: adCreatives.adStrategyId, business: adCreatives.businessId, position: adCreatives.position, removedAt: adCreatives.removedAt };
 const textList = (v: unknown): string[] | null => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : null);
@@ -2454,7 +2450,7 @@ export async function deleteCoMarketingCampaign(businessId: number, id: number):
 // ─── Print / Design Studio ───────────────────────────────────────────────────
 
 /** One block of a print piece, as its makers and its printer read it: its heading, its words, the picture beside it. */
-export type DesignBlock = { heading?: string; text: string; image?: string };
+type DesignBlock = { heading?: string; text: string; image?: string };
 
 /** A print piece made, with its blocks as its rows (step 6), in one transaction: through its store (G3.15, entities/horizontal/design.ts). */
 export async function createDesignAsset(data: InsertDesignAsset, blocks: DesignBlock[]) {
@@ -2957,12 +2953,7 @@ export async function getBusinessByProviderAccountId(accountId: string) {
   return id ? getBusinessById(id) : undefined;
 }
 
-export async function deleteSocialConnection(businessId: number, platform: string) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  await db.delete(socialConnections)
-    .where(and(eq(socialConnections.businessId, businessId), eq(socialConnections.platform, platform)));
-}
+
 
 /**
  * Posts that are queued and due now: status "queued" AND (no scheduledAt, or

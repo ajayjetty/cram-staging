@@ -17,11 +17,11 @@
  * cannot dominate, while still decaying fast enough that rank 40 contributes almost
  * nothing.
  */
-export const RRF_K = 60;
+const RRF_K = 60;
 
-export type FusionInput = { id: number; rank: number };
+type FusionInput = { id: number; rank: number };
 
-export type Fused = { id: number; score: number; ranks: Record<string, number> };
+type Fused = { id: number; score: number; ranks: Record<string, number> };
 
 /**
  * `lists` is keyed by the name of the search that produced it, which is kept on the way

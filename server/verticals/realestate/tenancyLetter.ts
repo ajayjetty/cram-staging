@@ -70,7 +70,7 @@ import { asPeriod, periodForm, periodSaid } from "../../entities/datePrecision";
 export type TenancyLetterKind = "late_notice" | "renewal_offer" | "rent_increase" | "entry_notice" | "default_notice" | "option_reminder" | "estoppel" | "move_out";
 
 /** Each kind of tenancy template, with what it is called in a sentence. */
-export const TENANCY_TEMPLATE_KINDS: Record<TenancyLetterKind, string> = {
+const TENANCY_TEMPLATE_KINDS: Record<TenancyLetterKind, string> = {
   late_notice: "late rent notice",
   renewal_offer: "lease renewal offer",
   rent_increase: "rent increase notice",
@@ -95,7 +95,7 @@ export const isTenancyTemplateKind = (kind: string | null | undefined): kind is 
   !!kind && Object.prototype.hasOwnProperty.call(TENANCY_TEMPLATE_KINDS, kind);
 
 /** A blank he keeps for himself: a signature line, a late fee. It stays on the page and stops nothing. */
-export const LEAVE_BLANK = "leaveBlank";
+const LEAVE_BLANK = "leaveBlank";
 
 /** What a tenancy can fill a blank with, and what each is called on the "what fills this blank" list. */
 export const TENANCY_FIELD_LABELS: Record<string, string> = {
@@ -132,11 +132,11 @@ export const TENANCY_FIELD_LABELS: Record<string, string> = {
   moveOutOn: "Move-out (as he said it)",
   [LEAVE_BLANK]: "Leave it blank: I write this one by hand",
 };
-export type TenancyField = keyof typeof TENANCY_FIELD_LABELS & string;
+type TenancyField = keyof typeof TENANCY_FIELD_LABELS & string;
 const TENANCY_FIELDS = new Set(Object.keys(TENANCY_FIELD_LABELS));
 
 
-export type TenancyBlank = MappedPlaceholder & { why?: string };
+type TenancyBlank = MappedPlaceholder & { why?: string };
 
 /**
  * A form's blanks, as Claude named them (the audit, 10-05): each blank as the form writes it, to the
@@ -195,7 +195,7 @@ const sayDay = (v: string | null | undefined): string | undefined => {
  * "2026-10-29T14:00"). Read by the value's shape only (isoDay, isoLocalTime): "Thursday, October 29, 2026 at 2pm".
  * Anything else is printed as it was written. Pure.
  */
-export function sayDayTime(v: string | null | undefined): string | undefined {
+function sayDayTime(v: string | null | undefined): string | undefined {
   const s = (v ?? "").trim();
   if (!s) return undefined;
   const day = isoDay(s.slice(0, 10));
@@ -208,7 +208,7 @@ export function sayDayTime(v: string | null | undefined): string | undefined {
   return s;
 }
 
-export type TenancyForLetter = {
+type TenancyForLetter = {
   id: number; tenantName: string; unit: string | null;
   /** The lease's end day and its rent a month, typed: the one place each lives (0084). */
   leaseEndOn: string | null; rentMonthly: number | null; leaseStartOn?: string | null;
@@ -338,7 +338,7 @@ export type Filled = {
  * mapping stored with it is the one used, blank by blank (his own choices in Templates
  * included); a blank it does not hold is read afresh. Bytes in, bytes out.
  */
-export function fillTenancyForm(bytes: Buffer, stored: MappedPlaceholder[] | null | undefined, values: Partial<Record<TenancyField, string>>, blankMap?: unknown): Filled {
+function fillTenancyForm(bytes: Buffer, stored: MappedPlaceholder[] | null | undefined, values: Partial<Record<TenancyField, string>>, blankMap?: unknown): Filled {
   const text = textOf(bytes);
   const { placeholders, notPlaced } = placeTenancyBlanks(text, stored, blankMap);
   const mine = placeholders.filter((p) => p.field !== LEAVE_BLANK);
@@ -421,7 +421,7 @@ export function fillTenancyForm(bytes: Buffer, stored: MappedPlaceholder[] | nul
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-export type LetterOnForm =
+type LetterOnForm =
   /** Nothing was made: no form of that kind, more than one to choose from, or the file could not be read. */
   | { ok: false; say: string }
   | {
@@ -769,7 +769,7 @@ async function replaceUnsentCopies(bizId: number, newId: number, tenancyId: numb
 }
 
 /** Where his forms are on the web, in the words on his screen. */
-export const FORMS_PLACE = "in Library, under Your forms";
+const FORMS_PLACE = "in Library, under Your forms";
 
 /**
  * What is said when the form is filled but cannot go. It cannot go while a blank stands, while
@@ -795,7 +795,7 @@ export function notReadyLines(letter: Ready, tenantName: string, hasEmail: boole
  * The stop for a value that begins with the word the form prints just before its blank: nothing was filed. Every filled
  * line as it would read, and the exact next call: blanks placing each again, or readsRight for a line that reads right.
  */
-export function repeatsStop(formName: string, tenantName: string, toRead: Filled["linesToRead"], lines: string[]): string {
+function repeatsStop(formName: string, tenantName: string, toRead: Filled["linesToRead"], lines: string[]): string {
   const one = toRead.length === 1;
   return `Nothing was filed yet: ${one ? "one line" : `${toRead.length} lines`} of your ${formName} for ${tenantName} ${one ? "is" : "are"} read before it is filed.\n${resultLine({ toRead: toRead.map((r) => ({ blank: r.blank, field: r.field, line: r.line, token: r.token })), ...(lines.length ? { filledLines: lines } : {}), check: "reads_as_one_sentence", fields: Object.keys(TENANCY_FIELD_LABELS), takes: { readsRight: ["<token of each line that reads as one sentence>"], blanks: { "<blank>": "<field>" } } })}`;
 }
@@ -888,7 +888,7 @@ const whereIs = (t: TenancyRow, b: BuildingRow | undefined) => `${b?.address ?? 
 const ownerOf = (b: BuildingRow | undefined, contacts: Contact[]): string | null =>
   (b?.ownerContactId ? contacts.find((c) => c.id === b.ownerContactId)?.name ?? null : null);
 
-export type FormReady = Ready & { caution: string[] };
+type FormReady = Ready & { caution: string[] };
 
 /**
  * THE LATE-RENT NOTICE ON HIS OWN FORM. Called by `remind_late_rent` when
@@ -925,7 +925,7 @@ export async function noticeForm(
   return { ...letter, caution: cautionLines(letter) };
 }
 
-export const OFFER_WEIGHT = "THIS IS AN OFFER IN YOUR NAME. Read the filled form before it goes: once it is sent, the end date and the rent in it are what you offered. I do not check it against the lease or your state's rules.";
+const OFFER_WEIGHT = "THIS IS AN OFFER IN YOUR NAME. Read the filled form before it goes: once it is sent, the end date and the rent in it are what you offered. I do not check it against the lease or your state's rules.";
 
 /**
  * THE RENEWAL OFFER ON HIS OWN FORM. Called for a renewal offered on his form (`onForm`

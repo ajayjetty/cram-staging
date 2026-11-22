@@ -33,7 +33,7 @@ const REPLY_DAYS = 30;
 
 type Biz = { id: number; name: string };
 type Contact = { id: number; name: string; phone?: string | null; optInSms?: boolean };
-export type TextArgs = { to?: unknown; contactId?: unknown; message?: unknown };
+type TextArgs = { to?: unknown; contactId?: unknown; message?: unknown };
 
 /** A phone as ten digits and a country code: "+1 (650) 555-0101" and "6505550101" are one. Pure. */
 export function phoneKey(phone: string | null | undefined): string {
@@ -43,14 +43,14 @@ export function phoneKey(phone: string | null | undefined): string {
 
 /** Is a text a stop word, as carriers read them? A format, not his meaning. Pure. */
 // carrier-keyword: the exact opt-out words carriers define; they must work with no model (the owner's ruling on A4)
-export const isStop = (body: string): boolean => /^\s*(stop|stopall|unsubscribe|cancel|end|quit)\s*[.!]?\s*$/i.test(body);
+const isStop = (body: string): boolean => /^\s*(stop|stopall|unsubscribe|cancel|end|quit)\s*[.!]?\s*$/i.test(body);
 
 export function isLive(): boolean {
   return ["on", "1", "true"].includes((process.env.CUSTOMER_TEXT_LIVE ?? "").trim().toLowerCase()); // parse-only: env flag
 }
 
 /** The one contact a text goes to, or why it cannot go. Pure. */
-export function pickContact(contacts: Contact[], args: TextArgs): { contact: Contact } | { why: string } {
+function pickContact(contacts: Contact[], args: TextArgs): { contact: Contact } | { why: string } {
   if (Array.isArray(args.to) || Array.isArray(args.contactId)) return { why: "a text goes to one person at a time" };
   const id = Number(String(args.contactId ?? "").replace(/^#/, "").trim()); // parse-only: our own #id
   const named = String(args.to ?? ""); // the whole name, compared exactly as stored (item 2.8)
@@ -82,7 +82,7 @@ export const ONE_TEXT_AT_A_TIME = "Texts go one person at a time; for many peopl
 export const tooManyToText = (people: number): boolean => people > 1;
 
 /** The text as it goes: signed with the business, the stop line on a first text. Pure. */
-export function textBody(business: string, message: string, first: boolean): string {
+function textBody(business: string, message: string, first: boolean): string {
   return `Hi, this is ${business}. ${message.trim()}${first ? ` ${STOP_LINE}` : ""}`;
 }
 
@@ -109,7 +109,7 @@ async function textedBefore(businessId: number, phone: string): Promise<boolean>
 // ── text_customer ─────────────────────────────────────────────────────────────────
 
 /** What is held, shown whole before his yes: who, the number and every word, or why it cannot go. */
-export async function textHoldNote(businessId: number, args: Record<string, unknown>, said?: string): Promise<string> {
+async function textHoldNote(businessId: number, args: Record<string, unknown>, said?: string): Promise<string> {
   let biz: { name?: string } | null;
   try { biz = (await getBusinessById(businessId)) as { name?: string } | null; }
   catch (e) { console.error(`[customer text] biz=${businessId}: the business name could not be read for a held text: ${(e as Error)?.message}`); return "This text cannot go just now: your business name, which the text opens with, could not be read."; }
@@ -127,7 +127,7 @@ export async function textHoldNote(businessId: number, args: Record<string, unkn
   return `Text to ${picked.contact.name} (${picked.contact.phone}): "${textBody(biz?.name ?? "your business", message, first)}"`;
 }
 
-export type Texter = (to: string, body: string, businessId: number) => Promise<{ success: boolean; error?: string; ourSide?: string; sid?: string; skipped?: boolean; already?: boolean }>;
+type Texter = (to: string, body: string, businessId: number) => Promise<{ success: boolean; error?: string; ourSide?: string; sid?: string; skipped?: boolean; already?: boolean }>;
 let texter: Texter | null = null;
 /** The test's stand-in, when one is set. */
 export function customerTexterForTests(): Texter | null { return texter; }
@@ -168,7 +168,7 @@ export async function execTextCustomer(biz: Biz, args: TextArgs, said: string): 
 // ── Replies and STOP ──────────────────────────────────────────────────────────────
 
 /** The business that most recently texted this phone, within thirty days. Across accounts on purpose: it decides whose reply this is. */
-export async function businessThatTexted(phone: string, now = Date.now()): Promise<number | null> {
+async function businessThatTexted(phone: string, now = Date.now()): Promise<number | null> {
   const key = phoneKey(phone);
   if (key.length < 11) return null;
   return outsideScope(async () => {
@@ -248,7 +248,7 @@ registerHoldNote("text_customer", textHoldNote, { whole: true });
  * was the hold's own note, so he was asked for his yes on a text that could not go, and it waited on Today. A
  * hold is only ever made for something that can be sent. The reason is the note's own first words.
  */
-export async function textCannotGo(businessId: number, args: Record<string, unknown>, said?: string): Promise<string | null> {
+async function textCannotGo(businessId: number, args: Record<string, unknown>, said?: string): Promise<string | null> {
   const note = await textHoldNote(businessId, args, said);
   return note.startsWith("This text cannot go") ? `${note} Nothing is held for your yes and nothing was sent.` : null;
 }

@@ -28,7 +28,7 @@ export type Effect = (typeof EFFECTS)[number];
  * what Claude read in one of his files (a round read from their counter), shown to him with the file's own words before it is
  * kept; absent, the values are his word.
  */
-export type GatedAction = { effect: Effect; valuesFrom?: "file" };
+type GatedAction = { effect: Effect; valuesFrom?: "file" };
 
 /**
  * Whether the action waits for his yes: one that reaches outside, or one whose values are a file's reading he has not seen yet.

@@ -35,7 +35,7 @@ type FeatureNeed = z.infer<typeof FEATURE_NEED>;
 type Counted = (typeof COUNTED)[number];
 
 /** A search's rows, as the reader takes them. */
-export type SearchParts = {
+type SearchParts = {
   /** Claude's typed reading of each say, in the order said; null for a say kept before the reading was kept. */
   criteria: Array<TypedCriteria | null>;
   /** Each need's class by its code, a later say winning. */
@@ -199,7 +199,7 @@ export async function partsOf(businessId: number, ids: number[]): Promise<Map<nu
 }
 
 /** A search's projection with its rows beside its facts (`criteria`, `needs`, `placeRules`, `features`). Pure. */
-export const withPartsOf = (p: Projection, parts: SearchParts): Projection => ({ ...p, facts: { ...p.facts, ...parts } });
+const withPartsOf = (p: Projection, parts: SearchParts): Projection => ({ ...p, facts: { ...p.facts, ...parts } });
 
 /** The searches' projections, each with its rows beside its facts, as every reader of a search takes them. */
 export async function withParts(businessId: number, ps: Projection[]): Promise<Projection[]> {

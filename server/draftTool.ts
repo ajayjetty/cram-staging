@@ -16,7 +16,7 @@ import { DRAFT_LOOKS } from "./entities/horizontal/draft";
 const KIND_WORDS: Record<string, string> = { page: "page", post: "post", email: "email", document: "document", image: "picture", reminder: "reminder" };
 
 /** What the draft tool takes beside the draft itself: a post's picture, drawn from words. */
-export type DraftToolInput = DraftInput & { picture?: string | null };
+type DraftToolInput = DraftInput & { picture?: string | null };
 
 /** A post's account, checked as every post's is (socialConnector.ts, socialPlatforms.ts): the words why not, or null. */
 async function postAccountFault(platform: string): Promise<string | null> {
@@ -196,7 +196,7 @@ const MAIN_ACTION: Record<string, { label: string; say: (callIt: string) => stri
  * draft and version it is (`draft`: a follow-up's card says the version it revises, so the thread folds the earlier one, kept).
  * One main action by its kind (Send, Post, Publish), which holds it for his yes. Pure.
  */
-export function draftCardOf(
+function draftCardOf(
   draft: { id: number; kind: string; version: number; previousDraftId?: number | null },
   /** `callIt`: what his sentence calls it ("my email \"Rent at 659 Broadway\""). */
   shown: { title: string; callIt: string; body: string; to: string | null; link: string; flaggedCount: number },

@@ -15,7 +15,7 @@
  */
 import { STALE_AFTER_MS } from "./jobs";
 
-export type JobRow = {
+type JobRow = {
   id: number;
   kind: string;
   label: string;
@@ -28,7 +28,7 @@ export type JobRow = {
   alive?: boolean | null;
 };
 
-export type WorkItem = {
+type WorkItem = {
   id: number;
   label: string;
   /** running | done | failed | stopped */
@@ -46,7 +46,7 @@ const ms = (d: Date | string | null | undefined): number | null => {
 };
 
 /** "4 minutes", "just now", "2 hours". Rounded, because precision here is false comfort. */
-export function howLong(fromMs: number, nowMs: number): string {
+function howLong(fromMs: number, nowMs: number): string {
   const secs = Math.max(0, Math.round((nowMs - fromMs) / 1000));
   if (secs < 45) return "just now";
   const mins = Math.round(secs / 60);
@@ -63,7 +63,7 @@ function agoPhrase(fromMs: number, nowMs: number): string {
   return d === "just now" ? d : `${d} ago`;
 }
 
-export function describeJob(row: JobRow, nowMs: number): WorkItem {
+function describeJob(row: JobRow, nowMs: number): WorkItem {
   const started = ms(row.startedAt) ?? ms(row.createdAt);
   const finished = ms(row.finishedAt);
 

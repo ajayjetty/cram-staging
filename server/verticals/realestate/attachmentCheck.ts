@@ -18,7 +18,7 @@ import { dealOpen } from "./entities/deal";
 /** Documents whose subject is several deals at once. */
 const MANY_DEALS = new Set(["listing_report"]);
 
-export type DealMarks = { title: string; names: string[]; addresses: string[] };
+type DealMarks = { title: string; names: string[]; addresses: string[] };
 
 const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `; // exact-value: wrongDealIn's own key, a safety guard against sending another deal's document
 /** A name or address worth matching: two words or more, or one long word. Pure. */
@@ -32,7 +32,7 @@ const inText = (text: string, mark: string) => text.includes(norm(mark)); // exa
  * Why this document must not go with this deal's email, or null. A mark (a person or an address)
  * that is also this deal's is never held against it. Pure.
  */
-export function wrongDealIn(text: string, own: DealMarks, others: DealMarks[]): string | null {
+function wrongDealIn(text: string, own: DealMarks, others: DealMarks[]): string | null {
   const t = norm(text);
   const ours = new Set([...own.names, ...own.addresses].filter(usable).map((m) => norm(m)));
   for (const o of others) {

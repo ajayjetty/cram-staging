@@ -6,7 +6,7 @@ import type { Customer } from "../drizzle/schema";
 // store. Resolved to real recipients at send time and used to tailor copy. Kept as
 // a leaf module (no DB import) so it can be reused anywhere without an import cycle.
 
-export const segmentCriteriaSchema = z.object({
+const segmentCriteriaSchema = z.object({
   // customer.persona ∈ this set (new | regular | occasional | lapsed | lost)
   personas: z.array(z.string()).optional(),
   // customer.tags intersects ANY of these (e.g. genres/interests like "rock", "VIP")
@@ -53,7 +53,7 @@ export function computePersona(c: {
 export const DEFAULT_LAPSE_DAYS = 90;
 
 /** Past his lapse window with at least one visit, from the dates alone. Pure. */
-export function lapsedByDates(c: { lastVisitDate?: Date | string | null }, lapseDays = DEFAULT_LAPSE_DAYS): boolean {
+function lapsedByDates(c: { lastVisitDate?: Date | string | null }, lapseDays = DEFAULT_LAPSE_DAYS): boolean {
   const last = daysSince(c.lastVisitDate);
   return last != null && last > lapseDays;
 }
@@ -100,7 +100,7 @@ export function labelAgainstDates(c: { persona?: string | null; lastVisitDate?: 
 }
 
 /** Does one customer match every criterion in the segment? */
-export function matchesSegment(c: Customer, crit: SegmentCriteria, lapseDays = DEFAULT_LAPSE_DAYS): boolean {
+function matchesSegment(c: Customer, crit: SegmentCriteria, lapseDays = DEFAULT_LAPSE_DAYS): boolean {
   if (crit.personas?.length) {
     // Fall back to the computed persona when the column isn't stored (the common case).
     const persona = c.persona ?? computePersona(c, lapseDays);
@@ -145,7 +145,7 @@ export function emailReachable(customers: Customer[]): Customer[] {
 
 /** A short plain-English description, shown in the UI and fed to the copy LLM so the
  *  message is written for this audience (personalization). */
-export function describeSegment(crit: SegmentCriteria): string {
+function describeSegment(crit: SegmentCriteria): string {
   const parts: string[] = [];
   if (crit.personas?.length) parts.push(crit.personas.map((p) => PERSONA_LABEL[p] ?? p).join(" / ") + " customers");
   if (crit.tags?.length) parts.push(`tagged ${crit.tags.map((t) => `"${t}"`).join(" or ")}`);

@@ -12,7 +12,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "./db";
 
-export type AnswerFooter = {
+type AnswerFooter = {
   /** The files the answer's rows came from, by stored name: "From your file a.xlsx." */
   from?: string[];
   /** The files he sent with his message, read back from their stored rows: "Kept in Knowledge: ..." / "Filed in your Library: ...". */

@@ -9,7 +9,7 @@
  * Pure data and pure functions, no server imports: the web client reads this file too.
  */
 
-export type FieldType = "text" | "longtext" | "number" | "percent" | "enum" | "list" | "numlist" | "rows";
+type FieldType = "text" | "longtext" | "number" | "percent" | "enum" | "list" | "numlist" | "rows";
 
 export type Field = {
   key: string;
@@ -28,7 +28,7 @@ export type Field = {
 
 export type DocKind = "flyer" | "bov" | "property_report" | "availability_survey" | "offering_memorandum";
 
-export type DocSpec = {
+type DocSpec = {
   kind: DocKind;
   label: string;
   /** One line under the label in the chooser. */
@@ -265,7 +265,7 @@ export function isBlank(v: unknown): boolean {
  * One value, cleaned to its field's type. Deterministic: whatever the model or the form
  * sent, a number lands as a number and an unreadable one lands as null, never as a guess.
  */
-export function cleanValue(field: Field, v: unknown): unknown {
+function cleanValue(field: Field, v: unknown): unknown {
   switch (field.type) {
     case "text": return text(v);
     case "longtext": return text(v);

@@ -37,7 +37,7 @@ export type LaunchCreative = {
 };
 
 /** The subset of an adStrategies row a launch actually needs. */
-export type LaunchStrategy = {
+type LaunchStrategy = {
   id: number;
   name: string;
   goal?: string | null;

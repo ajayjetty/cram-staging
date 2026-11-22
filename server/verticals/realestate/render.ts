@@ -238,7 +238,7 @@ export function spaceNamed(sp: SurveySections["properties"][number]["spaces"][nu
  * whole survey has something in it. The Space column is drawn only when some space has a suite or unit of its own:
  * with none, every cell would repeat the size beside it. Pure.
  */
-export function surveyColumns(s: SurveySections): { space: boolean; contig: boolean; lease: boolean; date: boolean; service: boolean; count: number } {
+function surveyColumns(s: SurveySections): { space: boolean; contig: boolean; lease: boolean; date: boolean; service: boolean; count: number } {
   const all = s.properties.flatMap((p) => p.spaces ?? []);
   const said = (v: unknown) => typeof v === "string" ? !!v.trim() : !!v;
   const c = {

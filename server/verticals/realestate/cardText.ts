@@ -28,7 +28,7 @@ import { addTurnCard } from "../../_core/turnPayload";
 import type { TurnCard } from "../../../shared/cards";
 
 /** The link shape the card kinds share (diff and shortlist both carry one). */
-export type CardLink = {
+type CardLink = {
   label: string;
   /** A document address. Absolute, or rooted at our own host. */
   url?: string;
@@ -38,7 +38,7 @@ export type CardLink = {
 };
 
 /** The links a card carries, whatever kind it is. */
-export function cardLinks(card: TurnCard): CardLink[] {
+function cardLinks(card: TurnCard): CardLink[] {
   const links = (card as { links?: unknown }).links;
   return Array.isArray(links) ? (links as CardLink[]) : [];
 }
@@ -58,7 +58,7 @@ export { absoluteUrl };
  * (the second only adds a content-disposition), so the text names it once. Two addresses
  * that differ before the "?" are two different things and both must be said.
  */
-export function cardLinkTargets(card: TurnCard): string[] {
+function cardLinkTargets(card: TurnCard): string[] {
   const seen = new Set<string>();
   for (const l of cardLinks(card)) {
     if (!l.url) continue;
@@ -84,7 +84,7 @@ const LINK_WORDS: Record<string, string> = {
  * The first link to a given document wins its label, so "Open the PDF" is what the owner
  * reads rather than the download variant of the same file.
  */
-export function linkLines(card: TurnCard): string[] {
+function linkLines(card: TurnCard): string[] {
   const seen = new Set<string>();
   const lines: string[] = [];
   for (const l of cardLinks(card)) {

@@ -32,12 +32,12 @@ export function toolDescription(d: Declared): string {
 }
 
 /** A ref field's description, from its kind. Pure. */
-export function refDescription(kind: string, optional: boolean): string {
+function refDescription(kind: string, optional: boolean): string {
   return `The ${kind}'s #id from a tool's result; never its name.${optional ? " Without it nothing is done: the ones it could be are listed with their ids." : ""}`;
 }
 
 /** A contract fact's describe, by its registry key (kind and fact), from the contracts. */
-export type FactDescribes = (kind: string, fact: string) => string | undefined;
+type FactDescribes = (kind: string, fact: string) => string | undefined;
 
 type Def = { type?: string; innerType?: unknown; element?: unknown; shape?: Record<string, unknown>; in?: unknown; out?: unknown; options?: unknown[] };
 const defOf = (s: unknown): Def | undefined => (s as { _zod?: { def?: Def } } | null)?._zod?.def;

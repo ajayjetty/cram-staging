@@ -38,7 +38,7 @@ import { ENV } from "./_core/env";
 export type InboundSms = { from: string; to: string; body: string };
 
 /** Return true to claim the message; false lets the next handler try. */
-export type InboundSmsHandler = (msg: InboundSms) => Promise<boolean>;
+type InboundSmsHandler = (msg: InboundSms) => Promise<boolean>;
 
 const handlers: InboundSmsHandler[] = [];
 
@@ -61,7 +61,7 @@ function requestUrl(req: Request): string {
   return `${base}${req.originalUrl}`;
 }
 
-export function verifyTwilioSignature(req: Request): { ok: boolean; reason?: string } {
+function verifyTwilioSignature(req: Request): { ok: boolean; reason?: string } {
   if (!ENV.twilioAuthToken) {
     return { ok: false, reason: "TWILIO_AUTH_TOKEN is not set, so the signature cannot be checked" };
   }

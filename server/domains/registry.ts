@@ -22,7 +22,7 @@ function packages(): Partial<Record<VerticalKey, DomainPackage>> {
   return Object.fromEntries(allModules().map(m => [m.id, m.package]));
 }
 
-export function packageFor(key: VerticalKey | null | undefined): DomainPackage {
+function packageFor(key: VerticalKey | null | undefined): DomainPackage {
   return (key && packages()[key]) || GENERIC_PACKAGE;
 }
 

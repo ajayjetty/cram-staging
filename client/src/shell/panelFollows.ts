@@ -17,7 +17,7 @@
 import { READS_PANEL } from "./reportReads";
 
 /** Which conversation an address shows: "new", its number, or null for his newest ("/app") and every other place. */
-export type Conv = number | "new" | null;
+type Conv = number | "new" | null;
 
 export function convOf(here: string): Conv {
   if (here === "/app/new") return "new";

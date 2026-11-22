@@ -86,7 +86,7 @@ export const TERM_LABELS: Record<TermKey, string> = {
 /** A round's status. withdrawn is op withdraw's alone (dealTerms.ts removeVersion), never passed in. */
 export const TERM_STATUSES = ["draft", "sent", "countered", "accepted", "superseded", "declined", "amendment"] as const;
 export const ROUND_STATUSES = [...TERM_STATUSES, "withdrawn"] as const;
-export const ROUND_SIDES = ["us", "them"] as const;
+const ROUND_SIDES = ["us", "them"] as const;
 
 /** A lease basis said as he reads it ("NNN", "full service"), from its typed value (vocabularies.ts, defined once). */
 export const BASIS_WORDS = LEASE_BASIS_WORDS;
@@ -102,9 +102,9 @@ export function basisValueOf(said: string | null | undefined): LeaseBasis | null
 }
 
 /** HIS WORDS FOR A TERM: one schema, the same object on every term's field and on the tools' terms forms. No length is put on them (rule 1). */
-export const TERM_WORDS = z.string().trim().min(1).describe("His words for the term, VERBATIM.");
+const TERM_WORDS = z.string().trim().min(1).describe("His words for the term, VERBATIM.");
 /** A figure's number, its unit, a rent's basis and the plain mark: one schema each, the same objects on every term. */
-export const FIGURE_VALUE = z.number().min(0).describe("The figure's number.");
+const FIGURE_VALUE = z.number().min(0).describe("The figure's number.");
 /** A figure's unit as its column keeps it: every unit but "date" (a day is a date column, `<term>On`). */
 export const STORED_UNITS = FIGURE_UNITS.filter((u) => u !== "date") as unknown as readonly [string, ...string[]];
 
@@ -124,11 +124,11 @@ export function unitForTerm(term: TermKey, unit: string | null | undefined): str
   const same = UNIT_SAME_AS[term]?.[u] ?? u;
   return unitsOfTerm(term).indexOf(same) >= 0 ? same : null;
 }
-export const FIGURE_UNIT = z.enum(STORED_UNITS).describe("Its unit.");
+const FIGURE_UNIT = z.enum(STORED_UNITS).describe("Its unit.");
 /** The unit as the tools take it: a stored unit, or "date" for a day (kept in `<term>On`, on a term that may be a day). */
 const FORM_UNIT = z.enum(FIGURE_UNITS).describe("Its unit; date for a day or a period (the typed period in value).");
-export const FIGURE_BASIS = openWord(LEASE_BASES, "A rent's basis (base rate, option rate only).");
-export const FIGURE_PLAIN = z.boolean().describe("true unless his words say more than the number, its unit, a rent's basis and the term's name.");
+const FIGURE_BASIS = openWord(LEASE_BASES, "A rent's basis (base rate, option rate only).");
+const FIGURE_PLAIN = z.boolean().describe("true unless his words say more than the number, its unit, a rent's basis and the term's name.");
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
 function wordsFact(key: TermKey): TextFact {
@@ -338,7 +338,7 @@ const FIGURE_DAY = z.string().length(10).refine(isIsoDay, { message: "a day, YYY
 export const TERMS_FORM = z.partialRecord(z.enum(TERM_KEYS), TERM_WORDS, { error: refuseUnknown })
   .describe("{\"<term>\":\"<his words VERBATIM>\"}: the term one of the round's fields; a term with no field is refused by name.");
 /** One term's figure: the contract's own value, unit, basis and plain schemas. */
-export const FIGURE_COUNT = z.number().int().min(1).describe(`How many of it his words give, when more than one: "two 5-year options" is value 5, unit years, count 2 (${COUNT_TERMS.join(", ")} only).`);
+const FIGURE_COUNT = z.number().int().min(1).describe(`How many of it his words give, when more than one: "two 5-year options" is value 5, unit years, count 2 (${COUNT_TERMS.join(", ")} only).`);
 // A DAY TERM'S DAY OR PERIOD, TYPED (F3, BUILD-1030): {year, month, precision}; a day of the month only with precision day.
 export const FIGURE_FORM = z.strictObject({ value: z.union([FIGURE_VALUE, PERIOD_INPUT.describe(`With unit date: the day or period he said. ${PERIOD_FORMS}`), FIGURE_DAY]), unit: FORM_UNIT, basis: FIGURE_BASIS.optional(), plain: FIGURE_PLAIN.optional(), count: FIGURE_COUNT.optional() });
 /** The tools' figures, by term (a term that is a figure: FIGURE_TERMS). */

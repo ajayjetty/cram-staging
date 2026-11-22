@@ -120,7 +120,7 @@ export function daySaid(v: unknown, tz: string, lean: "past" | "coming" = "comin
 }
 
 /** A day Claude passed, YYYY-MM-DD; a "past" day must not be after today. Null otherwise. Pure. */
-export function dayLeaning(raw: string, lean: "past" | "coming", today: string, _tz?: string, _now?: Date, _exact?: boolean): string | null {
+function dayLeaning(raw: string, lean: "past" | "coming", today: string, _tz?: string, _now?: Date, _exact?: boolean): string | null {
   const day = isoDay(raw);
   return day && !(lean === "past" && day > today) ? day : null;
 }

@@ -70,5 +70,5 @@ export async function changedSince(businessId: number, deps: Array<{ kind: strin
   }
   return null;
 }
-export const STALE_MATTERS = MATTERS;
+
 void sql;

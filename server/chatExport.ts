@@ -19,7 +19,7 @@
 import { createInflateRaw } from "node:zlib";
 
 export type ChatSource = "ChatGPT" | "Claude" | "Gemini";
-export type ChatExport = {
+type ChatExport = {
   source: ChatSource; text: string; conversations: number; kept: number;
   /** The export was larger than is read: only the first conversations in the file were read. */
   cut?: { readMb: number };
@@ -30,7 +30,7 @@ export type ChatExport = {
  * conversations.json of hundreds of MB, and a crafted zip can expand without end. The entry is
  * inflated as a stream and stopped at this many bytes, checked while reading, never after.
  */
-export const EXPORT_READ_LIMIT = 64 * 1024 * 1024;
+const EXPORT_READ_LIMIT = 64 * 1024 * 1024;
 type Turn = { who: string; text: string };
 type Conversation = { title: string; at: number; turns: Turn[] };
 
@@ -80,7 +80,7 @@ function geminiEntries(rows: Array<Record<string, unknown>>): Conversation[] {
 }
 
 /** Which app an export's JSON came from, and its conversations. Null when it is not a chat export. Pure. */
-export function conversationsOf(json: unknown): { source: ChatSource; list: Conversation[] } | null {
+function conversationsOf(json: unknown): { source: ChatSource; list: Conversation[] } | null {
   if (!Array.isArray(json) || !json.length || typeof json[0] !== "object" || json[0] === null) return null;
   const first = json[0] as Record<string, unknown>;
   const rows = json as Array<Record<string, unknown>>;
@@ -92,7 +92,7 @@ export function conversationsOf(json: unknown): { source: ChatSource; list: Conv
 }
 
 /** The conversations as one document, newest first, up to `limit` characters. Pure. */
-export function renderConversations(source: ChatSource, list: Conversation[], limit: number): ChatExport {
+function renderConversations(source: ChatSource, list: Conversation[], limit: number): ChatExport {
   const sorted = [...list].sort((a, b) => b.at - a.at);
   const parts: string[] = [`${chatHistoryLabel(source)}: ${list.length} conversation${list.length === 1 ? "" : "s"}, newest first.`];
   let size = parts[0].length;
@@ -114,7 +114,7 @@ export function renderConversations(source: ChatSource, list: Conversation[], li
  * entry is sliced, a deflated one is inflated as a stream that stops at the cap. Null when the
  * zip cannot be read or holds no entry the matcher wants.
  */
-export async function zipEntry(buf: Buffer, wanted: (name: string) => boolean, cap: number): Promise<{ name: string; data: Buffer; cut: boolean } | null> {
+async function zipEntry(buf: Buffer, wanted: (name: string) => boolean, cap: number): Promise<{ name: string; data: Buffer; cut: boolean } | null> {
   // The end of central directory record: its signature, read from the end (a comment may follow it).
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65_535); i--) {
@@ -162,7 +162,7 @@ export async function zipEntry(buf: Buffer, wanted: (name: string) => boolean, c
  * and one cut in the middle is dropped. Strings and escapes are followed so a brace inside a
  * message is not a brace. A format, not a reading. Pure.
  */
-export function arrayItems(text: string): unknown[] {
+function arrayItems(text: string): unknown[] {
   const out: unknown[] = [];
   let i = text.indexOf("[");
   if (i < 0) return out;

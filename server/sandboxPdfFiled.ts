@@ -29,10 +29,10 @@ const MIME_OF: Record<string, string> = {
 };
 
 /** The kind a filed PDF of Claude's own making is kept as (served like a packet, server/verticals/realestate/public.ts). */
-export const MADE_PDF_KIND = "made_pdf";
+const MADE_PDF_KIND = "made_pdf";
 
 /** A readable, unguessable last part of its address: "file-<its name>-<12 random hex>", within the column's 64. Format only. Pure. */
-export function madePdfSlug(fileName: string): string {
+function madePdfSlug(fileName: string): string {
   const random = randomUUID().replace(/-/g, "").slice(0, 12); // parse-only: UUID dashes
   // parse-only: a file's own name to the words of an address
   const words = fileName.toLowerCase().replace(/\.pdf$/, "").split(/[^a-z0-9]+/).filter(Boolean).join("-");
@@ -48,7 +48,7 @@ const isPdf = (name: string, bytes: Buffer | undefined): boolean =>
 /**
  * A photo by its own first bytes, never its name: a jpg, png or webp, with its type and ending. Pure.
  */
-export function photoKind(bytes: Buffer | undefined): { mime: string; ext: string } | null {
+function photoKind(bytes: Buffer | undefined): { mime: string; ext: string } | null {
   if (!bytes || bytes.length < 12) return null;
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { mime: "image/jpeg", ext: "jpg" };
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { mime: "image/png", ext: "png" };
@@ -56,7 +56,7 @@ export function photoKind(bytes: Buffer | undefined): { mime: string; ext: strin
   return null;
 }
 /** At most this many photos a turn, each at most the upload's own limit (routers/library.ts MAX_PHOTO_MB). */
-export const MAX_CODE_PHOTOS = 40;
+const MAX_CODE_PHOTOS = 40;
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
 /** True for a reply of Claude's in which code ran (a code execution result among its blocks): only then can it have written a file. Pure. */

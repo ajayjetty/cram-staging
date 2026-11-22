@@ -8,7 +8,7 @@
  */
 import { invokeLLM } from "./_core/llm";
 
-export type JobFacts = { asked: string; done: boolean; facts: string };
+type JobFacts = { asked: string; done: boolean; facts: string };
 type Writer = (f: JobFacts) => Promise<string>;
 
 /**

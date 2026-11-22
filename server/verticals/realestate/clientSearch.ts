@@ -33,10 +33,10 @@ import { subjectKeyOf } from "../../notes";
  * It was the WHOLE subject label before labels, which is why `subjectKeyOf(REQUIREMENT_SUBJECT)`
  * is a PREFIX of every key and never an exact match, see isRequirementSubjectKey.
  */
-export const REQUIREMENT_SUBJECT = "client requirement";
+const REQUIREMENT_SUBJECT = "client requirement";
 
 /** The label used when the owner has named nobody and said no criteria yet. */
-export const UNNAMED_SEARCH = "client search";
+const UNNAMED_SEARCH = "client search";
 
 /** A search as it is held in the searches table. `touchedAt` is what "current" means. */
 export type StoredSearch = Requirement & {
@@ -78,7 +78,7 @@ function writtenAlike(a: string, b: string): boolean {
 }
 
 /** A search as it is named: its label and its typed says, where Claude's typed client is kept. */
-export type SearchName = { label: string; criteria?: Array<TypedCriteria | null> | null };
+type SearchName = { label: string; criteria?: Array<TypedCriteria | null> | null };
 
 /** Our own mark on a search filed with no client's name: on its typed says, never read from his words. */
 function unnamedOf(criteria: SearchName["criteria"]): boolean {

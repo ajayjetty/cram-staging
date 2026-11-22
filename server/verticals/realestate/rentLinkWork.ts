@@ -52,7 +52,7 @@ type Biz = { id: number; name: string };
  * had texted the line (found by that feature's reader). Its row says how it came in (via):
  * only a texted one is "tenant_text"; that tenant is in the tenants' list above this one.
  */
-export function numbersThatTexted(repairs: Array<Pick<RepairRecord, "propertyId" | "from" | "unit" | "via">>, propertyId: number, unit?: string | null): string[] {
+function numbersThatTexted(repairs: Array<Pick<RepairRecord, "propertyId" | "from" | "unit" | "via">>, propertyId: number, unit?: string | null): string[] {
   return Array.from(new Set(repairs
     .filter((r) => r.propertyId === propertyId && r.via === "tenant_text" && !!r.from && digits10(r.from).length >= 10)
     .filter((r) => (unit ? r.unit === unit : true))
@@ -73,7 +73,7 @@ type PayLink = { propertyId: number; url: string };
  * own key for a street, deals.ts) that has a link, so he is told a link exists and was NOT used, and is asked for
  * this building's. `buildings`: every building on file. Pure.
  */
-export function linkOfBuilding(links: PayLink[], building: Building, buildings: Building[] = [building]): { url: string; forLabel: string } | { url: null; elsewhere: string | null } {
+function linkOfBuilding(links: PayLink[], building: Building, buildings: Building[] = [building]): { url: string; forLabel: string } | { url: null; elsewhere: string | null } {
   const own = links.find((p) => p.propertyId === building.id);
   if (own) return { url: own.url, forLabel: building.address };
   const street = propertyKey(building.address, null);
@@ -90,12 +90,12 @@ async function payLinksOf(businessId: number): Promise<PayLink[]> {
 }
 
 /** The link the owner recorded for this building. */
-export async function recordedPaymentLink(businessId: number, building: Building, buildings: Building[] = [building]): Promise<ReturnType<typeof linkOfBuilding>> {
+async function recordedPaymentLink(businessId: number, building: Building, buildings: Building[] = [building]): Promise<ReturnType<typeof linkOfBuilding>> {
   return linkOfBuilding(await payLinksOf(businessId), building, buildings);
 }
 
 /** One link per building: recording a new one marks that building's old one replaced (never deleted), and no other building's. */
-export async function rememberPaymentLink(businessId: number, building: Building, url: string): Promise<{ id: number }> {
+async function rememberPaymentLink(businessId: number, building: Building, url: string): Promise<{ id: number }> {
   // THROUGH THE LINK'S STORE (G3.2), in one transaction: the old one marked not current, the new one kept, the old pointing at it.
   const { RENT_PAY_LINK_STORE } = await import("./entities");
   const { RefusedWrite } = await import("../../entities/store");

@@ -29,7 +29,7 @@ export function tagKey(t: string): string {
 }
 
 /** Every tag his contacts carry, each once, as first stored. */
-export function tagsOnFile(contacts: Array<{ tags?: unknown }>): string[] {
+function tagsOnFile(contacts: Array<{ tags?: unknown }>): string[] {
   const out: string[] = [];
   for (const c of contacts) {
     for (const t of Array.isArray(c.tags) ? c.tags : []) {

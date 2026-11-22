@@ -29,7 +29,7 @@ import { z } from "zod";
 // `lead_form` and `hero` are deliberately NOT here: the page always renders its own
 // hero (from `heroHeadline`/`heroSubhead`) and its own `#register` form. Letting the
 // model emit either would duplicate them and split lead capture across two forms.
-export const SECTION_TYPES = [
+const SECTION_TYPES = [
   "rich_text",
   "feature_grid",
   "services_list",
@@ -42,10 +42,10 @@ export const SECTION_TYPES = [
   "map_hours",
   "cta_banner",
 ] as const;
-export type SectionType = (typeof SECTION_TYPES)[number];
+type SectionType = (typeof SECTION_TYPES)[number];
 
 /** Types the page renders itself, outside the section list. Silently dropped. */
-export const RESERVED_SECTION_TYPES = new Set(["hero", "lead_form", "form", "register", "contact_form", "footer"]);
+const RESERVED_SECTION_TYPES = new Set(["hero", "lead_form", "form", "register", "contact_form", "footer"]);
 
 /** Near-misses the model (or a vertical skeleton) may use for a catalog type. */
 const SECTION_ALIASES: Record<string, SectionType> = {
@@ -67,23 +67,23 @@ const SECTION_ALIASES: Record<string, SectionType> = {
 };
 
 /** How many sections a generated page may hold. Biggest vertical skeleton is 8. */
-export const MAX_GENERATED_SECTIONS = 8;
+const MAX_GENERATED_SECTIONS = 8;
 /** Below this much real text about the business we refuse to author services/FAQ/etc. */
 export const MIN_CORPUS_CHARS = 40;
 
 // ─── Types ───────────────────────────────────────────────────────────────────
-export type RichTextSection = { type: "rich_text"; heading: string; body: string };
-export type FeatureGridSection = { type: "feature_grid"; heading: string; items: Array<{ title: string; description?: string }> };
-export type ServicesListSection = { type: "services_list"; heading: string; items: Array<{ name: string; description?: string; price?: string }> };
-export type PricingTiersSection = { type: "pricing_tiers"; heading: string; tiers: Array<{ name: string; price?: string; cadence?: string; features: string[] }> };
-export type StatsSection = { type: "stats"; heading?: string; stats: Array<{ value: string; label: string }> };
-export type TestimonialSection = { type: "testimonial"; heading?: string; quotes: Array<{ quote: string; attribution?: string; rating?: number }> };
-export type ScheduleSection = { type: "schedule"; heading: string; events: Array<{ name: string; when: string; description?: string }> };
+type RichTextSection = { type: "rich_text"; heading: string; body: string };
+type FeatureGridSection = { type: "feature_grid"; heading: string; items: Array<{ title: string; description?: string }> };
+type ServicesListSection = { type: "services_list"; heading: string; items: Array<{ name: string; description?: string; price?: string }> };
+type PricingTiersSection = { type: "pricing_tiers"; heading: string; tiers: Array<{ name: string; price?: string; cadence?: string; features: string[] }> };
+type StatsSection = { type: "stats"; heading?: string; stats: Array<{ value: string; label: string }> };
+type TestimonialSection = { type: "testimonial"; heading?: string; quotes: Array<{ quote: string; attribution?: string; rating?: number }> };
+type ScheduleSection = { type: "schedule"; heading: string; events: Array<{ name: string; when: string; description?: string }> };
 export type FaqSection = { type: "faq"; heading?: string; items: Array<{ q: string; a: string }> };
 /** `photos`: the page's own photos from his library (https, resolved when the page is made); none means the business's brand photos. */
-export type GallerySection = { type: "gallery"; heading?: string; photos?: Array<{ url: string; caption?: string }> };
-export type MapHoursSection = { type: "map_hours"; heading?: string; note?: string };
-export type CtaBannerSection = { type: "cta_banner"; heading: string; body?: string; ctaText?: string };
+type GallerySection = { type: "gallery"; heading?: string; photos?: Array<{ url: string; caption?: string }> };
+type MapHoursSection = { type: "map_hours"; heading?: string; note?: string };
+type CtaBannerSection = { type: "cta_banner"; heading: string; body?: string; ctaText?: string };
 
 export type MicrositeSection =
   | RichTextSection | FeatureGridSection | ServicesListSection | PricingTiersSection
@@ -156,7 +156,7 @@ function pick(o: Record<string, unknown>, ...keys: string[]): unknown {
 }
 
 /** Canonical type for a raw `type` string (handles aliases + "schedule/events"). */
-export function canonicalSectionType(raw: unknown): SectionType | null {
+function canonicalSectionType(raw: unknown): SectionType | null {
   // parse-only: the typed section type, coerced to its enum key
   const key = String(raw ?? "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   if (!key) return null;
@@ -314,7 +314,7 @@ export type SectionFacts = {
 };
 
 /** Enough real text about this business to let the model describe what it offers. */
-export function hasKnowledge(corpus: string): boolean {
+function hasKnowledge(corpus: string): boolean {
   return corpus.trim().length >= MIN_CORPUS_CHARS;
 }
 
@@ -323,7 +323,7 @@ export function hasKnowledge(corpus: string): boolean {
  * own text. "$250/mo" needs "250" in the corpus; "Free" or "Call for pricing" carry no
  * number to fabricate and pass. This is what stops the model inventing a rate card.
  */
-export function isPriceGrounded(price: string | undefined, corpus: string): boolean {
+function isPriceGrounded(price: string | undefined, corpus: string): boolean {
   if (!price) return true;
   // parse-only: figures in a price: every figure must be copied from his own text, no word read
   const runs = (price.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((d) => d.replace(/,/g, ""));

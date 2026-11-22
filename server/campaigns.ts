@@ -26,7 +26,7 @@ export async function campaignOf(businessId: number, id: number): Promise<Campai
   return row && row.status !== "withdrawn" ? row : undefined;
 }
 
-export type CampaignDraft = {
+type CampaignDraft = {
   name: string;
   channel: CampaignChannel;
   /** Its words as written; none yet when its copy is written after it is made (a send scheduled from the screen). */

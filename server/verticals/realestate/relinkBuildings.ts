@@ -18,7 +18,7 @@ import { listingHistory, listings, properties } from "../../../drizzle/schema";
 import { getDb } from "../../db";
 import { propertyKey } from "./deals";
 
-export type RelinkPlan = {
+type RelinkPlan = {
   uploadId: number;
   moves: Array<{ listingId: number; address: string; from: { id: number; address: string }; to: { id: number; address: string } | { make: { address: string; city: string | null; postalCode: string | null; state: string | null } } }>;
 };
@@ -51,14 +51,7 @@ export async function relinkPlan(businessId: number, uploadId: number): Promise<
   return plan;
 }
 
-/** The plan, as lines. Pure. */
-export function relinkPlanLines(p: RelinkPlan): string[] {
-  const made = new Set(p.moves.flatMap((m) => ("make" in m.to ? [m.to.make.address.toLowerCase()] : []))).size;
-  return [
-    `upload #${p.uploadId}: ${p.moves.length} listings on another address's building; ${made} buildings to put on file`,
-    ...p.moves.map((m) => `  #${m.listingId} ${m.address}: from building #${m.from.id} ${m.from.address} to ${"id" in m.to ? `building #${m.to.id} ${m.to.address}` : `a new building at ${m.to.make.address}`}`),
-  ];
-}
+
 
 /** The plan, written in one transaction: each building put on file once, each listing moved. Throws a refusal. */
 export async function applyRelink(businessId: number, p: RelinkPlan): Promise<{ moved: number; made: number }> {

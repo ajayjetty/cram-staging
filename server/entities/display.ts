@@ -41,7 +41,7 @@ type Shownable = Pick<Projection, "facts" | "custom" | "asWritten"> & Linked;
 /** What says a missing value, everywhere a record is shown: one word for the screen, the table and its spreadsheet. */
 export { NOT_STATED };
 /** What says a value whose file holds a cell that was not understood as its type, with that cell as written. */
-export const notUnderstoodSaid = (asWritten: string): string => `in the file, not understood: "${asWritten}"`;
+const notUnderstoodSaid = (asWritten: string): string => `in the file, not understood: "${asWritten}"`;
 
 /** The record's cells not understood, as its reader put them on it (display.asWritten): by fact, and his fields' by label. Pure. */
 function cellsNotUnderstood(c: EntityContract, p: Pick<Projection, "asWritten">): { byFact: Map<string, string>; fields: Array<{ label: string; asWritten: string }> } {
@@ -394,7 +394,7 @@ export function displayOf(c: EntityContract, p: Shownable, tz?: string): Shown {
 }
 
 /** One cell of a record's card: as said ("4,000 to 10,000 SF"), and its figure or words to sort by (null: none stated). */
-export type CardCell = { text: string; sort: number | string | null };
+type CardCell = { text: string; sort: number | string | null };
 /** A record's card (EntitySpec.display.card): its few cells, and the record whole for the tap that opens it. */
 export type CardOf = { cells: CardCell[]; whole: Shown };
 

@@ -149,7 +149,7 @@ export function computeFinancials(i: LandlordReportInputs): ReportFinancials {
   };
 }
 
-export function occupancyOf(units: UnitRow[]): { occupied: number; total: number; pct: number | null } {
+function occupancyOf(units: UnitRow[]): { occupied: number; total: number; pct: number | null } {
   const total = units.length;
   // Only an explicit "vacant" is vacant. A blank status on a unit with a named tenant
   // is occupied; a blank on an empty row tells us nothing and is not counted either way.
@@ -199,7 +199,7 @@ export function statementChanges(before: Partial<ReportFinancials> | null | unde
   return out;
 }
 
-export function moneyInRows(i: LandlordReportInputs, f: ReportFinancials): Money[] {
+function moneyInRows(i: LandlordReportInputs, f: ReportFinancials): Money[] {
   const rows: Money[] = [];
   if ((i.units ?? []).length) {
     rows.push({
@@ -214,7 +214,7 @@ export function moneyInRows(i: LandlordReportInputs, f: ReportFinancials): Money
   return rows;
 }
 
-export function moneyOutRows(i: LandlordReportInputs, f: ReportFinancials): Money[] {
+function moneyOutRows(i: LandlordReportInputs, f: ReportFinancials): Money[] {
   const rows: Money[] = [];
   for (const x of i.expenses ?? []) {
     if (x?.label?.trim() && Number.isFinite(x.amount)) {
@@ -233,7 +233,7 @@ export function moneyOutRows(i: LandlordReportInputs, f: ReportFinancials): Mone
 }
 
 /** What the manager did not give us. Printed, not guessed at. */
-export function missingFrom(i: LandlordReportInputs, f: ReportFinancials): string[] {
+function missingFrom(i: LandlordReportInputs, f: ReportFinancials): string[] {
   const out: string[] = [];
   if (!(i.units ?? []).length) out.push("No unit or tenant rows were supplied, so there is no rent roll this month.");
   else if (f.rentDue === 0) out.push("No rent was recorded as due, so the collection rate could not be worked out.");
@@ -253,7 +253,7 @@ export function missingFrom(i: LandlordReportInputs, f: ReportFinancials): strin
  * printable strings and asking for them verbatim removes most of the mismatch before it
  * happens; nothing reads the figures in what comes back (the owner, 10-05).
  */
-export function printableFigures(
+function printableFigures(
   f: ReportFinancials,
   occ: { occupied: number; total: number; pct: number | null },
 ): string[] {
@@ -271,7 +271,7 @@ export function printableFigures(
   return out;
 }
 
-export function buildSummaryPrompt(
+function buildSummaryPrompt(
   biz: { name: string } & VoiceColumns,
   i: LandlordReportInputs,
   f: ReportFinancials,

@@ -95,8 +95,8 @@ function pageText(p: PageRow): string {
  *   any    not said: the newest thing made, or a search across all of them
  */
 export const CONTENT_KINDS = ["any", "page", "blog", "faq", "post", "block", "home"] as const;
-export type ContentKind = (typeof CONTENT_KINDS)[number];
-export type ContentRef = { kind?: string | null; id?: number | string | null; what?: string | null };
+type ContentKind = (typeof CONTENT_KINDS)[number];
+type ContentRef = { kind?: string | null; id?: number | string | null; what?: string | null };
 
 export const kindOf = (k: unknown): ContentKind =>
   (CONTENT_KINDS as readonly string[]).includes(String(k ?? "")) ? (k as ContentKind) : "any"; // parse-only: a typed enum value
@@ -120,7 +120,7 @@ const MATCH = 0.5;
  * record's name exactly, 2 when one holds the other whole, otherwise the share of their
  * words found in a name. The record's opening words count a little less than its name.
  */
-export function searchScore(said: string, names: string[], text = ""): number {
+function searchScore(said: string, names: string[], text = ""): number {
   const s = plain(said);
   const ws = tokensOf(said);
   if (!ws.length) return 0;
@@ -135,7 +135,7 @@ export function searchScore(said: string, names: string[], text = ""): number {
   return best;
 }
 
-export async function candidatesFor(biz: Biz): Promise<{ pages: PageRow[]; posts: PostRow[]; blocks: LivePageBlock[] }> {
+async function candidatesFor(biz: Biz): Promise<{ pages: PageRow[]; posts: PostRow[]; blocks: LivePageBlock[] }> {
   const [pages, posts, blocks] = await Promise.all([
     // A read that fails is thrown, never "no pages" (G8): the tool says it could not read them.
     pageRows(biz.id),
@@ -238,7 +238,7 @@ const UNDONE_BY_UNDO_EDIT: Array<{ kind: string; op: string }> = [{ kind: "socia
 
 /* ── edit ─────────────────────────────────────────────────────────────────── */
 
-export type EditContentArgs = ContentRef & {
+type EditContentArgs = ContentRef & {
   instruction?: string; mediaId?: number | string;
   /** A page's look and its photos by #id, on an account the new design is on (pageLook.ts, the owner's word 10-11 night). */
   look?: string; mediaIds?: Array<number | string>;
@@ -570,7 +570,7 @@ export async function execUndoEdit(biz: Biz, userId: number): Promise<string> {
 
 /* ── fix it everywhere ────────────────────────────────────────────────────── */
 
-export type ReplaceArgs = { from?: string; to?: string };
+type ReplaceArgs = { from?: string; to?: string };
 
 const digitsOf = (s: string) => s.replace(/\D/g, ""); // parse-only: the digits of a number
 
@@ -708,7 +708,7 @@ export async function execUnpublishContent(biz: Biz, userId: number, args: Conte
   return `**Taken down.** ${p.title} is a draft again and ${pageUrl(p)} no longer answers.\n\n${forClaude(`publish_content with kind "page" and id ${p.id} puts it back up.`)}`;
 }
 
-export type PublishContentArgs = ContentRef & { when?: string };
+type PublishContentArgs = ContentRef & { when?: string };
 
 /**
  * "Publish it", "put the January page up", "schedule that one for Tuesday". A page goes

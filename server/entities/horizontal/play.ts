@@ -14,10 +14,10 @@ import { defineEntity } from "../defineEntity";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const PLAY_PRIORITIES = ["urgent", "high", "medium", "low"] as const;
-export const PLAY_STATUSES = ["suggested", "active", "done", "dismissed"] as const;
+const PLAY_PRIORITIES = ["urgent", "high", "medium", "low"] as const;
+const PLAY_STATUSES = ["suggested", "active", "done", "dismissed"] as const;
 /** Who added a step (drizzle/schema.ts strategyItems.addedBy). */
-export const PLAY_ADDED_BY = ["ai", "owner", "engineer"] as const;
+const PLAY_ADDED_BY = ["ai", "owner", "engineer"] as const;
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
 export const PLAY = defineEntity({

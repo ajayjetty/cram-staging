@@ -38,7 +38,7 @@ export const NO_FACTS: RowFacts = { lastActive: null, messagesWeek: 0, failedWee
 type SupportRow = { businessId: number; subjectLabel: string | null; body: string | null };
 
 /** Where each account's support thread stands, from its rows oldest first. A done thread is not open. */
-export function openSupport(rows: SupportRow[]): Map<number, "waiting" | "answered"> {
+function openSupport(rows: SupportRow[]): Map<number, "waiting" | "answered"> {
   const by = new Map<number, SupportRow[]>();
   for (const r of rows) {
     const list = by.get(r.businessId);

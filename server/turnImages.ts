@@ -11,9 +11,9 @@
 import type { ImageContent } from "./_core/llm";
 
 /** At most this many pictures go to Claude in one turn. */
-export const MAX_TURN_IMAGES = 5;
+const MAX_TURN_IMAGES = 5;
 /** Claude reads a picture up to about 5 MB. */
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 /** The picture's type from its first bytes: the four Claude reads, else null. Pure. */
 export function imageMime(b: Buffer): "image/png" | "image/jpeg" | "image/gif" | "image/webp" | null {
@@ -24,7 +24,7 @@ export function imageMime(b: Buffer): "image/png" | "image/jpeg" | "image/gif" |
   return null;
 }
 
-export type TurnPhoto = { id: number; kind: string; name: string | null; storageKey: string | null; url?: string | null };
+type TurnPhoto = { id: number; kind: string; name: string | null; storageKey: string | null; url?: string | null };
 
 /**
  * The pictures of a turn as image parts for Claude, and a line for each one that could not be shown

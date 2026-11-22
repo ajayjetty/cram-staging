@@ -27,7 +27,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   reservesPerSf: 0.25,
 };
 
-export type IncomeInputs = {
+type IncomeInputs = {
   /** Annual gross scheduled rent at in-place or market rents. */
   grossScheduledIncome: number | null;
   /** Expense recoveries / CAM reimbursements, annual. */

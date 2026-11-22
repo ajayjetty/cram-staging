@@ -34,19 +34,19 @@ import { eq, max } from "drizzle-orm";
 import { businessLearnings } from "../drizzle/schema";
 import { summarizeSignals, type WeekDelta } from "./signals";
 
-export const LEARNING_LIMITS = {
+const LEARNING_LIMITS = {
   businessesPerTick: 2,
   /** A business learns at most once per this many days. */
   minGapDays: 6,
 } as const;
 
-export function learningDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
+function learningDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.LEARNING_DISABLED === "1";
 }
 
 const DAY_MS = 86_400_000;
 
-export type LearningNote = { day: string; note: string };
+type LearningNote = { day: string; note: string };
 
 /**
  * The business's learning rows (oldest first) as notes, as the list was kept before 0045: every real note, then the newest
@@ -72,7 +72,7 @@ type CampaignLike = { title?: string | null; campaignType?: string | null; statu
 type PostLike = { platform?: string | null; status: string; postedAt?: Date | string | null; content?: string | null };
 
 /** What shipped + what moved, as plain text for the distiller. Null = nothing to learn. */
-export function buildLearningEvidence(
+function buildLearningEvidence(
   campaigns: CampaignLike[],
   posts: PostLike[],
   deltas: WeekDelta[],
@@ -128,7 +128,7 @@ const WEEKLY_LESSON_FORM = outputForm({
   },
 });
 
-export async function distillLearning(bizName: string, evidence: string): Promise<string | null> {
+async function distillLearning(bizName: string, evidence: string): Promise<string | null> {
   const res = await invokeLLM({
     messages: [{
       role: "user",
@@ -179,7 +179,7 @@ export async function runLearningTick(now = new Date()): Promise<void> {
   });
 }
 
-export async function learnForBusiness(businessId: number, now = new Date()): Promise<void> {
+async function learnForBusiness(businessId: number, now = new Date()): Promise<void> {
   const biz = await getBusinessById(businessId);
   if (!biz) return;
 

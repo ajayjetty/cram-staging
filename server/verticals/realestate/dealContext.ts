@@ -9,7 +9,7 @@ import { customers, dealParties, deals, properties } from "../../../drizzle/sche
 import { dealInBookWhere } from "./entities/deal";
 
 /** A deal on file with what identifies it to him: its title, its building, the people on it (dealFocus.ts's matching is deleted, item 2.8). */
-export type FocusCandidate = {
+type FocusCandidate = {
   dealId: number;
   title: string;
   /** Street address of the property, when the deal has one. */

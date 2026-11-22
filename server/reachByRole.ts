@@ -17,7 +17,7 @@ import { offerRows } from "./offers";
 import { ENV } from "./_core/env";
 import { couldNotRead } from "./notRead";
 
-export type ReachArgs = {
+type ReachArgs = {
   companyId?: unknown;
   role?: unknown;
   person?: { name?: unknown; email?: unknown } | null;

@@ -26,7 +26,7 @@ import type { Leasing, OpenLeasing, Prospect, Showing, Stage, ShowingState } fro
 import { nullsStated } from "../../entities/stated";
 
 /** The kind of record a held message for a prospect is tied to (the task's madeFromKind). */
-export const PROSPECT_TIE = "leasingProspect";
+const PROSPECT_TIE = "leasingProspect";
 
 const stores = async () => await import("./entities");
 

@@ -28,7 +28,7 @@
 import { clampScore } from "./growthBrain";
 
 /** What kind of thing we found. Drives base score, distance decay and timeliness. */
-export type MarketKind =
+type MarketKind =
   /** A dated, ticketed or organised event, someone runs it and can be contacted. */
   | "market_event"
   /** A specific local business, usually newly opened or newly relevant. */
@@ -72,7 +72,7 @@ export type MarketEntity = {
 
 /** The story kinds a live-search model may give a find. */
 export const MARKET_STORIES = ["opening", "closing", "moving", "expanding", "event", "other"] as const;
-export type MarketStory = (typeof MARKET_STORIES)[number];
+type MarketStory = (typeof MARKET_STORIES)[number];
 
 /** A model's `story` field held to its shape: one of MARKET_STORIES, or null. */
 export function marketStory(v: unknown): MarketStory | null {
@@ -124,7 +124,7 @@ export type MarketFind = {
  * someone is organising is a bigger opening than a café that opened, which is a bigger
  * opening than a trade-press story with nobody to call.
  */
-export const KIND_BASE: Record<MarketKind, number> = {
+const KIND_BASE: Record<MarketKind, number> = {
   market_event: 58,
   market_business: 52,
   market_news: 34,
@@ -137,7 +137,7 @@ export const KIND_BASE: Record<MarketKind, number> = {
  * next door, because the owner can only DO something about the first. This is the scoring
  * expression of "just knowing them is not enough".
  */
-export const ENTITY_BONUS = 18;
+const ENTITY_BONUS = 18;
 
 /**
  * Fit, from the resolved listing's own classification.
@@ -165,7 +165,7 @@ export const NOT_CONSUMER_PENALTY = 14;
  *
  * The outer caps below exist only to BOUND THE QUERY, not to rank.
  */
-export const DISTANCE_DECAY: Record<MarketKind, { perMile: number; max: number }> = {
+const DISTANCE_DECAY: Record<MarketKind, { perMile: number; max: number }> = {
   market_event: { perMile: 1.2, max: 18 },
   market_business: { perMile: 6, max: 30 },
   market_news: { perMile: 4, max: 24 },
@@ -179,7 +179,7 @@ export const OUTER_RADIUS_MILES: Record<MarketKind, number> = {
 };
 
 /** An unknown distance is treated as this far, never as nearby. */
-export const UNKNOWN_DISTANCE_MILES = 12;
+const UNKNOWN_DISTANCE_MILES = 12;
 
 /**
  * Perplexity costs money per call and returns prose rather than structured rows, so its
@@ -190,7 +190,7 @@ export const UNKNOWN_DISTANCE_MILES = 12;
  * a genuinely strong Perplexity find can still beat a weak free one, and when there are
  * none the list is simply shorter.
  */
-export const SOURCE_PENALTY: Record<MarketSource, number> = {
+const SOURCE_PENALTY: Record<MarketSource, number> = {
   eventbrite: 0,
   google_news: 0,
   gdelt: 0,
@@ -208,16 +208,16 @@ export const SOURCE_PENALTY: Record<MarketSource, number> = {
 };
 
 /** Timeliness ceilings. Both taper to zero rather than cutting off. */
-export const IMMINENCE_MAX = 12;
+const IMMINENCE_MAX = 12;
 /** Raised from 10: recency has to be able to outweigh a mediocre entity match. */
-export const FRESHNESS_MAX = 20;
+const FRESHNESS_MAX = 20;
 
 const DAY_MS = 86_400_000;
 
 // ─── Scoring ─────────────────────────────────────────────────────────────────────────
 
 /** Miles → penalty for this kind, clamped at the kind's max. */
-export function distancePenalty(kind: MarketKind, miles: number | null | undefined): number {
+function distancePenalty(kind: MarketKind, miles: number | null | undefined): number {
   const d = DISTANCE_DECAY[kind];
   const m = typeof miles === "number" && Number.isFinite(miles) && miles >= 0
     ? miles
@@ -232,7 +232,7 @@ export function distancePenalty(kind: MarketKind, miles: number | null | undefin
  * dropping it here is deliberate: filtering is the caller's job, and a scorer that silently
  * removes rows is a scorer you can't test.
  */
-export function imminenceBonus(startsAt: number | null | undefined, now: number): number {
+function imminenceBonus(startsAt: number | null | undefined, now: number): number {
   if (typeof startsAt !== "number" || !Number.isFinite(startsAt)) return 0;
   const days = (startsAt - now) / DAY_MS;
   if (days < 0) return 0;
@@ -249,7 +249,7 @@ export function imminenceBonus(startsAt: number | null | undefined, now: number)
  * stop opening it. Something that happened this week is worth far more than something that
  * happened in June, and the score should say so loudly.
  */
-export function freshnessBonus(publishedAt: number | null | undefined, now: number): number {
+function freshnessBonus(publishedAt: number | null | undefined, now: number): number {
   if (typeof publishedAt !== "number" || !Number.isFinite(publishedAt)) return 0;
   const days = (now - publishedAt) / DAY_MS;
   if (days < 0) return FRESHNESS_MAX;
@@ -297,7 +297,7 @@ export function isExpired(find: MarketFind, now: number): boolean {
  * `now` is a parameter rather than a `Date.now()` call so a test can pin it, and so two
  * finds in one ranking pass are never scored against slightly different clocks.
  */
-export function marketScore(find: MarketFind, now: number): number {
+function marketScore(find: MarketFind, now: number): number {
   const base = KIND_BASE[find.kind] ?? KIND_BASE.market_news;
   const entity = isActionable(find) ? ENTITY_BONUS : 0;
   const fit = !isActionable(find) ? 0
@@ -315,7 +315,7 @@ export function marketScore(find: MarketFind, now: number): number {
 }
 
 /** One short line saying why it ranked where it did. Shown to the owner, so plain words. */
-export function scoreReason(find: MarketFind, now: number): string {
+function scoreReason(find: MarketFind, now: number): string {
   const bits: string[] = [];
   if (isActionable(find)) bits.push(`we can reach ${find.entity!.name}`);
   else bits.push("no one to contact");

@@ -32,7 +32,7 @@ export function sameKind(a: string, b: string): boolean {
 }
 
 /** The kind of street an address writes: the last such word of its street part (what stands before the first comma); "" with none. */
-export function kindWritten(address: string | null | undefined): string {
+function kindWritten(address: string | null | undefined): string {
   const street = String(address ?? "").split(",")[0].toLowerCase();
   const words = street.split(" ").map((w) => Array.from(w).filter((c) => c >= "a" && c <= "z").join("")).filter(Boolean);
   for (let i = words.length - 1; i >= 0; i--) if (STREET_KINDS.has(words[i])) return words[i];

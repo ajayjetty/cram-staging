@@ -44,7 +44,7 @@ const wholeColumn = (c: Col): boolean => (c as unknown as { columnType?: string 
 
 /** Where a report's row stands in its report, each its own fact (report<Part>): the Market Report Reader's own placing. */
 const REPORT_PLACE = { page: "reportPage", listing: "reportListing", place: "reportPlace" } as const;
-export type ReportPlace = Partial<Record<keyof typeof REPORT_PLACE, string | null>>;
+type ReportPlace = Partial<Record<keyof typeof REPORT_PLACE, string | null>>;
 
 /**
  * EVERY PART OF A LISTING'S READING, DECLARED ONCE, FOR EITHER TABLE. `stated`: what a file's
@@ -201,13 +201,13 @@ export const columnKindOf = (k: ColumnName): { kind: string; choices?: readonly 
  * file for his listings (customFields.ts), by its key and its type. What the comparison engine reads it as (`reads`): the
  * fact's compared name, or `custom:<key>`. A field on file by a column's name is the column.
  */
-export type TieField = { name: string; label: string; reads: string; kind: "number" | "words" | "day" | "yes_no" | "choice"; choices?: string[] };
+type TieField = { name: string; label: string; reads: string; kind: "number" | "words" | "day" | "yes_no" | "choice"; choices?: string[] };
 export const CUSTOM_READS = "custom:";
 /**
  * A KEY OF THE OTHER FACTS (extras, #93): a need is tied to it as "extras.<key>" (the answers' views read it the same way,
  * extras->'<key>'), read on the listing, else on its building, where the upload and chat keep it (otherFacts.ts).
  */
-export const EXTRA_FIELD = "extras.";
+const EXTRA_FIELD = "extras.";
 export const EXTRA_READS = "extra:";
 /** One key of the account's other facts: on suites or buildings, the kind of value it holds and its usual unit. */
 export type ExtraKeyOnFile = { key: string; on: "suite" | "property"; kind: "number" | "words" | "yes_no"; unit: string | null };
@@ -321,9 +321,9 @@ const unreadOf = (t: ListingTable): Col[] => (["fields", "rentMisreadMin", "rent
   "reportState", "reportScanned"] as const).map((k) => (t as unknown as Record<string, Col>)[k]);
 
 /** Where a listing's reading came from (0081): one of his files, or what he said in chat. */
-export const LISTING_SOURCES = ["file", "chat"] as const;
+const LISTING_SOURCES = ["file", "chat"] as const;
 /** What kind of file a reading is from (0187): a market report or export, or a listing broker's own flyer. */
-export const LISTING_SOURCE_KINDS = ["report", "broker_flyer"] as const;
+const LISTING_SOURCE_KINDS = ["report", "broker_flyer"] as const;
 
 /**
  * A SPACE'S NAME IN ANY LINE: its label as the store gives it, which already carries its suite (labelWith, ba05f7ea4). The one place a line
@@ -335,7 +335,7 @@ export function spaceName(p: { label?: unknown } | null | undefined, id?: number
 }
 
 /** Where a feature of a listing can come from (0213): a file's reading (report), or what he said in chat and on whose word. */
-export const FEATURE_SOURCES = ["report", "broker_confirmed", "client_said", "owner_said", "toured"] as const;
+const FEATURE_SOURCES = ["report", "broker_confirmed", "client_said", "owner_said", "toured"] as const;
 /** The sources of a reading said in chat (a file's reading is the report). */
 export const SAID_SOURCES = ["broker_confirmed", "client_said", "owner_said", "toured"] as const;
 /** How a source is said beside its feature. */
@@ -558,7 +558,7 @@ export const COMP = defineEntity({
 });
 
 /** A cell of a file's row: every column the row writes (row), or one named for a figure that holds no figure (notTyped). */
-export const LISTING_CELL_KINDS = ["row", "notTyped"] as const;
+const LISTING_CELL_KINDS = ["row", "notTyped"] as const;
 
 /** ONE CELL OF A FILE'S ROW, AS WRITTEN (step 6, 10-19): on a listing or on one file's reading of it. Were `row` and `notTyped`. */
 export const LISTING_CELL = defineEntity({
@@ -602,7 +602,7 @@ export const LISTING_VALUE_FACTS: string[] = READING_PARTS.filter((k) => !Object
  * which files list it, the newest, when, which reading, where in a report.
  */
 export const LISTING_READ_VALUES: string[] = [...Object.keys(ON_LISTING.stated), ...Object.keys(ON_LISTING.perMonth), ...Object.keys(ON_LISTING.asRead)];
-export function listingValuesOf(f: Partial<ListingFieldsTyped>): Record<string, unknown> {
+function listingValuesOf(f: Partial<ListingFieldsTyped>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const k of LISTING_VALUE_FACTS) {
     const fa = MARKET_LISTING.facts[k as keyof typeof MARKET_LISTING.facts];
@@ -632,7 +632,7 @@ export function tooLongOf(f: Partial<ListingFieldsTyped>): Array<{ fact: string;
  * THE LARGEST CONTIGUOUS SIZE A ROW STATES (the building's, else the floor's), from the reader's own two columns of the
  * row as written: worked out once when the reading is written (maxContigSf), never read off the row again. Pure.
  */
-export function contigOfRow(row: Array<[string, string]> | null | undefined): number | null {
+function contigOfRow(row: Array<[string, string]> | null | undefined): number | null {
   const cell = (heading: string) => Number(String((row ?? []).find(([h]) => h === heading)?.[1] ?? "").replace(/[^0-9.]/g, "")) || 0; // parse-only: the digits of a number
   // "Building Contig SF" is the same column under its longer heading (build-1030 M1: a report printing it was left among the extras).
   const most = Math.max(cell("Bldg Contig SF"), cell("Building Contig SF"), cell("Floor Contig SF"));
@@ -640,7 +640,7 @@ export function contigOfRow(row: Array<[string, string]> | null | undefined): nu
 }
 
 /** One cell not understood, by the fact or his field it would have fed, and the cell as written (the reading's notUnderstood). */
-export type NotUnderstood = { fact?: string | null; field?: string | null; label?: string | null; asWritten: string };
+type NotUnderstood = { fact?: string | null; field?: string | null; label?: string | null; asWritten: string };
 /**
  * The parts of a reading kept apart from the typed columns: the row and the cells that held no figure (LISTING_CELL), and
  * those same cells by what each would have been (notUnderstood: one for each notTyped cell, in its order, kept on its row).

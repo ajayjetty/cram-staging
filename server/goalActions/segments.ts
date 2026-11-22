@@ -37,10 +37,10 @@ import { addTurnCard } from "../_core/turnPayload";
 import type { DiffCard } from "../../shared/cards";
 import type { Customer } from "../../drizzle/schema";
 
-export type SegmentsBiz = { id: number; name: string; winbackLapseDays?: number | null };
+type SegmentsBiz = { id: number; name: string; winbackLapseDays?: number | null };
 
 /** The five segments every business gets, on the app's own persona rules. */
-export const STANDARD_SEGMENTS: Array<{ name: string; criteria: SegmentCriteria }> = [
+const STANDARD_SEGMENTS: Array<{ name: string; criteria: SegmentCriteria }> = [
   { name: "Regulars", criteria: { personas: ["regular"] } },
   // Past his lapse window with a visit, or marked lapsed by him (night #26: one rule).
   { name: "Lapsed", criteria: { lapsed: true } },
@@ -55,7 +55,7 @@ export const STANDARD_SEGMENTS: Array<{ name: string; criteria: SegmentCriteria 
  * Collapse case-duplicate tags per contact to the business's dominant casing. Pure:
  * returns the contacts whose tags would change, with their new tags. Exported for tests.
  */
-export function cleanTags(customers: Array<Pick<Customer, "id" | "tags">>): Array<{ id: number; tags: string[] }> {
+function cleanTags(customers: Array<Pick<Customer, "id" | "tags">>): Array<{ id: number; tags: string[] }> {
   // Dominant casing per lowercase key, across the whole list.
   const votes = new Map<string, Map<string, number>>();
   for (const c of customers) {
@@ -102,7 +102,7 @@ export function cleanTags(customers: Array<Pick<Customer, "id" | "tags">>): Arra
  * so the record is brought up to what the calendar already proves: last completed visit
  * and the visit count, only ever moved FORWARD, never invented. Pure; exported for tests.
  */
-export function visitBackfill(
+function visitBackfill(
   customers: Array<Pick<Customer, "id" | "lastVisitDate" | "totalVisits">>,
   appts: Array<{ customerId?: number | null; startsAt: unknown; status: string }>,
   now = Date.now(),
@@ -133,7 +133,7 @@ export function visitBackfill(
 }
 
 /** Contacts that share a name, reported for the owner, never merged. Exported for tests. */
-export function lookAlikes(customers: Array<Pick<Customer, "id" | "name">>): Array<{ name: string; count: number }> {
+function lookAlikes(customers: Array<Pick<Customer, "id" | "name">>): Array<{ name: string; count: number }> {
   const by = new Map<string, number>();
   for (const c of customers) {
     const k = c.name.trim().toLowerCase().replace(/\s+/g, " "); // parse-only: whitespace and line breaks
@@ -147,7 +147,7 @@ export function lookAlikes(customers: Array<Pick<Customer, "id" | "name">>): Arr
 }
 
 /** Pure: the card and the step result. Exported for tests. */
-export function segmentsCard(input: {
+function segmentsCard(input: {
   /** His lapse window (Settings); the one rule for lapsed (night #26). */
   lapseDays?: number;
   customers: Customer[];

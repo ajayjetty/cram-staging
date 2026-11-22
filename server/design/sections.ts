@@ -29,7 +29,7 @@ export type DrawSection = {
   /** Where a lead form posts; with none, the form is drawn without a send button (nothing sends from a draw). */ formAction?: string | null;
 };
 
-export type DrawResult = { html: string; notOnFile: string[] };
+type DrawResult = { html: string; notOnFile: string[] };
 
 export const esc = (s: unknown): string =>
   // parse-only: HTML escaping of stored text for drawing; nothing is decided from it

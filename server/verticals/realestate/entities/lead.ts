@@ -22,7 +22,7 @@ import { DEAL_SOURCES, type DealKind } from "./vocabularies";
 
 /** A lead's steps, in order (lost is off the line). */
 /** The agreement term keys the code names today (leadOps.ts's agreement example: commissions, term); his own forms add theirs (an open list). */
-export const AGREEMENT_TERM_KEYS = ["commissions", "term"] as const;
+const AGREEMENT_TERM_KEYS = ["commissions", "term"] as const;
 
 export const LEAD_STEPS = ["new", "first_call", "meeting", "proposal", "signed", "lost"] as const;
 export type LeadStep = (typeof LEAD_STEPS)[number];

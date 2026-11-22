@@ -23,7 +23,7 @@ import { documentKindPlural, documentKindWords } from "./entities/horizontal/doc
 import type { EntityContract } from "./entities/defineEntity";
 import type { RecordKind } from "./records/types";
 
-export type DoneItem = {
+type DoneItem = {
   key: string; at: number;
   /** "Deal opened: 282 Foundry Road Suite 100C" */ line: string;
   /** Its figures, as its card says them ("2,868 SF · $3.03/SF/mo Full Service"). */ meta?: string;
@@ -49,13 +49,13 @@ const DID_WORDS: Record<Did, string> = { drafted: "drafted", opened: "opened", s
  * held an email to the tenant". Pure.
  */
 /** One record's phrase, by code from its typed verb, kind and name; null when it carries none. Pure. */
-export function didPhrase(d: Pick<DoneItem, "did">): string | null {
+function didPhrase(d: Pick<DoneItem, "did">): string | null {
   if (!d.did) return null;
   return d.did.verb === "held_send" ? `held the ${d.did.what}${d.did.name ? ` to ${d.did.name}` : ""}`
     : d.did.verb === "read" ? `read ${d.did.name ?? d.did.what}`
     : `${DID_WORDS[d.did.verb]} the ${d.did.what}${d.did.name ? `${d.did.verb === "opened" ? " on" : ":"} ${d.did.name}` : ""}`;
 }
-export function doneSummary(done: DoneItem[]): string {
+function doneSummary(done: DoneItem[]): string {
   const phrases: string[] = [];
   const said = new Set<string>();
   for (const d of done) {

@@ -165,7 +165,4 @@ export function crewByAgentType(agentType: string | null | undefined): CrewMembe
   return agentType ? byAgentType.get(agentType) : undefined;
 }
 
-/** The crew member who owns this route, if any. */
-export function crewByPath(path: string): CrewMember | undefined {
-  return byPath.get(path);
-}
+

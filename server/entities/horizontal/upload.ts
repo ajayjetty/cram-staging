@@ -141,18 +141,7 @@ export const UPLOAD_AGES = entityView(UPLOAD, {
   shape: (r) => r,
 });
 
-/**
- * THE PROGRAMS THAT READ HIS FILES (0079), newest first, never with the files' text: each file's id, its names and type, its
- * program and how many spaces were stored from the read it made (marketReportReader.ts: given to the next read of its kind).
- */
-export const UPLOAD_READ_CODES = entityView(UPLOAD, {
-  name: "files with the program that read them", ...LIST,
-  select: {
-    id: businessDocuments.id, fileName: businessDocuments.fileName, label: businessDocuments.label, mimeType: businessDocuments.mimeType,
-    readCode: businessDocuments.readCode, readCodeSpaces: businessDocuments.readCodeSpaces,
-  },
-  shape: (r) => r,
-});
+
 
 /** ONE FILE WITH ITS TEXT, the read for a reader that needs the text: the whole row, asked by its id (db.ts getBusinessDocumentOf). */
 export const UPLOAD_WITH_TEXT = entityView(UPLOAD, { name: "a file with its text", select: { ...getTableColumns(businessDocuments), onKnowledgeShelf: ON_KNOWLEDGE_SHELF }, shape: (r) => r });

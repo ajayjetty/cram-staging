@@ -15,13 +15,13 @@ import { namedExactly } from "../../resolver";
 import { unitKey } from "./units";
 
 /** What a tenancy is told apart by. */
-export type TenancyKey = { propertyId: number; unit?: string | null; contactId?: number | null; tenantName?: string | null; leaseStartOn?: string | null };
+type TenancyKey = { propertyId: number; unit?: string | null; contactId?: number | null; tenantName?: string | null; leaseStartOn?: string | null };
 /** A tenancy on file, as its store reads it (tenancyStore.ts tenancyView). */
-export type TenancyOnFileRow = { id: number; propertyId: number; unit?: string | null; customerId?: number | null; tenantName: string; leaseStartOn?: string | null };
+type TenancyOnFileRow = { id: number; propertyId: number; unit?: string | null; customerId?: number | null; tenantName: string; leaseStartOn?: string | null };
 
 
 /** Whether a tenancy on file is the tenancy given, by the rule: "exact", "blank" (it may be, he is asked), or null (another). Pure. */
-export function tenancyMatch(on: TenancyOnFileRow, given: TenancyKey): "exact" | "blank" | null {
+function tenancyMatch(on: TenancyOnFileRow, given: TenancyKey): "exact" | "blank" | null {
   if (on.propertyId !== given.propertyId) return null;
   // The tenant: by the contact's #id on both sides; with no contact on a side, by the one name, which may be them (never exact).
   const onContact = on.customerId ?? null, givenContact = given.contactId ?? null;

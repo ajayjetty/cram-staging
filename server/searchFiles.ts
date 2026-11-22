@@ -33,7 +33,7 @@ export const SEARCH_FILES = "search_files";
  * is handed over as the index holds it, `count` to a page, with the total ranked and the page to ask for next. The chat's
  * size line (TOOL_TEXT_CAP) only warns.
  */
-export const DEFAULT_COUNT = 8;
+const DEFAULT_COUNT = 8;
 /** Passages to a page at most; every page after it is reached with `page`. */
 export const MOST = 20;
 

@@ -23,7 +23,7 @@ const EXPO_URL = "https://exp.host/--/api/v2/push/send";
 /** Expo's own limit is 100 messages per request. */
 const BATCH = 100;
 
-export type PushMessage = {
+type PushMessage = {
   title: string;
   body: string;
   /** Where the app should land when it is tapped, e.g. { tab: "files" }. */
@@ -54,7 +54,7 @@ export function chunk<T>(items: T[], size = BATCH): T[][] {
  * only error that means the token itself is finished. A transient failure must NOT
  * delete a token, or one bad minute silently unsubscribes a real phone.
  */
-export function deadTokensFrom(tokens: string[], body: unknown): string[] {
+function deadTokensFrom(tokens: string[], body: unknown): string[] {
   const data = (body as { data?: unknown })?.data;
   if (!Array.isArray(data)) return [];
   const dead: string[] = [];
@@ -82,7 +82,7 @@ const SUPERSEDED_AFTER_MS = 3 * 86_400_000;
  * three days while a newer one has is skipped. A phone and an iPad that are both in use
  * both check in, so both still ring. Skipped, never deleted: Expo alone says a token is dead.
  */
-export function liveTokens(rows: TokenRow[], nowMs = Date.now()): string[] {
+function liveTokens(rows: TokenRow[], nowMs = Date.now()): string[] {
   const seen = (r: TokenRow) => {
     const t = r.lastSeenAt ? new Date(r.lastSeenAt as string | Date).getTime() : 0;
     return Number.isFinite(t) ? t : 0;
@@ -107,7 +107,7 @@ export function liveTokens(rows: TokenRow[], nowMs = Date.now()): string[] {
  */
 const REPEAT_WINDOW_MS = 90_000;
 const lastSent = new Map<string, number>();
-export function isRepeat(businessId: number, msg: PushMessage, nowMs = Date.now()): boolean {
+function isRepeat(businessId: number, msg: PushMessage, nowMs = Date.now()): boolean {
   const key = `${businessId}|${msg.title}|${msg.body}`;
   const at = lastSent.get(key);
   lastSent.set(key, nowMs);

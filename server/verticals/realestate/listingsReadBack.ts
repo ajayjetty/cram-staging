@@ -11,7 +11,7 @@ import { inList } from "../../inList";
 import { recordChanges } from "../../../drizzle/schema";
 import { getDb } from "../../db";
 
-export type ListingsReadBack = { spaces: number; listings: number; made: number; back: number; onFile: number;
+type ListingsReadBack = { spaces: number; listings: number; made: number; back: number; onFile: number;
   /** A report's own listing numbers among its stored readings (reportLayout.ts reportPlaceOf); 0 for a file with none. */ numbered: number };
 
 /** The record of changes' last line of this business now: a run's mark, taken before it writes. */

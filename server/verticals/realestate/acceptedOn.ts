@@ -15,7 +15,7 @@ import { forClaude } from "../../whichOne";
  * The date Claude typed, as YYYY-MM-DD, or null when it is not one. Format parsing only: four digits, two,
  * two, and a day that exists on the calendar ("2026-02-30" is refused). Nothing is read from a sentence. Pure.
  */
-export function readAcceptedOn(v: unknown): string | null {
+function readAcceptedOn(v: unknown): string | null {
   if (typeof v !== "string") return null;
   const m = v.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); // parse-only: the date's own format
   if (!m) return null;

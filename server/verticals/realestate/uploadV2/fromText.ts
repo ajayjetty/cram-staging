@@ -14,7 +14,7 @@
 import { SUITE_FIELDS, type SuiteLine } from "./handback";
 
 /** The suite keys a text can state (a figure, a count, yes or no), and the extras key power (its amps, the listing's powerAmps: 0110). */
-export const FROM_TEXT = ["grade_door_count", "dock_doors", "clear_height", "parking_spaces", "largest_contiguous_sf", "divisible", "year_built", "building_sf", "opex", "lease_kind", "sublease_ends"] as const;
+const FROM_TEXT = ["grade_door_count", "dock_doors", "clear_height", "parking_spaces", "largest_contiguous_sf", "divisible", "year_built", "building_sf", "opex", "lease_kind", "sublease_ends"] as const;
 /** The words a suite line keeps of its own that a typed fact may be stated in (its lease type and term: "Sublet", "Thru Dec 2028"). */
 const OWN_WORDS = ["lease_type", "lease_term"] as const;
 type Key = (typeof FROM_TEXT)[number];
@@ -35,7 +35,7 @@ export function textsOf(line: SuiteLine): Record<string, string> {
 }
 
 /** The keys still empty on a line (power counts when the line keeps no power among its extras). Pure. */
-export function emptyOf(line: SuiteLine): string[] {
+function emptyOf(line: SuiteLine): string[] {
   const l = line as unknown as Record<string, { value?: unknown } | undefined>;
   return [...FROM_TEXT.filter((k) => l[k]?.value == null), ...(line.extras?.[POWER] ? [] : [POWER])];
 }
@@ -46,7 +46,7 @@ export function candidatesOf(lines: SuiteLine[]): number[] {
 }
 
 /** What Claude is asked, for the candidate lines of one document. Pure. */
-export function instructionFor(lines: SuiteLine[], idx: number[]): string {
+function instructionFor(lines: SuiteLine[], idx: number[]): string {
   const rows = idx.map((i) => JSON.stringify({ i, empty: emptyOf(lines[i]), texts: textsOf(lines[i]) })).join("\n");
   return `Each line below is one space of a market report: "texts" are the words printed for it that were kept as text, "empty" the typed facts it has no value for yet. `
     + `For each empty fact a text states for that space, write one JSON object per line: {"i": <the line's i>, "key": <the fact>, "value": <typed value>, "unit": <unit or null>, "raw": <the exact words it is stated in, copied from the text>}. `
@@ -90,10 +90,10 @@ export function amend(lines: SuiteLine[], answer: string): { lines: SuiteLine[];
 }
 
 /** Claude's call: the instruction in, its JSON lines out. */
-export type TextCall = (instruction: string) => Promise<string>;
+type TextCall = (instruction: string) => Promise<string>;
 
 /** The production call: the report reader's model. */
-export const textCall: TextCall = async (instruction) => {
+const textCall: TextCall = async (instruction) => {
   const { invokeLLM } = await import("../../../_core/llm");
   const { modelFor } = await import("../../../_core/models");
   const out = await invokeLLM({ model: modelFor.reportCodeReader(), purpose: "upload.typedFromText", messages: [{ role: "user", content: instruction }] });
@@ -101,33 +101,4 @@ export const textCall: TextCall = async (instruction) => {
   return typeof c === "string" ? c : Array.isArray(c) ? c.map((x) => ("text" in x ? String((x as { text: string }).text) : "")).join("") : "";
 };
 
-/**
- * ONE UPLOADED REPORT REPAIRED: its newest kept hand-back read for typed facts in its texts, amended, kept as a new reading, and the
- * document saved again from it. `dry`: what would be read, nothing called or written.
- */
-export async function repairFromText(businessId: number, uploadId: number, opts: { call?: TextCall; dry?: boolean } = {}): Promise<
-  { why: string } | { candidates: number; textChars: number; put?: Found[]; turnedBack?: Array<{ found: unknown; why: string }>; saved?: { suitesStored: number; propertiesStored: number } | { why: string } }> {
-  const { getBusinessDocumentOf, getDb } = await import("../../../db");
-  const { uploadReadings } = await import("../../../../drizzle/schema");
-  const { and, desc, eq } = await import("drizzle-orm");
-  const doc = (await getBusinessDocumentOf(businessId, uploadId)) as { id: number; extractedText?: string | null } | undefined;
-  if (!doc) return { why: `upload #${uploadId} is not on file` };
-  // The newest hand-back kept, read through the reading's contract (R3, 2.10 B).
-  const { rowsOf } = await import("../../../entities/store");
-  const { UPLOAD_READING } = await import("../entities/uploadReading");
-  const kept = (await rowsOf<typeof uploadReadings.$inferSelect>(UPLOAD_READING, businessId, { uploadId: [uploadId], format: ["jsonl"] })).reduce<typeof uploadReadings.$inferSelect | undefined>((a, r) => (!a || r.id > a.id ? r : a), undefined);
-  if (!kept) return { why: `upload #${uploadId} has no hand-back of the upload pipeline kept` };
-  const rows = kept.rowsFile.split("\n").filter(Boolean).map((l) => JSON.parse(l) as { line: SuiteLine; fallback: boolean });
-  const lines = rows.map((r) => r.line);
-  const idx = candidatesOf(lines);
-  const instruction = instructionFor(lines, idx);
-  if (opts.dry || !idx.length) return { candidates: idx.length, textChars: idx.length ? instruction.length : 0 };
-  const answer = await (opts.call ?? textCall)(instruction);
-  const done = amend(lines, answer);
-  if (!done.put.length) return { candidates: idx.length, textChars: instruction.length, put: [], turnedBack: done.turnedBack };
-  const about = JSON.parse(kept.labelsFile) as { properties: import("./handback").PropertyLine[]; parserId: number | null; reportDate?: string | null };
-  const { keepHandBack, resaveV2 } = await import("./keep");
-  await keepHandBack(businessId, uploadId, doc.extractedText ?? "", done.lines, rows.map((r) => r.fallback), about.properties, about.parserId, about.reportDate ?? null);
-  const saved = await resaveV2(businessId, uploadId);
-  return { candidates: idx.length, textChars: instruction.length, put: done.put, turnedBack: done.turnedBack, saved };
-}
+

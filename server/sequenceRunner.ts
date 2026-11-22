@@ -33,7 +33,7 @@ const digits = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "");
  * The observable facts about one customer since a moment, all from records we already keep.
  * Built once per business per tick, not per enrolment.
  */
-export async function signalsFor(businessId: number): Promise<Map<number, CustomerSignals>> {
+async function signalsFor(businessId: number): Promise<Map<number, CustomerSignals>> {
   const [customers, appts, calls] = await Promise.all([
     // Each contact's opt-outs come from this read, so it is not softened: a failed one throws,
     // the tick leaves that enrolment where it is and says so in the log (the desk, 10-10).

@@ -169,7 +169,7 @@ export async function redraftHeldDispatch(biz: Biz, repair: RepairRecord): Promi
 }
 
 /** A held text to the tenant who reported it, or null when there is no number to text. Pure. */
-export function tenantDraft(repair: RepairRecord, body: string, what: string, afterClose = false): HeldDraft | null {
+function tenantDraft(repair: RepairRecord, body: string, what: string, afterClose = false): HeldDraft | null {
   if (!repair.from) return null;
   return {
     ...(afterClose ? { afterClose: true } : {}),

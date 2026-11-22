@@ -48,7 +48,7 @@ async function pingDb(): Promise<boolean> {
 }
 
 /** True when the database answers inside `waitMs`; false on an error or on silence. */
-export function answersInTime(ping: () => Promise<boolean>, waitMs = DB_WAIT_MS): Promise<boolean> {
+function answersInTime(ping: () => Promise<boolean>, waitMs = DB_WAIT_MS): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const t = setTimeout(() => resolve(false), waitMs);
     t.unref?.();
@@ -56,7 +56,7 @@ export function answersInTime(ping: () => Promise<boolean>, waitMs = DB_WAIT_MS)
   });
 }
 
-export async function healthNow(ping: () => Promise<boolean> = pingDb, now = Date.now(), waitMs = DB_WAIT_MS): Promise<Health> {
+async function healthNow(ping: () => Promise<boolean> = pingDb, now = Date.now(), waitMs = DB_WAIT_MS): Promise<Health> {
   if (!kept || now - kept.at >= KEEP_MS) {
     checking ??= answersInTime(ping, waitMs).finally(() => { checking = null; });
     kept = { at: now, db: await checking };
@@ -78,7 +78,7 @@ export async function healthNow(ping: () => Promise<boolean> = pingDb, now = Dat
  * followed by "params:" and what was in it, which is the customer's data; the SQL is enough
  * to find the fault.
  */
-export function safeMessage(err: unknown): string {
+function safeMessage(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === "string" ? err : "an error with no message";
   const cut = raw.indexOf("params:");
   // parse-only: collapses whitespace in an error message
@@ -90,7 +90,7 @@ const whereOf = (err: unknown): string => {
   return line ? line.slice(0, 160) : "";
 };
 
-export function crashReport(err: unknown, origin: string): { title: string; body: string } {
+function crashReport(err: unknown, origin: string): { title: string; body: string } {
   const what = origin === "unhandledRejection" ? "a promise nobody caught" : "an exception nobody caught";
   const where = whereOf(err);
   return {
@@ -124,12 +124,12 @@ const ERRORS_AN_HOUR = 6;
 let errorTells: number[] = [];
 
 /** True when an error may still be told this hour: six an hour in all, whatever the procedure. Counts nothing. */
-export function mayTellError(now = Date.now()): boolean {
+function mayTellError(now = Date.now()): boolean {
   errorTells = errorTells.filter((t) => now - t < 60 * MIN);
   return errorTells.length < ERRORS_AN_HOUR;
 }
 /** One of the hour's six is used: called only when an alarm really went. */
-export function errorWasTold(now = Date.now()): void { errorTells.push(now); }
+function errorWasTold(now = Date.now()): void { errorTells.push(now); }
 
 const classOf = (err: unknown): string => (err instanceof Error ? err.constructor?.name || "Error" : typeof err);
 
@@ -162,7 +162,7 @@ const str = (v: unknown): string => (typeof v === "string" ? v : "");
 /** The statuses Railway gives a deploy that did not come up. A machine's field, not prose. */
 const BAD = ["failed", "crashed"];
 
-export type DeployNews = { bad: boolean; status: string; id: string; title: string; body: string };
+type DeployNews = { bad: boolean; status: string; id: string; title: string; body: string };
 
 /**
  * Railway's webhook, read. Two shapes are in use: `{ type: "DEPLOY", status: "FAILED",
@@ -170,7 +170,7 @@ export type DeployNews = { bad: boolean; status: string; id: string; title: stri
  * details: { status, commitMessage }, resource: { deployment: { id } } }`. Anything that is
  * not a deploy that failed or crashed is read as no news.
  */
-export function deployNews(payload: unknown): DeployNews {
+function deployNews(payload: unknown): DeployNews {
   const p = obj(payload);
   const details = obj(p.details);
   const deployment = obj(p.deployment);
@@ -197,7 +197,7 @@ export function deployNews(payload: unknown): DeployNews {
 }
 
 /** The key in the address is the only thing that lets a caller in; compared in constant time. */
-export function hookKeyOk(given: string, want: string | undefined = process.env.DEPLOY_HOOK_KEY): boolean {
+function hookKeyOk(given: string, want: string | undefined = process.env.DEPLOY_HOOK_KEY): boolean {
   const w = (want ?? "").trim();
   if (w.length < 16) return false;
   // Compared as digests: the same length whatever was sent, so nothing about the key's length

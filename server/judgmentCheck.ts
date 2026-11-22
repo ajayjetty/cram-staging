@@ -21,8 +21,8 @@ export type ReplyClaim = {
 };
 
 /** A judgment the reply states that no label gives; `denied`: the reply says there is none of it, where a label of the turn gives it. */
-export type JudgmentRejection = { judgment: Judgment; words: string; denied?: true; /** A space of this group the reply does not name. */ leftOut?: true };
-export type ReplyCheck = { checked: boolean; rejected: JudgmentRejection[] };
+type JudgmentRejection = { judgment: Judgment; words: string; denied?: true; /** A space of this group the reply does not name. */ leftOut?: true };
+type ReplyCheck = { checked: boolean; rejected: JudgmentRejection[] };
 
 const CLAIMED: Judgment[] = ["fit", "near_miss", "cheapest", "meets_all", "ready", "held", "sent", "out_of_date", "confirmed", "none"];
 /** Other labels that give a judgment: an email ready to send once he says yes is one held for his yes. */
@@ -54,7 +54,7 @@ List only what the reply asserts now. Leave out questions, offers, conditions an
 stance is "denied" when the sentence says the judgment does not hold (for example "this space is not a fit"). For none, use stance "stated".`;
 
 /** The model's typed reading of a reply. With no model there is nothing to read: the stand-in only repeats tool results. */
-export async function readReplyClaims(reply: string, noneKinds: string[] = []): Promise<{ checked: boolean; claims: ReplyClaim[] }> {
+async function readReplyClaims(reply: string, noneKinds: string[] = []): Promise<{ checked: boolean; claims: ReplyClaim[] }> {
   if (!reply.trim() || (modelMode() === "stand-in" && !hasModelScript())) return { checked: true, claims: [] };
   try {
     const res = await invokeLLM({ factsOnly: true, model: modelFor.general(), outputSchema: CLAIMS_SCHEMA,

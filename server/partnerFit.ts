@@ -22,7 +22,7 @@
 // Deliberately NOT in here: whether we found an email. Contactability decides how you
 // reach someone, not whether they're worth reaching.
 
-export type FitMode = "partner" | "customer";
+type FitMode = "partner" | "customer";
 
 /**
  * Blend the model's self-reported category score with its RANKING of the categories.
@@ -42,7 +42,7 @@ export function categoryFitFromRank(selfScore: number, rankIndex: number, total:
   return Math.round((byRank * 0.7 + self * 0.3) * 10) / 10;
 }
 
-export type FitInput = {
+type FitInput = {
   /** 0–10 from the model: how well this CATEGORY fits, before we know the business. */
   categoryFit: number;
   distanceMiles: number | null;
@@ -52,7 +52,7 @@ export type FitInput = {
   mode: FitMode;
 };
 
-export type FitResult = {
+type FitResult = {
   /** 0–100, higher is better. */
   score: number;
   /** Short human reason for the top-line ordering, or "" when nothing stands out. */
@@ -66,7 +66,7 @@ export type FitResult = {
  * Unknown distance scores mid, not zero: we shouldn't bury a business just because
  * geocoding failed, nor promote it over one we know is close.
  */
-export function proximityScore(distanceMiles: number | null): number {
+function proximityScore(distanceMiles: number | null): number {
   if (distanceMiles == null) return 0.5;
   const d = Math.max(0, distanceMiles);
   if (d <= 0.5) return 1;
@@ -79,7 +79,7 @@ export function proximityScore(distanceMiles: number | null): number {
  * Rating + volume → 0..1. Volume matters because a rating with no reviews behind it is
  * noise; it saturates around 200 reviews, past which more doesn't tell us anything new.
  */
-export function credibilityScore(rating: string | number | null, reviewCount: number): number {
+function credibilityScore(rating: string | number | null, reviewCount: number): number {
   const r = typeof rating === "number" ? rating : parseFloat(String(rating ?? ""));
   const n = Math.max(0, reviewCount || 0);
   if (!Number.isFinite(r) || r <= 0) return 0.4; // unrated, neutral, not punished
@@ -97,7 +97,7 @@ export function credibilityScore(rating: string | number | null, reviewCount: nu
  * doesn't have 4,000 reviews. A national chain won't do a two-shop cross-promotion and
  * usually won't answer at all, so ranking one first wastes the owner's best slot.
  */
-export function sizeMatchScore(reviewCount: number, mode: FitMode): number {
+function sizeMatchScore(reviewCount: number, mode: FitMode): number {
   const n = Math.max(0, reviewCount || 0);
   if (mode === "customer") {
     // Selling TO them: a bigger organisation is a bigger contract, not a problem. Only

@@ -7,10 +7,10 @@
  */
 
 /** What a lead is told apart by: its person's and its company's contact #ids. */
-export type LeadKey = { contactId?: number | null; companyContactId?: number | null };
+type LeadKey = { contactId?: number | null; companyContactId?: number | null };
 
 /** Whether two leads are one by the rule. Pure. */
-export function sameLead(a: LeadKey, b: LeadKey): boolean {
+function sameLead(a: LeadKey, b: LeadKey): boolean {
   const p1 = a.contactId ?? null, p2 = b.contactId ?? null;
   const c1 = a.companyContactId ?? null, c2 = b.companyContactId ?? null;
   if ((p1 == null) !== (p2 == null)) return false;

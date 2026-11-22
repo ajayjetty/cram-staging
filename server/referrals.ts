@@ -40,7 +40,7 @@ export function makeReferralCode(name: string, taken: Set<string> = new Set(), r
   return `${stem}-${Date.now().toString(36).toUpperCase().slice(-4)}`;
 }
 
-export type ReferralTerms = { give: string; get: string; startedAt?: string };
+type ReferralTerms = { give: string; get: string; startedAt?: string };
 
 /** Pure: the terms as one repeatable sentence, or null when the owner has not set them. */
 export function programSentence(terms: unknown, bizName = "us"): string | null {
@@ -59,7 +59,7 @@ export type ReferralRow = {
   createdAt: Date | string; joinedAt?: Date | string | null; rewardedAt?: Date | string | null;
 };
 
-export type ReferralStats = {
+type ReferralStats = {
   landed: number; joined: number; rewarded: number; owed: number;
   thisMonth: number; topReferrers: Array<{ customerId: number; name: string; joined: number }>;
 };

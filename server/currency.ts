@@ -39,7 +39,7 @@ export const RATE_SOURCE_LABEL = "ECB";
  *
  * Only pairs listed here skip the live lookup. Keyed `FROM:TO`.
  */
-export const PINNED_RATES: Record<string, { rate: number; asOf: string }> = {
+const PINNED_RATES: Record<string, { rate: number; asOf: string }> = {
   // Morningstar, 22 Jul 2026 15:38 UTC, the founder's own quote for the INR test account.
   "USD:INR": { rate: 96.49, asOf: "2026-07-22" },
   "INR:USD": { rate: 1 / 96.49, asOf: "2026-07-22" },
@@ -53,9 +53,9 @@ export const PINNED_RATES: Record<string, { rate: number; asOf: string }> = {
  * an expired entry is DROPPED, never served, "stale rate quietly reused" is exactly the
  * failure this module exists to prevent.
  */
-export const RATE_TTL_MS = 6 * 60 * 60 * 1000;
+const RATE_TTL_MS = 6 * 60 * 60 * 1000;
 
-export type RateOk = {
+type RateOk = {
   ok: true;
   /** Units of `to` per 1 unit of `from`. */
   rate: number;
@@ -65,8 +65,8 @@ export type RateOk = {
   fetchedAt: string;
   source: "ecb" | "identity" | "pinned";
 };
-export type RateErr = { ok: false; reason: string };
-export type RateResult = RateOk | RateErr;
+type RateErr = { ok: false; reason: string };
+type RateResult = RateOk | RateErr;
 
 /** ISO 4217 alpha-3, or null. Anything else is a caller bug or bad provider data. */
 export function normalizeCurrency(code: unknown): string | null {
@@ -85,7 +85,7 @@ export function normalizeCurrency(code: unknown): string | null {
  * mocking fetch. A missing publication date is a REFUSAL rather than a shrug: a rate we
  * can't date is a rate we can't justify to the owner.
  */
-export function parseRateResponse(
+function parseRateResponse(
   body: unknown,
   to: string,
 ): { ok: true; rate: number; rateDate: string } | RateErr {
@@ -114,7 +114,7 @@ export function parseRateResponse(
 type CacheEntry = { rate: number; rateDate: string; fetchedAtMs: number };
 const rateCache = new Map<string, CacheEntry>();
 
-export type RateDeps = {
+type RateDeps = {
   /** Injected in tests. Defaults to global fetch (no new dependency). */
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -215,7 +215,7 @@ export async function fetchRate(from: string, to: string, deps: RateDeps = {}): 
  * The `toFixed(6)` is not decoration, `25 * 96.23 * 100` is `240575.00000000003` in
  * binary floating point, and a naive `Math.ceil` would turn ₹2,405.75 into ₹2,405.76.
  */
-export function ceilTo(n: number, decimals: 0 | 2): number {
+function ceilTo(n: number, decimals: 0 | 2): number {
   const f = decimals === 0 ? 1 : 100;
   return Math.ceil(Number((n * f).toFixed(6))) / f;
 }
@@ -236,14 +236,14 @@ const ISO_ZERO_DECIMAL = new Set([
   "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF",
 ]);
 
-export function budgetDecimals(currency: string, rate?: number | null): 0 | 2 {
+function budgetDecimals(currency: string, rate?: number | null): 0 | 2 {
   const c = normalizeCurrency(currency);
   if (c && ISO_ZERO_DECIMAL.has(c)) return 0;
   if (typeof rate === "number" && Number.isFinite(rate) && rate >= 20) return 0;
   return 2;
 }
 
-export type ConvertOptions = {
+type ConvertOptions = {
   currency: string;
   /** The AD ACCOUNT's own floor (Meta reported 95.81 for the INR account). */
   minimum?: number | null;
@@ -251,7 +251,7 @@ export type ConvertOptions = {
   decimals?: 0 | 2;
 };
 
-export type ConvertResult = {
+type ConvertResult = {
   amount: number;
   /** The converted figure landed under the account's floor and was lifted to it. */
   raisedToMinimum: boolean;
@@ -281,7 +281,7 @@ export function convertAmount(amount: number, rate: number, opts: ConvertOptions
 
 // ─── what needs converting, and what doesn't ─────────────────────────────────
 
-export type ConversionNeed =
+type ConversionNeed =
   | { needed: false; reason: string; /** Null: the plan's currency is not set (Rule 4). */ currency: string | null }
   | { needed: true; from: string; to: string; minimum: number | null };
 
@@ -323,7 +323,7 @@ export function resolveConversionNeed(input: {
  * how budgets are set here (`$25`, `₹2,406`), and an unknown code degrades to "XYZ 25"
  * rather than throwing.
  */
-export function formatMoney(amount: number, currency?: string | null): string {
+function formatMoney(amount: number, currency?: string | null): string {
   const code = normalizeCurrency(currency) ?? "USD";
   const digits = Number.isInteger(amount) ? 0 : 2;
   try {
@@ -335,18 +335,6 @@ export function formatMoney(amount: number, currency?: string | null): string {
   }
 }
 
-/** Just the symbol part ("$", "₹", "SEK "), for figures rendered as animated digits. */
-export function currencyPrefix(currency?: string | null): string {
-  const code = normalizeCurrency(currency) ?? "USD";
-  const formatted = formatMoney(0, code);
-  // parse-only: number and money formatting
-  const firstDigit = formatted.search(/\d/);
-  return firstDigit > 0 ? formatted.slice(0, firstDigit) : `${code} `;
-}
 
-/** "2026-07-21" → "21 Jul", for "(rate 96.23, ECB 21 Jul)". */
-export function formatRateDate(isoDate: string): string {
-  const d = new Date(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
-}
+
+

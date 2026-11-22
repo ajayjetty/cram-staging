@@ -18,7 +18,7 @@
 import { voiceProfileOf, type VoiceColumns } from "./voiceProfile";
 
 /** Everything a document or campaign worker may read about the business. */
-export type WorkerView = {
+type WorkerView = {
   id: number;
   name: string;
   industry?: string | null;

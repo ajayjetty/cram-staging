@@ -41,11 +41,11 @@ import { unitKey } from "./units";
 
 export type Biz = { id: number; name: string; timezone?: string | null; email?: string | null };
 
-export const LEASING_TITLE_PREFIX = "Leasing: ";
+const LEASING_TITLE_PREFIX = "Leasing: ";
 /** Where a prospect stands, and where a showing stands: the contracts' own lists (entities/leasing.ts), never a second spelling. */
 export const STAGES = LEASING_STAGES;
 export type Stage = (typeof STAGES)[number];
-export const SHOWING_STATES = SHOWING_STATUSES;
+const SHOWING_STATES = SHOWING_STATUSES;
 export type ShowingState = (typeof SHOWING_STATES)[number];
 export const VIEWS = ["all", "hot", "quiet", "due", "enquiries"] as const;
 export type View = (typeof VIEWS)[number];
@@ -137,7 +137,7 @@ export function nextShowing(p: Prospect, nowMs: number): Showing | null {
   return p.showings.filter((s) => s.status === "booked" && Date.parse(s.at) >= nowMs).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0] ?? null;
 }
 /** A showing whose time has passed with no outcome recorded. */
-export function showingsAwaitingOutcome(p: Prospect, nowMs: number): Showing[] {
+function showingsAwaitingOutcome(p: Prospect, nowMs: number): Showing[] {
   return p.showings.filter((s) => s.status === "booked" && Date.parse(s.at) < nowMs);
 }
 
@@ -218,14 +218,14 @@ export const mapLink = (address: string): string => `https://www.google.com/maps
 // ── What is outstanding (pure) ───────────────────────────────────────────────────
 
 /** The shared shape of an outstanding item (server/gaps.ts): past due, or gone quiet. */
-export type LeasingGap = { key: string; priority: "overdue" | "aging"; count: number; said: string; names: string[]; next: { tool: string; say: string } };
+type LeasingGap = { key: string; priority: "overdue" | "aging"; count: number; said: string; names: string[]; next: { tool: string; say: string } };
 
 /**
  * Counted from the rows: a showing that is past with no outcome, a next step that is due, a
  * prospect gone quiet. A showing that is still ahead is not outstanding: it is on the calendar.
  * `said` states the count; the names are the renderer's to print, once (server/gaps.ts).
  */
-export function leasingGapsFrom(leasings: OpenLeasing[], nowMs: number, tz: string): LeasingGap[] {
+function leasingGapsFrom(leasings: OpenLeasing[], nowMs: number, tz: string): LeasingGap[] {
   const today = dayIn(nowMs, tz);
   const open = leasings.filter((l) => !l.closed);
   const each = <T>(pick: (p: Prospect, l: OpenLeasing) => T[]): T[] => open.flatMap((l) => l.prospects.flatMap((p) => pick(p, l)));
@@ -365,7 +365,7 @@ export async function leasingGaps(businessId: number, nowMs: number, tz?: string
 }
 
 /** What the Properties screen shows of a vacancy, on the web and the phone. Read only. */
-export type ScreenVacancy = {
+type ScreenVacancy = {
   taskId: number; propertyId: number; unit: string; label: string;
   prospects: Array<{
     id: number; name: string; company: string | null; stage: Stage; need: string | null;
@@ -521,7 +521,7 @@ export const ownNotRead = (businessId: number, l: OpenLeasing, p: Prospect) => (
 };
 
 /** What a LISTING DEAL's signing tells the release of the others on its vacancy. All optional: a vacancy signed by its own prospect passes none. */
-export type ByDeal = {
+type ByDeal = {
   /** "sold" on a sale listing: the message does not say "leased". */
   how?: "leased" | "sold";
   /** Another person of the company that signed: left as they are. */

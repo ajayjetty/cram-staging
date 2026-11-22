@@ -36,7 +36,7 @@ export type PartnerPick = {
   fitScore: number;
 };
 
-export type PartnerPicks = { mode: "partner" | "customer"; focus: string; picks: PartnerPick[]; at: number };
+type PartnerPicks = { mode: "partner" | "customer"; focus: string; picks: PartnerPick[]; at: number };
 
 const KEY = "partnerPicks";
 /** A day: nearby businesses do not move overnight, and "P2" tomorrow still means that shop. */

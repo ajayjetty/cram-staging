@@ -16,7 +16,7 @@
 //   3. **A missing number is a missing tile**, never a zero or a dash. "0 reviews" reads
 //      as a measurement; silence reads as what it is.
 
-export type ReplyTile = {
+type ReplyTile = {
   /** The number itself, what the eye lands on. */
   value: string;
   /** What it is. */

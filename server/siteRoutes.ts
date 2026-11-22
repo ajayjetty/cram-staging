@@ -33,7 +33,7 @@ function allowed(key: string): boolean {
 }
 
 /** Payload marker on the held task, read by the tasks approve and reject steps. */
-export type SiteVideoReviewPayload = { siteVideoReview: true; assetId: number; url: string };
+type SiteVideoReviewPayload = { siteVideoReview: true; assetId: number; url: string };
 export function isSiteVideoReviewTask(payload: unknown): payload is SiteVideoReviewPayload {
   const p = payload as { siteVideoReview?: unknown; assetId?: unknown } | null;
   return !!p && p.siteVideoReview === true && typeof p.assetId === "number";

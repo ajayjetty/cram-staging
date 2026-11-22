@@ -26,8 +26,8 @@ export const LABELS_FILE = "labels.json";
  */
 export const SHEET_FILE = "listings.xlsx";
 export const COLUMNS_FILE = "columns.json";
-export const SPACES_SHEET = "Listings";
-export const PROPERTIES_SHEET = "Properties";
+const SPACES_SHEET = "Listings";
+const PROPERTIES_SHEET = "Properties";
 /** The upload's own text of the file, put in the sandbox beside it, by the file's name there. Pure. */
 export const textInSandbox = (sandboxName: string): string => `${sandboxName}.txt`;
 
@@ -48,13 +48,13 @@ export type BuildingNamed = { ref: string } & ({ id: number } | { name: string |
  * by our code, size times rate, was stored on all 677 new rows though no file printed it, and went stale after a change). Only a
  * printed or said total is kept; one asked for is worked out then (compare, match.ts, through spaceCosts; totalRentOf below).
  */
-export const TOTAL_RENT_FIELDS = {
+const TOTAL_RENT_FIELDS = {
   low: { key: "totalRentMonthly", label: "Total rent a month", type: "money", unit: "usd_per_month" },
   high: { key: "totalRentMonthlyMax", label: "Total rent a month, largest size", type: "money", unit: "usd_per_month" },
 } as const;
 
 /** A size times a rent per SF per month, to the cent, when it is asked for (calculate); null unless both are numbers. Pure. */
-export function totalRentOf(sf: unknown, rentPerSfMonth: unknown): number | null {
+function totalRentOf(sf: unknown, rentPerSfMonth: unknown): number | null {
   return typeof sf === "number" && Number.isFinite(sf) && sf > 0 && typeof rentPerSfMonth === "number" && Number.isFinite(rentPerSfMonth) && rentPerSfMonth >= 0
     ? Math.round(sf * rentPerSfMonth * 100) / 100 : null;
 }

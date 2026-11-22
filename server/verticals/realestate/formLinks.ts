@@ -64,16 +64,4 @@ export async function linkFormBlanks(biz: Biz, input: LinkInput, _said: string):
   ].join("\n\n");
 }
 
-/**
- * HIS FORMS ON FILE, EACH WITH EVERY BLANK PLACE NUMBERED (DECISIONS 1dn; link_form_blanks's onFile): by #id, its name, its kind and
- * title when kept, whether he said yes to its map, and each blank at its place (0 is the first, as `place` takes it) with the line it
- * stands in, the words left of it on its row, and the field linked to it now (null when none). Read from the form's rows; data only.
- */
-export async function formsOnFile(businessId: number): Promise<{ forms: Array<{ id: number; name: string; kind: string | null; formTitle: string | null; mapConfirmed: boolean;
-  places: Array<{ place: number; line: string; rowLabel: string | null; linked: string | null; fill: string | null; everyPlace: boolean | null }> }> }> {
-  const rows = await (await import("./entities/template")).templateRows(businessId);
-  return { forms: rows.map((t) => ({
-    id: t.id, name: t.name, kind: t.kind ?? null, formTitle: t.formTitle ?? null, mapConfirmed: t.mapConfirmedAt != null,
-    places: ((t.placeholders ?? []) as MappedPlaceholder[]).map((p, place) => ({ place, line: p.token, rowLabel: p.rowLabel ?? null, linked: p.field ?? null, fill: p.fillKind ?? null, everyPlace: p.everyPlace ?? null })),
-  })) };
-}
+

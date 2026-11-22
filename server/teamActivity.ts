@@ -22,7 +22,7 @@ import { rowsOf } from "./entities/store";
 import { listPeople, type Person } from "./people";
 import { moduleTeamWorkFor, type TeamWorkItem } from "./verticalModule";
 
-export type DidLine = { userId: number; what: string; at: string };
+type DidLine = { userId: number; what: string; at: string };
 
 export type TeamPerson = {
   userId: number;
@@ -34,7 +34,7 @@ export type TeamPerson = {
   did: Array<{ what: string; at: string }>;
 };
 
-export type TeamView = {
+type TeamView = {
   people: TeamPerson[];
   /** Work held by someone on the team who has no login (a name only). */
   others: Array<{ who: string; work: TeamPerson["work"] }>;

@@ -23,7 +23,7 @@ import { namePossessive } from "../../../shared/possessive";
 import { sameValue } from "../../../shared/sameValue";
 
 /** Every exact occurrence of the record's old name in a stored value, replaced. Format only: the record's own former value. Pure. */
-export function withNewName<T>(v: T, from: string, to: string): T {
+function withNewName<T>(v: T, from: string, to: string): T {
   if (!from || from === to) return v;
   if (typeof v === "string") return v.split(from).join(to) as T;
   if (Array.isArray(v)) return v.map((x) => withNewName(x, from, to)) as T;

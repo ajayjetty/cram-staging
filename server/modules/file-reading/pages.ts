@@ -78,11 +78,4 @@ export async function storePages(businessId: number, docId: number, pages: Page[
     .onConflictDoUpdate({ target: [sourcePages.docId, sourcePages.pageNo], set: { text: sql`excluded.text`, method: sql`excluded.method` } });
 }
 
-/** The stored text of some pages of a document, by page. */
-export async function pagesStored(businessId: number, docId: number): Promise<Page[]> {
-  const db = await getDb();
-  if (!db) return [];
-  const rows = await db.select({ pageNo: sourcePages.pageNo, text: sourcePages.text }).from(sourcePages)
-    .where(and(eq(sourcePages.businessId, businessId), eq(sourcePages.docId, docId))).orderBy(sourcePages.pageNo);
-  return rows;
-}
+

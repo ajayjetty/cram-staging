@@ -87,7 +87,7 @@ export type RepairFacts = {
 };
 
 /** The values a new repair is written with. */
-export type NewRepair = {
+type NewRepair = {
   propertyId: number; propertyLabel: string; unit: string | null;
   tenancyId: number | null; tenantName: string | null; fromPhone: string | null;
   /** Each none when not said (D8). */ via: RepairVia | null; reportedWhen: string | null; trade: string | null;
@@ -113,7 +113,7 @@ const store = async () => (await import("./entities")).REPAIR_STORE;
 
 const iso = (v: unknown): string | null => (v instanceof Date ? v.toISOString() : typeof v === "string" && v ? v : null);
 /** A repair's lists, from their own rows (step 6): its photos, the vendor page's files and hidden files, the vendor's events. */
-export type RepairLists = { photo: number[]; vendor_page: number[]; vendor_page_hidden: number[]; events: VendorEvent[] };
+type RepairLists = { photo: number[]; vendor_page: number[]; vendor_page_hidden: number[]; events: VendorEvent[] };
 const NO_LISTS: RepairLists = { photo: [], vendor_page: [], vendor_page_hidden: [], events: [] };
 
 /** Each repair's lists, by its row id, in order, what a later write took off left out. A read that fails throws. */

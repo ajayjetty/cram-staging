@@ -21,9 +21,9 @@ import { optionalRead, backgroundWriteFailed } from "./notRead";
 import { ENV } from "./_core/env";
 import { getPendingSendingDomains, getSendingDomainForBusiness, insertActivityLog, insertFeedItem, upsertSendingDomain } from "./db";
 
-export type DnsRecord = { type: string; name: string; value: string; ttl?: string; priority?: number };
+type DnsRecord = { type: string; name: string; value: string; ttl?: string; priority?: number };
 
-export type DomainStatus = "pending" | "verified" | "failed";
+type DomainStatus = "pending" | "verified" | "failed";
 
 const API = "https://api.resend.com/domains";
 
@@ -42,14 +42,14 @@ export function normalizeDomain(raw: string): string | null {
 }
 
 /** Resend reports per-record status; the domain is only usable when it says verified. */
-export function mapStatus(providerStatus: unknown): DomainStatus {
+function mapStatus(providerStatus: unknown): DomainStatus {
   const s = String(providerStatus ?? "").toLowerCase();
   if (s === "verified") return "verified";
   if (s === "failed" || s === "temporary_failure") return "failed";
   return "pending";
 }
 
-export function parseRecords(raw: unknown): DnsRecord[] {
+function parseRecords(raw: unknown): DnsRecord[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((r: any) => r && typeof r.type === "string" && typeof r.name === "string")
@@ -143,10 +143,10 @@ export async function senderFor(
 // ─── The automatic check ─────────────────────────────────────────────────────────
 
 /** How often a pending domain is re-checked, and for how long before we stop. */
-export const DOMAIN_CHECK_EVERY_MS = 15 * 60_000;
-export const DOMAIN_CHECK_FOR_DAYS = 14;
+const DOMAIN_CHECK_EVERY_MS = 15 * 60_000;
+const DOMAIN_CHECK_FOR_DAYS = 14;
 
-export function domainCheckDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
+function domainCheckDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
   // parse-only: an env flag value
   return /^(1|true|yes|on)$/i.test((env.DOMAIN_CHECK_DISABLED ?? "").trim());
 }
@@ -159,7 +159,7 @@ type PendingRow = { id: number; status: string; providerId: string | null; lastC
  * owner presses Check themselves, a domain nobody set up in a fortnight is not one we
  * should keep billing calls against for ever.
  */
-export function domainsDueForCheck<T extends PendingRow>(rows: T[], now = Date.now()): T[] {
+function domainsDueForCheck<T extends PendingRow>(rows: T[], now = Date.now()): T[] {
   return rows.filter((r) => {
     if (r.status !== "pending" || !r.providerId) return false;
     if (now - new Date(r.createdAt).getTime() > DOMAIN_CHECK_FOR_DAYS * 86_400_000) return false;

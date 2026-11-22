@@ -88,7 +88,7 @@ const SENDS_PER_HOUR = 10;
 
 /** One delayed retry for a failed support email. Long enough to ride out a mail
  *  provider blip, short enough that "replies land right here" stays honest. */
-export const MAIL_RETRY_DELAY_MS = 30_000;
+const MAIL_RETRY_DELAY_MS = 30_000;
 
 type SupportRow = {
   id: number;
@@ -106,7 +106,7 @@ const isStatusRow = (r: Pick<SupportRow, "subjectLabel">): boolean =>
   r.subjectLabel === STATUS_SUBJECT || r.subjectLabel === SUPPORT_TAKEN || r.subjectLabel === SUPPORT_KIND;
 
 /** Where a thread stands: waiting on us, answered (waiting on them), or closed by us. */
-export type ThreadStatus = "waiting" | "answered" | "closed";
+type ThreadStatus = "waiting" | "answered" | "closed";
 
 /**
  * Read from the rows oldest first, the last one deciding: the owner's message means it waits
@@ -138,7 +138,7 @@ export function asText(s: string): string {
 }
 
 /** Where a customer's message opens on our side: the thread, in /staff. */
-export const staffThreadLink = (businessId: number): string => `${(ENV.appUrl || "https://app.example.com").replace(/\/+$/, "")}/staff?support=${businessId}`; // parse-only: URL syntax
+const staffThreadLink = (businessId: number): string => `${(ENV.appUrl || "https://app.example.com").replace(/\/+$/, "")}/staff?support=${businessId}`; // parse-only: URL syntax
 
 /**
  * A CUSTOMER WROTE: OUR PHONES RING (New feature 59). Every superadmin and the account's own
@@ -146,7 +146,7 @@ export const staffThreadLink = (businessId: number): string => `${(ENV.appUrl ||
  * inbox. A tap or a click opens that thread in /staff. Never throws: the message is already
  * saved, and a failed notice must not fail the customer's send.
  */
-export async function notifyOurTeam(biz: { id: number; name: string; accountManagerId?: number | null }, message: string, replyTo?: string): Promise<{ people: number; phones: number }> {
+async function notifyOurTeam(biz: { id: number; name: string; accountManagerId?: number | null }, message: string, replyTo?: string): Promise<{ people: number; phones: number }> {
   // Our own team's logins and phones are not this account's rows: outside the wall, on purpose.
   return outsideScope(() => tellOurTeam(biz, message, replyTo));
 }
@@ -250,7 +250,7 @@ export async function sendSupportMail(
  * A super admin sees them all; any other admin only the accounts whose accountManagerId is
  * theirs. An account nobody is assigned to is the super admin's until someone is.
  */
-export function managesAccount(
+function managesAccount(
   user: { id: number; isSuperAdmin?: boolean | null } | null | undefined,
   biz: { accountManagerId?: number | null } | null | undefined,
 ): boolean {

@@ -19,13 +19,13 @@ import { businesses } from "../drizzle/schema";
 import { getDb } from "./db";
 
 /** Every first path word the app answers itself (its screens, its server routes, its files): never a business's address. */
-export const RESERVED_SLUGS = ["404", "about", "activity", "admin", "agent-inbox", "api", "app", "appointments", "assets", "assistant", "assistant-old", "audit", "blog", "co-marketing", "cockpit", "contacts", "d", "dashboard", "deals", "deals-old", "deliverables", "design", "design-studio", "embed", "garage", "geo-seo", "help", "home", "inspection", "invite", "j", "join", "library", "library-old", "live", "login", "logout", "loyalty", "manus-storage", "marketer", "mcp", "microsites", "o", "offers", "onboarding", "opportunities", "p", "paid-ads", "pricing", "print", "privacy", "public", "receptionist", "reputation", "resources", "review", "review-requests", "reviews", "s", "settings", "settings-old", "signin", "signup", "social-calendar", "social-media", "space", "spaces", "src", "staff", "static", "super-admin", "support", "support-ops", "task-queue", "team", "terms", "u", "web-assistant", "www"] as const;
+const RESERVED_SLUGS = ["404", "about", "activity", "admin", "agent-inbox", "api", "app", "appointments", "assets", "assistant", "assistant-old", "audit", "blog", "co-marketing", "cockpit", "contacts", "d", "dashboard", "deals", "deals-old", "deliverables", "design", "design-studio", "embed", "garage", "geo-seo", "help", "home", "inspection", "invite", "j", "join", "library", "library-old", "live", "login", "logout", "loyalty", "manus-storage", "marketer", "mcp", "microsites", "o", "offers", "onboarding", "opportunities", "p", "paid-ads", "pricing", "print", "privacy", "public", "receptionist", "reputation", "resources", "review", "review-requests", "reviews", "s", "settings", "settings-old", "signin", "signup", "social-calendar", "social-media", "space", "spaces", "src", "staff", "static", "super-admin", "support", "support-ops", "task-queue", "team", "terms", "u", "web-assistant", "www"] as const;
 
 // parse-only: the words of an address made from a stored name (letters and digits kept, the rest one hyphen)
 export const slugWords = (s: string | null | undefined): string => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/g, "");
 
 /** Why these words cannot be his address, in his words; null when they can (the shape only; whether another account has them is the database's). Pure. */
-export function slugRefused(slug: string): string | null {
+function slugRefused(slug: string): string | null {
   if (!slug) return "it needs at least one letter or digit";
   if (slugWords(slug) !== slug) return "it can hold only lower case letters, digits and single hyphens";
   if ((RESERVED_SLUGS as readonly string[]).includes(slug)) return "the app uses that address itself"; // parse-only: membership in our own list
@@ -91,7 +91,7 @@ export async function businessOfSlug(slug: string): Promise<{ id: number; slug: 
 }
 
 /** His site's addresses, from its base and his address. Pure. */
-export const siteHomeUrl = (base: string, slug: string) => `${base}/${slug}`;
+const siteHomeUrl = (base: string, slug: string) => `${base}/${slug}`;
 
 /** His home page's public address by #id, on this server's public base (for links said to him and put in posts). */
 export async function siteHomeUrlOf(businessId: number, base?: string): Promise<string> {

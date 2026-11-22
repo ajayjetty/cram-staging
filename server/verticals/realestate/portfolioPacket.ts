@@ -38,7 +38,7 @@ import { namePossessive } from "../../../shared/possessive";
 import { safeZone } from "../../timezone";
 
 type Biz = { id: number; name: string; timezone?: string | null };
-export type PacketKind = "lender" | "investor";
+type PacketKind = "lender" | "investor";
 
 export type Block =
   | { kind: "line"; text: string; bold?: boolean }
@@ -64,7 +64,7 @@ const dayAsWritten = (day: string | null | undefined, words: string | null | und
  * owner to look at is not put in front of a lender, its figures included), and one per period
  * (made again after a mistake, the newest stands; both would double the income).
  */
-export function statementsToShow(x: BuildingFacts): BuildingFacts["statements"] {
+function statementsToShow(x: BuildingFacts): BuildingFacts["statements"] {
   const ready = x.statements.filter((st) => !st.status || st.status === "ready");
   const newest = new Map<string, BuildingFacts["statements"][number]>();
   const loose: BuildingFacts["statements"] = [];
@@ -80,7 +80,7 @@ export function statementsToShow(x: BuildingFacts): BuildingFacts["statements"] 
 
 
 /** One building's page, from its rows. Pure. */
-export function buildingSection(x: BuildingFacts, today: string, nowMs: number, tz: string): Section {
+function buildingSection(x: BuildingFacts, today: string, nowMs: number, tz: string): Section {
   const s = summarise(x, today, nowMs, tz);
   // The year is the business's own, as in `portfolio`: on December 31 evening it is still this year here.
   const year = Number(today.slice(0, 4));
@@ -149,7 +149,7 @@ export function buildingSection(x: BuildingFacts, today: string, nowMs: number, 
 }
 
 /** The totals and one row a building. Only when there is more than one. Pure. */
-export function summarySection(all: BuildingFacts[], today: string, nowMs: number, tz: string): Section | null {
+function summarySection(all: BuildingFacts[], today: string, nowMs: number, tz: string): Section | null {
   if (all.length < 2) return null;
   const rows = all.map((x) => summarise(x, today, nowMs, tz));
   const total = (k: "tenants" | "rentRoll" | "owed" | "behind" | "ending" | "repairsOpen" | "rentsStated" | "occupied") => rows.reduce((a, r) => a + r[k], 0);
@@ -212,13 +212,13 @@ const wrap = (text: string, font: PDFFont, size: number, width: number): string[
   return out.length ? out : [""];
 };
 
-export type PacketCover = { title: string; bizName: string; forWhom?: string; day: string; contents: string[] };
+type PacketCover = { title: string; bizName: string; forWhom?: string; day: string; contents: string[] };
 
 /**
  * The packet's bytes: the cover, each section on pages of its own, then each item's pages. An
  * item with no pages, or one that will not open, is skipped and named.
  */
-export async function drawPacket(cover: PacketCover, sections: Section[], items: Array<{ title: string; bytes: Buffer | null }>): Promise<{ bytes: Buffer; skipped: string[]; summaryPages: number }> {
+async function drawPacket(cover: PacketCover, sections: Section[], items: Array<{ title: string; bytes: Buffer | null }>): Promise<{ bytes: Buffer; skipped: string[]; summaryPages: number }> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -302,7 +302,7 @@ export async function drawPacket(cover: PacketCover, sections: Section[], items:
 
 // ── The tool ─────────────────────────────────────────────────────────────────
 
-export type PortfolioPacketArgs = {
+type PortfolioPacketArgs = {
   kind?: unknown; for?: unknown; name?: unknown; property?: string; propertyId?: number | string; ownerContactId?: unknown;
   pieces?: Array<{ uploadId?: number | string; documentId?: number | string }>;
 };
@@ -310,7 +310,7 @@ export type PortfolioPacketArgs = {
 // parse-only: an id as typed (#12) read as a number
 const idOf = (v: unknown): number | null => { const n = Number(String(v ?? "").trim().replace(/^#/, "")); return Number.isInteger(n) && n > 0 ? n : null; };
 
-export const PACKET_CAUTION = "THIS PACKET NAMES YOUR TENANTS AND WHAT EACH OWES. Read it before it leaves your hands.";
+const PACKET_CAUTION = "THIS PACKET NAMES YOUR TENANTS AND WHAT EACH OWES. Read it before it leaves your hands.";
 
 /** fill_document merged_packet with kind "lender" or "investor". */
 export async function execPortfolioPacket(biz: Biz, args: PortfolioPacketArgs, said: string): Promise<string> {

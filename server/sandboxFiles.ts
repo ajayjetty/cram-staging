@@ -30,9 +30,9 @@ import { inOneTransaction } from "./tenant";
 import { isScan } from "./documentLimits";
 import { backgroundWriteFailed, optionalRead } from "./notRead";
 
-export const SANDBOX_PREFIX = "Sandbox files";
+const SANDBOX_PREFIX = "Sandbox files";
 /** Ninety days, the longest the Files API keeps a file it was told to expire. */
-export const EXPIRES_SECONDS = 7_776_000;
+const EXPIRES_SECONDS = 7_776_000;
 /** A file kept less than a day longer than this is sent again rather than risk it expiring mid-turn. */
 const MARGIN_MS = 24 * 3600_000;
 
@@ -43,7 +43,7 @@ const MARGIN_MS = 24 * 3600_000;
 type Kept = { kind: "upload" | "photo"; ref: number; fileId: string; expiresAt: number; name?: string };
 /** The in-memory key of a file of his: an upload by its id, a photo as "photo <id>", so the two never cross. Pure. */
 const keyOf = (kind: Kept["kind"], ref: number): string => (kind === "photo" ? `photo ${ref}` : String(ref));
-export type Uploader = (file: { bytes: Buffer; name: string; mimeType: string }) => Promise<{ id: string; expiresAt: number }>;
+type Uploader = (file: { bytes: Buffer; name: string; mimeType: string }) => Promise<{ id: string; expiresAt: number }>;
 
 let uploader: Uploader | null = null;
 
@@ -52,7 +52,7 @@ let uploader: Uploader | null = null;
  * yes: scripts/sandbox-file-back-check.ts). A file left in the command's output folder ($OUTPUT_DIR)
  * comes back as a file id on that command's result; the Files API hands over its name and its bytes.
  */
-export type Downloader = (fileId: string) => Promise<{ name: string; text: string; /** The file as it is, for one that is not text (a PDF). */ bytes?: Buffer }>;
+type Downloader = (fileId: string) => Promise<{ name: string; text: string; /** The file as it is, for one that is not text (a PDF). */ bytes?: Buffer }>;
 let downloader: Downloader | null = null;
 export async function downloadSandboxFile(fileId: string): Promise<{ name: string; text: string; bytes?: Buffer }> {
   if (downloader) return downloader(fileId);
@@ -117,7 +117,7 @@ export const inSandboxSaid = (name: string): string =>
   `in your sandbox at ${sandboxPathOf(name)} (the * is its one folder: in Python glob.glob(${JSON.stringify(sandboxPathOf(name))})[0], in the shell ${SANDBOX_INPUT}/*/${JSON.stringify(name)}; never search the disk for it)`;
 
 /** What his file is called in the sandbox: the name it was sent under (his own, for one sent before names were made safe). Pure. */
-export const sandboxNameOf = (fileName: string, kept?: { name?: string }): string => (kept ? kept.name ?? fileName : safeFileName(fileName));
+const sandboxNameOf = (fileName: string, kept?: { name?: string }): string => (kept ? kept.name ?? fileName : safeFileName(fileName));
 
 /** The Files API upload the product uses (for the live check, scripts/sandbox-live-check.ts). */
 export async function filesApiUploader(): Promise<Uploader> { return filesApi(); }

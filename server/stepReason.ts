@@ -11,7 +11,7 @@ import * as STEP_ACTIONS_REF from "./stepActions";
 type Held = { id: number; status: string; heldAt: Date | string; sentAt: Date | string | null; title: string | null; kind: string | null; appointmentStartsAt: Date | string | null; appointmentWhich: string | null };
 
 /** Where a held message stands, in his words, by its typed status. Pure. */
-export const HELD_STATE_SAID: Record<string, string> = { held: "waiting for your yes", sent: "sent", withdrawn: "withdrawn, never sent", superseded: "replaced by a newer one, never sent" };
+const HELD_STATE_SAID: Record<string, string> = { held: "waiting for your yes", sent: "sent", withdrawn: "withdrawn, never sent", superseded: "replaced by a newer one, never sent" };
 
 /** The messages held for a record, one clause each, newest first; none: "nothing sent yet" when the record says nothing went either. Pure. */
 export function sendsSaid(held: Held[], daySaid: (at: Date | string) => string | null): string[] {

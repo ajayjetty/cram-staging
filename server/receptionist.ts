@@ -202,7 +202,7 @@ export type ReceptionistTurn = {
 /**
  * How the turn comes back. The fields are in the worked example, and the schema below holds Claude to them.
  */
-export const RECEPTIONIST_TURN_FORMAT = [
+const RECEPTIONIST_TURN_FORMAT = [
   // say-ok: an instruction to the model, not words to him
   `Reply with ONLY this JSON, nothing else:`,
   `{"say":"<what you say out loud to the caller>","transfer":false,"end":false}`,
@@ -223,7 +223,7 @@ const RECEPTIONIST_TURN_SCHEMA = outputForm({
 });
 
 /** Read the model's turn. A turn with nothing to say is an error, never a made-up line. */
-export function parseReceptionistTurn(raw: string): ReceptionistTurn {
+function parseReceptionistTurn(raw: string): ReceptionistTurn {
   const obj = extractJsonObject(raw) as { say?: unknown; transfer?: unknown; end?: unknown } | null;
   const say = typeof obj?.say === "string" ? obj.say.replace(/\s+/g, " ").trim() : ""; // parse-only: whitespace tidy
   if (!say) throw new Error(`the receptionist model returned no line to say: ${raw.slice(0, 200)}`);

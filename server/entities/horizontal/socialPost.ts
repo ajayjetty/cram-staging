@@ -17,8 +17,8 @@ import { fact } from "../facts";
 import { entityStore, registerDomainUndo } from "../store";
 import { nullsStated } from "../stated";
 
-export const POST_PLATFORMS = socialPostPlatformEnum.enumValues;
-export const POST_STATUSES = socialPostStatusEnum.enumValues;
+const POST_PLATFORMS = socialPostPlatformEnum.enumValues;
+const POST_STATUSES = socialPostStatusEnum.enumValues;
 
 /** No length is put on his words (rule 1); the column is text. */
 const WHOLE = Number.MAX_SAFE_INTEGER;

@@ -35,13 +35,13 @@ import { factsOf, repairBySlug, repairTaskRow, saveRepair, type RepairFacts, typ
 import { theIssue } from "./repairWords";
 
 export const NOTE_MAX = 500;
-export const FILE_MAX_BYTES = 15 * 1024 * 1024;
+const FILE_MAX_BYTES = 15 * 1024 * 1024;
 const FILE_TYPES = new Map<string, string>([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"], ["image/heic", "heic"], ["application/pdf", "pdf"]]);
 const PER_HOUR = 40;
 /** What one job's page takes, whoever is asking: the address can be forged, the job cannot. */
 const PER_JOB_HOUR = 60;
-export const MAX_EVENTS = 100;
-export const MAX_FILES = 20;
+const MAX_EVENTS = 100;
+const MAX_FILES = 20;
 /** Wrong addresses from one caller, before the database is asked at all. */
 const MISSES_HOUR = 30;
 const byAddress = makeLimiter(PER_HOUR, 60 * 60_000);
@@ -51,20 +51,20 @@ const misses = makeLimiter(MISSES_HOUR, 60 * 60_000);
 type VendorEvent = NonNullable<NonNullable<RepairFacts["vendorPage"]>["events"]>[number];
 
 /** True when this address may act now; records the act when it may. */
-export function actAllowed(ip: string, now = Date.now()): boolean { return byAddress.allow(ip, now); }
+function actAllowed(ip: string, now = Date.now()): boolean { return byAddress.allow(ip, now); }
 /** True when this job's page may take another update this hour. */
-export function jobAllowed(taskId: number, now = Date.now()): boolean { return byJob.allow(String(taskId), now); }
+function jobAllowed(taskId: number, now = Date.now()): boolean { return byJob.allow(String(taskId), now); }
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); // parse-only: HTML escaping
 /** The vendor's own words, as plain text that cannot pass for ours (outsideWords.ts). */
 export const cleanNote = (v: unknown): string | null => outsideWords(v, NOTE_MAX);
 const base = () => (ENV.appUrl || "").replace(/\/$/, ""); // parse-only: a URL's trailing slash
-export const jobUrl = (slug: string) => `${base()}/j/${slug}`;
+const jobUrl = (slug: string) => `${base()}/j/${slug}`;
 
 export type Job = { task: RepairTaskRow; row: RepairRow; repair: RepairRecord; facts: RepairFacts };
 
 /** The files a vendor's page shows and serves: the job's photos and invoice, less what an earlier vendor added. Pure. */
-export function pageFiles(f: RepairFacts): number[] {
+function pageFiles(f: RepairFacts): number[] {
   const hidden = new Set(f.vendorPage?.hidden ?? []);
   return [...(f.photos ?? []), ...(f.cost?.invoiceFileId ? [f.cost.invoiceFileId] : [])].filter((id) => !hidden.has(id));
 }
@@ -76,7 +76,7 @@ export function pageFiles(f: RepairFacts): number[] {
  * one stops working (no repair carries it), and what the earlier vendor added there, their
  * photos and their invoice, is not shown to the next one.
  */
-export function pageFor(facts: RepairFacts, forVendor: number | undefined, newSlug: () => string, at: string): { page: NonNullable<RepairFacts["vendorPage"]>; changed: boolean } {
+function pageFor(facts: RepairFacts, forVendor: number | undefined, newSlug: () => string, at: string): { page: NonNullable<RepairFacts["vendorPage"]>; changed: boolean } {
   const old = facts.vendorPage;
   if (old?.slug && (old.forVendor == null || forVendor == null || old.forVendor === forVendor)) {
     return old.forVendor == null && forVendor != null ? { page: { ...old, forVendor }, changed: true } : { page: old, changed: false };
@@ -102,7 +102,7 @@ export async function ensureVendorPage(businessId: number, taskId: number, vendo
 }
 
 /** The one job a link is for, or null: an address that is not ours, or no repair carries it. */
-export async function jobBySlug(slug: string): Promise<Job | null> {
+async function jobBySlug(slug: string): Promise<Job | null> {
   if (!isDocSlug(slug)) return null;
   // The repair whose page this is, by its own typed slug (repairs.vendorSlug, g10c), read through its store.
   const hit = await repairBySlug(slug);
@@ -115,13 +115,13 @@ const WHAT: Record<VendorEvent["what"], string> = {
 };
 
 /** The line the manager reads. The vendor's words are quoted, never followed. */
-export function eventLine(job: Job, e: VendorEvent): string {
+function eventLine(job: Job, e: VendorEvent): string {
   const who = /* rule4-ok: the words said in place of a name not on file, never stored as a value */ job.facts.vendorName ?? "The vendor";
   return `${who} ${WHAT[e.what]} for ${theIssue(job.repair.issue)} at ${job.repair.propertyLabel}${e.note ? `: "${e.note}"` : ""}`;
 }
 
 /** What the vendor's act adds to the repair's facts, laid onto facts read a moment ago. Pure. */
-export function withEvent(fresh: RepairFacts, slug: string, e: VendorEvent, add: { photoId?: number; invoiceFileId?: number } = {}): RepairFacts | null {
+function withEvent(fresh: RepairFacts, slug: string, e: VendorEvent, add: { photoId?: number; invoiceFileId?: number } = {}): RepairFacts | null {
   const page = fresh.vendorPage;
   // The link was replaced (the job went to another vendor) while this request was on its way.
   if (!page || page.slug !== slug) return null;
@@ -143,7 +143,7 @@ export function withEvent(fresh: RepairFacts, slug: string, e: VendorEvent, add:
  * photo. Only the vendor's own additions are laid onto the fresh facts. False when the
  * repair was closed, removed or given a new link in the meantime: nothing is written.
  */
-export async function recordEvent(job: Job, e: VendorEvent, add: { photoId?: number; invoiceFileId?: number } = {}): Promise<boolean> {
+async function recordEvent(job: Job, e: VendorEvent, add: { photoId?: number; invoiceFileId?: number } = {}): Promise<boolean> {
   let saved = false;
   // Written through the repair's store only if the repair is still at the version read; a write that lost reads again.
   for (let tries = 0; tries < 4 && !saved; tries++) {
@@ -172,7 +172,7 @@ export async function recordEvent(job: Job, e: VendorEvent, add: { photoId?: num
 }
 
 /** The page. Every value from outside is escaped; the tenant's number is never on it. Pure. */
-export function renderJobPage(job: Job, biz: { name: string; phone?: string | null; timezone?: string | null }, slug: string): string {
+function renderJobPage(job: Job, biz: { name: string; phone?: string | null; timezone?: string | null }, slug: string): string {
   const r = job.repair, f = job.facts;
   const closed = r.status === "done";
   const day = f.scheduledFor ? new Date(`${f.scheduledFor}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }) : "";

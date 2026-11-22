@@ -26,7 +26,7 @@ const BATCH = 96;
  */
 const endpoint = (): string => vendorAddress.openAiEmbeddings();
 
-export function embeddingsAvailable(): boolean {
+function embeddingsAvailable(): boolean {
   return !!ENV.openaiApiKey;
 }
 
@@ -43,15 +43,15 @@ export function toVectorLiteral(v: number[]): string {
  * itself is stored whole and is still found by its words; only its meaning vector speaks for its start.
  * 8,000 characters is under the limit even where a character is a token of its own.
  */
-export const VECTOR_INPUT_CHARS = 8000;
+const VECTOR_INPUT_CHARS = 8000;
 
 /** What is sent for one passage's vector: its text, cut to VECTOR_INPUT_CHARS. Whitespace alone is refused by the provider and would fail the whole batch. Pure. */
-export function forVector(text: string): string {
+function forVector(text: string): string {
   const t = (text ?? "").trim();
   return (t.length > VECTOR_INPUT_CHARS ? t.slice(0, VECTOR_INPUT_CHARS).trim() : t) || "empty";
 }
 
-export function chunkBatches<T>(items: T[], size = BATCH): T[][] {
+function chunkBatches<T>(items: T[], size = BATCH): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
   return out;

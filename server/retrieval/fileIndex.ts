@@ -24,7 +24,7 @@ type DocText = { id: number; fileName: string; extractedText?: string | null };
 const now = new Map<number, Map<number, Promise<unknown>>>();
 
 /** The passages of one stored file, as they are indexed. Pure. */
-export function filePassages(doc: DocText): Array<{ text: string; ord: number }> {
+function filePassages(doc: DocText): Array<{ text: string; ord: number }> {
   return splitIntoChunks(doc.extractedText ?? "", TARGET, MAX, EVERY_PASSAGE).map((text, ord) => ({ text, ord }));
 }
 
@@ -87,7 +87,7 @@ export function indexingNow(businessId: number): Set<number> {
   return new Set(now.get(businessId)?.keys() ?? []);
 }
 
-export type FileState = { id: number; fileName: string; chars: number; indexed: boolean; /** When it was sent. */ createdAt?: Date | null;
+type FileState = { id: number; fileName: string; chars: number; indexed: boolean; /** When it was sent. */ createdAt?: Date | null;
   /** Passages of its last indexing that could not be written (businessDocuments.indexFailedPassages, G3.15b); null: none. */ indexFailedPassages?: number | null };
 
 /** Every stored file of this business, with whether any of its passages is in the index. */
@@ -106,7 +106,7 @@ export async function fileStates(businessId: number): Promise<FileState[]> {
 }
 
 /** The files of this business with text and no passage in the index yet. */
-export async function missingFiles(businessId: number): Promise<FileState[]> {
+async function missingFiles(businessId: number): Promise<FileState[]> {
   return (await fileStates(businessId)).filter((f) => f.chars > 0 && !f.indexed);
 }
 

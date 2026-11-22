@@ -13,7 +13,7 @@ import * as schema from "../../drizzle/schema";
 import type { EntityContract } from "./defineEntity";
 import { SYSTEM_TABLES } from "./systemTables";
 
-export type TableCheck = {
+type TableCheck = {
   /** Every table the schema exports, by its export name. */
   tables: string[];
   /** The tables with a business column. */
@@ -36,7 +36,7 @@ export type TableCheck = {
 };
 
 /** Every table the schema exports, by export name. */
-export function schemaTables(): Array<{ name: string; table: PgTable }> {
+function schemaTables(): Array<{ name: string; table: PgTable }> {
   return Object.entries(schema).filter(([, v]) => is(v, PgTable)).map(([name, v]) => ({ name, table: v as PgTable }));
 }
 
@@ -126,21 +126,4 @@ export function columnsDeclared(c: EntityContract): Map<string, string> {
   return out;
 }
 
-/** The columns of record tables no contract declares, table.column: must be none (Rule 1D). Pure. */
-export function undeclaredColumns(contracts: EntityContract[]): string[] {
-  const byTable = new Map<string, Map<string, string>>();
-  for (const c of contracts) {
-    const t = getTableName(c.table);
-    const had = byTable.get(t) ?? new Map<string, string>();
-    for (const [k, v] of Array.from(columnsDeclared(c))) if (!had.has(k)) had.set(k, v);
-    byTable.set(t, had);
-  }
-  const out: string[] = [];
-  for (const { table } of schemaTables()) {
-    const t = getTableName(table);
-    const declared = byTable.get(t);
-    if (!declared) continue;
-    for (const col of Object.values(getTableColumns(table))) { const n = (col as unknown as { name: string }).name; if (!declared.has(n)) out.push(`${t}.${n}`); }
-  }
-  return out;
-}
+

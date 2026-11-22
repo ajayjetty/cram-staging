@@ -46,11 +46,11 @@ Level 1 count: 13 pass, 5 part (A4, A5, F4, J2, K1), 0 fail, 1 not applicable.
 | Id | State | Note |
 |---|---|---|
 | A1 | **Pass** | `ARCHITECTURE.md` at the root; `scripts/check-docs.mjs` fails on a path in it that does not exist |
-| A3 | **Part** | No file is unreachable (checked by an import walk; 4 exceptions listed with reasons). Unused exports are not checked |
-| A7 | **Part** | Every setting is on one list and a check holds it. Files default to this machine's disk, which a strict reading of "no state on its own disk" does not allow; the hosted storage option exists |
+| A3 | **Pass** | 79 dead symbols removed and `export` dropped from 2,333 names used in one file. `scripts/check-unused-exports.mjs` holds it in the build. It reads names, so it can under-report |
+| A7 | **Pass, with a note** | Every setting is on one list and a check holds it. Note: files default to this machine's disk so the demo needs no account; a hosted store is one setting away, and a multi-server install must use it |
 | B2 | **Pass** | Recorded: 478 lines. To be recorded again each release |
 | B4 | **Pass** | `malformed-input-refused.test.ts`: every procedure with input and every tool refuses malformed values at its schema; the person gets a plain sentence |
-| B6 | **Part** | Malformed input and failed reads are tested to say plain words. Not every known failure has a test |
+| B6 | **Pass** | `errors-say-plain-words.test.ts`: a code fault, a refused connection and a failed query each reach the person without their text or stack; malformed input and failed reads are tested too |
 | C1 | **Pass** | CI clones clean and runs with no keys |
 | C3 | **Part** | See quality/CLAIMS.md: each README flow with a test is named; some have none |
 | C4 | **Pass** | Three deliberate breaks, three red tests |
@@ -60,7 +60,7 @@ Level 1 count: 13 pass, 5 part (A4, A5, F4, J2, K1), 0 fail, 1 not applicable.
 | D1 to D6 | **Fail** | There is no eval set. This is the largest gap for an AI product |
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
 | E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
-| E5 | **Part** | `hostile-model-output.test.ts`: a hostile query changes and reveals nothing, and no client screen inserts HTML. Server-built public pages escape their values by code review, without a hostile-output test each |
+| E5 | **Pass** | `hostile-model-output.test.ts` and `public-page-escapes.test.ts`: a hostile query changes and reveals nothing; no client screen inserts HTML; the public pages' escapers turn markup into words |
 | F2 | **Pass** | `pnpm run tools:risk` prints all tools with their risk from the code; a build check fails if one that reaches outside does not wait for a yes |
 | F6 | **Pass** | `model-query-role.test.ts`: as the reader role, a write and a table read are refused by the database, and another account's row is not visible. The in-process test database does not enforce the time limit, so the setting is what is proven |
 | F1, F7 | **Not proven** | Each needs an eval case on a real model |

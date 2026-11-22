@@ -16,14 +16,14 @@ import { users } from "../drizzle/schema";
 import { getDb } from "./db";
 import { isValidTimezone } from "./timezone";
 
-export const NOTIFY_KINDS = ["waiting", "work_done", "reminder", "knowledge_prompt"] as const;
+const NOTIFY_KINDS = ["waiting", "work_done", "reminder", "knowledge_prompt"] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 /** A time of day, typed: hour 0-23, minute 0-59. */
-export type DayTime = { hour: number; minute: number };
+type DayTime = { hour: number; minute: number };
 
 /** His choices as stored: a kind is null while he never chose; quiet hours null when he has none. */
-export type NotifyPrefs = {
+type NotifyPrefs = {
   kinds: Record<NotifyKind, boolean | null>;
   dailyAt: DayTime | null;
   quietFrom: DayTime | null;
@@ -62,14 +62,14 @@ export async function prefsOf(userIds: number[]): Promise<Map<number, NotifyPref
 }
 
 /** The time of day it is now in a zone. Pure but for the clock it is given. */
-export function timeIn(zone: string, now: Date): DayTime {
+function timeIn(zone: string, now: Date): DayTime {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
   const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
   return { hour: n("hour") % 24, minute: n("minute") };
 }
 
 /** Whether a time falls inside quiet hours that may run past midnight; equal ends are no quiet hours. Pure. */
-export function inQuiet(from: DayTime, to: DayTime, at: DayTime): boolean {
+function inQuiet(from: DayTime, to: DayTime, at: DayTime): boolean {
   const m = (t: DayTime) => t.hour * 60 + t.minute;
   const a = m(from), b = m(to), x = m(at);
   if (a === b) return false;

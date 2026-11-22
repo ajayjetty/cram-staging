@@ -14,7 +14,7 @@ import { z } from "zod";
 import { RefusedWrite } from "../../../entities/store";
 import { INCREASE_CAP_UNITS } from "./deal";
 
-export type ClientNeeds = {
+type ClientNeeds = {
   /** The day the client needs the space by, YYYY-MM-DD: a period's first day when he said a period (L65). */
   needsBy?: string | null;
   /** How exact he said it (datePrecision.ts): month, season, quarter or year; none or day for a day he gave. */

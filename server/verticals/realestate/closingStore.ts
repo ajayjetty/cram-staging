@@ -19,7 +19,7 @@ import { nullsStated } from "../../entities/stated";
 import type { SQL } from "drizzle-orm";
 
 /** A file filed on a step: his upload's #id, its name then, the day it came. */
-export type StepFile = { id: number; name: string; on: string };
+type StepFile = { id: number; name: string; on: string };
 /** A step as the closing's readers take it; `rowId` is its row (bookkeeping, never said). */
 export type StepRow = {
   rowId?: number;

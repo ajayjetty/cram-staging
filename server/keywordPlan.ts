@@ -68,7 +68,7 @@ export async function keywordPlanBlockFor(businessId: number): Promise<string> {
 }
 
 /** The plan as one short block for a writer's prompt; "" when there is no plan. Pure. */
-export function keywordPlanBlock(plan: Plan | null): string {
+function keywordPlanBlock(plan: Plan | null): string {
   if (!plan) return "";
   const phrases = plan.phrases.map((p) => p.phrase).filter(Boolean);
   const asked = plan.askedOfEngines ?? [];
@@ -81,7 +81,7 @@ export function keywordPlanBlock(plan: Plan | null): string {
   ].join("\n");
 }
 
-export type KeywordPlanArgs = { message?: string; add?: string[] | string; drop?: Array<number | string> | number | string };
+type KeywordPlanArgs = { message?: string; add?: string[] | string; drop?: Array<number | string> | number | string };
 
 /** Show the plan, or set its message, add a phrase the owner said, or drop phrases by #. */
 export async function execKeywordPlan(biz: { id: number }, args: KeywordPlanArgs = {}, said = ""): Promise<string> {

@@ -23,8 +23,8 @@ import { fact } from "../facts";
 
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
-export const STRATEGY_STATUSES = ["active", "archived"] as const;
-export const STRATEGY_MAKERS = ["ai", "owner", "engineer"] as const;
+const STRATEGY_STATUSES = ["active", "archived"] as const;
+const STRATEGY_MAKERS = ["ai", "owner", "engineer"] as const;
 
 export const STRATEGY = defineEntity({
   name: "strategy",
@@ -45,10 +45,10 @@ export const STRATEGY = defineEntity({
   display: { card: ["status", "summary"] },
 });
 
-export const GOAL_STATUSES = ["proposed", "active", "done", "abandoned"] as const;
+const GOAL_STATUSES = ["proposed", "active", "done", "abandoned"] as const;
 /** A composed monthly plan's aim (planComposer.ts GoalKey). */
-export const COMPOSED_GOALS = ["grow", "manage"] as const;
-export const GOAL_SOURCES = ["strategy", "play", "owner"] as const;
+const COMPOSED_GOALS = ["grow", "manage"] as const;
+const GOAL_SOURCES = ["strategy", "play", "owner"] as const;
 
 export const GOAL = defineEntity({
   name: "goal",
@@ -104,7 +104,7 @@ export const GOAL_PLAN_MONTH = defineEntity({
   display: { card: ["position", "tacticKeys"] },
 });
 
-export const OMISSION_REASONS = ["done", "scheduled", "state", "same", "owner-cap"] as const;
+const OMISSION_REASONS = ["done", "scheduled", "state", "same", "owner-cap"] as const;
 
 /** A tactic a starter goal left out, and why (was missions.context.starter.omitted). */
 export const GOAL_OMITTED_TACTIC = defineEntity({
@@ -132,13 +132,13 @@ export const GOAL_OMITTED_TACTIC = defineEntity({
   display: { hide: { position: "its place is the list's order" }, card: ["title", "reason", "detail"] },
 });
 
-export const OPPORTUNITY_STATES = ["available", "next", "in_progress", "done", "dismissed"] as const;
+const OPPORTUNITY_STATES = ["available", "next", "in_progress", "done", "dismissed"] as const;
 /** Where a market find came from (marketOpportunity.ts MarketSource). */
-export const MARKET_SOURCES = ["eventbrite", "google_news", "gdelt", "perplexity", "chatgpt", "google_ai", "places"] as const;
+const MARKET_SOURCES = ["eventbrite", "google_news", "gdelt", "perplexity", "chatgpt", "google_ai", "places"] as const;
 /** The story kinds a live-search model may give a find (marketOpportunity.ts MARKET_STORIES). */
-export const OPPORTUNITY_STORIES = ["opening", "closing", "moving", "expanding", "event", "other"] as const;
+const OPPORTUNITY_STORIES = ["opening", "closing", "moving", "expanding", "event", "other"] as const;
 /** What happened once an opportunity resolved: done by his work, escalated to a person, or no longer there. */
-export const OPPORTUNITY_OUTCOMES = ["completed", "escalated", "no_longer_present"] as const;
+const OPPORTUNITY_OUTCOMES = ["completed", "escalated", "no_longer_present"] as const;
 
 export const OPPORTUNITY = defineEntity({
   name: "opportunity",

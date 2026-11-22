@@ -9,7 +9,7 @@
  */
 
 /** The areas, in the owner's order (1ag), each with his words for it. */
-export const AREAS = [
+const AREAS = [
   { key: "contacts", said: "contacts" },
   { key: "searches", said: "searches and matching" },
   { key: "listings", said: "listings and uploads" },
@@ -28,10 +28,9 @@ export const AREAS = [
 ] as const;
 export type AreaKey = (typeof AREAS)[number]["key"];
 
-/** The two record jobs every area has: a change to a record of a kind, and a read of a kind's records (their existing tools). */
-export const RECORD_JOBS = { change_a_record: "change_record", read_records: "query_records" } as const;
+
 /** The job that finds a record he named, by its name (today's resolve_entity; 1h as revised by 1be). */
-export const FIND_A_RECORD = { job: "find_a_record", tool: "resolve_entity" } as const;
+const FIND_A_RECORD = { job: "find_a_record", tool: "resolve_entity" } as const;
 
 /** EACH TOOL'S AREA, DECLARED ONCE (1ag): its job is the tool itself, by its own name. */
 export const TOOL_AREA: Record<string, AreaKey> = Object.fromEntries(Object.entries({
@@ -79,8 +78,7 @@ export function kindsOf(area: AreaKey, kinds: readonly string[]): string[] {
   return kinds.filter((k) => KIND_AREA[k] === area);
 }
 
-/** The tools a job sends beside its own: code_execution with work on files and calculate (1t). */
-export const WITH_CODE = new Set(["open_files", "calculate"]);
+
 
 /** THE CORE BROKER JOBS, IN THE ORDER OFFERED (the owner's list, DECISIONS 1fw item 1, 1fx): every round of every turn offers these. */
 export const CORE_TOOLS = [

@@ -10,18 +10,18 @@
 import { httpBatchLink, httpLink, retryLink, splitLink, type TRPCLink } from "@trpc/client";
 import type { AnyRouter } from "@trpc/server";
 
-export const IDEMPOTENCY_HEADER = "x-idempotency-key";
+const IDEMPOTENCY_HEADER = "x-idempotency-key";
 
 type Ctx = { idempotencyKey?: string };
 
 /** A fresh key. */
-export function freshKey(): string {
+function freshKey(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   return c?.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 /** Gives each mutation its key once; a retry of the same operation keeps it. */
-export function mutationKeyLink<R extends AnyRouter>(): TRPCLink<R> {
+function mutationKeyLink<R extends AnyRouter>(): TRPCLink<R> {
   return () => ({ op, next }) => {
     if (op.type === "mutation") {
       const ctx = op.context as Ctx;
@@ -32,13 +32,13 @@ export function mutationKeyLink<R extends AnyRouter>(): TRPCLink<R> {
 }
 
 /** The header a request carries for its operation: the mutation's own key; none for a read. */
-export function idempotencyHeaders(op: { type: string; context: unknown }): Record<string, string> {
+function idempotencyHeaders(op: { type: string; context: unknown }): Record<string, string> {
   const key = (op.context as Ctx).idempotencyKey;
   return op.type === "mutation" && key ? { [IDEMPOTENCY_HEADER]: key } : {};
 }
 
 /** A mutation is sent again once only when no answer came back at all (the server never said anything). */
-export function retryUnanswered(opts: { op: { type: string }; error: { data?: unknown }; attempts: number }): boolean {
+function retryUnanswered(opts: { op: { type: string }; error: { data?: unknown }; attempts: number }): boolean {
   return opts.op.type === "mutation" && opts.attempts < 2 && opts.error.data == null;
 }
 

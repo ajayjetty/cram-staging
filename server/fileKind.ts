@@ -31,7 +31,7 @@ export type FileKind =
   | "contact_list"
   | "unknown";
 
-export type FileReading = {
+type FileReading = {
   kind: FileKind;
   /** Plain words for the owner: what it is, when that is known without reading it (a scan). */
   says: string;
@@ -45,7 +45,7 @@ export type FileReading = {
 export const CLASSIFY_CHARS = 100_000;
 
 /** What is said of a scan (documentLimits.ts, isScan): next to nothing in it can be searched. */
-export function scanReading(chars: number): FileReading {
+function scanReading(chars: number): FileReading {
   return {
     kind: "unknown",
     says: "a scan or mostly pictures, with almost no text to read",

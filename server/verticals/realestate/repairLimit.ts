@@ -23,7 +23,7 @@
 
 export const MAX_LIMIT = 1_000_000;
 /** After a change in words, quotes wait for his yes for this long. */
-export const FRESH_MS = 10 * 60_000;
+const FRESH_MS = 10 * 60_000;
 
 type Kept = { amount: number | null; changedAt: Date | null; by: string | null };
 
@@ -54,7 +54,7 @@ export async function saveRepairLimit(businessId: number, amount: number | null,
   if (!w.ok) throw new Error(w.refused);
 }
 
-export type LimitNow = {
+type LimitNow = {
   /** Null: no limit is set (none of his own, none on the server), so every quote waits for his yes. */
   limit: number | null;
   own: boolean;

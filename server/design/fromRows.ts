@@ -9,8 +9,8 @@ import { getDb } from "../db";
 import { LIBRARY_KINDS, type SECTION_OWNERS, type SECTION_REF_KINDS } from "../entities/horizontal/pageSection";
 import type { DrawSection, LibraryKind, SectionItem } from "./sections";
 
-export type SectionRef = { kind: (typeof SECTION_REF_KINDS)[number]; recordId: number; field: string | null };
-export type RefLookup = (ref: SectionRef) => Promise<SectionItem | null>;
+type SectionRef = { kind: (typeof SECTION_REF_KINDS)[number]; recordId: number; field: string | null };
+type RefLookup = (ref: SectionRef) => Promise<SectionItem | null>;
 
 // parse-only: a stored kind column checked against the typed vocabulary; no words read
 const isKind = (k: string): k is LibraryKind => (LIBRARY_KINDS as readonly string[]).includes(k);

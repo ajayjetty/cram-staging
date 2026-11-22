@@ -27,7 +27,7 @@ import { couldNotRead, backgroundWriteFailed } from "../notRead";
 import { safeZone } from "../timezone";
 import type { ScheduleCard } from "../../shared/cards";
 
-export type NoShowBiz = { id: number; name: string };
+type NoShowBiz = { id: number; name: string };
 
 export type ApptRow = {
   id: number; customerId?: number | null; customerName: string;
@@ -43,7 +43,7 @@ export const RUNGS = [
   { key: "24h", hoursBefore: 24, label: "The day before", risky: false },
   { key: "2h", hoursBefore: 2, label: "2 hours before", risky: true },
 ] as const;
-export type RungKey = (typeof RUNGS)[number]["key"];
+type RungKey = (typeof RUNGS)[number]["key"];
 
 const HOUR = 3_600_000;
 const ms = (d: Date | string | null | undefined): number => (d ? new Date(d).getTime() : NaN);
@@ -279,10 +279,10 @@ export function afterConfirmation(startsAt: Date | string, how: "sent" | "held",
     : withTold(past, null);
 }
 
-export type LadderStat = { rung: RungKey; label: string; sent: number; due: number };
+type LadderStat = { rung: RungKey; label: string; sent: number; due: number };
 
 /** Pure: the schedule card and the step result. Exported for tests. */
-export function ladderCard(
+function ladderCard(
   biz: { name: string },
   input: {
     upcoming: Array<{ appt: ApptRow; risk: Risk }>;

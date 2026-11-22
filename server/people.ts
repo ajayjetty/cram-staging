@@ -23,10 +23,10 @@ import { getBusinessByUserId, getDb } from "./db";
 import { ACCOUNT_KEYS } from "./entities/horizontal/business";
 
 /** How long a sign-up link works. */
-export const LINK_DAYS = 7;
+const LINK_DAYS = 7;
 const MIN_PASSWORD = 8;
 
-export const hashCode = (code: string): string => createHash("sha256").update(code).digest("hex");
+const hashCode = (code: string): string => createHash("sha256").update(code).digest("hex");
 
 /** A plain email check: one @, something on each side, a dot after it. Not a judgement. */
 export function looksLikeEmail(s: string): boolean {
@@ -46,7 +46,7 @@ export type Person = {
   holder: boolean;
 };
 
-export type OpenLink = { id: number; name: string; email: string; expiresAt: string };
+type OpenLink = { id: number; name: string; email: string; expiresAt: string };
 
 /** Everyone on the account, the holder first, and the links not yet used. */
 export async function listPeople(businessId: number): Promise<{ people: Person[]; links: OpenLink[] }> {
@@ -111,7 +111,7 @@ export async function peopleNames(businessId: number): Promise<{ holder: number 
   return { holder: biz?.userId ?? null, names };
 }
 
-export type AddResult = { ok: true; link: string; expiresAt: string; name: string; email: string } | { ok: false; why: string };
+type AddResult = { ok: true; link: string; expiresAt: string; name: string; email: string } | { ok: false; why: string };
 
 /**
  * Make a sign-up link for one person. Nothing is sent: the link comes back for the holder to
@@ -156,7 +156,7 @@ export async function cancelLink(businessId: number, linkId: number): Promise<bo
   return done.length > 0;
 }
 
-export type RemoveResult = { ok: true; name: string; userId: number } | { ok: false; why: string };
+type RemoveResult = { ok: true; name: string; userId: number } | { ok: false; why: string };
 
 /** Take a person off the account. Their login is deleted; their row and their work stay. */
 export async function removePerson(businessId: number, by: number, memberId: number): Promise<RemoveResult> {
@@ -176,7 +176,7 @@ export async function removePerson(businessId: number, by: number, memberId: num
   return { ok: true, name: row.name, userId: row.userId };
 }
 
-export type LinkLook = { ok: true; name: string; email: string; account: string } | { ok: false; why: string };
+type LinkLook = { ok: true; name: string; email: string; account: string } | { ok: false; why: string };
 
 const DEAD_LINK = "This link has already been used or has expired. Ask the account's owner for a new one.";
 
@@ -197,7 +197,7 @@ export async function lookAtLink(code: string): Promise<LinkLook> {
   return { ok: true, name: l.name, email: l.email, account: biz.name };
 }
 
-export type JoinResult = { ok: true; userId: number } | { ok: false; why: string; status: number };
+type JoinResult = { ok: true; userId: number } | { ok: false; why: string; status: number };
 
 /** The person picked a password: their login is made and put on the account, and the link is spent. */
 export async function joinWithLink(code: string, password: string): Promise<JoinResult> {

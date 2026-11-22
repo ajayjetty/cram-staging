@@ -64,7 +64,7 @@ export function verifySvixSignature(
 }
 
 /** Map a Resend event name to the engagement column it flips. */
-export function engagementKindFor(eventType: string): "opened" | "clicked" | "bounced" | "complained" | null {
+function engagementKindFor(eventType: string): "opened" | "clicked" | "bounced" | "complained" | null {
   switch (eventType) {
     case "email.opened": return "opened";
     case "email.clicked": return "clicked";
@@ -78,7 +78,7 @@ export function engagementKindFor(eventType: string): "opened" | "clicked" | "bo
  * WHAT A HELD SEND TAKES FROM AN EVENT (2.6 D1): its own mapping, apart from the campaigns' and review asks' (engagementKindFor, unchanged):
  * a document's email keeps whether it was delivered, bounced or marked as spam. Null: an event a held send keeps nothing of.
  */
-export function heldSendEventOf(eventType: string): "delivered" | "bounced" | "complained" | null {
+function heldSendEventOf(eventType: string): "delivered" | "bounced" | "complained" | null {
   switch (eventType) {
     case "email.delivered": return "delivered";
     case "email.bounced": return "bounced";
@@ -92,7 +92,7 @@ export function heldSendEventOf(eventType: string): "delivered" | "bounced" | "c
  * id, and its status only moves forward (sent, opened, clicked; completed is never undone). The
  * webhook used to ignore every email that was not a campaign's.
  */
-export function reviewStatusAfter(current: string, kind: "opened" | "clicked" | "bounced" | "complained"): "opened" | "clicked" | "failed" | null {
+function reviewStatusAfter(current: string, kind: "opened" | "clicked" | "bounced" | "complained"): "opened" | "clicked" | "failed" | null {
   if (kind === "opened") return current === "sent" ? "opened" : null;
   if (kind === "clicked") return current === "sent" || current === "opened" ? "clicked" : null;
   if (kind === "bounced") return current === "sent" ? "failed" : null;
@@ -121,7 +121,7 @@ async function recordReviewRequestEngagement(messageId: string, kind: "opened" |
   return true;
 }
 
-export async function handleResendWebhook(req: Request, res: Response) {
+async function handleResendWebhook(req: Request, res: Response) {
   // express.raw gives us a Buffer; we need the exact bytes for the HMAC.
   const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : String(req.body ?? "");
   const verdict = verifySvixSignature(

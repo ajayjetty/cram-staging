@@ -104,7 +104,7 @@ export function dealsWrittenThisTurn(businessId: number): number[] {
 }
 
 /** Once a write on a deal has gone through in a message, later writes of the same message on that deal are not turned back. */
-export function throughThisTurn(businessId: number, dealId: number): void {
+function throughThisTurn(businessId: number, dealId: number): void {
   const w = workedOn.get(convKey(businessId));
   if (w && !w.through.includes(dealId)) w.through.push(dealId); // parse-only: a list of deal ids
 }
@@ -115,12 +115,6 @@ export function dealsThisTurn(businessId: number): number[] {
   return Array.from(new Set([...(w?.now ?? []), ...(w?.wrote ?? []), ...(w?.through ?? [])]));
 }
 
-/** When this message began, or null with none begun. */
-export function thisTurnBeganAt(businessId: number): number | null {
-  return workedOn.get(convKey(businessId))?.began ?? null;
-}
 
-/** The deals a write of this message has been let through on. */
-export function dealsThroughThisTurn(businessId: number): number[] {
-  return workedOn.get(convKey(businessId))?.through ?? [];
-}
+
+

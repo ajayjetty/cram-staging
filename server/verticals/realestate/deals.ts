@@ -56,7 +56,7 @@ export { PARTY_ROLES, PROSPECT_ROLE, type PartyRole } from "./entities/vocabular
  */
 export const STAGES: Record<DealKind, string[]> = VOCAB_STAGES;
 
-export function stageIsValid(kind: DealKind, stage: string): boolean {
+function stageIsValid(kind: DealKind, stage: string): boolean {
   // parse-only: membership in a typed list of ids, keys or enum values
   return (STAGES[kind] ?? []).includes(stage);
 }
@@ -659,7 +659,7 @@ export async function partiesFor(businessId: number, dealId: number): Promise<De
  * negotiating until the broker closes it. Never moves a deal backwards, and never touches one already
  * closed or lost. Returns the new stage, or null.
  */
-export function stageAfterRound(kind: DealKind, stage: string, status: string, authoredBy?: string | null): string | null {
+function stageAfterRound(kind: DealKind, stage: string, status: string, authoredBy?: string | null): string | null {
   // THE ONE FUNCTION THAT MOVES A STAGE (L29, shared/dealStage.ts stageAfter): agreed terms, an offer or counter on the table, or
   // our own offer drafted and not sent.
   const event: DealEvent = status === "accepted" ? "agreed" : authoredBy !== "them" && status === "draft" ? "our_draft" : "round";
@@ -701,7 +701,7 @@ export async function dealsForContact(businessId: number, contactId: number) {
 }
 
 /** A person on a deal with the contact's name and ways to reach them (none when the contact is not on file). */
-export type PartyWithName = { id: number; role: string; isPrimary: boolean | null; contactId: number; name: string | null; email: string | null; phone: string | null; addedAt: Date };
+type PartyWithName = { id: number; role: string; isPrimary: boolean | null; contactId: number; name: string | null; email: string | null; phone: string | null; addedAt: Date };
 
 /**
  * The people on these deals with their names: the links through the party contract (none taken off), the names through

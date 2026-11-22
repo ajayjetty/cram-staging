@@ -26,7 +26,7 @@ async function db(): Promise<Db> {
 }
 
 /** The deal's typed columns its stage list is made of. */
-export type TrackColumns = Pick<typeof deals.$inferSelect, "trackStage" | "trackClosedFrom" | "agreementReadUploadId" | "agreementReadFileName" | "agreementReadAt"
+type TrackColumns = Pick<typeof deals.$inferSelect, "trackStage" | "trackClosedFrom" | "agreementReadUploadId" | "agreementReadFileName" | "agreementReadAt"
   | "agreementReadScanned" | "statusSaid" | "statusSaidAt" | "letDealId" | "tiedListingId" | "lostToDealId" | "titleFrom" | "titleFollowedFrom" | "titleFollowedTo" | "titleFollowedAt">;
 /** The columns, to select them where a reader picks its columns. */
 export const TRACK_COLUMNS = {
@@ -47,7 +47,7 @@ const moment = (s: string | null | undefined): Date | null => {
 const iso = (d: Date | string | null | undefined): string => (d instanceof Date ? d.toISOString() : d ? new Date(d).toISOString() : "");
 
 /** A stage list's single parts as the deal's columns. Pure. */
-export function trackColumns(t: StageTrack): TrackColumns {
+function trackColumns(t: StageTrack): TrackColumns {
   return {
     trackStage: t.stage, trackClosedFrom: t.closedFrom ?? null,
     agreementReadUploadId: t.agreementRead?.uploadId ?? null, agreementReadFileName: t.agreementRead ? t.agreementRead.fileName : null,
@@ -137,7 +137,7 @@ async function linkStore(name: LinkName): Promise<EntityStore> {
  * where it differs, an item the list no longer has marked taken off, never deleted (rule 5). Each row's change line is kept under the
  * deal change's own key (ctx), so the deal change and its rows are one change. `ctx`: what he said, the change set's key, the transaction.
  */
-export async function writeTrackLists(businessId: number, dealId: number, track: StageTrack, ctx: StoreCtx = {}): Promise<void> {
+async function writeTrackLists(businessId: number, dealId: number, track: StageTrack, ctx: StoreCtx = {}): Promise<void> {
   const t = readTrack(track);
   const child: StoreCtx = { ...(ctx.said != null ? { said: ctx.said } : {}), ...(ctx.idempotencyKey ? { idempotencyKey: ctx.idempotencyKey } : {}), ...(ctx.tx ? { tx: ctx.tx } : {}) };
   await syncChildRows(await linkStore("dealStageMove"), businessId, "dealId", dealId,
@@ -194,7 +194,7 @@ function siteTold(businessId: number, id: number, w: Written, columns?: Record<s
   return w;
 }
 /** The same for a write given as columns (EntityStore.write): `values.stageTrack` a StageTrack. */
-export async function dealWriteWithTrack(store: EntityStore, businessId: number, id: number, values: Record<string, unknown>, ctx: UpdateCtx): Promise<Written> {
+async function dealWriteWithTrack(store: EntityStore, businessId: number, id: number, values: Record<string, unknown>, ctx: UpdateCtx): Promise<Written> {
   const split = splitTrack(values);
   if (!split.track) return siteTold(businessId, id, await store.write(businessId, id, values, ctx), values);
   return inOneTransaction(businessId, async () => {

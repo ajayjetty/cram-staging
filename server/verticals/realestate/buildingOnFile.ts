@@ -26,9 +26,9 @@ import { listRepairRequests, type RepairRecord } from "./tenantOps";
 import { moveIns } from "./entities/tenancyReads";
 
 /** A unit turn's own days, by the turn's id: where a notice to leave keeps its dates (entities/moveIn.ts). */
-export type TurnDays = ReadonlyMap<number, { noticeOn?: string; moveOutOn?: string }>;
+type TurnDays = ReadonlyMap<number, { noticeOn?: string; moveOutOn?: string }>;
 
-export type TenantOnFile = {
+type TenantOnFile = {
   tenancyId: number;
   /** What they are behind, and the day that figure is as of. */
   owes?: { amount: number; asOf: string; /** Said by the money and date types' formatters (display.ts): "$1,200 as of Oct 13, 2026". */ said: string };
@@ -40,7 +40,7 @@ export type TenantOnFile = {
   leaving?: { noticeOn?: string; moveOutOn?: string; daysNotRead?: true };
 };
 
-export type RepairOnFile = { taskId: number; issue: string; unit: string | null; emergency: boolean; state: "open" | "with a vendor" | "vendor message waiting for your yes" };
+type RepairOnFile = { taskId: number; issue: string; unit: string | null; emergency: boolean; state: "open" | "with a vendor" | "vendor message waiting for your yes" };
 
 /** `repairs: null` and `ownerNotRead`: that part could not be read just now; never the same as none on file. */
 export type BuildingOnFile = { owner: string | null; ownerNotRead?: true; tenants: TenantOnFile[]; repairs: RepairOnFile[] | null };
@@ -74,7 +74,7 @@ export function tenantOnFile(tenancyId: number, f: TenancyFacts, today: string, 
 }
 
 /** The repairs still open on one building, an emergency first. A repair that is done is not listed. Pure. */
-export function repairsOnFile(all: RepairRecord[], propertyId: number): RepairOnFile[] {
+function repairsOnFile(all: RepairRecord[], propertyId: number): RepairOnFile[] {
   return all.filter((r) => r.propertyId === propertyId && r.status !== "done")
     .map((r) => ({ taskId: r.taskId, issue: r.issue, unit: r.unit, emergency: r.urgency === "emergency", state: r.heldDispatch ? "vendor message waiting for your yes" as const : r.status === "dispatched" ? "with a vendor" as const : "open" as const }))
     .sort((a, b) => Number(b.emergency) - Number(a.emergency) || a.taskId - b.taskId);

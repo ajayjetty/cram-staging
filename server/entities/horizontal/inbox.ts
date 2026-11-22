@@ -27,10 +27,10 @@ import { fact } from "../facts";
 
 const WHOLE = Number.MAX_SAFE_INTEGER;
 /** A building owner's answer on a document, and a client's reaction on their page. */
-export const REVIEW_DECISIONS = ["approve", "changes"] as const;
-export const REVIEW_REACTIONS = ["like", "pass"] as const;
+const REVIEW_DECISIONS = ["approve", "changes"] as const;
+const REVIEW_REACTIONS = ["like", "pass"] as const;
 
-export const REVIEW_ITEM_STATUSES = ["open", "read", "done", "dismissed"] as const;
+const REVIEW_ITEM_STATUSES = ["open", "read", "done", "dismissed"] as const;
 
 export const REVIEW_ITEM = defineEntity({
   name: "review_item",
@@ -85,8 +85,8 @@ export const TASK_DOCUMENT = defineEntity({
   display: { card: ["documentId", "taskId"] },
 });
 
-export const SAVED_RELATIONSHIPS = ["lead", "partner"] as const;
-export const SAVED_STATUSES = ["saved", "contacted", "won", "dropped"] as const;
+const SAVED_RELATIONSHIPS = ["lead", "partner"] as const;
+const SAVED_STATUSES = ["saved", "contacted", "won", "dropped"] as const;
 
 export const SAVED_BUSINESS = defineEntity({
   name: "saved_business",

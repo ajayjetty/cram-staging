@@ -98,7 +98,7 @@ const FILE_FORM = {
  * Claude"; rule 4, no name or word decides it): every form on file of the same typed kind (kindsFit), and every form whose own upload has
  * the same bytes (contentHash) whatever its kind. The file already that form's own is that form (templateFromUpload), not another copy. Pure.
  */
-export function formsLikeUpload(uploadId: number, kind: string, uploads: ReadonlyArray<{ id: number; fileKey: string | null; contentHash?: string | null }>,
+function formsLikeUpload(uploadId: number, kind: string, uploads: ReadonlyArray<{ id: number; fileKey: string | null; contentHash?: string | null }>,
   forms: ReadonlyArray<{ id: number; fileKey: string | null; kind: string }>): Array<{ formId: number; by: "kind" | "bytes" }> {
   const doc = uploads.find((d) => d.id === uploadId);
   return forms.filter((t) => !(doc && t.fileKey === doc.fileKey)).flatMap((t): Array<{ formId: number; by: "kind" | "bytes" }> => {

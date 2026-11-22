@@ -20,9 +20,9 @@ import { inOneTransaction } from "../../../tenant";
 import { DATE_NEEDS, FILL_KINDS, type MappedPlaceholder } from "../../../templates/mapping";
 
 /** THE KINDS OF FORM HE FILES, THE ONE LIST (plan 11-03, batch A; DECISIONS 1ai): the template's typed kind, each with its words. */
-export const TEMPLATE_KINDS = ["loi_lease", "loi_purchase", "loi", "lease", "listing_agreement", "rep_agreement", "late_notice", "renewal_offer",
+const TEMPLATE_KINDS = ["loi_lease", "loi_purchase", "loi", "lease", "listing_agreement", "rep_agreement", "late_notice", "renewal_offer",
   "rent_increase", "entry_notice", "default_notice", "option_reminder", "estoppel", "move_out", "other"] as const;
-export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
+type TemplateKind = (typeof TEMPLATE_KINDS)[number];
 export const TEMPLATE_KIND: Record<string, string> = {
   loi_lease: "lease letter of intent", loi_purchase: "purchase offer",
   // A letter of intent he did not say is a lease's or a purchase's (L12): it fits the letter of either kind of deal.
@@ -71,8 +71,8 @@ export const TEMPLATE = defineEntity({
 export const TEMPLATE_STORE = entityStore(TEMPLATE);
 
 /** How a figure goes into a blank, and the unit of time a form prints around one (MappedPlaceholder.as, .unit). */
-export const BLANK_FILL_AS = ["number", "asTyped"] as const;
-export const BLANK_UNITS = ["months", "years"] as const;
+const BLANK_FILL_AS = ["number", "asTyped"] as const;
+const BLANK_UNITS = ["months", "years"] as const;
 
 const BLANK_FACT_WORDS = { maxLength: WHOLE, notFor: [] as string[] };
 
@@ -249,14 +249,7 @@ export async function keepProposedMap(businessId: number, templateId: number, li
     }
   });
 }
-/** The map last shown to him and not yet confirmed, in order; null when none waits. */
-export async function proposedMap(businessId: number, templateId: number): Promise<MappedPlaceholder[] | null> {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  const rows = await db.select().from(templateProposedBlanks)
-    .where(and(eq(templateProposedBlanks.businessId, businessId), eq(templateProposedBlanks.templateId, templateId), isNull(templateProposedBlanks.removedAt), isNull(templateProposedBlanks.promotedAt)));
-  return rows.length ? rows.sort((a, b) => a.position - b.position).map(asPlace) : null;
-}
+
 /** The proposal he confirmed, marked promoted (it is now the form's map). */
 export async function markProposalPromoted(businessId: number, templateId: number): Promise<void> {
   const db = await getDb();

@@ -37,10 +37,10 @@ import { dealOpen } from "./entities/deal";
 
 const DAY_MS = 86_400_000;
 /** How long our round may wait for an answer before a follow-up is the next step. */
-export const FOLLOW_UP_DAYS = 3;
+const FOLLOW_UP_DAYS = 3;
 
 /** One deal's next step from its state. Pure. */
-export function stepForDeal(
+function stepForDeal(
   d: Pick<DealBookRow, "id" | "title" | "stage" | "rounds" | "hasLetter" | "kind" | "outcome" | "archivedAt" | "deletedAt">,
   facts: { intakeMissing?: { label: string } | null; closingOpen?: boolean; closingDone?: boolean; counterRead?: boolean },
   nowMs: number,
@@ -91,7 +91,7 @@ const idOf = (v: unknown): number | null => { const n = Number(String(v ?? "").t
 const loggedRepair = (x: { tool: string; args: Record<string, unknown> }): boolean => x.tool === "change_record" && x.args?.kind === "repair" && x.args?.op === "log";
 
 /** The deals a turn touched: the ids its tools were given, and the deals it wrote. */
-export function touchedBy(businessId: number, calls: Array<{ tool: string; args: Record<string, unknown> }>, sinceMs: number): Refs {
+function touchedBy(businessId: number, calls: Array<{ tool: string; args: Record<string, unknown> }>, sinceMs: number): Refs {
   const deals = new Set<number>();
   for (const c of calls) {
     const a = c.args ?? {};
@@ -234,7 +234,7 @@ const ASK_BROKER_ABOUT = ["asking rent", "when it is free"];
  * A building's next steps (Improvement 109): the listing broker asked about what the exports
  * leave blank, for the client open in the chat; and a deal on it. Pure.
  */
-export function stepsForBuilding(b: { address: string; listingId: number | null; missing: string[]; dealIds: number[] }, client: string | null, clientDealIds: Set<number>): FlowStep[] {
+function stepsForBuilding(b: { address: string; listingId: number | null; missing: string[]; dealIds: number[] }, client: string | null, clientDealIds: Set<number>): FlowStep[] {
   const on = b.listingId != null ? { type: "listing", id: b.listingId } : undefined;
   const out: FlowStep[] = [];
   // parse-only: a typed field key in a typed list

@@ -53,7 +53,7 @@ export type OMInputs = {
 
 // ─── Computed financials (code, never the model) ────────────────────────────────
 
-export type Financials = {
+type Financials = {
   askingPrice: number | null;
   grossOperatingIncome: number | null;
   netOperatingIncome: number | null;
@@ -95,7 +95,7 @@ function num(v: unknown): number | null {
 }
 
 /** Tenant rows with computed share of gross leasable area. */
-export function tenantTable(tenants: TenantRow[] | undefined, buildingSf: number | null) {
+function tenantTable(tenants: TenantRow[] | undefined, buildingSf: number | null) {
   const rows = (tenants ?? []).filter((t) => t?.name?.trim());
   const totalSf = rows.reduce((sum, t) => sum + (num(t.sf) ?? 0), 0);
   const basis = buildingSf ?? (totalSf || null);
@@ -136,7 +136,7 @@ export type OMSections = {
   disclaimer: string;
 };
 
-export const OM_DISCLAIMER =
+const OM_DISCLAIMER =
   "The distributor of this communication is performing acts for which a real estate license is required. " +
   "The information herein has been obtained from sources believed reliable but is not guaranteed. " +
   "Prospective purchasers should conduct their own independent investigation and rely solely upon it.";
@@ -173,7 +173,7 @@ const fmtInt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 // ─── Prose (the only part the model writes) ─────────────────────────────────────
 
-export function buildProsePrompt(
+function buildProsePrompt(
   biz: { name: string } & VoiceColumns,
   inputs: OMInputs,
   fin: Financials,
@@ -221,7 +221,7 @@ Respond with ONLY a JSON object, no code fences:
 {"executiveSummary": "...", "location": "..."}`;
 }
 
-export function parseProse(raw: string): { executiveSummary: string; location: string } | null {
+function parseProse(raw: string): { executiveSummary: string; location: string } | null {
   if (!raw) return null;
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""); // parse-only: JSON code fence
   try {

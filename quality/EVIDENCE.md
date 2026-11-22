@@ -7,9 +7,9 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Id | State | Command or run | Output |
 |---|---|---|---|
 | A2 | Pass | `node scripts/check-module-imports.mjs` | `3 module file(s), none imports an industry folder or another module; 0 core file(s) still import an industry folder directly` |
-| A3 | Part | An import walk from the server start file, the web start file, every script in `package.json` and `scripts/checks.txt`, and every test | 4 files reachable from nothing, each kept on purpose: two type declaration files, `client/public/widget.js` (a public asset of the inbox module), `scripts/strip-tracker-refs.mjs` (a maintenance tool) |
+| A3 | Pass | `node scripts/check-unused-exports.mjs` | `every export is used by another file` |
 | A4 | Part | `node scripts/no-word-code.mjs`; `tests/lifecycle/stand-in-model.test.ts`; `tests/design/none-is-checked.test.ts`; `scripts/check-reply-check-1102.ts` | `every regex marked; 20 exact-value compares; 1 carrier opt-out line`. The retired marks now fail the build. Typed claims are checked against labels with a scripted reading; no real-model run yet |
-| A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `118 of 118 checks passed` |
+| A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `119 of 119 checks passed` |
 | A7 | Part | `node scripts/check-settings-list.mjs` | `150 settings read by code, all on the list of 163; .env.example names every one that is yours to set` |
 | A8 | Recorded | `git ls-files '*.ts' '*.tsx' \| xargs wc -l \| sort -rn \| head` | `7986 drizzle/schema.ts`, `7557 server/routers.ts`, `4629 server/chatRouter.ts`, `3092 server/db.ts`, `2489 server/entities/store.ts`, `2162 .../dealOps.ts` |
 | B1 | Pass | `npx tsc --noEmit`; `grep '"strict"' tsconfig.json` | exit 0; `"strict": true` |
@@ -31,7 +31,8 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | J3 | Part | `pnpm run perf -- 30`, see `PERFORMANCE.md` | chat turn median 366 to 531 ms without the model |
 | K2, K5 | Pass | `UPGRADING.md`, `CHANGELOG.md`, `pnpm run upgrade:check` | as K1 |
 | B4 | Pass | `tests/lifecycle/malformed-input-refused.test.ts` | 3 tests pass |
-| E5 | Part | `tests/lifecycle/hostile-model-output.test.ts` | 2 tests pass |
+| E5 | Pass | `tests/lifecycle/hostile-model-output.test.ts`, `public-page-escapes.test.ts` | 3 tests pass |
+| B6 | Pass | `tests/lifecycle/errors-say-plain-words.test.ts` | 1 test passes |
 | J4 | Pass, with a note | `quality/LIMITS.md`; `tests/lifecycle/spend-cap.test.ts` | every limit listed |
 | M1 | Pass | axe-core 4.10.3 run in the browser on 14 screens at 1280 and 375 px on 2026-11-22 | 0 serious or critical |
 | H1 | Pass | The `secret scan` job of CI run `44958632558` | success |
@@ -45,7 +46,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | J4 | Part | `tests/lifecycle/spend-cap.test.ts` | 1 test passes: the cap is a setting, the user is told |
 | J5 | Pass | The `docker` workflow, run `44944280379`; `tests/lifecycle/hung-model-call.test.ts` | health answers ready with the database reached; 2 tests pass: a hung call ends and is aborted |
 | K1 | Part | `pnpm run upgrade:check` | `PASS from v0.1.0-rc1: 117 rows and 4022 columns kept, 237 wall rules, 4022 columns of a new database all present. nothing was changed.` |
-| K3 | Pass, with a note | `node scripts/check-row-deletes.mjs` | `15 row delete(s) in 12 place(s), each on the reviewed list` (`quality/row-deletes.json`) |
+| K3 | Pass, with a note | `node scripts/check-row-deletes.mjs` | `14 row delete(s) in 11 place(s), each on the reviewed list` (`quality/row-deletes.json`) |
 | K3 | Part (the proven half) | `tests/lifecycle/contacts-marked-not-deleted.test.ts` | 3 tests pass |
 | L3 | Pass | The `docker` workflow, run `44944280379`; a fresh clone run on 2026-11-20 | success |
 | L4 | Pass | `node scripts/check-settings-list.mjs` | as A7 |
@@ -57,9 +58,9 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | Command | Result |
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
-| `pnpm test` | 170 tests pass, 47 skipped, 0 fail |
+| `pnpm test` | 172 tests pass, 47 skipped, 0 fail |
 | `pnpm run test:design` | 22 pass |
-| `pnpm run checks` | 118 of 118 |
+| `pnpm run checks` | 119 of 119 |
 | `npx vite build` | built |
 | `pnpm run licences:check` | passes |
 

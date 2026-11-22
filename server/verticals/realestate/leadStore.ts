@@ -54,7 +54,7 @@ const stores = async () => {
 };
 
 /** A search the contract refused (a filter of the wrong type), in his words. */
-export class RefusedLeadSearch extends Error {}
+class RefusedLeadSearch extends Error {}
 
 const found = (r: Projection[] | { refused: string }): Projection[] => {
   if (!Array.isArray(r)) throw new RefusedLeadSearch(r.refused);
@@ -83,7 +83,7 @@ const isValue = (v: unknown) => v !== undefined && v !== null && !(typeof v === 
 const LEAD_UPDATE_FORM = LEAD.updateShape as Record<string, unknown>;
 
 /** A lead from its row and its list rows, typed. `fields`: the lead contract's fields. Pure. */
-export function leadOf(p: Projection, steps: Projection[], notes: Projection[], terms: Projection[], fields: Record<string, unknown> = LEAD.fields as Record<string, unknown>): Lead {
+function leadOf(p: Projection, steps: Projection[], notes: Projection[], terms: Projection[], fields: Record<string, unknown> = LEAD.fields as Record<string, unknown>): Lead {
   const f = p.facts;
   const lead: Lead = {
     // Every field of the lead on file, by its own name (a value only).
@@ -166,7 +166,7 @@ const must = (w: Written): Written & { ok: true } => {
   return w;
 };
 
-export type LeadSaved = { ok: true; taskId: number } | { ok: false; stale?: true; refused?: string };
+type LeadSaved = { ok: true; taskId: number } | { ok: false; stale?: true; refused?: string };
 
 /**
  * A LEAD WRITTEN, AS ONE CHANGE (G3.5): a new lead's task and its row and lists made together; a lead on file changed only

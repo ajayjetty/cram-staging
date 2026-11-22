@@ -111,10 +111,10 @@ export const ASKING_NOTE = "The listing's asking.";
  * TERMS FROM HIS LISTING AGREEMENT (the desk, 10-13): kept on a listing as part of its asking round (T2, so a fill again
  * reads them), their note says where they came from, after the asking's own mark. Our own fixed words; none of his is read.
  */
-export const FROM_LISTING_AGREEMENT = "From his listing agreement.";
+const FROM_LISTING_AGREEMENT = "From his listing agreement.";
 /** A round written from his listing agreement, by its own note's mark. Pure. */
 // parse-only: our own FROM_LISTING_AGREEMENT marker on a stored row
-export const fromListingAgreement = (r: { note?: string | null }): boolean => String(r.note ?? "").includes(FROM_LISTING_AGREEMENT);
+const fromListingAgreement = (r: { note?: string | null }): boolean => String(r.note ?? "").includes(FROM_LISTING_AGREEMENT);
 
 /**
  * THE TERMS HIS LISTING AGREEMENT BROUGHT, BY NAME, in the order its rounds first said them; the rate or the price

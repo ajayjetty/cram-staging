@@ -35,7 +35,7 @@ export function landsOnlyWhereItDisagrees(all: Building[], address: string, city
 }
 
 /** The buildings on file an address lands on, as a deal finds its building: the same street, and the same town when both say one. Pure. */
-export function landingOn(all: Building[], address: string, city?: string | null): Building[] {
+function landingOn(all: Building[], address: string, city?: string | null): Building[] {
   const street = addressKeyOf(address);
   if (!street) return [];
   const full = propertyKey(address, city);

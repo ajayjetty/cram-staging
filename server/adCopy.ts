@@ -130,7 +130,7 @@ const CLEAN_STOP_KEEP_RATIO = 0.8;
  * Fit `text` into `max` characters, preferring readable stops, never lengthening.
  * Copy that already fits is returned UNCHANGED (same string, not a re-joined copy).
  */
-export function fitToLimit(text: string, max: number): string {
+function fitToLimit(text: string, max: number): string {
   if (typeof text !== "string" || !text) return text;
   const chars = Array.from(text);
   if (chars.length <= max) return text;
@@ -144,18 +144,18 @@ export function fitToLimit(text: string, max: number): string {
 
 // ─── Per-platform enforcement ────────────────────────────────────────────────
 
-export type CreativeField = "headline" | "primaryText" | "description";
+type CreativeField = "headline" | "primaryText" | "description";
 const FIELDS: CreativeField[] = ["headline", "primaryText", "description"];
 
 /** "any" = the creative never said which platform it is for. */
-export type CreativePlatformKey = "google" | "meta" | "any";
+type CreativePlatformKey = "google" | "meta" | "any";
 
 /**
  * Which billing platform a creative belongs to. Matches `creativesFor` in `server/ads.ts`
  * on purpose, if the checklist thinks a creative is Meta's and we trimmed it to Google's
  * limits, the warning the owner sees is the one we were trying to prevent.
  */
-export function creativePlatformKey(platform: unknown): CreativePlatformKey {
+function creativePlatformKey(platform: unknown): CreativePlatformKey {
   const p = String(platform ?? "").toLowerCase();
   if (p.startsWith("google")) return "google";
   if (p.startsWith("meta") || p.startsWith("instagram") || p.startsWith("facebook")) return "meta";
@@ -171,7 +171,7 @@ export function creativePlatformKey(platform: unknown): CreativePlatformKey {
  * to showing untagged creatives under BOTH platforms, copy that only fits Meta would be
  * rejected the moment it appears under Google.
  */
-export function limitFor(key: CreativePlatformKey, field: CreativeField): number | null {
+function limitFor(key: CreativePlatformKey, field: CreativeField): number | null {
   const g = (CREATIVE_LIMITS.google as Record<string, { max: number } | undefined>)[field]?.max;
   const m = (CREATIVE_LIMITS.meta as Record<string, { max: number } | undefined>)[field]?.max;
   if (key === "google") return g ?? null;
@@ -187,7 +187,7 @@ export function limitFor(key: CreativePlatformKey, field: CreativeField): number
  * needs at least two descriptions or it is rejected. That difference decides what we do
  * when copy is too long to salvage, see `enforceCreativeLimits`.
  */
-export function isOptionalField(key: CreativePlatformKey, field: CreativeField): boolean {
+function isOptionalField(key: CreativePlatformKey, field: CreativeField): boolean {
   const spec = (c: typeof CREATIVE_LIMITS.google | typeof CREATIVE_LIMITS.meta) =>
     (c as Record<string, { minCount?: number } | undefined>)[field]?.minCount;
   const g = spec(CREATIVE_LIMITS.google);
@@ -226,7 +226,7 @@ function longestSentenceWithin(value: string, max: number): string {
 }
 
 /** One thing the net had to fix, so the caller can log what the model got wrong. */
-export type CreativeFix = {
+type CreativeFix = {
   index: number;
   platform: CreativePlatformKey;
   field: CreativeField;
@@ -338,10 +338,10 @@ export function wholeAtLaunch(text: string, max: number, what: string, platform:
 }
 
 /** A line the crew's copy was shortened on, said beside the original. Only while the line still reads as shortened. */
-export type ShortenedLine = { field: CreativeField; from: string; to: string; max: number };
+type ShortenedLine = { field: CreativeField; from: string; to: string; max: number };
 
 /** The lines of one creative shortened before he saw them, that still read that way. Pure: the web client says them. */
-export function shortenedLines(creative: unknown): ShortenedLine[] {
+function shortenedLines(creative: unknown): ShortenedLine[] {
   const c = (creative ?? {}) as Record<string, any>;
   const s = (c.shortened ?? {}) as Record<string, { from?: unknown; to?: unknown; max?: unknown }>;
   return FIELDS.flatMap((field) => {

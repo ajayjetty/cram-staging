@@ -24,10 +24,10 @@ import type { ReadoutCard } from "../../shared/cards";
 import { forClaude } from "../whichOne";
 import { notReadWords, backgroundWriteFailed } from "../notRead";
 
-export type ReferralBiz = { id: number; name: string; referralGive?: string | null; referralGet?: string | null; referralStartedAt?: Date | string | null };
+type ReferralBiz = { id: number; name: string; referralGive?: string | null; referralGet?: string | null; referralStartedAt?: Date | string | null };
 
 /** Pure: the readout. Exported for tests. */
-export function referralCard(input: {
+function referralCard(input: {
   bizName: string;
   sentence: string;
   stats: ReturnType<typeof referralStats>;

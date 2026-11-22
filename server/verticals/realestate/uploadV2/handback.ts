@@ -68,7 +68,7 @@ const email = z.object({ value: z.string().trim().toLowerCase().email().max(320)
 const leaseKind = z.object({ value: z.enum(["direct", "sublease"]).nullable(), unit: z.null().optional(), basis: z.null().optional(), raw, page });
 /** Whose figure a largest contiguous size is (plan 11-02, step 5): the suite's own, its floor's or its building's. */
 export const CONTIG_OF = ["suite", "floor", "building"] as const;
-export type ContigOf = (typeof CONTIG_OF)[number];
+type ContigOf = (typeof CONTIG_OF)[number];
 const contigOf = z.object({ value: z.enum(CONTIG_OF).nullable(), unit: z.null().optional(), basis: z.null().optional(), raw, page });
 /** A day, YYYY-MM-DD (a sublease's end: the first day of the month the file names). */
 const isoDay = z.object({ value: z.string().refine(isIsoDay, { message: "a day, YYYY-MM-DD" }).nullable(), unit: z.null().optional(), basis: z.null().optional(), raw, page });
@@ -118,10 +118,10 @@ const extrasShape = z.record(z.string().min(1), EXTRA);
 /** The fields whose columns keep a raw twin (the size, the rent, the availability; a building's address, size and year). */
 const SUITE_RAW = new Set(["sf_min", "sf_max", "rent_min", "rent_max", "availability"]);
 const PROPERTY_RAW = new Set(["address", "building_sf", "year_built"]);
-export const SUITE_LINE = z.object({ page: z.number().int().positive().nullable(), ...SUITE_FIELDS, extras: extrasShape });
+const SUITE_LINE = z.object({ page: z.number().int().positive().nullable(), ...SUITE_FIELDS, extras: extrasShape });
 export type SuiteLine = z.infer<typeof SUITE_LINE>;
 /** One property (properties.jsonl), as stored. */
-export const PROPERTY_LINE = z.object({ page: z.number().int().positive().nullable(), ...PROPERTY_FIELDS, extras: extrasShape });
+const PROPERTY_LINE = z.object({ page: z.number().int().positive().nullable(), ...PROPERTY_FIELDS, extras: extrasShape });
 export type PropertyLine = z.infer<typeof PROPERTY_LINE>;
 
 /** The keys of a value that are read: everything else on it is named (otherKeys) and left out. */
@@ -313,7 +313,7 @@ export const PARSER_FILE = "parser.py";
 export const PAGES_FILE = "pages.jsonl";
 
 /** A line that is not whole JSON: the file and its line number (it cannot be placed on a page). Named on the run, never fatal. */
-export type LineRefused = { file: string; line: number; page: number | null; why: string };
+type LineRefused = { file: string; line: number; page: number | null; why: string };
 export type HandBack = { suites: SuiteLine[]; properties: PropertyLine[]; report: Report; refused: LineRefused[];
   /** Each value kept as none with its raw, each extra kept as given, each key moved to extras: named, never refused. */ flags: string[] };
 

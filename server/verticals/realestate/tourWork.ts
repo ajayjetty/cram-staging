@@ -50,7 +50,7 @@ export function miles(a: { lat: number; lon: number }, b: { lat: number; lon: nu
 }
 
 /** Minutes of driving, estimated: straight-line miles times 1.3, at 30 mph, up to the next 5, at least 5. */
-export function driveMinutes(m: number): number {
+function driveMinutes(m: number): number {
   return Math.max(5, Math.ceil(((m * 1.3) / 30) * 60 / 5) * 5);
 }
 
@@ -58,7 +58,7 @@ export function driveMinutes(m: number): number {
  * The order that drives shortest from `start` (or from the first stop when there is none):
  * every order for up to 7 stops, the nearest next stop beyond that. Pure.
  */
-export function shortestOrder<T extends { lat: number; lon: number }>(stops: T[], start: { lat: number; lon: number } | null): T[] {
+function shortestOrder<T extends { lat: number; lon: number }>(stops: T[], start: { lat: number; lon: number } | null): T[] {
   if (stops.length <= 1) return stops;
   const cost = (order: T[]) => {
     let d = 0;
@@ -119,7 +119,7 @@ export function schedule(
 }
 
 /** The whole route, in order, as a plain Google Maps link: no key, no cost. */
-export function mapsLink(origin: string | null, stops: Array<Pick<ClientPageProperty, "address" | "town" | "state" | "zip">>): string {
+function mapsLink(origin: string | null, stops: Array<Pick<ClientPageProperty, "address" | "town" | "state" | "zip">>): string {
   const parts = [origin, ...stops.map((s) => oneLineAddress(s) ?? s.address)].filter((x): x is string => !!x);
   return `https://www.google.com/maps/dir/${parts.map((p) => encodeURIComponent(p)).join("/")}`;
 }
@@ -133,10 +133,10 @@ export function propertiesOf(got: ChosenListings): ClientPageProperty[] {
 }
 
 /** Said when his list could not be read, so no call to book the showings was added. */
-export const TOUR_LIST_NOT_READ = "Your list could not be read just now, so no call to book the showings was added: whether they are on it already could not be checked. Nothing was sent to anyone.";
+const TOUR_LIST_NOT_READ = "Your list could not be read just now, so no call to book the showings was added: whether they are on it already could not be checked. Nothing was sent to anyone.";
 
 /** A row of his listings as query_records gives it, with its own id. */
-export type ListingRowOf = { id: string; fileName: string; observedAt: Date | string; fields: ListingFields; propertyKey?: string };
+type ListingRowOf = { id: string; fileName: string; observedAt: Date | string; fields: ListingFields; propertyKey?: string };
 
 /**
  * THE LISTING BROKER AT EACH STOP, FROM HIS LISTINGS (the A1 bridge run, 10-06: "Call the listing broker
@@ -145,7 +145,7 @@ export type ListingRowOf = { id: string; fileName: string; observedAt: Date | st
  * rule 4: a listing is never found by the words of its address); a stop with no listing id says its broker is not
  * stated. Pure.
  */
-export function withListingBrokers<P extends ClientPageProperty>(stops: P[], rows: ListingRowOf[]): P[] {
+function withListingBrokers<P extends ClientPageProperty>(stops: P[], rows: ListingRowOf[]): P[] {
   if (!rows.length) return stops;
   const byId = new Map(rows.map((r) => [String(r.id), r]));
   return stops.map((p) => {
@@ -159,7 +159,7 @@ export function withListingBrokers<P extends ClientPageProperty>(stops: P[], row
 }
 
 /** One of his buildings (the properties table) as a stop: only what the record states. Pure. */
-export function stopOfBuilding(b: { address: string; city?: string | null; state?: string | null; postalCode?: string | null; propertyType?: string | null; buildingSf?: number | null; yearBuilt?: number | null }): ClientPageProperty {
+function stopOfBuilding(b: { address: string; city?: string | null; state?: string | null; postalCode?: string | null; propertyType?: string | null; buildingSf?: number | null; yearBuilt?: number | null }): ClientPageProperty {
   return {
     address: b.address, town: b.city ?? null, state: b.state ?? null, zip: b.postalCode ?? null, spaceUse: b.propertyType ?? null,
     sfMin: null, sfMax: null, rentMin: null, rentMax: null, leaseStructure: null, availability: null, clearHeightFt: null, dockDoors: null,

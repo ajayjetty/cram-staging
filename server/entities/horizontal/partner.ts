@@ -15,7 +15,7 @@ import { defineEntity } from "../defineEntity";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const PARTNER_STATUSES = ["proposed", "active", "declined"] as const;
+const PARTNER_STATUSES = ["proposed", "active", "declined"] as const;
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
 export const PARTNER = defineEntity({

@@ -30,7 +30,7 @@ export const LIBRARY_KINDS = [
   // New, with no old kind.
   "about", "team", "listings", "blog_index", "blog_post", "cover", "space_details", "photos", "location",
 ] as const;
-export const OFFERED_KINDS = LIBRARY_KINDS.filter((k) => k !== "raw");
+
 
 /** The kinds of record a section shows by #id (the build lane on slice 1, rule 4): the resolver switches on this type, never a free string. `found` is an item of the kept read of his sources (tracker W1). */
 export const SECTION_REF_KINDS = ["media", "review", "market_listing", "found"] as const;
@@ -57,7 +57,7 @@ export const PAGE_SECTION = defineEntity({
   removable: { column: pageSections.removedAt, why: "a section he takes off, or one whose piece is taken off, leaves every read; nothing is deleted (rule 5)" },
 });
 
-export const PAGE_SECTION_STORE = entityStore(PAGE_SECTION);
+const PAGE_SECTION_STORE = entityStore(PAGE_SECTION);
 
 /** ONE ITEM OF A SECTION, EACH PART TYPED AS STORED: a feature, a term, a table row, a card, a question, a tier, a stat, a quote, an event, a photo, a form field. */
 export const PAGE_SECTION_ITEM = defineEntity({

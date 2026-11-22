@@ -15,9 +15,9 @@ import { getSql } from "../db";
 import { embed, toVectorLiteral } from "./embeddings";
 import { optionalRead, backgroundWriteFailed } from "../notRead";
 
-export type SourceType = "note" | "document" | "deliverable" | "asset";
+type SourceType = "note" | "document" | "deliverable" | "asset";
 
-export type Chunk = {
+type Chunk = {
   sourceType: SourceType;
   sourceId: number;
   label: string;
@@ -39,7 +39,7 @@ export const hashOf = (s: string): string =>
 export const TARGET = 900;
 export const MAX = 1400;
 /** The most passages one source is given. */
-export const MAX_PASSAGES = 600;
+const MAX_PASSAGES = 600;
 /**
  * AN UPLOADED DOCUMENT IS INDEXED TO ITS END, EVERY PASSAGE (Bug 265; the owner, 10-19: nothing cut). It was held to 1,400
  * passages (MAX_DOCUMENT_PASSAGES, about 600,000 characters), deleted: a document's passages are all indexed (fileIndex.ts).

@@ -119,7 +119,7 @@ export function resetNewsThrottleFlag(): void {
 }
 
 /** XML/HTML entities, the handful that actually show up in feed titles. */
-export function decodeEntities(s: string): string {
+function decodeEntities(s: string): string {
   return (s ?? "")
     // parse-only: XML/HTML entity syntax
     .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
@@ -138,7 +138,7 @@ export function decodeEntities(s: string): string {
  * the entity extractor would read the publisher as part of the business name, and the
  * dedupe key would treat the same story from two outlets as two different things.
  */
-export function splitPublisher(title: string): { headline: string; publisher: string } {
+function splitPublisher(title: string): { headline: string; publisher: string } {
   const i = title.lastIndexOf(" - ");
   if (i === -1) return { headline: title.trim(), publisher: "" };
   return { headline: title.slice(0, i).trim(), publisher: title.slice(i + 3).trim() };
@@ -171,7 +171,7 @@ function tag(block: string, name: string): string {
  */
 const RECENT = "when:60d";
 
-export function newsQueries(city: string, vertical: string): string[] {
+function newsQueries(city: string, vertical: string): string[] {
   // ⚠️ Quote the TOWN only, never "Town, Region".
   //
   // `cityFromAddress` yields "Redwood City, CA", and quoting that whole string searches for
@@ -209,7 +209,7 @@ export function newsQueries(city: string, vertical: string): string[] {
 }
 
 /** Local news, via Google News RSS. Free, no key. */
-export async function fetchGoogleNews(query: string): Promise<MarketFind[]> {
+async function fetchGoogleNews(query: string): Promise<MarketFind[]> {
   const hit = newsCache.get(query);
   if (hit && Date.now() - hit.at < NEWS_TTL_MS) return hit.finds;
 
@@ -274,7 +274,7 @@ export async function fetchGoogleNews(query: string): Promise<MarketFind[]> {
 // ⚠️ Overpass is deliberately GONE, see nearbyTowns. It answers this network 406 on every
 // query and the mirrors time out, so it cost 54s per refresh to return nothing. Do not put it
 // back without first checking a bare query actually succeeds from wherever this runs.
-export const TOWNS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const TOWNS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * The towns around a business, for the neighbouring-town news queries.
@@ -297,7 +297,7 @@ export const TOWNS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
  * Cost: eight Geocoding calls per business, cached for 30 days, inside the free monthly
  * allowance until we are well past a thousand businesses.
  */
-export async function nearbyTowns(
+async function nearbyTowns(
   lat: number,
   lng: number,
   radiusMiles: number,
@@ -354,7 +354,7 @@ export async function nearbyTowns(
  * Returns [] with no key rather than throwing, so the tile works the day before the key
  * arrives and improves the day after.
  */
-export async function fetchEventbrite(
+async function fetchEventbrite(
   city: string,
   withinMiles: number,
 ): Promise<MarketFind[]> {
@@ -424,7 +424,7 @@ export async function fetchEventbrite(
  *   2. Anything without a date or a URL is dropped. An undated claim from a model is a
  *      guess, and this feed's whole promise is that its facts are checkable.
  */
-export type MarketAskOpts = {
+type MarketAskOpts = {
   city: string;
   vertical: string;
   /** What the growth plan is trying to do, see ./marketAim. */
@@ -466,7 +466,7 @@ Rules:
 - If you find nothing real, return {"items":[]}. An empty answer is correct and useful.`;
 }
 
-export async function fetchPerplexityMarket(opts: MarketAskOpts): Promise<MarketFind[]> {
+async function fetchPerplexityMarket(opts: MarketAskOpts): Promise<MarketFind[]> {
   if (!ENV.perplexityApiKey) return [];
   const resp = await fetch(vendorAddress.perplexityChat(), {
     method: "POST",
@@ -495,7 +495,7 @@ export async function fetchPerplexityMarket(opts: MarketAskOpts): Promise<Market
  * browsing. No `search_results` block, so dates come from the model's own field and the
  * parser's date rules do the filtering.
  */
-export async function fetchOpenAIMarket(opts: MarketAskOpts): Promise<MarketFind[]> {
+async function fetchOpenAIMarket(opts: MarketAskOpts): Promise<MarketFind[]> {
   if (!ENV.openaiApiKey) return [];
   const resp = await fetch(vendorAddress.openAiResponses(), {
     method: "POST",
@@ -518,7 +518,7 @@ export async function fetchOpenAIMarket(opts: MarketAskOpts): Promise<MarketFind
 }
 
 /** The same question again, asked of Gemini with Google Search grounding. */
-export async function fetchGeminiMarket(opts: MarketAskOpts): Promise<MarketFind[]> {
+async function fetchGeminiMarket(opts: MarketAskOpts): Promise<MarketFind[]> {
   const key = ENV.geminiApiKey;
   if (!key) return [];
   const model = modelFor.geoGemini();
@@ -561,7 +561,7 @@ export async function fetchGeminiMarket(opts: MarketAskOpts): Promise<MarketFind
  * So they are refused at the door. The item is dropped rather than shown link-less, because
  * the "no source URL → not a find" rule is what makes this feed checkable at all.
  */
-export function isThrowawayRedirect(url: string): boolean {
+function isThrowawayRedirect(url: string): boolean {
   return /vertexaisearch\.cloud\.google\.com|\/grounding-api-redirect\/|^https?:\/\/(www\.)?google\.[a-z.]+\/url\?/i
     // parse-only: URL syntax
     .test(url ?? "");
@@ -587,7 +587,7 @@ const WALLED_AGGREGATORS =
  *
  * Best-effort: on any failure the caller keeps the original and the usual gates apply.
  */
-export async function resolveRedirect(url: string, timeoutMs = 6_000): Promise<string> {
+async function resolveRedirect(url: string, timeoutMs = 6_000): Promise<string> {
   if (!isThrowawayRedirect(url)) return url;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
@@ -612,7 +612,7 @@ export async function resolveRedirect(url: string, timeoutMs = 6_000): Promise<s
  * URL is replaced by one that works, the resolved Google listing for the business the card
  * names (see `placeLink` in ./marketFeed). Every card ends up with somewhere real to go.
  */
-export function isUnusableSource(url: string): boolean {
+function isUnusableSource(url: string): boolean {
   const raw = (url ?? "").trim();
   // parse-only: URL syntax
   if (!raw || !/^https?:\/\//i.test(raw)) return true;
@@ -632,7 +632,7 @@ export function isUnusableSource(url: string): boolean {
  * Em-dashes are flattened too. The owner's read was that a sentence hinged on them looks
  * machine-written, and they're right: nobody describes their own street that way.
  */
-export function tightenSummary(raw: string): string | null {
+function tightenSummary(raw: string): string | null {
   // parse-only: whitespace and character cleanup for display
   const s = (raw ?? "").trim().replace(/\s+/g, " ");
   if (!s) return null;
@@ -645,7 +645,7 @@ export function tightenSummary(raw: string): string | null {
  * Turn one live-search answer into finds. Exported so the parsing rules are testable
  * without spending a call, the strictness here is the whole safeguard.
  */
-export function parsePerplexityMarket(
+function parsePerplexityMarket(
   text: string,
   dateByUrl: Map<string, string> = new Map(),
   now = Date.now(),

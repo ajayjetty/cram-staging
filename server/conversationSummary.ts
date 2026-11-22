@@ -23,7 +23,7 @@ export const LONG_AFTER = 20;
 const SUBJECT_TYPE = "conversation";
 const STATUS = NOTE_PAGE_KINDS.summary;
 /** The size past which a summary is warned of; it is kept whole (the owner's rule 1, 10-19: it was cut here). */
-export const SUMMARY_MAX = 1500;
+const SUMMARY_MAX = 1500;
 
 /** Which conversation: the thread in scope, or the one every account had before threads. */
 export const summaryKey = (thread: number | null = threadColumn()) => `thread:${thread ?? "main"}`;
@@ -39,9 +39,9 @@ export async function conversationLength(businessId: number): Promise<number> {
 }
 
 /** A mention a summary makes, as kept (IMPACT-2.8 section 9): a record by its kind and #id, or his words for one not on file. */
-export type Mention = { said: string; kind: string | null; id: number | null };
+type Mention = { said: string; kind: string | null; id: number | null };
 /** The summary on file, with what it names as its rows hold it; `mentions` empty for a summary written before 2.8 (it cites none). */
-export type SummaryOnFile = { id: number; body: string; mentions: Array<{ onFile: true; kind: string; id: number } | { onFile: false; said: string }> };
+type SummaryOnFile = { id: number; body: string; mentions: Array<{ onFile: true; kind: string; id: number } | { onFile: false; said: string }> };
 
 export async function readSummary(businessId: number, thread: number | null = threadColumn()): Promise<SummaryOnFile | null> {
   // A kept page of the summary kind (its status), this chat's by its key, the newest one not superseded (item 2.8: a new summary is a
@@ -56,7 +56,7 @@ export async function readSummary(businessId: number, thread: number | null = th
 }
 
 /** A short chat's last messages, oldest first, as they were said, for a new chat to carry. Pure. */
-export function endOfChat(rows: Array<{ role: string; content: string }>): string {
+function endOfChat(rows: Array<{ role: string; content: string }>): string {
   return `The end of the last chat: ${rows.map((r) => `${r.role === "user" ? "Owner" : "You"}: ${String(r.content).replace(/\s+/g, " ")}`).join(" | ")}`; // parse-only: whitespace tidy
 }
 

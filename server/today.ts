@@ -47,7 +47,7 @@ export function taskKindOf(t: { kind?: string | null; capturedFrom?: string | nu
   return t.capturedFrom === "crew_said" ? "we_do" : "needs_you";
 }
 
-export const PRIORITIES = TASK_PRIORITIES;
+const PRIORITIES = TASK_PRIORITIES;
 export type Priority = (typeof PRIORITIES)[number];
 
 /** No priority set reads as medium: it is neither pinned up nor pushed down. */
@@ -64,7 +64,7 @@ const when = (d: unknown): number | null => {
 };
 
 /** Priority first, then the soonest due date (no date last), then the newest. */
-export function byPriorityThenDue(
+function byPriorityThenDue(
   a: { priority?: string | null; dueAt?: unknown; createdAt?: unknown; id: number },
   b: { priority?: string | null; dueAt?: unknown; createdAt?: unknown; id: number },
 ): number {
@@ -83,7 +83,7 @@ export function byPriorityThenDue(
 
 export type Who = "crew" | "owner" | "manager";
 
-export const WHO_LABEL: Record<Who, string> = { crew: "The crew", owner: "You", manager: "Your account manager" };
+const WHO_LABEL: Record<Who, string> = { crew: "The crew", owner: "You", manager: "Your account manager" };
 
 /** The person acting is the owner, or someone on the staff acting inside the account. */
 export function whoActs(businessOwnerId: number | null | undefined, userId: number | null | undefined): Who {

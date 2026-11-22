@@ -45,7 +45,7 @@ export async function identityOf(kind: RecordKind): Promise<string[]> {
 }
 
 /** The kinds a record can be named in: each with an identity field. */
-export async function nameableKinds(kinds: RecordKind[]): Promise<RecordKind[]> {
+async function nameableKinds(kinds: RecordKind[]): Promise<RecordKind[]> {
   const out: RecordKind[] = [];
   for (const k of kinds) if (k.entities?.length && (await identityOf(k)).length) out.push(k);
   return out;

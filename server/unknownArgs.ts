@@ -69,7 +69,7 @@ export function unknownFields(schema: unknown, args: Record<string, unknown>): {
  */
 const RENAMED = new Map<string, Record<string, string>>();
 /** The old names among the arguments given, each with its new name. [] when none. Pure but for the table above. */
-export function renamedIn(tool: string, args: Record<string, unknown> | null | undefined): Array<{ old: string; now: string }> {
+function renamedIn(tool: string, args: Record<string, unknown> | null | undefined): Array<{ old: string; now: string }> {
   const table = RENAMED.get(tool);
   if (!table || !args || typeof args !== "object") return [];
   return Object.keys(args).filter((k) => Object.prototype.hasOwnProperty.call(table, k) && carries(args[k])).map((k) => ({ old: k, now: table[k] }));

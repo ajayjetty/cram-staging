@@ -54,7 +54,7 @@ export function jsonLd(value: unknown): string {
 }
 
 // ─── Section rendering ───────────────────────────────────────────────────────
-export type SectionRenderCtx = {
+type SectionRenderCtx = {
   bizName: string;
   address: string;
   phone: string;
@@ -182,7 +182,7 @@ const fact = (label: string, value: string) => `<li><span>${esc(label)}</span><b
  * Still built from the record, never from prose, so putting it in the hero doesn't
  * reopen the hallucination hole, a fact only appears here if the owner stated it.
  */
-export function renderHeroFacts(d: MicrositeDetails, currency = CURRENCY): string {
+function renderHeroFacts(d: MicrositeDetails, currency = CURRENCY): string {
   if (Object.values(d).every((v) => v == null)) return "";
   const bits: string[] = [];
 
@@ -211,7 +211,7 @@ export function renderHeroFacts(d: MicrositeDetails, currency = CURRENCY): strin
  * paragraph of small print wedged between the headline and the buttons would bury the
  * call to action. The measurable facts go up top via `renderHeroFacts`.
  */
-export function renderFactsNotes(d: MicrositeDetails): string {
+function renderFactsNotes(d: MicrositeDetails): string {
   // The page's own key figures (micrositeDetails.ts keyFacts), as a list, first: a page made before has none.
   const key = d.keyFacts?.length ? `<ul class="facts">${d.keyFacts.map((f) => fact(f.label, f.value)).join("")}</ul>` : "";
   const notes = d.notes ? `<p class="factnote">${esc(d.notes)}</p>` : "";
@@ -228,7 +228,7 @@ export function renderFactsNotes(d: MicrositeDetails): string {
  * rather than anything the record carries, and any CTA we can't honour falls back to the
  * built-in lead form, never to a dead button.
  */
-export function resolveCta(
+function resolveCta(
   d: MicrositeDetails, opts: { phone: string; defaultLabel: string },
 ): { href: string; attrs: string; label: string } {
   const label = d.ctaLabel || opts.defaultLabel;
@@ -250,7 +250,7 @@ export function resolveCta(
  * marking up a hallucinated date as machine-readable schema would broadcast the lie to
  * Google rather than merely print it.
  */
-export function buildEventSchema(
+function buildEventSchema(
   d: MicrositeDetails,
   page: { name: string; url: string; description?: string | null; image?: string; bizName: string; address: string },
 ): Record<string, unknown> | null {
@@ -298,7 +298,7 @@ function parsePrice(raw?: string | null): { price: string; priceCurrency: string
  * `<section class="alt">` of cards, byte-identical to the pre-typed-sections renderer,
  * so a legacy page (or a paidStrategy magnet) looks exactly as it did before.
  */
-export function renderSections(sections: MicrositeSection[], ctx: SectionRenderCtx): string {
+function renderSections(sections: MicrositeSection[], ctx: SectionRenderCtx): string {
   const out: string[] = [];
   let cards: string[] = [];
   const flush = () => {
@@ -334,7 +334,7 @@ export function renderSections(sections: MicrositeSection[], ctx: SectionRenderC
  * coherent, intentional-looking landing page, not a broken one. A page is never truly
  * bodiless: the hero and the `#register` form always render outside this function.
  */
-export function renderPageBody(sections: MicrositeSection[], ctx: SectionRenderCtx): string {
+function renderPageBody(sections: MicrositeSection[], ctx: SectionRenderCtx): string {
   const html = renderSections(sections, ctx);
   if (html) return html;
   // Gated on HOURS, not address: the page already prints the address under the form, so
@@ -459,7 +459,7 @@ export async function sendPublishedPage(req: Request, res: Response, site: NonNu
  * Extracted from the route handler so the rendered HTML, hero, meta tags, JSON-LD and
  * all, is directly testable.
  */
-export function renderMicrositePage(
+function renderMicrositePage(
   site: any,
   biz: any,
   opts: { canonical: string; registered?: boolean; rating?: { ratingValue: number; reviewCount: number } | null; /** Its key figures and tables, from their rows (pages.ts pageFigures). */ figures: PageFigures },

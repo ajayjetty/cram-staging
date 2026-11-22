@@ -41,7 +41,7 @@ export function streetOf(address: string): string {
  * building's), else its ZIP's (#116, 10-22: a report prints no ZIP on its suites, so every line went with no state and no ZIP,
  * and the service placed 93 of 551). Pure.
  */
-export function batchFile(rows: Row[]): string {
+function batchFile(rows: Row[]): string {
   const cell = (s: string | null | undefined) => `"${String(s ?? "").replace(/["\r\n,]/g, " ").trim()}"`; // parse-only: CSV syntax
   return rows.map((r) => [r.id, cell(streetOf(r.address)), cell(r.town), cell(r.state?.trim() || townForZip(r.zip)?.state || ""), cell(r.zip)].join(",")).join("\n");
 }
@@ -51,7 +51,7 @@ export function batchFile(rows: Row[]): string {
  * `"id","the address sent","Match","Exact","the address found","-122.1,37.4","tiger id","side"`,
  * and a line it could not place says No_Match. The coordinates cell is "longitude,latitude". Pure.
  */
-export function readBatchAnswer(csv: string): Map<number, Point> {
+function readBatchAnswer(csv: string): Map<number, Point> {
   const out = new Map<number, Point>();
   for (const line of (csv ?? "").split("\n")) {
     const cells = Array.from(line.matchAll(/"([^"]*)"|([^,]+)/g)).map((m) => (m[1] ?? m[2] ?? "").trim()); // parse-only: CSV syntax
@@ -68,7 +68,7 @@ export function readBatchAnswer(csv: string): Map<number, Point> {
  * candidates, which asking again does not settle). An id with no line at all was not answered.
  * Pure.
  */
-export function readBatchRefused(csv: string): Set<number> {
+function readBatchRefused(csv: string): Set<number> {
   const out = new Set<number>();
   for (const line of (csv ?? "").split("\n")) {
     const cells = Array.from(line.matchAll(/"([^"]*)"|([^,]+)/g)).map((m) => (m[1] ?? m[2] ?? "").trim()); // parse-only: CSV syntax

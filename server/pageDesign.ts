@@ -72,7 +72,7 @@ export type PageBlock =
   | { kind: "form"; id?: string; heading: string; body?: string; action: string; fields: Array<{ name: string; label: string; type?: "text" | "email" | "tel"; required?: boolean }>; button: string; done?: string }
   | { kind: "raw"; html: string };
 
-export type DesignedPage = {
+type DesignedPage = {
   template: PageTemplate;
   brand: PageBrand;
   title: string;

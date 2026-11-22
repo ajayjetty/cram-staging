@@ -94,7 +94,7 @@ export async function noteTurnThread(businessId: number, runId: string | undefin
     .where(and(eq(jobs.id, id), eq(jobs.status, "running"))).catch((e) => backgroundWriteFailed("the turn's conversation note", e));
 }
 
-export type TurnInput = {
+type TurnInput = {
   message: string;
   runId?: string;
   threadId?: number | "new";
@@ -111,7 +111,7 @@ export function turnsInFlight(): number {
 }
 
 /** Touch every row this process is answering: "still alive". */
-export async function beatLiveTurns(): Promise<void> {
+async function beatLiveTurns(): Promise<void> {
   if (!live.size) return;
   // OUTSIDE ANY ACCOUNT'S SCOPE (the review, 10-01). The timer is armed inside the first turn
   // after start-up and beats every account's running turn from then on: with the account wall
@@ -281,7 +281,7 @@ export function decide(c: {
 let looking = false;
 
 /** Find turns whose process died, and answer or report each one. */
-export async function recoverCaughtTurns(run: Runner): Promise<number> {
+async function recoverCaughtTurns(run: Runner): Promise<number> {
   if (looking) return 0;
   looking = true;
   let handled = 0;

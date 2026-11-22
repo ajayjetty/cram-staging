@@ -18,7 +18,7 @@
  */
 import { context, SpanKind, SpanStatusCode, trace, type Attributes, type Span } from "@opentelemetry/api";
 
-export const TRACER = "cram";
+const TRACER = "cram";
 let started = false;
 
 /** Make the provider once, when an address is set. Tests pass their own exporter. */
@@ -41,7 +41,7 @@ export async function startTracing(exporter?: unknown): Promise<boolean> {
 }
 
 /** The standard's header list, "key=value,key2=value2", values URL-encoded. Pure. */
-export function otlpHeaders(raw: string | undefined): Record<string, string> {
+function otlpHeaders(raw: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of (raw ?? "").split(",")) {
     const at = part.indexOf("=");
@@ -90,7 +90,7 @@ export function chatAttributes(req: { model?: string; purpose?: string }, res: {
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
-export type TurnTally = { micros: number; calls: number };
+type TurnTally = { micros: number; calls: number };
 const tallies = new AsyncLocalStorage<TurnTally>();
 
 /** Run a turn with its own tally: every model call made inside it, by anyone, is added (usage.ts). */

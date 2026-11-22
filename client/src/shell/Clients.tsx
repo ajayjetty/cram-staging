@@ -38,7 +38,7 @@ type Client = {
 const day = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
 
 /** The panel for one client: the needs, and every piece made for them, each one clickable. */
-export function clientPanel(c: Client, onAsk: (s: string) => void, notRead: string[] = []): PanelContent {
+function clientPanel(c: Client, onAsk: (s: string) => void, notRead: string[] = []): PanelContent {
   // parse-only: our own source names in a list of unread sources
   const not = (p: string) => notRead.includes(p);
   const links: NonNullable<PanelContent["links"]> = [

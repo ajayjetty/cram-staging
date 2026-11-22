@@ -42,7 +42,7 @@ const DAY = 86_400_000;
 // ── The ladders ──────────────────────────────────────────────────────────────────────
 export type LadderKind = "welcome" | "reengagement" | "quote";
 
-export type LadderStep = { delayDays: number; channel: "email" | "sms"; purpose: string };
+type LadderStep = { delayDays: number; channel: "email" | "sms"; purpose: string };
 export type Ladder = {
   kind: LadderKind;
   name: string;
@@ -94,7 +94,7 @@ export const LADDERS: Record<LadderKind, Ladder> = {
 };
 
 // ── Exit conditions ──────────────────────────────────────────────────────────────────
-export type ExitCondition = "booked" | "visited" | "replied";
+type ExitCondition = "booked" | "visited" | "replied";
 
 /** The observable facts a customer's exit is judged on, all from records we already keep. */
 export type CustomerSignals = {
@@ -114,7 +114,7 @@ export type CustomerSignals = {
  * Pure: has this person done the thing that means "stop"? Compared against the ENROLMENT
  * time, so an appointment they had booked before they were enrolled never counts.
  */
-export function hasExited(exit: ExitCondition, s: CustomerSignals, enrolledAtMs: number): boolean {
+function hasExited(exit: ExitCondition, s: CustomerSignals, enrolledAtMs: number): boolean {
   const after = (t?: number | null) => typeof t === "number" && t > enrolledAtMs;
   switch (exit) {
     case "booked": return after(s.bookedAtMs);
@@ -133,8 +133,8 @@ export const EXIT_LABEL: Record<ExitCondition, string> = {
 
 // ── Quiet hours ──────────────────────────────────────────────────────────────────────
 /** SMS may only land between these hours in the RECIPIENT's local time. */
-export const SMS_EARLIEST_HOUR = 8;
-export const SMS_LATEST_HOUR = 21;
+const SMS_EARLIEST_HOUR = 8;
+const SMS_LATEST_HOUR = 21;
 
 /**
  * Pure: when this touch may actually be sent. Email is due when it is due; an SMS due
@@ -153,19 +153,19 @@ export function sendableAt(dueMs: number, channel: "email" | "sms", tz: string |
 }
 
 /** Pure: when step `n` of a ladder is due, from the enrolment instant. */
-export function stepDueAt(ladder: Ladder, stepNumber: number, enrolledAtMs: number, tz?: string | null): number | null {
+function stepDueAt(ladder: Ladder, stepNumber: number, enrolledAtMs: number, tz?: string | null): number | null {
   const step = ladder.steps[stepNumber - 1];
   if (!step) return null;
   return sendableAt(enrolledAtMs + step.delayDays * DAY, step.channel, tz);
 }
 
-export type EnrolmentStatus = "active" | "completed" | "exited";
+type EnrolmentStatus = "active" | "completed" | "exited";
 
 /**
  * Pure: what to do with one enrolment right now. The whole decision, in one testable place -
  * the drain below only carries it out.
  */
-export type StepDecision =
+type StepDecision =
   | { do: "wait"; until: number }
   | { do: "exit"; reason: ExitCondition }
   | { do: "skip"; reason: "no_channel" | "opted_out"; stepNumber: number }
@@ -201,7 +201,7 @@ export function decideNextStep(input: {
 
 // ── Persistence ──────────────────────────────────────────────────────────────────────
 
-export type EnrolResult = { enrolled: number; alreadyIn: number; unreachable: number };
+type EnrolResult = { enrolled: number; alreadyIn: number; unreachable: number };
 
 /**
  * Put customers on a ladder, through the enrolment's store (G3.14c). Idempotent per (sequence, customer): a second call

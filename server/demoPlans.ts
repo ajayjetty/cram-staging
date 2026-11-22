@@ -423,7 +423,7 @@ export const DEMO_PLANS: DemoPlan[] = [
  *
  * A plan with no markers comes back untouched, so this is safe to call on every plan.
  */
-export function fillPlanTopic(plan: DemoPlan, topic: string | null): DemoPlan {
+function fillPlanTopic(plan: DemoPlan, topic: string | null): DemoPlan {
   if (!plan.needsTopic) return plan;
   // No topic is still better served by readable prose than by a literal "{topic}" on screen.
   const t = (topic ?? "").trim() || "what you asked about";

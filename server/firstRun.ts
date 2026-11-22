@@ -22,7 +22,7 @@ import { parseVoiceProfile, voiceProfileOf } from "./voiceProfile";
 import { findHomeSite } from "./siteGrowth";
 import { soft } from "./_core/soft";
 
-export type FirstRunStep = {
+type FirstRunStep = {
   key: "voice" | "assets" | "domain" | "goal" | "site";
   title: string;
   /** Why it matters, in the owner's terms. Not a feature description. */
@@ -33,9 +33,9 @@ export type FirstRunStep = {
 };
 
 /** One photograph proves the pipe works; the library fills up on its own after that. */
-export const ASSETS_ENOUGH = 1;
+const ASSETS_ENOUGH = 1;
 
-export type FirstRunFacts = {
+type FirstRunFacts = {
   /** His voice as kept (voiceProfile.ts voiceProfileOf), or none. */
   voiceProfile: unknown;
   assetCount: number;
@@ -52,7 +52,7 @@ export type FirstRunFacts = {
 };
 
 /** Pure, so the whole checklist is testable without a database. */
-export function firstRunSteps(facts: FirstRunFacts): FirstRunStep[] {
+function firstRunSteps(facts: FirstRunFacts): FirstRunStep[] {
   const steps: FirstRunStep[] = [
     {
       key: "voice",
@@ -105,7 +105,7 @@ export function firstRunSteps(facts: FirstRunFacts): FirstRunStep[] {
 }
 
 /** True once every step is done, the card stops appearing and never comes back. */
-export function firstRunComplete(steps: FirstRunStep[]): boolean {
+function firstRunComplete(steps: FirstRunStep[]): boolean {
   return steps.every((s) => s.done);
 }
 

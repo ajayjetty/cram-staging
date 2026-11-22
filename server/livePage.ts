@@ -64,7 +64,7 @@ export async function liveBlockCounts(): Promise<Map<number, number>> {
 }
 
 /** What a write of the blocks did: the last line it wrote on the record of changes (null: nothing moved). */
-export type BlocksWritten = { ok: true; changeId: number | null };
+type BlocksWritten = { ok: true; changeId: number | null };
 
 const wrote = (w: Written): number | null => {
   if (!w.ok) throw new Error(w.refused);
@@ -107,7 +107,7 @@ export async function saveLiveBlocks(businessId: number, blocks: LivePageBlock[]
  * alongside. Always returns the list sorted newest-first, the ONE ordering every
  * reader relies on, so it is re-established on every write rather than trusted.
  */
-export function upsertBlock(blocks: LivePageBlock[], block: LivePageBlock): LivePageBlock[] {
+function upsertBlock(blocks: LivePageBlock[], block: LivePageBlock): LivePageBlock[] {
   const rest = blocks.filter((b) => b.id !== block.id);
   return [...rest, block].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : 0));
 }
@@ -117,7 +117,7 @@ export function upsertBlock(blocks: LivePageBlock[], block: LivePageBlock): Live
  * no longer honours, worse than an empty page, so expiry is enforced at READ time
  * on every render, not by a job that could lag. No expiresAt = never expires.
  */
-export function expireBlocks(blocks: LivePageBlock[], now: Date = new Date()): LivePageBlock[] {
+function expireBlocks(blocks: LivePageBlock[], now: Date = new Date()): LivePageBlock[] {
   const t = now.getTime();
   return blocks.filter((b) => {
     if (!b.expiresAt) return true;

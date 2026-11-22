@@ -6,7 +6,7 @@
  * replies, before his next message. One whose message is not among the rows read stays where it is. The phone holds a copy
  * of this function (src/features/chat/feedPlace.ts). Pure.
  */
-export type Placeable = { id: number; user: boolean; metadata?: unknown };
+type Placeable = { id: number; user: boolean; metadata?: unknown };
 
 const answersOf = (r: Placeable): number | null => {
   const v = (r.metadata as { answersFeedId?: unknown } | null | undefined)?.answersFeedId;

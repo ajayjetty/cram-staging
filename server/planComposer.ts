@@ -23,7 +23,7 @@ import { doneWithin, WEBSITE_AUDIT_LOW, type AccountFlags } from "./accountState
 import { plainOwnerAsk } from "./ownerSteps";
 
 /** One month of the composed plan: which catalog tactics run in it. */
-export type ComposedMonth = { tacticKeys: string[] };
+type ComposedMonth = { tacticKeys: string[] };
 
 /**
  * The whole plan, as it travels on a mission (its composed* columns and goalPlanMonths; step 6). `monthIndex` is
@@ -90,7 +90,7 @@ export function validateComposition(goal: GoalKey, months: ComposedMonth[], vert
 }
 
 /** What startMission needs for one month, before it touches the database. */
-export type MonthSeed = { title: string; goal: string; moves: MoveSeed[]; omitted?: Omission[] };
+type MonthSeed = { title: string; goal: string; moves: MoveSeed[]; omitted?: Omission[] };
 
 /**
  * A playbook row the starter did NOT propose, and why, shown under the goal's steps so
@@ -120,7 +120,7 @@ export type Omission = {
  * the one tool loop that runs a step reads its own text. So an owner-class tactic says so in
  * its detail, plainly enough that no model can misread whose job it is.
  */
-export const OWNER_DETAIL_PREFIX = "You do this one: ";
+const OWNER_DETAIL_PREFIX = "You do this one: ";
 
 const GOAL_LABEL: Record<GoalKey, string> = {
   grow: "Grow customers",
@@ -139,7 +139,7 @@ const GOAL_LABEL: Record<GoalKey, string> = {
  * `vertical` is carried for parity with the composition (the keys were already picked
  * and validated against it); it does not change the seed today.
  */
-export function monthMissionSeed(
+function monthMissionSeed(
   goal: GoalKey,
   months: ComposedMonth[],
   monthIndex: number,
@@ -201,7 +201,7 @@ function tacticMoves(tactics: Tactic[]): MoveSeed[] {
  * A mission's composition, from its typed columns and its months' rows (step 6, 10-19). A goal that is no composed month
  * (no goal of grow or manage, no month, no month index) is null, never a throw in a completion path. Pure.
  */
-export function compositionOf(
+function compositionOf(
   mission: { composedGoal: string | null; composedVertical: string | null; composedMonthIndex: number | null },
   months: string[][],
 ): Composition | null {
@@ -220,7 +220,7 @@ export function compositionOf(
  * The pure half of the rollover: given a finished month's composition, the seed and
  * carried-forward composition for the next month, or null when that WAS the last one.
  */
-export function nextMonthSeed(comp: Composition): { seed: MonthSeed; composition: Composition } | null {
+function nextMonthSeed(comp: Composition): { seed: MonthSeed; composition: Composition } | null {
   if (comp.monthIndex >= comp.months.length) return null;
   const monthIndex = comp.monthIndex + 1;
   const seed = monthMissionSeed(comp.goal, comp.months, monthIndex, comp.vertical);
@@ -462,7 +462,7 @@ const CADENCE_WORD: Record<string, string> = { daily: "daily", weekly: "weekly",
  * owner's words. Reads the same flags and the same rules as rankTacticsForAccount, so the
  * card can never claim a reason the ranking did not use. Exported for tests.
  */
-export function explainOmissions(
+function explainOmissions(
   tactics: Tactic[],
   flags: AccountFlags | null | undefined,
   now: Date = new Date(),
@@ -518,7 +518,7 @@ const CADENCE_DAYS: Record<string, number> = { daily: 1, weekly: 7, monthly: 30,
 
 /** Pure: has this tactic been done for this account recently enough that proposing it again
  *  would be repeating work? Exported for tests. */
-export function isSaturated(t: Pick<Tactic, "key" | "execution" | "cadence" | "exists">, flags: AccountFlags, now: Date = new Date()): boolean {
+function isSaturated(t: Pick<Tactic, "key" | "execution" | "cadence" | "exists">, flags: AccountFlags, now: Date = new Date()): boolean {
   const days = SATURATION_DAYS[t.key] ?? (t.cadence ? CADENCE_DAYS[t.cadence] : t.execution === "owner" ? 90 : 30);
   // By ROW, and by HANDLER: two rows that run the same action are one piece of work (the
   // starter already seeds them as one step), so "Review velocity as ranking signal" is done
@@ -534,7 +534,7 @@ export function isSaturated(t: Pick<Tactic, "key" | "execution" | "cadence" | "e
 /** How many of the OWNER's own steps one starter carries. The rest are real, but a plan
  *  that is mostly errands for the owner is not the crew handling anything; they come back
  *  in the next goal once these are done or skipped. */
-export const OWNER_STEPS_PER_STARTER = 2;
+const OWNER_STEPS_PER_STARTER = 2;
 
 /**
  * Order a subgoal's tactics for THIS account. Without flags, catalog order (today's

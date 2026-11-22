@@ -17,10 +17,10 @@ import { zoneOf } from "./zone";
 import type { Tenancy } from "./tenancyStore";
 import { periodForm } from "../../entities/datePrecision";
 
-export type ChargeKind = "rent" | "nnn" | "other";
+type ChargeKind = "rent" | "nnn" | "other";
 /** One charge: its kind, amount and due day, as he said them (the realtor's #3541). `id`: its row, once kept. */
 export type ChargeLine = { id?: number; kind: ChargeKind; amount: number; due?: string };
-export type RenewalStatus = "offered" | "countered" | "signed" | "leaving";
+type RenewalStatus = "offered" | "countered" | "signed" | "leaving";
 
 export type TenancyFacts = {
   /** `lines`: what the balance is made of, each typed as he said it: its kind, amount and due day. */
@@ -66,7 +66,7 @@ type PaymentRow = typeof tenancyPayments.$inferSelect;
 type MessageRow = typeof tenancyMessages.$inferSelect;
 type RenewalRow = typeof tenancyRenewals.$inferSelect;
 /** A tenancy's list rows, as read. */
-export type FactRows = { charges: ChargeRow[]; promises: PromiseRow[]; payments: PaymentRow[]; messages: MessageRow[]; renewals: RenewalRow[] };
+type FactRows = { charges: ChargeRow[]; promises: PromiseRow[]; payments: PaymentRow[]; messages: MessageRow[]; renewals: RenewalRow[] };
 
 /**
  * THE TENANCY'S SINGLE FACTS AS ITS TOOLS HOLD THEM, ONE TABLE FOR THE READER AND THE WRITER (rule 1: the reader factsOf and
@@ -182,7 +182,7 @@ export async function factsOfTenancy(t: Tenancy): Promise<TenancyFacts> {
 }
 
 /** The single facts as their columns. Pure. */
-export function factColumns(f: TenancyFacts): FactColumns {
+function factColumns(f: TenancyFacts): FactColumns {
   // From the one table (PARTS): each group's fields from its parts (a part none, or the group not on the tenancy, is none),
   // its flag true while the group is on it; the singles by their own names.
   const out: FactColumns = {};
@@ -197,7 +197,7 @@ export function factColumns(f: TenancyFacts): FactColumns {
 }
 
 /** What a write may change on the lease beside the facts. */
-export type LeasePatch = { leaseEndOn?: string; rentMonthly?: number; /** "past" once the keys are back, "current" if that is undone (New feature 73). */ status?: "current" | "past" };
+type LeasePatch = { leaseEndOn?: string; rentMonthly?: number; /** "past" once the keys are back, "current" if that is undone (New feature 73). */ status?: "current" | "past" };
 
 /** A form's values without the ones not given (a create takes no null for "none"). Pure. */
 const given = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null));

@@ -87,7 +87,7 @@ export function propertyKey(address: string, city?: string | null): string {
 }
 
 /** The street part of a building's key (propertyKey before its town); the database makes the same (properties.streetKey, 0196). Pure. */
-export const streetKeyOf = (buildingKey: string): string => buildingKey.split("|")[0];
+const streetKeyOf = (buildingKey: string): string => buildingKey.split("|")[0];
 
 /**
  * WHETHER A SPACE MAY BE ON A BUILDING (build-1031 Rule 1C: a fact on a space comes only from its own building): the building's

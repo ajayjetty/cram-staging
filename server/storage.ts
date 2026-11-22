@@ -23,7 +23,7 @@ import { ENV } from "./_core/env";
 
 const isLocal = () => ENV.fileStorage === "local";
 /** The folder every local file lives under. */
-export function localRoot(): string { return path.resolve(ENV.fileStorageDir); }
+function localRoot(): string { return path.resolve(ENV.fileStorageDir); }
 /** The buckets anyone may read by address; every other bucket needs a signed address. */
 export function isPublicBucket(bucket: string): boolean { return bucket === ENV.supabaseImageBucket || bucket === ENV.supabaseMediaBucket; }
 /** A stored key ("bucket/path") as a path on disk; throws when it would leave the folder. */
@@ -50,8 +50,8 @@ export function localSignatureHolds(key: string, expires: number, signature: str
 /** True when Supabase Storage is configured; callers can fall back if not. */
 /** Said when a file cannot be stored because of our own server's settings: never a setting's name (Bug 241). */
 /** A file the storage service did not take: no provider's name, and no claim about whose side it is on. */
-export const FILE_NOT_KEPT = "The file could not be kept just now";
-export const FILE_CANNOT_BE_KEPT = "A file cannot be kept just now, for a reason on our side, not yours";
+const FILE_NOT_KEPT = "The file could not be kept just now";
+const FILE_CANNOT_BE_KEPT = "A file cannot be kept just now, for a reason on our side, not yours";
 
 export function isStorageConfigured(): boolean {
   return isLocal() || (!!ENV.supabaseUrl && !!ENV.supabaseServiceKey);
@@ -87,7 +87,7 @@ function normalizeKey(relKey: string): string {
  * kept on its record as he gave it; this is only where the bytes live, and the random suffix
  * added below keeps two files apart whatever their names share. Pure.
  */
-export function storedName(relKey: string): string {
+function storedName(relKey: string): string {
   // parse-only: safe characters in a storage key
   return relKey.split("/").map((part) => Array.from(part).map((ch) => (PLAIN.includes(ch) ? ch : "_")).join("")).join("/");
 }
@@ -99,7 +99,7 @@ const PLAIN = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ._
  * "?" or a "%" is sent exactly as it always was: that is where its bytes are (under the
  * cut-off name, for a "#" or a "?"), and encoding it would look somewhere they are not. Pure.
  */
-export function keyInAddress(key: string): string {
+function keyInAddress(key: string): string {
   // parse-only: URL characters in a storage key
   if (key.includes("#") || key.includes("?") || key.includes("%")) return key;
   return key.split("/").map((part) => encodeURIComponent(part)).join("/");
@@ -238,7 +238,7 @@ export async function storageGetBytes(key: string): Promise<Buffer> {
  * was thrown as a failure and the clean-up of old public copies counted ten of them as failed,
  * run after run. Read from the body's own fields; a body that is not that shape is not "gone". Pure.
  */
-export function saysNotThere(status: number, body: string): boolean {
+function saysNotThere(status: number, body: string): boolean {
   if (status === 404) return true;
   try {
     const o = JSON.parse(body) as { statusCode?: unknown; error?: unknown; message?: unknown };

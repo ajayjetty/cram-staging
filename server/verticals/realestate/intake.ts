@@ -28,7 +28,7 @@ import { DOC_SPECS, cleanObject, exampleShape, missingFields, type DocKind } fro
 export type IntakeKind = DocKind;
 const SPEC_READ: ReadonlySet<IntakeKind> = new Set<IntakeKind>(["flyer", "bov", "property_report"]);
 
-export type IntakeResult<T> = {
+type IntakeResult<T> = {
   inputs: T;
   /** Fields we genuinely could not find, shown to the owner, never guessed. */
   missing: string[];
@@ -41,7 +41,7 @@ export type IntakeResult<T> = {
  * source is read: a text longer than one part is read part by part, as the lease is, and what each part states is
  * put together (mergeIntake). One part is sized to sit well inside the reading model's window with its answer.
  */
-export const PART_CHARS = 300_000;
+const PART_CHARS = 300_000;
 
 /** The source in parts of at most PART_CHARS, cut at a line break where one is near. Whole when it fits. Pure. */
 export function partsOf(source: string, size = PART_CHARS): string[] {
@@ -61,7 +61,7 @@ export function partsOf(source: string, size = PART_CHARS): string[] {
 export const keptForRerun = (source: string): string => source;
 
 /** "$13.5M" · "13,500,000" · "1.35m" → 13500000. Returns null when it isn't a number. */
-export function parseMoney(v: unknown): number | null {
+function parseMoney(v: unknown): number | null {
   if (v === null || v === undefined || v === "") return null;
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
   // parse-only: number format (figures, k/m, percent) / code fence / typed keys
@@ -77,7 +77,7 @@ export function parseMoney(v: unknown): number | null {
 }
 
 /** Percentages tolerate "100%", "100", 1.0 → 100. */
-export function parsePercent(v: unknown): number | null {
+function parsePercent(v: unknown): number | null {
   if (v === null || v === undefined || v === "") return null;
   // parse-only: number format (figures, k/m, percent) / code fence / typed keys
   const n = typeof v === "number" ? v : Number(String(v).replace(/[%\s]/g, ""));
@@ -113,7 +113,7 @@ const SURVEY_SCHEMA = `{
   }]
 }`;
 
-export function buildIntakePrompt(kind: IntakeKind, source: string, hint?: string): string {
+function buildIntakePrompt(kind: IntakeKind, source: string, hint?: string): string {
   if (SPEC_READ.has(kind)) return buildSpecPrompt(kind, source, hint);
   const what = kind === "offering_memorandum"
     ? "a commercial OFFERING MEMORANDUM (an investment sale package)"
@@ -181,7 +181,7 @@ Respond with ONLY a JSON object, no code fences:
  * the broker checks every value on the form before anything is made. Only an EMPTY name
  * falls back, to the street line of the address, which is a format, not a judgement.
  */
-export function cleanPropertyName(name: string | null, address: string | null): string {
+function cleanPropertyName(name: string | null, address: string | null): string {
   const n = (name ?? "").trim();
   if (n) return n;
   const addr = (address ?? "").trim();
@@ -264,7 +264,7 @@ function normaliseSurvey(raw: any): SurveyInputs {
   };
 }
 
-export function parseIntake<T>(kind: IntakeKind, rawText: string): IntakeResult<T> | null {
+function parseIntake<T>(kind: IntakeKind, rawText: string): IntakeResult<T> | null {
   if (!rawText) return null;
   // parse-only: number format (figures, k/m, percent) / code fence / typed keys
   const text = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -330,7 +330,7 @@ const blank = (v: unknown) => v == null || (typeof v === "string" && !v.trim()) 
  * What the parts of one source state, put together: a figure or a line from the first part that states it, every
  * row of every part (a row a later part repeats whole is kept once), and missing only what no part states. Pure.
  */
-export function mergeIntake<T>(kind: IntakeKind, read: Array<IntakeResult<T>>): IntakeResult<T> | null {
+function mergeIntake<T>(kind: IntakeKind, read: Array<IntakeResult<T>>): IntakeResult<T> | null {
   if (!read.length) return null;
   if (read.length === 1) return read[0];
   const inputs: Record<string, unknown> = {};

@@ -19,13 +19,13 @@ import { recomputeOm } from "./omRead";
 import { r0, r2 } from "./valuation";
 import { numberArg } from "./typedArgs";
 
-export type Assumption =
+type Assumption =
   | { kind: "vacancyPct"; value: number; figure: string }
   | { kind: "rentPerSf"; value: number; figure: string }
   | { kind: "capPct"; value: number; figure: string }
   | { kind: "price"; value: number; figure: string };
 
-export type ParsedAssumptions = {
+type ParsedAssumptions = {
   assumptions: Assumption[];
   /** Assumptions of no known kind or out of range, dropped and named rather than used. */
   dropped: string[];
@@ -62,7 +62,7 @@ function label(a: Assumption): string {
 
 // ─── The re-run itself ──────────────────────────────────────────────────────────
 
-export type RerunLine = {
+type RerunLine = {
   label: string;
   original: string;
   rerun: string;
@@ -70,7 +70,7 @@ export type RerunLine = {
   drivenBy: string;
 };
 
-export type Rerun = {
+type Rerun = {
   lines: RerunLine[];
   /** Assumptions that could not be applied, each naming the figure the OM lacks. */
   refusals: string[];

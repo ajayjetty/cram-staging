@@ -14,7 +14,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
  * Every call in a chat turn used to be "chat", so nobody could see which layer cost what
  * (the one-brain block, step 1, Next Phase - Planning Phase/PLAN-one-brain.md).
  */
-export type UsageScope = {
+type UsageScope = {
   businessId?: number | null; feature?: string; purpose?: string;
   /**
    * What every model call under this scope cost, added up as it is recorded (usage.ts). One

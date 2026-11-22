@@ -22,9 +22,9 @@ const words = (label: string, column: never, describe: string) => fact.words({ l
 /** What kind of term a row is (leaseTerms.ts LeaseTerms), and optionNotice for an option's notice day that was replaced. */
 export const LEASE_TERM_KINDS = ["start", "end", "nnn", "deposit", "insurance", "premises", "dated", "rentStep", "option", "repair", "optionNotice"] as const;
 export type LeaseTermKind = (typeof LEASE_TERM_KINDS)[number];
-export const LEASE_TERM_SOURCES = ["lease", "amendment"] as const;
-export const LEASE_TERM_ORIGINS = ["upload", "chat"] as const;
-export const RENT_PERS = ["month", "year"] as const;
+const LEASE_TERM_SOURCES = ["lease", "amendment"] as const;
+const LEASE_TERM_ORIGINS = ["upload", "chat"] as const;
+const RENT_PERS = ["month", "year"] as const;
 
 export const LEASE_READ = defineEntity({
   name: "leaseRead",

@@ -47,7 +47,7 @@ export function costOf(model: string, prompt: number, cached: number, completion
   return tokens + images * imagePriceOf(model) + feeUsd;
 }
 
-export type UsageExtra = {
+type UsageExtra = {
   /** Overrides the scope's feature: "geo", "image". */
   feature?: string;
   /** What this one call is for, added after the scope's own: "chat" + "judge.claim". */
@@ -101,7 +101,7 @@ export function featureOf(scope: { feature?: string; purpose?: string }, extra: 
 
 // ── The table, written in batches ────────────────────────────────────────────
 
-export type UsageRow = {
+type UsageRow = {
   businessId: number | null; feature: string; model: string;
   promptTokens: number; cachedTokens: number; completionTokens: number; images: number; costMicros: number;
   /** The chat turn's run id, or null outside one. */
@@ -130,7 +130,7 @@ function queueRow(row: UsageRow): void {
 }
 
 /** Write what is queued. Never throws: a failed write loses a few rows, never a turn. */
-export async function flushUsage(): Promise<void> {
+async function flushUsage(): Promise<void> {
   if (!pending.length) return;
   const rows = pending.splice(0, pending.length);
   try {

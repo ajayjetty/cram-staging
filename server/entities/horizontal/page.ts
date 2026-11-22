@@ -51,11 +51,11 @@ export type PageKind = (typeof PAGE_KINDS)[number];
 /** The kinds a landing page is made as, by him or the chat (the others are made by their own doors: the blog, the home site). */
 export const LANDING_KINDS = ["event", "neighborhood", "seasonal", "persona", "post_event"] as const;
 /** Where a page stands. Withdrawn is the page's mark (withdrawnAt), out of every read. */
-export const PAGE_STATUSES = ["draft", "published"] as const;
+const PAGE_STATUSES = ["draft", "published"] as const;
 /** The page's looks (pageDesign.ts), one list. */
-export const PAGE_LOOKS = PAGE_TEMPLATES.map((t) => t.key) as unknown as readonly ["classic_broker", "editorial", "modern_dark"];
+const PAGE_LOOKS = PAGE_TEMPLATES.map((t) => t.key) as unknown as readonly ["classic_broker", "editorial", "modern_dark"];
 /** What the page's button does. */
-export const CTA_TYPES = ["form", "call", "link"] as const;
+const CTA_TYPES = ["form", "call", "link"] as const;
 
 /** Words kept in a column with no length: no length is put on them here either (rule 1, no new cap). Pure. */
 function uncapped<F extends TextFact | WordsFact>(f: F): F {
@@ -73,7 +73,7 @@ function webLink(v: unknown): boolean {
 const WRITTEN = "the page's writing, the writer's";
 const LOOKED = "the page's look";
 /** The page's look as he names it in chat (the old landing page maker took it beside the page's links). */
-export const HIS_LOOK = { look: LOOKED, accent: LOOKED } as const;
+const HIS_LOOK = { look: LOOKED, accent: LOOKED } as const;
 
 const RULES: Rule[] = [
   // A run's last day is on or after its first.
@@ -211,7 +211,7 @@ const NOT_A_DETAIL = {
 };
 type PageField = keyof typeof PAGE.createShape & string;
 /** The page's fields of one kind of fact, by the contract's own types (no names). */
-export type OfKind<K extends string> = { [N in PageField]: N extends keyof typeof PAGE.facts ? ((typeof PAGE.facts)[N] extends { kind: K } ? N : never) : never }[PageField];
+type OfKind<K extends string> = { [N in PageField]: N extends keyof typeof PAGE.facts ? ((typeof PAGE.facts)[N] extends { kind: K } ? N : never) : never }[PageField];
 type DetailField = Exclude<PageField, keyof typeof NOT_A_DETAIL | OfKind<"ref">>;
 export const PAGE_DETAIL_FIELDS = formBut(PAGE.createShape, NOT_A_DETAIL).filter((n) => PAGE.facts[n as keyof typeof PAGE.facts]?.kind !== "ref") as DetailField[];
 
@@ -220,7 +220,7 @@ export const PAGE_DETAIL_FIELDS = formBut(PAGE.createShape, NOT_A_DETAIL).filter
 const pageParent = { fact: "micrositeId", to: () => PAGE as unknown as EntityContract, read: "whole" as const };
 
 /** ONE KEY FIGURE ON A PAGE: its name and its value, verbatim, in the page's order. Written with the page (pages.ts makePage). */
-export const PAGE_KEY_FACT = defineEntity({
+const PAGE_KEY_FACT = defineEntity({
   name: "page_key_fact",
   label: "key figure",
   owner: "horizontal",
@@ -241,7 +241,7 @@ export const PAGE_KEY_FACT = defineEntity({
 });
 
 /** ONE TABLE OF FACTS ON A PAGE: its heading and its column names, verbatim; its rows are PAGE_FACT_TABLE_ROW. */
-export const PAGE_FACT_TABLE = defineEntity({
+const PAGE_FACT_TABLE = defineEntity({
   name: "page_fact_table",
   label: "table of facts",
   owner: "horizontal",
@@ -263,7 +263,7 @@ export const PAGE_FACT_TABLE = defineEntity({
 });
 
 /** ONE ROW OF A PAGE'S TABLE OF FACTS: its cells in the table's column order, verbatim; a cell not on file is empty. */
-export const PAGE_FACT_TABLE_ROW = defineEntity({
+const PAGE_FACT_TABLE_ROW = defineEntity({
   name: "page_fact_table_row",
   label: "table row",
   owner: "horizontal",
@@ -284,12 +284,12 @@ export const PAGE_FACT_TABLE_ROW = defineEntity({
 });
 
 /** Where an answer the automatic site updates put on a page comes from (siteGrowth.ts AnswerSourceKind). */
-export const GROWTH_SOURCE_KINDS = ["hours", "contact", "offer", "review", "note"] as const;
+const GROWTH_SOURCE_KINDS = ["hours", "contact", "offer", "review", "note"] as const;
 /** What a line of the site updates' history says happened (siteGrowth.ts GrowthEvent). */
-export const GROWTH_EVENT_KINDS = ["drafted", "grown", "reverted", "paused", "resumed"] as const;
+const GROWTH_EVENT_KINDS = ["drafted", "grown", "reverted", "paused", "resumed"] as const;
 
 /** ONE ANSWER THE AUTOMATIC SITE UPDATES CARRY ON A PAGE, with the record it is traceable to. Kept by siteGrowth.ts only. */
-export const PAGE_GROWTH_ANSWER = defineEntity({
+const PAGE_GROWTH_ANSWER = defineEntity({
   name: "page_growth_answer",
   label: "site update answer",
   owner: "horizontal",
@@ -314,7 +314,7 @@ export const PAGE_GROWTH_ANSWER = defineEntity({
 });
 
 /** ONE LINE OF A PAGE'S SITE-UPDATE HISTORY. Only grows; kept by siteGrowth.ts only. */
-export const PAGE_GROWTH_EVENT = defineEntity({
+const PAGE_GROWTH_EVENT = defineEntity({
   name: "page_growth_event",
   label: "site update",
   owner: "horizontal",
@@ -340,11 +340,11 @@ export const PAGE_CHILD_ENTITIES = [PAGE_KEY_FACT, PAGE_FACT_TABLE, PAGE_FACT_TA
 
 /* ── The Live Page ───────────────────────────────────────────────────────────────────────────────────────────────── */
 
-export const LIVE_BLOCK_KINDS = ["offer", "announcement", "update"] as const;
+const LIVE_BLOCK_KINDS = ["offer", "announcement", "update"] as const;
 const WHOLE_WORDS = Number.MAX_SAFE_INTEGER;
 
 /** One dated block on the Live Page, as livePage.ts writes it. */
-export const LIVE_BLOCK = z.object({
+const LIVE_BLOCK = z.object({
   id: z.string().min(1),
   kind: z.enum(LIVE_BLOCK_KINDS),
   title: z.string(),

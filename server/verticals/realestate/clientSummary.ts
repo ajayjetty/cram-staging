@@ -10,17 +10,17 @@
 import { optionalRead } from "../../notRead";
 import { LEASE_BASIS_WORDS } from "./entities/vocabularies";
 
-export type SummaryPerson = { contactId: number; name: string; role: string; email: string | null; phone: string | null };
-export type SummaryRequirement = { searchId: number; sizeMinSf: number | null; sizeMaxSf: number | null; use: string | null; towns: string[]; rentMax: number | null; rentBasis: string | null; moveInSaid: string | null; musts: string[] };
+type SummaryPerson = { contactId: number; name: string; role: string; email: string | null; phone: string | null };
+type SummaryRequirement = { searchId: number; sizeMinSf: number | null; sizeMaxSf: number | null; use: string | null; towns: string[]; rentMax: number | null; rentBasis: string | null; moveInSaid: string | null; musts: string[] };
 /** A round as the registry shows it (its contract's display, display.ts displayLine): every term it holds, with its day and side. */
-export type SummaryRound = { version: number; day: string; side: string; status: string; terms: string };
+type SummaryRound = { version: number; day: string; side: string; status: string; terms: string };
 /** A deal by its registry name (its title), its client beside it (deals.ts clientRecordOf), its said status and its space gone, typed. */
-export type SummaryDeal = { id: number; title: string; client: string | null; kind: string; space: string; stage: string; rounds: SummaryRound[]; landlordCounter: boolean;
+type SummaryDeal = { id: number; title: string; client: string | null; kind: string; space: string; stage: string; rounds: SummaryRound[]; landlordCounter: boolean;
   statusSaid?: { said: string; on: string | null }; spaceGone?: { as: string; on: string | null } };
-export type SummaryDocument = { id: number; kind: string; day: string; blanks?: number };
-export type SummaryTask = { id: number; title: string; status: string; due: string | null };
-export type SummaryEmail = { to: string | null; draftId: number; documentId: number; state: string };
-export type ClientSummary = {
+type SummaryDocument = { id: number; kind: string; day: string; blanks?: number };
+type SummaryTask = { id: number; title: string; status: string; due: string | null };
+type SummaryEmail = { to: string | null; draftId: number; documentId: number; state: string };
+type ClientSummary = {
   client: { contactId: number; name: string };
   people: SummaryPerson[];
   requirements: SummaryRequirement[];
@@ -189,7 +189,7 @@ export async function clientSummary(businessId: number, contactId: number, tz: s
 }
 
 /** The summary said as one answer: the sections that have something, in a set order; an empty one is not printed. Pure. */
-export function summarySaid(s: ClientSummary, title: string): string {
+function summarySaid(s: ClientSummary, title: string): string {
   // AN EMPTY SECTION IS NOT PRINTED (screen-rules M1, the owner 11-04): the reply check reads its nones from labelSummary, not this text.
   const sec = (name: string, lines: string[]) => (lines.length ? `**${name}**\n${lines.map((l) => `- ${l}`).join("\n")}` : "");
   const money = (n: number | null) => (n == null ? "" : `$${n.toFixed(2)}`);

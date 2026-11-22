@@ -15,9 +15,9 @@ import { defineEntity } from "../defineEntity";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const OFFER_DEAL_TYPES = ["percent_off", "bogo", "freebie", "bundle", "event", "other"] as const;
-export const OFFER_AUDIENCES = ["all", "new", "lapsed", "vip", "loyalty"] as const;
-export const OFFER_STATUSES = ["draft", "scheduled", "active", "expired", "archived"] as const;
+const OFFER_DEAL_TYPES = ["percent_off", "bogo", "freebie", "bundle", "event", "other"] as const;
+const OFFER_AUDIENCES = ["all", "new", "lapsed", "vip", "loyalty"] as const;
+const OFFER_STATUSES = ["draft", "scheduled", "active", "expired", "archived"] as const;
 
 /** No length is put on his fine print (rule 1: nothing cuts what he wrote); the column is text. */
 const WHOLE = Number.MAX_SAFE_INTEGER;

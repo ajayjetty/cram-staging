@@ -42,7 +42,7 @@ type FormRow = { id: number; name: string; kind: string; fileKey: string; fileNa
 export const checkedAtUpload = (kind: string | null | undefined): boolean => !isTenancyTemplateKind(kind);
 
 /** A form's text as Claude is given it: one line a paragraph, no empty line, whole (the desk's order 3, 10-13). `cut` is never set now. */
-export function textForReading(text: string): { read: string; cut: boolean } {
+function textForReading(text: string): { read: string; cut: boolean } {
   const whole = (text ?? "").split(/\r?\n/).map((l) => l.trimEnd()).filter((l) => l.trim()).join("\n");
   return { read: whole, cut: false };
 }
@@ -132,7 +132,7 @@ const TERM_SAID: Record<string, string> = {
 };
 
 /** What goes in a blank placed on this field, in his words. Pure. */
-export function takesSaid(field: string, sale: boolean): string {
+function takesSaid(field: string, sale: boolean): string {
   if (field === "$landlordName") return sale ? "the seller" : "the landlord";
   return FROM_THE_RECORD[field]
     ?? blankNameFor(field, sale)?.say
@@ -146,7 +146,7 @@ export function takesSaid(field: string, sale: boolean): string {
  * WHAT HE IS TOLD: how many blanks, then the three lists, each blank by the words of its own line, then how to
  * see it filled. A list with nothing in it is not shown. Pure.
  */
-export function formCheckSaid(tpl: { name: string; kind: string }, placeholders: MappedPlaceholder[], opts?: { cut?: boolean }): string {
+function formCheckSaid(tpl: { name: string; kind: string }, placeholders: MappedPlaceholder[], opts?: { cut?: boolean }): string {
   const { fills, nothing, asWritten } = formLists(placeholders);
   const sale = tpl.kind === "loi_purchase";
   const n = fills.length + nothing.length;
@@ -175,7 +175,7 @@ function withHeldLines(templateId: number, blanks: unknown): unknown {
  * THE LINES OF A REFUSED MAP THAT PASSED, held for the turn: every line given but those refused by their own text (a blank the form does not
  * hold, a field that is none, a name that cannot be written or replaces words of the form). Lines compared as text, spacing aside. Pure.
  */
-export function linesThatPassed(given: Record<string, unknown>, refused: { blanks: string[]; fields: string[]; tokens: string[] }): Record<string, unknown> {
+function linesThatPassed(given: Record<string, unknown>, refused: { blanks: string[]; fields: string[]; tokens: string[] }): Record<string, unknown> {
   // parse-only: map keys and form tokens compared as text, runs of spacing aside
   const flat = (x: string) => x.split(/\s+/).filter(Boolean).join(" ");
   const off = new Set([...refused.blanks, ...refused.tokens].map(flat));
@@ -257,7 +257,7 @@ export async function placeTenancyBlanks(businessId: number, tpl: FormRow, blank
  * one line of the form are said together under that line, with how many; a blank alone in its line as before. Where a
  * blank stands is found as text (its token and the words before it on the form), nothing is read for meaning. Pure.
  */
-export function stillBlankSaid(missing: Array<{ token: string; rowLabel?: string; label?: string; part?: string }>, formText: string): string[] {
+function stillBlankSaid(missing: Array<{ token: string; rowLabel?: string; label?: string; part?: string }>, formText: string): string[] {
   const lines = formText.split("\n").map((l) => l.trim()).filter(Boolean);
   const lineOf = (p: { token: string; rowLabel?: string }) => lineOfBlank(p, lines);
   const byLine = new Map<string, typeof missing>();
@@ -340,7 +340,7 @@ const unattendedFormTurn: FormTurn = async (biz, instruction) => {
 let formTurn: FormTurn | null = process.env.VITEST ? null : unattendedFormTurn;
 
 /** What the unattended turn is asked: this form, its blanks, nothing else. Pure. */
-export function formInstruction(tpl: { id: number; name: string; kind?: string | null }, text: string): string {
+function formInstruction(tpl: { id: number; name: string; kind?: string | null }, text: string): string {
   return `The owner just added his Word form on the Forms page. Nobody is in this conversation: name its blanks and stop. ${readFormNote(tpl, text)}`;
 }
 

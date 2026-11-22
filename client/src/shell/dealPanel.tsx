@@ -49,7 +49,7 @@ const KIND_SIDE: Record<string, string> = { tenant_rep: "tenant", buyer_rep: "bu
  * Negotiating"). The side is said only when the kind's own name does not say it: "Listing, lease · for the
  * landlord · Negotiating", "Tenant rep · Negotiating". Pure.
  */
-export function dealUnderName(kind: string, side: string | null | undefined, stage: string, step?: string | null): string {
+function dealUnderName(kind: string, side: string | null | undefined, stage: string, step?: string | null): string {
   return [KIND[kind] ?? word(kind), side && side !== KIND_SIDE[kind] ? `for the ${side}` : "", stageSaid(stage, step, kind)].filter(Boolean).join(" · ");
 }
 
@@ -63,7 +63,7 @@ export function stageSaid(stage: string, _step?: string | null, kind?: string | 
  * was marked "Draft", our stored word for a round nobody has answered). A round with a stored word not known here
  * says nothing at its right, never the stored word.
  */
-export function roundSaid(status: string | undefined, authoredBy: string | undefined): string | undefined {
+function roundSaid(status: string | undefined, authoredBy: string | undefined): string | undefined {
   switch (status) {
     case "draft": return authoredBy === "them" ? "Not yet answered" : "On the table";
     case "sent": return "Sent";
@@ -101,7 +101,7 @@ export const quiet = (at: string | Date): string => {
  * A round's own acceptance date, a calendar day kept as YYYY-MM-DD, as "May 15, 2026"; "" when the round has
  * none. Read at noon so no time zone moves the day.
  */
-export const acceptedDay = (iso: unknown): string => {
+const acceptedDay = (iso: unknown): string => {
   const d = typeof iso === "string" && iso ? new Date(`${iso.slice(0, 10)}T12:00:00`) : null;
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 };

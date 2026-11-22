@@ -13,7 +13,7 @@
  * is left goes without strict: its arguments are still checked by its own form and the figure
  * guard, as every tool's are.
  */
-export const STRICT_LIMITS = { tools: 20, optional: 24, unions: 16 } as const;
+const STRICT_LIMITS = { tools: 20, optional: 24, unions: 16 } as const;
 
 type Schema = Record<string, unknown>;
 
@@ -210,7 +210,7 @@ export function strictCost(schema: Schema): { optional: number; unions: number }
  * before any other; a tool not named here goes strict only with room left. A lane adds its write tool here when it builds it, and
  * scripts/check-strict-budget-1102.ts fails the build when one of them is sent without strict.
  */
-export const STRICT_FIRST: readonly string[] = [
+const STRICT_FIRST: readonly string[] = [
   // The record writes (S1 to S10) are not strict since the hotfix of 11-03 (PROVEN_STRICT below): the app checks their input.
   // The workflow tools.
   "email_letter", "act", "match", "compare", "catch_up", "client_handoff", "holding_up", "open_letter", "find_document", "query_sql",
@@ -221,7 +221,7 @@ export const STRICT_FIRST: readonly string[] = [
  * which Anthropic took. Since the release of 11-03 the 10 record writes went strict too (about 53,600 bytes) and Anthropic refused every
  * chat turn: "The compiled grammar is too large" (live 11-03 10:44). Every other tool goes non-strict; its input is checked by the app.
  */
-export const PROVEN_STRICT: ReadonlySet<string> = new Set([
+const PROVEN_STRICT: ReadonlySet<string> = new Set([
   "resolve_entity", "hand_to_operator", "remember", "read_file", "recall", "query_sql", "act", "email_letter", "match", "compare",
   "catch_up", "client_handoff", "holding_up", "open_letter", "find_document",
 ]);

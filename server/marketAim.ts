@@ -37,9 +37,9 @@ import type { MissionState } from "./missions";
 import { tacticByKey } from "../shared/playbooks";
 
 /** One open move. */
-export type AimMove = { n: number; title: string; tacticKey?: string | null };
+type AimMove = { n: number; title: string; tacticKey?: string | null };
 
-export type MarketAim = {
+type MarketAim = {
   missionTitle: string;
   /**
    * The plan in its own words, for the live-search model to read: the current move's title,
@@ -82,7 +82,7 @@ export type PlanFit = {
  * move's title (partner, corporate, cross-promotion) used to decide it; a step with no tactic
  * is not treated as one.
  */
-export function wantsProspects(move: AimMove): boolean {
+function wantsProspects(move: AimMove): boolean {
   return !!move.tacticKey && tacticByKey(move.tacticKey)?.subgoal === "co-marketing";
 }
 
@@ -112,7 +112,7 @@ export function planFit(
 }
 
 /** A find of the right shape for a move hunting prospects. */
-export const PROSPECT_BOOST = 6;
+const PROSPECT_BOOST = 6;
 
 /**
  * The line the card shows: why this is on screen, in terms of the owner's own plan.

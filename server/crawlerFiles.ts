@@ -25,11 +25,11 @@ import { ENV } from "./_core/env";
 import { getAllBusinesses, getAllPublishedMicrosites } from "./db";
 import { liveBlockCounts } from "./livePage";
 
-export const CRAWLER_CACHE_MS = 10 * 60 * 1000;
+const CRAWLER_CACHE_MS = 10 * 60 * 1000;
 
-export type SitemapEntry = { loc: string; lastmod?: string | null };
+type SitemapEntry = { loc: string; lastmod?: string | null };
 
-export type LlmsBusiness = {
+type LlmsBusiness = {
   id: number;
   name: string;
   description?: string | null;
@@ -54,7 +54,7 @@ const isoDay = (d: Date | string | null | undefined): string | null => {
 };
 
 /** Pure: the sitemap document. Exported for tests. */
-export function buildSitemap(entries: SitemapEntry[]): string {
+function buildSitemap(entries: SitemapEntry[]): string {
   const body = entries
     .map((e) => `  <url><loc>${xmlEsc(e.loc)}</loc>${e.lastmod ? `<lastmod>${xmlEsc(e.lastmod)}</lastmod>` : ""}</url>`)
     .join("\n");
@@ -62,12 +62,12 @@ export function buildSitemap(entries: SitemapEntry[]): string {
 }
 
 /** Pure: robots.txt. The embed is a chrome-light copy of the Live Page, one indexable version is enough. */
-export function buildRobots(base: string): string {
+function buildRobots(base: string): string {
   return ["User-agent: *", "Allow: /", "Disallow: /embed/", "Disallow: /api/", "", `Sitemap: ${base}/sitemap.xml`, ""].join("\n");
 }
 
 /** Pure: llms.txt, a section per business, its own words only. Exported for tests. */
-export function buildLlmsTxt(businesses: LlmsBusiness[], base: string): string {
+function buildLlmsTxt(businesses: LlmsBusiness[], base: string): string {
   const lines: string[] = [
     "# Cram, hosted pages for local businesses",
     "",
@@ -89,7 +89,7 @@ export function buildLlmsTxt(businesses: LlmsBusiness[], base: string): string {
 }
 
 /** Everything the three files need, from the DB, in one pass. Exported so the readiness step reuses it. */
-export async function collectCrawlerInput(): Promise<{ entries: SitemapEntry[]; businesses: LlmsBusiness[] }> {
+async function collectCrawlerInput(): Promise<{ entries: SitemapEntry[]; businesses: LlmsBusiness[] }> {
   const base = publicBase();
   const [bizRows, pages, blockCounts] = await Promise.all([getAllBusinesses(), getAllPublishedMicrosites(), liveBlockCounts()]);
   const pagesByBiz = new Map<number, typeof pages>();

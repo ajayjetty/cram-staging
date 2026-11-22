@@ -11,7 +11,7 @@ import { and, desc, eq, gte, like } from "drizzle-orm";
 import { activityLogs } from "../drizzle/schema";
 import { getDb, insertActivityLog } from "./db";
 
-export const APP_FACT = "app_fact:";
+const APP_FACT = "app_fact:";
 /** How far back Claude is shown them. */
 const SHOWN_FOR_MS = 2 * 24 * 60 * 60 * 1000;
 

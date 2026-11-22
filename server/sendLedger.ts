@@ -42,7 +42,7 @@ export const REFUSED = "refused";
  * count is kept on the row itself ("refusals:N" where the provider's id would be: a refused
  * send has none), so there is no migration. An owner's own second and third try still go at once.
  */
-export const MAX_REFUSALS = 10;
+const MAX_REFUSALS = 10;
 /** How many times this row's message has been refused, as SQL: 0 when none was counted (a row refused before the count was kept starts from 0). */
 const refusalsSql = sql`coalesce(substring(${sentMessages.providerId} from '^refusals:([0-9]+)$')::int, 0)`;
 
@@ -56,7 +56,7 @@ export function refusalsOf(providerId: string | null | undefined): number {
 export const IN_FLIGHT_MS = 5 * 60_000;
 
 /** What makes two attempts the same send. Stable across processes and restarts. */
-export function sendKeyOf(businessId: number, channel: Channel, to: string, body: string): string {
+function sendKeyOf(businessId: number, channel: Channel, to: string, body: string): string {
   // parse-only: case and spacing folded for a dedupe hash key
   const norm = (s: string) => (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
   return createHash("sha256")
@@ -186,7 +186,7 @@ export async function claimSend(
  * (settled as refused and not counted): this try never reached the provider, so it must not
  * read later as "a try that never heard back". `heldBy` says which key stopped it.
  */
-export type ClaimBoth =
+type ClaimBoth =
   | { ok: true; ids: number[] }
   | { ok: false; claim: Exclude<Claim, { ok: true }>; heldBy: "first" | "second" };
 

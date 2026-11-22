@@ -14,7 +14,7 @@ import {
   type KeepInput, type KnowledgeExtra, type KnowledgeLink,
 } from "./knowledge";
 
-export type KnowledgeToolInput = {
+type KnowledgeToolInput = {
   op: "keep" | "list" | "change" | "delete";
   words?: string; summary?: string; medium?: KeepInput["medium"]; kind?: string; usage?: KnowledgeUsage;
   sensitivity?: SensitivityFlag[]; links?: KnowledgeLink[]; photo_id?: number; document_id?: number; extras?: KnowledgeExtra[];

@@ -50,9 +50,9 @@ import { markStoppedForCorrection } from "../../_core/turnPayload";
 import { safeZone } from "../../timezone";
 export { isNoticeKind, NOTICE_KINDS, type NoticeKind } from "./noticeKinds";
 
-export const NOTICE_WEIGHT = "THIS NOTICE CARRIES LEGAL WEIGHT. Read the filled form before it goes. I worked out no figure and did not check it against the lease or your state's rules.";
+const NOTICE_WEIGHT = "THIS NOTICE CARRIES LEGAL WEIGHT. Read the filled form before it goes. I worked out no figure and did not check it against the lease or your state's rules.";
 /** The same, when a rent on it was worked out from the lease's stored yearly rise: that one figure is said as worked out. */
-export const NOTICE_WEIGHT_WORKED = "THIS NOTICE CARRIES LEGAL WEIGHT. Read the filled form before it goes. A rent on it is worked out from the lease's yearly rise, not written in the lease; check it. I did not check the notice against the lease or your state's rules.";
+const NOTICE_WEIGHT_WORKED = "THIS NOTICE CARRIES LEGAL WEIGHT. Read the filled form before it goes. A rent on it is worked out from the lease's yearly rise, not written in the lease; check it. I did not check the notice against the lease or your state's rules.";
 
 /** A step's typed figures as money ("$4,300", "$51,600 a year"); undefined with none. Nothing is worked out. Pure. */
 const stepMoney = (f: RentFigures | undefined): string | undefined => {
@@ -75,7 +75,7 @@ const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigi
  * before today, or before a lease that has not begun, on its start day (the opening rent is the rent, not a change); the
  * step named is the first after it. With none stored after it, none is named (`noLaterStep`), and no figure is worked out.
  */
-export function leaseValues(terms: LeaseTerms | null | undefined, today: string): LetterLease & { nextStep?: { value: string; on: string; worked?: Worked }; rentNow?: string; rentNowWorked?: Worked; noLaterStep?: { value: string; on: string } } {
+function leaseValues(terms: LeaseTerms | null | undefined, today: string): LetterLease & { nextStep?: { value: string; on: string; worked?: Worked }; rentNow?: string; rentNowWorked?: Worked; noLaterStep?: { value: string; on: string } } {
   if (!terms) return {};
   const option = (terms.options ?? []).find((o) => o.kind === "renew") ?? terms.options?.[0];
   const notice = datesOf(terms, today).find((d) => d.kind === "optionNotice");
@@ -128,7 +128,7 @@ export function leaseValues(terms: LeaseTerms | null | undefined, today: string)
  * year's rent when a yearly rise is stored (rentYears), else the last step in force on or before the day; and the next one
  * after it. Null when the lease holds nothing for that day. His figure is never changed. Pure.
  */
-export function leaseRentOn(terms: LeaseTerms | null | undefined, day: string): { rent: string; from: string; next?: { rent: string; on: string } } | null {
+function leaseRentOn(terms: LeaseTerms | null | undefined, day: string): { rent: string; from: string; next?: { rent: string; on: string } } | null {
   if (!terms || !day) return null;
   const sayRent = (amount: number | undefined, per: string | undefined, words: string) => (amount != null ? (per === "year" ? `${money(amount)} a year` : `${money(amount)} a month`) : words);
   const years = rentYears(terms).map((y) => ({ on: y.on, rent: sayRent(y.amount, y.per, y.words ?? "") }));
@@ -145,7 +145,7 @@ export function leaseRentOn(terms: LeaseTerms | null | undefined, day: string): 
 /** What each notice needs before it can be drafted at all, said when it is missing. Pure. */
 const sayIso = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-export function missingFor(kind: NoticeKind, said: LetterSaid, lease: LetterLease & { noLaterStep?: { value: string; on: string } }): string | null {
+function missingFor(kind: NoticeKind, said: LetterSaid, lease: LetterLease & { noLaterStep?: { value: string; on: string } }): string | null {
   // NO LATER STEP IS STORED: said plainly, and asked; no figure is worked out from a yearly rise (the owner's rule 3).
   if (kind === "rent_increase" && !said.newRent && lease.noLaterStep) return `The lease on file has no rent step after the one in force (${lease.noLaterStep.value}, from ${sayIso(lease.noLaterStep.on)}), so there is no new rent on file to put on the notice. What is the new rent, and from which day?`;
   if (kind === "rent_increase" && !said.newRent) return "A rent increase needs the new rent: say it (\"$14,420 from January 1\"), or read the signed lease first so its next rent step can be used.";

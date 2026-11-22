@@ -67,7 +67,7 @@ export type OnFile = {
  * The figures on file for a building, from its current rows (newest first), for one period or all. Newest wins per
  * category, per tenant. Pure.
  */
-export function onFileFrom(rows: EntryRow[], periodLabel: string | null): OnFile {
+function onFileFrom(rows: EntryRow[], periodLabel: string | null): OnFile {
   const out: OnFile = { estimatedMonthly: {}, actualAnnual: {}, tenants: [], paid: [], periods: [], ids: { estimate: {}, actual: {} } };
   const seenUnits = new Set<string>();
   const seenPaid = new Set<string>();
@@ -109,7 +109,7 @@ export function onFileFrom(rows: EntryRow[], periodLabel: string | null): OnFile
   return out;
 }
 
-export async function chargesOnFile(businessId: number, propertyId: number, periodLabel: string | null): Promise<OnFile> {
+async function chargesOnFile(businessId: number, propertyId: number, periodLabel: string | null): Promise<OnFile> {
   return onFileFrom(await currentEntries(businessId, propertyId), periodLabel);
 }
 
@@ -125,7 +125,7 @@ const unitToken = (raw: unknown): string => String(raw ?? "").trim().replace(/^(
  * the one tenancy on that unit. A name is never matched to a tenancy. One payment per tenant (the newest; the others
  * named back to him when their figure differs). A tenancies read that fails is thrown: nothing is reconciled on it.
  */
-export async function resolvePayments(businessId: number, propertyId: number, onFile: OnFile): Promise<{ tenants: OnFile["tenants"]; paid: OnFile["paid"]; differs: string[] }> {
+async function resolvePayments(businessId: number, propertyId: number, onFile: OnFile): Promise<{ tenants: OnFile["tenants"]; paid: OnFile["paid"]; differs: string[] }> {
   const { tenanciesOf } = await import("./propertyWork");
   const leases = ((await tenanciesOf(businessId, propertyId)) as Array<{ id: number; tenantName: string; unit: string | null }>)
     .map((t) => ({ id: t.id, name: t.tenantName, unit: unitToken(t.unit) }));
@@ -159,7 +159,7 @@ export { tenantSaid };
  * BY WHAT EACH TENANT PAID (#3523): every expense of the year, the building's total, then each tenant's share of it,
  * what they paid, and the balance. Every figure from the records; what is not on file is named. Pure.
  */
-export function paidLines(r: NnnReconciliation): string[] {
+function paidLines(r: NnnReconciliation): string[] {
   const bills = r.categories.filter((c) => c.actualAnnual !== null);
   const who = tenantSaid;
   return [

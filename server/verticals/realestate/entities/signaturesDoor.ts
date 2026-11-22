@@ -34,7 +34,7 @@ import { SIGNATURES, SIGNATURE_BLOCK, SIGNATURE_WORD } from "./signatures";
 import { dealInBook } from "./deal";
 import { inputId } from "../../../records/inputId";
 
-export const SIGNATURES_PREFIX = "Signatures: ";
+const SIGNATURES_PREFIX = "Signatures: ";
 const refuse = (words: string): never => { throw new RefusedWrite(words); };
 type Kept = { blocks: Block[]; byWord: ByWord[] };
 // parse-only: a side's name, its case and marks aside, for equality of sides

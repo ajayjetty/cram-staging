@@ -18,10 +18,10 @@ import { and, desc, eq, sql, isNotNull } from "drizzle-orm";
 import { dashboardFeed } from "../drizzle/schema";
 import { getDb, insertChatMessage, insertFeedItem } from "./db";
 
-export type RingReached = { pushed: number; emailed: boolean; /** Kept from his phone by his own notification choices (push.ts sendPushTold). */ byChoice?: boolean };
+type RingReached = { pushed: number; emailed: boolean; /** Kept from his phone by his own notification choices (push.ts sendPushTold). */ byChoice?: boolean };
 
 /** What the chat says when a reminder or a due task rings. */
-export function ringChatText(task: { title: string; description?: string | null }, reminder: boolean, reached: RingReached): string {
+function ringChatText(task: { title: string; description?: string | null }, reminder: boolean, reached: RingReached): string {
   const also = reached.pushed > 0
     ? "It rang on your phone too."
     : reached.emailed
@@ -39,7 +39,7 @@ export function ringChatText(task: { title: string; description?: string | null 
  * set", whose link names the task). Null is the first conversation, which is also where a
  * task made outside a chat (on Today, by a goal) is said.
  */
-export async function threadOfTask(businessId: number, taskId: number): Promise<number | null> {
+async function threadOfTask(businessId: number, taskId: number): Promise<number | null> {
   const db = await getDb();
   if (!db) return null;
   const rows = await db

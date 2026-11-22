@@ -13,7 +13,7 @@ import { lookup } from "node:dns/promises";
 import net from "node:net";
 
 /** A loopback, private, link-local, carrier or unspecified address, in either family. Pure. */
-export function isPrivateAddress(ip: string): boolean {
+function isPrivateAddress(ip: string): boolean {
   const v = net.isIP(ip);
   if (v === 4) {
     const [a, b] = ip.split(".").map(Number);
@@ -32,7 +32,7 @@ export function isPrivateAddress(ip: string): boolean {
 }
 
 /** A name that is ours or the machine's, never a public site: localhost, *.internal, *.local, a bare word. Pure. */
-export function nameLooksInternal(hostname: string): boolean {
+function nameLooksInternal(hostname: string): boolean {
   // parse-only: URL syntax
   const h = hostname.toLowerCase().replace(/\.$/, "");
   // parse-only: URL syntax

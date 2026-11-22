@@ -11,7 +11,7 @@
 import { reviewAudienceFor } from "./verticalModule";
 
 /** The prompt every review-request button sends. */
-export const REVIEW_ASK = "Ask my recent customers for a Google review.";
+const REVIEW_ASK = "Ask my recent customers for a Google review.";
 
 export async function canAskForReviews(businessId: number): Promise<boolean> {
   try {

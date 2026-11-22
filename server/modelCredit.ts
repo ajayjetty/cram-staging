@@ -127,7 +127,7 @@ const EMPTY_USD = 0.5;
  * balance to read, so this says so and never guesses; each account's spend is read from its own
  * usage rows instead. The key itself is never logged or returned.
  */
-export async function readCredit(_fetchFn: typeof fetch = fetch, now = Date.now()): Promise<Credit> {
+async function readCredit(_fetchFn: typeof fetch = fetch, now = Date.now()): Promise<Credit> {
   if (!(process.env.ANTHROPIC_API_KEY ?? "").trim()) return { readable: false, why: "no Claude key is set (ANTHROPIC_API_KEY)", readAt: now };
   return { readable: false, why: "every model call goes to Claude's own service, which gives no balance to read; watch each account's spend below", readAt: now };
 }
@@ -149,7 +149,7 @@ let lastCredit: Credit | null = null;
 const READ_EVERY_MS = 10 * 60_000;
 
 /** The timer's check: read the balance and keep it for /staff. Claude's service gives none to read (10-05). */
-export async function checkCredit(fetchFn: typeof fetch = fetch): Promise<Credit> {
+async function checkCredit(fetchFn: typeof fetch = fetch): Promise<Credit> {
   const c = await readCredit(fetchFn);
   lastCredit = c;
   return c;
@@ -198,14 +198,14 @@ export const capUsd = (): number => { const n = Number(process.env.MODEL_CAP_USD
 /** MODEL_CAP_MODE=alert: we are told at 80% and at the cap, and no account is stopped. */
 export const stops = (): boolean => (process.env.MODEL_CAP_MODE ?? "").trim().toLowerCase() !== "alert";
 /** The period the cap counts over: "day" (a Pacific calendar day) or "month" (the default). */
-export type CapPeriod = "day" | "month";
+type CapPeriod = "day" | "month";
 export const capPeriod = (): CapPeriod => ((process.env.MODEL_CAP_PERIOD ?? "").trim().toLowerCase() === "day" ? "day" : "month");
 /**
  * Whose spend the cap counts: "account" (each business on its own, the default) or "platform"
  * (every account's model spend together, rows with no business too; the owner, 10-16: "$20
  * total, meaning the tester, the realtor and me combined, can use 20 bucks a day").
  */
-export type CapScope = "account" | "platform";
+type CapScope = "account" | "platform";
 export const capScope = (): CapScope => ((process.env.MODEL_CAP_SCOPE ?? "").trim().toLowerCase() === "platform" ? "platform" : "account");
 const WARN_AT = 0.8;
 const LIFTED = "model_cap_lifted";
@@ -237,7 +237,7 @@ export function periodOf(now: Date = new Date(), period: CapPeriod = capPeriod()
 export type CapState = { spentUsd: number; capUsd: number; lifted: boolean; pct: number; over: boolean; warn: boolean; month: string; period: CapPeriod };
 
 /** Where a spend stands against a cap. Pure. */
-export function capStateOf(spentUsd: number, cap: number, lifted: boolean, month: string, period: CapPeriod = "month"): CapState {
+function capStateOf(spentUsd: number, cap: number, lifted: boolean, month: string, period: CapPeriod = "month"): CapState {
   const pct = cap > 0 ? spentUsd / cap : 0;
   return { spentUsd, capUsd: cap, lifted, pct, over: pct >= 1, warn: pct >= WARN_AT && pct < 1, month, period };
 }
@@ -296,12 +296,12 @@ export async function capState(businessId: number, now = Date.now()): Promise<Ca
 }
 
 /** Said to the owner at the cap. Plain, and true: we are told in the same breath. */
-export const OVER_CAP_REPLY =
+const OVER_CAP_REPLY =
   "This account has reached this month's limit for the assistant, so I have not done anything. We have been told and will be in touch. Everything already on your account is still here.";
 /** Said at a day's cap (the owner's own words, 10-16): no figures, no how. */
-export const OVER_DAY_CAP_REPLY = "Today's budget is used up; it comes back tomorrow at midnight.";
+const OVER_DAY_CAP_REPLY = "Today's budget is used up; it comes back tomorrow at midnight.";
 /** Said at the whole platform's monthly cap. */
-export const OVER_PLATFORM_MONTH_REPLY = "This month's budget is used up; it comes back on the first of next month.";
+const OVER_PLATFORM_MONTH_REPLY = "This month's budget is used up; it comes back on the first of next month.";
 
 // ── The whole platform's spend this period (MODEL_CAP_SCOPE=platform) ─────────────
 
@@ -331,7 +331,7 @@ export async function platformCapFor(now: Date = new Date()): Promise<CapState |
 let platformCache: { at: number; state: CapState } | null = null;
 
 /** The platform's standing, read at most once a minute: every turn and every job asks. */
-export async function platformState(now = Date.now()): Promise<CapState | null> {
+async function platformState(now = Date.now()): Promise<CapState | null> {
   if (platformCache && now - platformCache.at < CAP_CACHE_MS) return platformCache.state;
   const state = await platformCapFor(new Date(now));
   if (state) platformCache = { at: now, state };
@@ -350,7 +350,7 @@ function tellPlatform(s: CapState): void {
 const platformReply = (s: CapState): string => (s.period === "day" ? OVER_DAY_CAP_REPLY : OVER_PLATFORM_MONTH_REPLY);
 
 /** A model call refused because the platform's budget for this period is used up. Its message is the plain sentence. */
-export class BudgetUsedUpError extends Error {
+class BudgetUsedUpError extends Error {
   readonly budgetUsedUp = true;
   constructor(message: string) { super(message); this.name = "BudgetUsedUpError"; }
 }

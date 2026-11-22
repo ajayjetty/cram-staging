@@ -14,7 +14,7 @@ import { choice } from "../capabilities/define";
 
 /** One control: what it is, its type, and (for a choice) its allowed values. */
 /** listMin: when the tool takes a list of it, the fewest items the list may hold (the tool's own rule, kept with the entry). */
-export type ControlSpec = ({ label: string; describe?: string; type: "text"; maxLength?: number; minLength?: number; trim?: true }
+type ControlSpec = ({ label: string; describe?: string; type: "text"; maxLength?: number; minLength?: number; trim?: true }
   | { label: string; describe?: string; type: "words"; minLength?: number; trim?: true }
   | { label: string; describe?: string; type: "count"; min?: number; max?: number; unit?: string }
   | { label: string; describe?: string; type: "number"; min?: number; positive?: true; unit?: string }
@@ -46,7 +46,7 @@ function schemaOf(s: ControlSpec): z.ZodTypeAny {
 const KIND_OF: Record<ControlSpec["type"], string> = { text: "text", words: "words", count: "integer", number: "number", yes_no: "boolean", choice: "enum", day: "text", map: "object" };
 
 /** Every tool's controls, by their set's name: what a tied field's description is read from. */
-export const CONTROL_SETS = new Map<string, SlotContract>();
+const CONTROL_SETS = new Map<string, SlotContract>();
 
 /** What a control's value is, by its declared type. */
 type OutOf<S> = S extends { type: "choice"; choices: readonly (infer C)[] } ? C : S extends { type: "count" | "number" } ? number : S extends { type: "yes_no" } ? boolean : string;

@@ -8,7 +8,7 @@
 /** A blank Claude said to leave exactly as the form writes it (server/templates/mapping.ts OPTIONAL_BLANK). */
 export const LEFT_AS_WRITTEN = "optional";
 
-export type FormBlank = {
+type FormBlank = {
   token: string; label?: string; rowLabel?: string; field: string | null;
   /** The token is words of the blank's own line, and only this part of them is replaced. */
   part?: string;

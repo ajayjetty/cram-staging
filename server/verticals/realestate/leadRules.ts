@@ -20,7 +20,7 @@ export const failedTo = (what: string) => (e: unknown): null => {
   return null;
 };
 
-export const LEAD_PREFIX = "Lead: ";
+const LEAD_PREFIX = "Lead: ";
 export { LEAD_STEPS, LEAD_SOURCES, type LeadStep, type LeadSource };
 export type { Lead, OpenLead };
 /** Days with no touch before an open lead has gone quiet. */
@@ -42,12 +42,12 @@ export const isOpenLead = (l: Pick<Lead, "step"> & { closed?: boolean }) => !l.c
 export const days = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS);
 export const sayDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 /** "14:00" as "2:00 PM". Pure. */
-export const sayClock = (hhmm: string) => {
+const sayClock = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 /** The next step's day, and its time when one is kept. Pure. */
-export const sayNextOn = (l: Pick<Lead, "nextStepOn" | "nextStepAt">) =>
+const sayNextOn = (l: Pick<Lead, "nextStepOn" | "nextStepAt">) =>
   l.nextStepOn ? `${sayDay(l.nextStepOn)}${l.nextStepAt ? ` at ${sayClock(l.nextStepAt)}` : ""}` : "";
 /**
  * The next step's day and time as he reads it, in the business's zone: "Tue, Oct 13 at 2:00 PM PDT",
@@ -111,7 +111,7 @@ export function agreementSpan(l: Pick<Lead, "agreement">): string {
   return days ? `agreement ${days}` : "";
 }
 /** The agreement's days alone: "from Oct 1, 2026 to Sep 30, 2027"; "" with neither. Pure. */
-export function agreementDays(l: Pick<Lead, "agreement">): string {
+function agreementDays(l: Pick<Lead, "agreement">): string {
   const a = l.agreement;
   const say = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   if (!a?.startsOn && !a?.endsOn) return "";

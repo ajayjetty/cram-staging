@@ -265,7 +265,7 @@ async function processExpiredOffers(): Promise<void> {
  * are at risk. Each rung is stamped on the appointment, so a restart or a second scheduler
  * never texts anyone twice.
  */
-export async function processDueAppointmentReminders(): Promise<void> {
+async function processDueAppointmentReminders(): Promise<void> {
   const upcoming = await getAppointmentsStartingWithin(RUNGS[0].hoursBefore + 1);
   if (!upcoming.length) return;
   const now = Date.now();

@@ -20,13 +20,13 @@ const KEEP_MS = 24 * 60 * 60_000;
 const ONE_WAIT_MS = 6_000;
 
 /** An address has a street number; a town's name or a landmark's alone does not. A format, read by character. */
-export function hasStreetNumber(s: string): boolean {
+function hasStreetNumber(s: string): boolean {
   const first = s.trim().split(" ")[0] ?? "";
   return first.length > 0 && first[0] >= "0" && first[0] <= "9";
 }
 
 /** The one-row file the geocoder reads: "1,street,city,state,zip". Pure. */
-export function oneRowFile(address: string): string | null {
+function oneRowFile(address: string): string | null {
   const zip = zipInAddress(address);
   const town = townInAddress(address) ?? townForZip(zip)?.city ?? null;
   if (!town && !zip) return null;
@@ -39,7 +39,7 @@ export function oneRowFile(address: string): string | null {
  * The address's point, or null when it cannot be found. One of the business's own listings at
  * that street address answers first. Kept a day in memory; the rule itself keeps it for good.
  */
-export async function pointOfAddress(businessId: number, address: string, fetchFn: typeof fetch = fetch, now = Date.now()): Promise<Point | null> {
+async function pointOfAddress(businessId: number, address: string, fetchFn: typeof fetch = fetch, now = Date.now()): Promise<Point | null> {
   const key = `${businessId}:${labelKey(address)}`;
   const hit = kept.get(key);
   if (hit && now - hit.at < KEEP_MS) return hit.point;

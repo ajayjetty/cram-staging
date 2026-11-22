@@ -9,8 +9,8 @@
 
 import { dealOpen } from "./deal";
 
-export type DealFlagKind = "space_went_to" | "space_gone" | "listing_not_in_export" | "listing_not_in_latest" | "listing_stale" | "agreement_ended" | "step_overdue";
-export type DealFlag = { kind: DealFlagKind; line: string };
+type DealFlagKind = "space_went_to" | "space_gone" | "listing_not_in_export" | "listing_not_in_latest" | "listing_stale" | "agreement_ended" | "step_overdue";
+type DealFlag = { kind: DealFlagKind; line: string };
 export type NextStep = { line: string; on: string | null };
 
 /** A day, YYYY-MM-DD, in a zone. */

@@ -21,7 +21,7 @@ import type { HeldDraft, SendOutcome } from "./heldSend";
 import type { TaskValues } from "../../taskStore";
 import { holdDrafts, settleSent, settleUnsent, withdrawOnTasks, type HoldRow } from "../../heldSendDoors";
 
-export type HeldStatus = "held" | "sent" | "superseded" | "withdrawn";
+type HeldStatus = "held" | "sent" | "superseded" | "withdrawn";
 
 /** One held message as its row has it. */
 export type HeldRow = {

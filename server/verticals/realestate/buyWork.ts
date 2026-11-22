@@ -39,9 +39,9 @@ const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 
 // ─── Finding the memorandum ─────────────────────────────────────────────────────
 
-export type OmDocument = { id?: number; fileName: string; text: string; claims: OmClaims; /** Figures Claude passed that were refused, named. */ refused: string[] };
+type OmDocument = { id?: number; fileName: string; text: string; claims: OmClaims; /** Figures Claude passed that were refused, named. */ refused: string[] };
 /** An uploaded document by its id and name only: nothing in its text is read to list it. */
-export type OmEntry = { id: number; fileName: string };
+type OmEntry = { id: number; fileName: string };
 
 /**
  * Every uploaded document, newest first, by id and name (the owner, 10-05). Which one is the
@@ -49,7 +49,7 @@ export type OmEntry = { id: number; fileName: string };
  * word in a file's text ("offering memorandum") decides it any more; only the document Claude
  * names by id is opened, and its figures read from its whole text.
  */
-export async function omDocuments(businessId: number): Promise<OmEntry[]> {
+async function omDocuments(businessId: number): Promise<OmEntry[]> {
   // A failed read throws: never "no offering memorandum on file".
   const docs = await getBusinessDocumentStarts(businessId, 1);
   return docs.map((d) => ({ id: d.id, fileName: d.fileName ?? `document #${d.id}` }));
@@ -59,7 +59,7 @@ export async function omDocuments(businessId: number): Promise<OmEntry[]> {
  * The one document Claude named, opened whole, with the figures Claude read off it (claimsArg:
  * as passed, shape checked; the owner, 10-05).
  */
-export async function openOm(businessId: number, entry: OmEntry, claims: unknown): Promise<OmDocument | null> {
+async function openOm(businessId: number, entry: OmEntry, claims: unknown): Promise<OmDocument | null> {
   const text = (await getBusinessDocumentOf(businessId, entry.id))?.extractedText ?? "";
   if (!text.trim()) return null;
   return { id: entry.id, fileName: entry.fileName, text, ...claimsArg(claims, text) };
@@ -83,7 +83,7 @@ const wordsOf = (s: string): string[] =>
  * A word counts when it is four letters or more, or a number of three digits or more (an
  * address: "845"). The file whose name carries the most of them wins; a tie is a question.
  */
-export function pickNamedOm(docs: OmEntry[], name: string): { found: OmEntry } | { ask: string } | { none: true } {
+function pickNamedOm(docs: OmEntry[], name: string): { found: OmEntry } | { ask: string } | { none: true } {
   // parse-only: search over stored names; returns candidates with ids, never picks
   const wanted = Array.from(new Set(wordsOf(name).filter((w) => w.length > 3 || /^\d{3,}$/.test(w))));
   if (!wanted.length) return { none: true };
@@ -103,7 +103,7 @@ export function pickNamedOm(docs: OmEntry[], name: string): { found: OmEntry } |
  * A name only narrows the documents SHOWN, with their ids; nothing is made until one is named
  * by id.
  */
-export function omFor(docs: OmEntry[], name: unknown, id?: unknown, lead?: string): { entry: OmEntry } | { reply: string } {
+function omFor(docs: OmEntry[], name: unknown, id?: unknown, lead?: string): { entry: OmEntry } | { reply: string } {
   const list = (lead: string, shown: OmEntry[]) =>
     [lead, ...shown.map((d) => `- #${d.id} ${d.fileName}`)].join("\n");
   if (id != null && String(id).trim()) {

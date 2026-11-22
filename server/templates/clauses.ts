@@ -53,7 +53,7 @@ const asNumber = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export type ConditionResult = { verdict: boolean | "unknown"; missing?: string };
+type ConditionResult = { verdict: boolean | "unknown"; missing?: string };
 
 /**
  * One condition against the facts.
@@ -62,7 +62,7 @@ export type ConditionResult = { verdict: boolean | "unknown"; missing?: string }
  * tenant's age and has not been told it has not been satisfied and has not been failed;
  * it has not been decided, and the owner is the one who should decide it.
  */
-export function evaluateCondition(cond: ClauseCondition, facts: Facts): ConditionResult {
+function evaluateCondition(cond: ClauseCondition, facts: Facts): ConditionResult {
   const raw = facts[cond.field];
 
   // Existence questions are always answerable: absence IS the answer.

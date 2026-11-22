@@ -10,7 +10,7 @@
  *
  * Read by the build check only; nothing at run time imports it.
  */
-export type DeclaredRead = { file: string; read: string; why: string };
+type DeclaredRead = { file: string; read: string; why: string };
 
 export const CROSS_ACCOUNT_READS: readonly DeclaredRead[] = [
   // ── Sign-in and the account itself ──

@@ -24,7 +24,7 @@ import { FORMS_WHERE, NEW_DOCUMENT_WHERE, formsLink, newDocumentLink } from "../
  * /deals, which now opens the Deals list and drops the form, and then to the earlier design's
  * page. The address is said once, in shared/newDocument.ts, and the app routes that same file.
  */
-export function deskLink(kind: DocKind, said: string, fileId?: number | null): string {
+function deskLink(kind: DocKind, said: string, fileId?: number | null): string {
   return newDocumentLink(kind, said, fileId);
 }
 

@@ -15,12 +15,12 @@
  * taste one. Every pair here is dark enough for white text.
  */
 
-export type Palette = { key: string; label: string; primary: string; secondary: string };
+type Palette = { key: string; label: string; primary: string; secondary: string };
 
 /** `brand` is the default and means "inherit the business's own colours". */
 export const BRAND_PALETTE_KEY = "brand";
 
-export const PALETTES: Palette[] = [
+const PALETTES: Palette[] = [
   { key: "ocean",  label: "Ocean",  primary: "#0369a1", secondary: "#0891b2" },
   { key: "forest", label: "Forest", primary: "#15803d", secondary: "#059669" },
   { key: "sunset", label: "Sunset", primary: "#c2410c", secondary: "#db2777" },
@@ -32,7 +32,7 @@ export const PALETTES: Palette[] = [
 const BY_KEY = new Map(PALETTES.map((p) => [p.key, p]));
 
 /** Valid keys, including the "use my brand colours" default. */
-export function isPaletteKey(v: unknown): boolean {
+function isPaletteKey(v: unknown): boolean {
   return v === BRAND_PALETTE_KEY || (typeof v === "string" && BY_KEY.has(v));
 }
 

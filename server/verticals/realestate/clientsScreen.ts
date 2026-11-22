@@ -29,7 +29,7 @@ import { listSearchesStrict, readingOfSearch } from "./scoreWork";
 import { searchHolderOf } from "./teamHolders";
 import { dealOpen } from "./entities/deal";
 
-export type ClientRow = {
+type ClientRow = {
   id: number;
   name: string;
   /** What they need, one line: size, rent, towns, the musts. */
@@ -56,12 +56,12 @@ export type ClientRow = {
 /** A kind of deal in his words, for the line of what a client has open. */
 
 /** What a client with no search on file has open, one line: "Tenant rep: 15 Pelican Wharf (negotiating)". Pure. */
-export function openSaid(deals: ClientRow["deals"]): string {
+function openSaid(deals: ClientRow["deals"]): string {
   return deals.map((d) => `${dealKindSaid(d.kind) ?? d.kind.replace(/_/g, " ")}: ${d.title} (${d.stage})`).join(" · "); // parse-only: our own enum key shown as words
 }
 
 /** Where a client stands, from what has been made for them: the furthest piece. Pure. */
-export function stageOf(r: Pick<ClientRow, "ranking" | "survey" | "page" | "tour" | "deal">): ClientRow["stage"] {
+function stageOf(r: Pick<ClientRow, "ranking" | "survey" | "page" | "tour" | "deal">): ClientRow["stage"] {
   if (r.deal) return "deal open";
   if (r.page) return "client page made";
   if (r.tour) return "tour planned";
@@ -73,7 +73,7 @@ export function stageOf(r: Pick<ClientRow, "ranking" | "survey" | "page" | "tour
 const same = (a: string | null | undefined, b: string) => !!a && a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** A part of the Clients list that is read on its own, and named when it could not be read. */
-export type ClientPart = "searches" | "made" | "tours" | "deals" | "ranking" | "holder" | "notes";
+type ClientPart = "searches" | "made" | "tours" | "deals" | "ranking" | "holder" | "notes";
 
 /** Every client, every read strict: any part unreadable throws. For a caller that must have all of it or nothing. */
 export async function clientsForScreen(businessId: number): Promise<ClientRow[]> {

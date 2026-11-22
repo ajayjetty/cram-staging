@@ -21,7 +21,7 @@ import { trackView, trackWithStage } from "../dealStages";
 import { openReviews } from "../../../reviewQueue";
 
 /** A part of a row of the board that is read on its own, and named on the row when it could not be read. */
-export type DealBoardPart = "terms" | "toRead" | "building" | "holder" | "steps";
+type DealBoardPart = "terms" | "toRead" | "building" | "holder" | "steps";
 
 /** The deals board: every deal on the book (or of one stage or kind), each with where it stands. */
 export async function dealBoard(businessId: number, opts: { stage?: string; kind?: DealKind } = {}) {

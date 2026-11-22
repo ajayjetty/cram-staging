@@ -47,9 +47,9 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
  * lead    , a booking, order, reservation or "call me about signing up".
  * escalate, a complaint, refund, injury or anything only the owner should handle.
  */
-export type SamAction = "none" | "message" | "lead" | "escalate";
+type SamAction = "none" | "message" | "lead" | "escalate";
 
-export interface SamLead {
+interface SamLead {
   name?: string;
   phone?: string;
   email?: string;
@@ -57,7 +57,7 @@ export interface SamLead {
   requestedTime?: string;
 }
 
-export interface SamReply {
+interface SamReply {
   reply: string;
   action: SamAction;
   lead?: SamLead;
@@ -92,7 +92,7 @@ export function samRateAllow(
 // ─── Request validation ─────────────────────────────────────────────────────────
 
 /** Returns the sanitized transcript, or null when the body is not usable. */
-export function validateSamBody(body: unknown): ChatMessage[] | null {
+function validateSamBody(body: unknown): ChatMessage[] | null {
   if (!body || typeof body !== "object") return null;
   const raw = (body as any).messages;
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > SAM_LIMITS.maxMessages) return null;
@@ -149,7 +149,7 @@ function samFacts(biz: SamBiz, blocks: SamBlock[], offers: SamOffer[]): string[]
   return facts;
 }
 
-export function buildSamSystemPrompt(biz: SamBiz, blocks: SamBlock[], offers: SamOffer[]): string {
+function buildSamSystemPrompt(biz: SamBiz, blocks: SamBlock[], offers: SamOffer[]): string {
   const facts = samFacts(biz, blocks, offers);
   return `You are Sam, the customer service assistant for ${biz.name ?? "this business"}. You chat with VISITORS on the business's public page.
 
@@ -288,7 +288,7 @@ function contactLine(lead?: SamLead): string {
 }
 
 /** What the owner reads in Captured Leads: the kind of request, then the visitor's own words. */
-export function samLeadMessage(action: Exclude<SamAction, "none">, lead: SamLead | undefined): string {
+function samLeadMessage(action: Exclude<SamAction, "none">, lead: SamLead | undefined): string {
   const kind = action === "lead" ? "Booking request" : action === "escalate" ? "Complaint, needs you" : "Question";
   const what = lead?.message || "no details given";
   const time = lead?.requestedTime ?? "";
@@ -313,7 +313,7 @@ export const SAM_NO_MESSAGE = "Reached out via Sam on the Live Page.";
  * which cut off the visitor's actual question. And a correction ("sorry, wrong email")
  * now updates that same lead instead of being dropped.
  */
-export async function recordSamOutcome(
+async function recordSamOutcome(
   businessId: number,
   result: SamReply,
   messages: ChatMessage[],
@@ -403,7 +403,7 @@ export async function recordSamOutcome(
 
 /** Reads from the widget, a light fuse of its own: one every two seconds per visitor. */
 const readHits = new Map<string, number>();
-export function samReadAllow(visitorKey: string, now = Date.now()): boolean {
+function samReadAllow(visitorKey: string, now = Date.now()): boolean {
   const last = readHits.get(visitorKey) ?? 0;
   if (now - last < 2000) return false;
   readHits.set(visitorKey, now);

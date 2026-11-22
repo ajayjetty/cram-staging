@@ -35,7 +35,7 @@ export const NEW_DOCUMENT_WHERE = "Library, then Documents, then New document";
 
 /** The kinds the form makes, in the order it offers them. The same keys as DOC_SPECS. */
 export const NEW_DOCUMENT_KINDS = ["flyer", "bov", "property_report", "availability_survey", "offering_memorandum"] as const;
-export type NewDocumentKind = (typeof NEW_DOCUMENT_KINDS)[number];
+type NewDocumentKind = (typeof NEW_DOCUMENT_KINDS)[number];
 
 // parse-only: checks a typed enum value
 const isKind = (v: unknown): v is NewDocumentKind => (NEW_DOCUMENT_KINDS as readonly string[]).includes(String(v));

@@ -24,10 +24,10 @@ import { ENV } from "./_core/env";
 import { modelFor, vendorAddress } from "./_core/models";
 
 /** What shape of answer the question wants back. */
-export type ResearchMode = "answer" | "numbers" | "requirements" | "profile" | "fact";
+type ResearchMode = "answer" | "numbers" | "requirements" | "profile" | "fact";
 
-export type ResearchSource = { title: string; url: string; date?: string; engines?: number };
-export type ResearchFindings = {
+type ResearchSource = { title: string; url: string; date?: string; engines?: number };
+type ResearchFindings = {
   /** The synthesised prose, already trimmed to something readable. */
   text: string;
   sources: ResearchSource[];
@@ -40,7 +40,7 @@ export type ResearchFindings = {
  * pricing question answered in prose ("prices vary considerably") is useless; the same
  * question answered as figures is the whole decision.
  */
-export function researchPrompt(topic: string, mode: ResearchMode, context?: string): string {
+function researchPrompt(topic: string, mode: ResearchMode, context?: string): string {
   const where = context ? `\n\nThe business asking is: ${context}\nPrefer sources relevant to that area and trade where they exist.` : "";
   const common =
     // say-ok: an instruction to the model, not words to him
@@ -100,7 +100,7 @@ ${common}`;
 }
 
 /** The model's prose, whole, with citation brackets and extra blank lines taken out. */
-export function cleanFindings(raw: string): string {
+function cleanFindings(raw: string): string {
   return (raw ?? "")
     // parse-only: carriage returns
     .replace(/\r/g, "")
@@ -171,7 +171,7 @@ function urlKey(url: string): string {
  * are unfiltered entirely. So the age rule in `dropUnusableSources` stays, half the engines
  * cannot be trusted to have honoured a window we never got to state.
  */
-export const RECENCY_BY_MODE: Record<ResearchMode, "month" | "year" | undefined> = {
+const RECENCY_BY_MODE: Record<ResearchMode, "month" | "year" | undefined> = {
   numbers: "year",
   answer: "year",
   requirements: undefined,
@@ -287,7 +287,7 @@ async function researchGemini(q: string, mode: ResearchMode, context?: string, o
  * rather than the question. It gets the topic and the trade/town instead, which is also why it
  * finds LOCAL sources the others miss.
  */
-export function tavilyQuery(topic: string, context?: string): string {
+function tavilyQuery(topic: string, context?: string): string {
   const t = (topic ?? "").trim();
   return context ? `${t}: ${context}` : t;
 }
@@ -366,7 +366,7 @@ const RESEARCH_ENGINES = [researchPerplexity, researchOpenAI, researchGemini, re
  * The prose is taken from ONE engine (the one whose usable sources corroborate best), never
  * stitched together, three spliced answers would be a fourth answer nobody wrote.
  */
-export function mergeEngineFindings(results: EngineFindings[], mode: ResearchMode, now = Date.now(), ownDomain = ""): ResearchFindings | null {
+function mergeEngineFindings(results: EngineFindings[], mode: ResearchMode, now = Date.now(), ownDomain = ""): ResearchFindings | null {
   const live = results.filter(Boolean);
   if (!live.length) return null;
 
@@ -529,7 +529,7 @@ export function isOwnDomain(url: string, ownDomain: string): boolean {
  */
 const MAX_PRICE_AGE_YEARS = 1;
 
-export function dropUnusableSources(
+function dropUnusableSources(
   sources: ResearchSource[],
   mode: ResearchMode,
   now = Date.now(),

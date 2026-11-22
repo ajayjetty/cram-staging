@@ -17,7 +17,7 @@ import { RECORD_BLANK_FIELDS, RECORD_BLANK_SOURCES } from "./letterFields";
 
 /** Where a field's value comes from. */
 /** A deal term carries, typed, what its edit takes: whether it has a figure, the units its figure is kept in, the bases a rent takes. */
-export type FieldSource = { kind: "term"; term: TermKey; label: string; figure: boolean; units: string[]; bases: string[] } | { kind: "record"; field: string; on: { record: "deal" | "property"; fact: string } | null } | { kind: "own" };
+type FieldSource = { kind: "term"; term: TermKey; label: string; figure: boolean; units: string[]; bases: string[] } | { kind: "record"; field: string; on: { record: "deal" | "property"; fact: string } | null } | { kind: "own" };
 
 /** A field's source, from its row's typed `field`, by the typed lists alone. Pure. */
 export function sourceOf(field: string | null | undefined): FieldSource {
@@ -31,7 +31,7 @@ export function sourceOf(field: string | null | undefined): FieldSource {
 }
 
 /** One version of a paper, as the panel lists it. */
-export type PanelVersion = { id: number; title: string; status: string; at: string };
+type PanelVersion = { id: number; title: string; status: string; at: string };
 
 type DocRow = { id: number; slug?: string | null; title?: string | null; status?: string | null; supersededById?: number | null; createdAt?: Date | string | null; kind?: string | null; dealId?: number | null };
 
@@ -76,7 +76,7 @@ export async function panelOf(businessId: number, documentId: number): Promise<{
 }
 
 /** A field edit as the panel sends it: the field by its place, his words, and for a figure term its typed figure (rule 14: never read from the words). */
-export type FieldEdit = { documentId: number; position: number; words: string; figure?: { value: number; unit: string; basis?: string } };
+type FieldEdit = { documentId: number; position: number; words: string; figure?: { value: number; unit: string; basis?: string } };
 
 /**
  * AN EDIT OF ONE FIELD (desk ruling (a)): a deal term is recorded as a new round of ours on the deal, through the change door (dealOps.ts

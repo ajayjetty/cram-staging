@@ -24,7 +24,7 @@ import { isRunnable } from "../shared/playbooks/runnable";
 import { ACTION_AGENT } from "../shared/actionAgents";
 import type { ScheduleCard } from "../shared/cards";
 
-export type RegisterInput = {
+type RegisterInput = {
   biz: { id: number; name: string; timezone?: string | null };
   mission: { id: number; title: string };
   move: { n: number; title: string; tacticKey?: string | null };
@@ -34,7 +34,7 @@ export type RegisterInput = {
 };
 
 /** Pure: what a move's row says about repeating, null when the row is one-shot or unbuilt. */
-export function cadenceForMove(move: { tacticKey?: string | null }): { cadence: Cadence; title: string; key: string } | null {
+function cadenceForMove(move: { tacticKey?: string | null }): { cadence: Cadence; title: string; key: string } | null {
   const key = (move.tacticKey ?? "").trim();
   if (!key) return null;
   const t = tacticByKey(key);
@@ -43,7 +43,7 @@ export function cadenceForMove(move: { tacticKey?: string | null }): { cadence: 
 }
 
 /** Pure: the schedule card for a freshly registered job. Exported for tests. */
-export function jobCard(input: { title: string; cadence: Cadence; next: Date; tz?: string | null; agent?: string; rule: string }): ScheduleCard {
+function jobCard(input: { title: string; cadence: Cadence; next: Date; tz?: string | null; agent?: string; rule: string }): ScheduleCard {
   const when = formatInZone(input.next, input.tz);
   return {
     kind: "schedule",

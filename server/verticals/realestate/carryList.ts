@@ -29,7 +29,7 @@ type KeptCarry = { dealId: number; dealTitle: string | null; items: CarryItem[] 
  * THE LIST KEPT BEFORE HISTORIES HELD IT, FROM ITS OWN ROWS (G3.5 R3): the deal's newest kept list (carryRecords) and its
  * live items in order (carryItems), read through their stores. Null when none is kept. A failed read is thrown.
  */
-export async function keptCarryOf(businessId: number, dealId: number): Promise<KeptCarry | null> {
+async function keptCarryOf(businessId: number, dealId: number): Promise<KeptCarry | null> {
   const { CARRY_STORE, CARRY_ITEM_STORE } = await import("./entities");
   const lists = await CARRY_STORE.find(businessId, { dealId: [dealId] });
   if (!Array.isArray(lists)) throw new Error(lists.refused);

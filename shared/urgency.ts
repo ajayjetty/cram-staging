@@ -9,7 +9,7 @@
 
 export type UrgencyLevel = "urgent" | "soon" | "normal";
 
-export interface TaskLike {
+interface TaskLike {
   status: string; // pending | in_progress | done | escalated
   dueAt?: string | Date | null;
   createdAt?: string | Date | null;
@@ -17,7 +17,7 @@ export interface TaskLike {
   platform?: string | null;
 }
 
-export interface Urgency {
+interface Urgency {
   level: UrgencyLevel;
   score: number; // 0-100, for sorting
   reason: string; // one-line human explanation

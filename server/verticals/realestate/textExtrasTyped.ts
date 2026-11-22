@@ -19,7 +19,7 @@ import { getDb } from "../../db";
 
 /** Where a text field's values go: a listing fact in feet, a listing fact that is a count, or his two total rent money fields. */
 export type ExtraTarget = { kind: "feet" | "count"; fact: string } | { kind: "monthly_total"; low: string; high: string };
-export type ExtrasPlan = {
+type ExtrasPlan = {
   moves: Array<{ listingId: number; field: string; asWritten: string; to: Record<string, number> }>;
   /** Values left as they are, each with why. */ left: Array<{ listingId: number; field: string; asWritten: string; why: string }>;
 };
@@ -89,16 +89,7 @@ export async function extrasPlan(businessId: number, map: Record<string, ExtraTa
   return plan;
 }
 
-/** The plan, as lines. Pure. */
-export function extrasPlanLines(p: ExtrasPlan): string[] {
-  const by = (xs: Array<{ field: string }>) => Array.from(new Set(xs.map((x) => x.field))).map((f) => `${f} ${xs.filter((x) => x.field === f).length}`).join(", ");
-  return [
-    `${p.moves.length} values to move to their typed columns (${by(p.moves) || "none"}):`,
-    ...p.moves.map((m) => `  #${m.listingId} ${m.field} "${m.asWritten}" -> ${Object.entries(m.to).map(([k, v]) => `${k} ${v}`).join(", ")}`),
-    `${p.left.length} values left as they are (${by(p.left) || "none"}):`,
-    ...p.left.map((l) => `  #${l.listingId} ${l.field} "${l.asWritten}": ${l.why}`),
-  ];
-}
+
 
 /** The plan, written in one transaction, each move on its line of the record of changes. Throws a refusal. */
 export async function applyExtras(businessId: number, p: ExtrasPlan, map: Record<string, ExtraTarget>): Promise<number> {

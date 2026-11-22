@@ -67,7 +67,7 @@ import { shownZoneOfId, type ShownZone } from "../../zone";
  * on the blank; a blank not placed yet has no row here (the reply lists it), and no template label
  * is judged a name by its length or its ending (the audit, 10-05).
  */
-export type LetterField = { name: string; value: string | null; state: "ok" | "missing" | "untraced"; say?: string };
+type LetterField = { name: string; value: string | null; state: "ok" | "missing" | "untraced"; say?: string };
 export function letterFields(rows: Array<{ field?: string | null; label: string; value: string | null; state: "ok" | "missing" | "untraced" }>, sale: ForDeal = false): LetterField[] {
   const labels: Record<string, string> = { ...(PURCHASE_FIELD_LABELS as Record<string, string>), ...(LEASE_FIELD_LABELS as Record<string, string>) };
   const out = new Map<string, LetterField>();
@@ -93,8 +93,8 @@ export function letterFields(rows: Array<{ field?: string | null; label: string;
   return Array.from(out.values());
 }
 /** Where a field of the letter stands against the deal's last letter, typed (the phone's "changed from the last one"). */
-export type ChangeState = "changed" | "same" | "blank" | "check";
-export type LetterRow = { field: string; after: string; before?: string; state?: ChangeState };
+type ChangeState = "changed" | "same" | "blank" | "check";
+type LetterRow = { field: string; after: string; before?: string; state?: ChangeState };
 
 /**
  * A field as a row on the card: its value, or how to fill it. With the deal's last letter (`last`, its stored fields by name),
@@ -123,14 +123,14 @@ export function fieldRow(f: LetterField, last?: Map<string, LetterField> | null)
  * owner 10-23: "Email it to Daniel" sent "Email the newest LOI ... to the other side"). `letter`: the letter in his words; `to`: the person
  * it goes to, by name, or none (then neither the label nor the sentence names anyone, and the send asks who). Pure.
  */
-export function emailStep(letter: string, to: string | null): { label: string; say: string } {
+function emailStep(letter: string, to: string | null): { label: string; say: string } {
   const who = (to ?? "").trim();
   return who
     ? { label: `Approve and email it to ${who}`, say: `Email ${letter} to ${who}` }
     : { label: "Approve and email it", say: `Email ${letter}; ask me who it goes to` };
 }
 
-export async function lastLetterFields(businessId: number, dealId: number, thisId: number): Promise<Map<string, LetterField> | null> {
+async function lastLetterFields(businessId: number, dealId: number, thisId: number): Promise<Map<string, LetterField> | null> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const [row] = await db.select({ id: deliverables.id }).from(deliverables)
@@ -243,10 +243,10 @@ export async function paperOfLetter(businessId: number, letter: { templateId?: n
 }
 
 /** Said on a letter's card and under it when its "behind its terms" check could not be made. */
-export const BEHIND_NOT_CHECKED = "Whether it is behind its deal's terms could not be checked just now.";
-export const BEHIND_NOT_CHECKED_CHIP = "Not checked against its terms";
+const BEHIND_NOT_CHECKED = "Whether it is behind its deal's terms could not be checked just now.";
+const BEHIND_NOT_CHECKED_CHIP = "Not checked against its terms";
 
-export type LetterOnDeal = {
+type LetterOnDeal = {
   id: number; title: string; slug: string | null; at: Date; blanks: string[];
   /** "purchase offer" on a sale, "letter of intent" on a lease (paperOf). */
   paper?: string;
@@ -280,7 +280,7 @@ async function earlierLettersOn(businessId: number, dealId: number, thisId: numb
 
 /** The newest letter on a deal, or null when none is filed. No database, or the people on the deal unreadable, is
  *  always thrown: a letter is never shown as current on a failed read. */
-export async function newestLetterFor(businessId: number, dealId: number, dealKind?: string | null): Promise<LetterOnDeal | null> {
+async function newestLetterFor(businessId: number, dealId: number, dealKind?: string | null): Promise<LetterOnDeal | null> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const [row] = await db.select({
@@ -340,7 +340,7 @@ const shortDate = (d: Date, zone: ShownZone) => d.toLocaleDateString("en-US", { 
  * letter is older than the deal's terms"; "Show me the LOI" opened the Oct 29 letter and he read its printed lines as the deal's). From
  * the rounds read now, and else from the letter's own typed mark (deliverables.outOfDateAt, stamped when a round was recorded after it).
  */
-export function staleLine(l: { paper?: string; at: Date; stale: LetterOnDeal["stale"] }, zone: ShownZone, markedAt?: Date | null): string {
+function staleLine(l: { paper?: string; at: Date; stale: LetterOnDeal["stale"] }, zone: ShownZone, markedAt?: Date | null): string {
   const changed = l.stale?.at ?? markedAt ?? null;
   if (!changed) return "";
   return `**The ${l.paper ?? "letter of intent"} on file is older than the deal's terms.** It was drafted on ${shortDate(l.at, zone)}; the deal's terms changed on ${shortDate(changed, zone)}${l.stale?.what ? `: ${l.stale.what}` : ""}. It still has the old details.`;
@@ -375,7 +375,7 @@ export function letterKindOf(letter: unknown, dealKind: string | null | undefine
  * Lines added after a list: with an empty line first when the last line is a bullet, so the
  * sentence is its own paragraph and not more of the last bullet. Changes `lines`.
  */
-export function addAfterList(lines: string[], more: string[]): void {
+function addAfterList(lines: string[], more: string[]): void {
   if (!more.length) return;
   if (lines[lines.length - 1]?.startsWith("- ")) lines.push("");
   lines.push(...more);
@@ -538,7 +538,7 @@ async function mapAsk(biz: Biz, order: import("./generate").LetterOrder, tpl: { 
 /** Said when his form's letterhead holds a picture: no draft or form change touches it. */
 const PICTURE_KEPT = "Your form's header or footer also holds a picture (a logo); a letter never changes it. To change it, change it in the Word form and send it again.";
 /** Said with every letter's result: a letter is made and changed here, never as a file of Claude's own (the flyer rule, -21). */
-export const LETTER_REDO = "a letter is made and changed only by fill_letter (the deal and his form, each by #id), after its terms go on the deal with save_round (its figures, words and days as typed lists); never build a letter file yourself: a file made in your sandbox is not his letter and is not filed on the deal";
+const LETTER_REDO = "a letter is made and changed only by fill_letter (the deal and his form, each by #id), after its terms go on the deal with save_round (its figures, words and days as typed lists); never build a letter file yourself: a file made in your sandbox is not his letter and is not filed on the deal";
 /**
  * EVERY fill_letter RESULT SAYS IT, THE STOPS TOO (the realtor's #3756, 10-15: it was said with the letter only, a stop came
  * back, and the letter was built by hand). withRedo adds it; stopFor also types the result as a stop asking for a

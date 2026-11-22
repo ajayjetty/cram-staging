@@ -50,7 +50,7 @@ const AT_ONCE = 4;
  * place of an answer. `said` is oldest first. One already raised is left out. A message with nothing after it
  * yet is not one (its turn may still be running). Pure.
  */
-export function unansweredIn(said: Said[], raised: Set<number> = new Set()): Unanswered[] {
+function unansweredIn(said: Said[], raised: Set<number> = new Set()): Unanswered[] {
   /** What stands after a message of his in its own conversation: answered, our line in place of an answer, or nothing yet. */
   const after = (i: number): { answered: boolean; landed?: string } | null => {
     const m = said[i];
@@ -88,7 +88,7 @@ export function unansweredIn(said: Said[], raised: Set<number> = new Set()): Una
 }
 
 /** The ids every raising turn wrote on its trace. A verdict that does not read as a list of numbers adds none. Pure. */
-export function raisedIds(verdicts: unknown[]): Set<number> {
+function raisedIds(verdicts: unknown[]): Set<number> {
   const ids = new Set<number>();
   for (const list of verdicts) {
     for (const v of Array.isArray(list) ? list : []) {
@@ -103,7 +103,7 @@ export function raisedIds(verdicts: unknown[]): Set<number> {
 }
 
 /** The fact for Claude and the messages it covers, or null when there is none. The newest few; day and time in his own zone. Pure. */
-export function unansweredNote(found: Unanswered[], tz?: string | null): { note: string; ids: number[] } | null {
+function unansweredNote(found: Unanswered[], tz?: string | null): { note: string; ids: number[] } | null {
   const given = found.slice(-AT_ONCE);
   if (!given.length) return null;
   const when = (at: Date | string): string => {
@@ -131,7 +131,7 @@ export function unansweredNote(found: Unanswered[], tz?: string | null): { note:
  * now" never saw the re-send, and the note named the very message the turn was answering). The message this turn
  * is answering is put last, in its own conversation, unless the conversation's newest line is already it. Pure.
  */
-export function withThisTurn(said: Said[], now?: { message: string; threadId: number | null } | null): Said[] {
+function withThisTurn(said: Said[], now?: { message: string; threadId: number | null } | null): Said[] {
   const words = now?.message ?? "";
   if (!now || !words.trim()) return said;
   const last = [...said].reverse().find((x) => (x.threadId ?? null) === (now.threadId ?? null));

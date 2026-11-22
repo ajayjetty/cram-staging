@@ -10,7 +10,7 @@ import { factOf } from "../capabilities/define";
 
 /** How many values the field takes: exactly one, one or left out, one or null, a list, a list of none or one, or (for a list fact) one or
  *  its list, left out allowed (a tag said alone is taken as one). */
-export type SlotCount = "one" | "optional" | "nullable" | "list" | "upToOne" | "oneOrList";
+type SlotCount = "one" | "optional" | "nullable" | "list" | "upToOne" | "oneOrList";
 /** A contract as the slot reads it: its registry name and its facts. */
 export type SlotContract = { name: string; facts: Record<string, unknown> };
 type FactLike = { kind: string; schema: z.ZodTypeAny; listMin?: number };

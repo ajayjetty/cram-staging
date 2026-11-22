@@ -40,21 +40,21 @@ import { getDb } from "../db";
 import { ACCOUNT, BUSINESS_STORE, RECALL_INTERVAL_STORE } from "../entities/horizontal/business";
 import type { Written } from "../entities/store";
 
-export type RecallBiz = { id: number; name: string; industry?: string | null; vertical?: string | null };
+type RecallBiz = { id: number; name: string; industry?: string | null; vertical?: string | null };
 
-export type ApptLite = { id: number; customerId?: number | null; customerName: string; service?: string | null; startsAt: Date | string; status: string };
-export type CustomerLite = { id: number; name: string; email?: string | null; phone?: string | null; optInEmail?: boolean; optInSms?: boolean };
+type ApptLite = { id: number; customerId?: number | null; customerName: string; service?: string | null; startsAt: Date | string; status: string };
+type CustomerLite = { id: number; name: string; email?: string | null; phone?: string | null; optInEmail?: boolean; optInSms?: boolean };
 
 const DAY = 86_400_000;
 /** Six months, the interval the evidence settles on for routine recall. */
-export const DEFAULT_INTERVAL_DAYS = 182;
+const DEFAULT_INTERVAL_DAYS = 182;
 /** Past this, it is reactivation, a different message, and it says so. */
-export const REACTIVATION_DAYS = 548; // ~18 months
+const REACTIVATION_DAYS = 548; // ~18 months
 
-export type ServiceIntervals = { defaultDays?: number; byService?: Record<string, number> };
+type ServiceIntervals = { defaultDays?: number; byService?: Record<string, number> };
 
 /** Pure: the interval for a service, from the business's own settings. Exported for tests. */
-export function intervalFor(service: string | null | undefined, cfg: unknown): number {
+function intervalFor(service: string | null | undefined, cfg: unknown): number {
   const c = (cfg && typeof cfg === "object" ? cfg : {}) as ServiceIntervals;
   const key = (service ?? "").trim().toLowerCase();
   if (key && c.byService) {
@@ -65,9 +65,9 @@ export function intervalFor(service: string | null | undefined, cfg: unknown): n
   return Number.isFinite(c.defaultDays) && (c.defaultDays as number) > 0 ? (c.defaultDays as number) : DEFAULT_INTERVAL_DAYS;
 }
 
-export type Bucket = "due_soon" | "due" | "overdue" | "long_overdue" | "reactivation";
+type Bucket = "due_soon" | "due" | "overdue" | "long_overdue" | "reactivation";
 
-export function bucketFor(daysOverdue: number, sinceLastDays: number): Bucket {
+function bucketFor(daysOverdue: number, sinceLastDays: number): Bucket {
   if (sinceLastDays >= REACTIVATION_DAYS) return "reactivation";
   if (daysOverdue < 0) return "due_soon";
   if (daysOverdue <= 14) return "due";
@@ -75,7 +75,7 @@ export function bucketFor(daysOverdue: number, sinceLastDays: number): Bucket {
   return "long_overdue";
 }
 
-export type DuePatient = {
+type DuePatient = {
   customerId: number; name: string; service: string;
   lastVisitMs: number; dueMs: number; daysOverdue: number; sinceLastDays: number;
   bucket: Bucket;
@@ -93,7 +93,7 @@ const ATTENDED = new Set(["completed", "confirmed", "scheduled"]);
  * `horizonDays` looks slightly ahead so the desk can fill next month's book, not just chase
  * last month's misses, the 72-hour lesson from the reminder ladder applied to recall.
  */
-export function whoIsDue(input: {
+function whoIsDue(input: {
   appointments: ApptLite[];
   customers: CustomerLite[];
   intervals: unknown;
@@ -149,7 +149,7 @@ export function whoIsDue(input: {
  * Pure: the recall message. A template, not a model, the only patient-specific words are
  * the name and the appointment type the practice itself booked. Exported for tests.
  */
-export function recallMessage(bizName: string, p: DuePatient, now = Date.now()): string {
+function recallMessage(bizName: string, p: DuePatient, now = Date.now()): string {
   const first = p.name.trim().split(/\s+/)[0] || "there";
   // resolver-ok: a service word said for display, our own vocabulary
   const service = p.service.toLowerCase() === "visit" ? "next visit" : p.service.toLowerCase();
@@ -166,7 +166,7 @@ export function recallMessage(bizName: string, p: DuePatient, now = Date.now()):
 }
 
 /** Pure: the card and the step result. Exported for tests. */
-export function recallCard(
+function recallCard(
   biz: { name: string },
   due: DuePatient[],
   opts: { drafted: number; intervalDays: number; now?: number },
@@ -227,7 +227,7 @@ export function recallCard(
 }
 
 /** Said when the appointments, the contacts or what is already waiting could not be read: nothing is drafted. */
-export const RECALL_NOT_READ = "Your appointments, contacts or list could not be read just now, so who is due for a recall could not be worked out. Nothing was drafted.";
+const RECALL_NOT_READ = "Your appointments, contacts or list could not be read just now, so who is due for a recall could not be worked out. Nothing was drafted.";
 
 export async function execRecallEngine(biz: RecallBiz, userId: number): Promise<string> {
   // A READ THAT FAILS IS NEVER "NOBODY IS DUE" (the build lane's next ten, 10-10; the desk's rule: a check that cannot

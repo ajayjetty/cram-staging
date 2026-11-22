@@ -29,8 +29,7 @@ import { shownMany } from "../records/shown";
 const MAX_PHOTO_MB = 8;
 const MAX_VIDEO_MB = 50;
 
-/** What is said when the reason is our own failure, not the file's: never the database's own words. */
-export const NOT_SAVED_WHY = "it could not be saved just now, and nothing is wrong with the file. Send it again";
+
 
 export const libraryRouter = router({
   list: protectedProcedure.query(async ({ ctx }) => {

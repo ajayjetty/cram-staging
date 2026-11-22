@@ -9,12 +9,12 @@ import { CREATIVE_LIMITS } from "./adPlatformSpecs";
 type CopyLines = { platform?: string | null; headline?: string | null; primaryText?: string | null; description?: string | null };
 
 /** One of each, compared as Google compares them (case and spacing do not make two different). */
-export const distinctAsGoogle = (xs: string[]): string[] => {
+const distinctAsGoogle = (xs: string[]): string[] => {
   const seen = new Set<string>();
   return xs.filter((x) => { const k = x.trim().toLowerCase().replace(/\s+/g, " "); if (seen.has(k)) return false; seen.add(k); return true; }); // parse-only: whitespace tidy
 };
 
-export type GoogleAssets = {
+type GoogleAssets = {
   headlines: { go: string[]; left: string[]; most: number };
   descriptions: { go: string[]; left: string[]; most: number };
 };

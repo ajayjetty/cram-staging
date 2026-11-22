@@ -140,7 +140,7 @@ async function reviewMissing(businessId: number, c: Ctx, patch: Patch): Promise<
  * (as agreed), differs (not as agreed), never_agreed (their paper sets it and nothing agreed it, or it is not in our letter),
  * not_found (an agreed term their paper does not state, as read), dropped (a clause of our letter their draft drops).
  */
-export type CheckState = "matches" | "differs" | "never_agreed" | "not_found" | "dropped";
+type CheckState = "matches" | "differs" | "never_agreed" | "not_found" | "dropped";
 type CheckRow = { name: string; meta: string; right: string; tone: "good" | "warn"; check: CheckState };
 
 /** The check, in lines, and its card's rows: each agreed term where the file states it (or not found), what it adds, what it drops. */
@@ -182,7 +182,7 @@ export function checkOf(c: Ctx, patch: Patch): { lines: string[]; rows: CheckRow
 }
 
 /** The lease check's one main action: his sentence to draft the reply to their paper, naming the file and the deal. Pure. */
-export const draftReplyAction = (c: Pick<Ctx, "file" | "deal">): { label: string; prompt: string } =>
+const draftReplyAction = (c: Pick<Ctx, "file" | "deal">): { label: string; prompt: string } =>
   ({ label: "Draft the reply", prompt: `Draft my reply to ${c.file.name} on ${c.deal.title}, from this check of its terms` });
 
 /** Each term read, beside the file's words. */

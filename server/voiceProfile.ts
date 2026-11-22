@@ -111,7 +111,7 @@ type BizLike = {
   brandStyleNotes?: string | null;
 };
 
-export function buildGeneratePrompt(biz: BizLike, recentCopy: string[]): string {
+function buildGeneratePrompt(biz: BizLike, recentCopy: string[]): string {
   const samples = recentCopy
     .filter(Boolean)
     .map((c, i) => `Sample ${i + 1}:\n${c}`)
@@ -155,7 +155,7 @@ export async function generateVoiceProfile(biz: BizLike, recentCopy: string[]): 
 // ─── Lessons from the owner's own edits ─────────────────────────────────────────
 
 /** Worth learning from? Both sides real, actually different, not a tiny tweak. */
-export function editWorthLearning(before: string, after: string): boolean {
+function editWorthLearning(before: string, after: string): boolean {
   if (!before?.trim() || !after?.trim()) return false;
   const a = before.trim();
   const b = after.trim();

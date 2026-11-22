@@ -23,7 +23,7 @@ export const APPOINTMENT_STATUSES = ["requested", "scheduled", "confirmed", "com
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
 
 /** The reminder ladder's rungs (goalActions/noShow.ts RUNGS): three days, one day and two hours before. */
-export const LADDER_RUNGS = ["72h", "24h", "2h"] as const;
+const LADDER_RUNGS = ["72h", "24h", "2h"] as const;
 
 export const APPOINTMENT = defineEntity({
   name: "appointment",
@@ -99,7 +99,7 @@ const SET_BY_BOOK = {
 } as const;
 type BookField = Exclude<keyof typeof APPOINTMENT.createShape, keyof typeof SET_BY_BOOK>;
 /** The booking's facts: the appointment's create form (its contract, rule 1) but what a booking works out itself. */
-export const BOOK_FIELDS = formBut(APPOINTMENT.createShape, SET_BY_BOOK) as BookField[];
+const BOOK_FIELDS = formBut(APPOINTMENT.createShape, SET_BY_BOOK) as BookField[];
 export const BOOK_SHAPE = pickFields(APPOINTMENT.createShape, BOOK_FIELDS);
 /** The gate: every fact of the booking, its contact's #id too (the owner's call, 10-20: the gate covers what it always covered). */
 export const BOOK_SAID: string[] = BOOK_FIELDS;

@@ -11,9 +11,9 @@ import { resultLine } from "../../sendResult";
 import { DOOR_KIND_WORDS, RESTROOM_KIND_WORDS } from "./listingSpecKinds";
 import { DOOR_KINDS, type DoorKind } from "./entities/vocabularies";
 
-export type CountOf = { count: number; kind?: string };
+type CountOf = { count: number; kind?: string };
 /** The specs as one shape, for saying them and for the phone (router.ts listingSpecs): assembled from the typed columns. */
-export type ListingSpecs = {
+type ListingSpecs = {
   spaceType?: string; clearHeightFt?: number; doors?: CountOf[]; parkingSpaces?: number;
   power?: { amps?: number; volts?: number[]; phase?: string }; restrooms?: CountOf; officeSf?: number; warehouseSf?: number;
 };
@@ -23,7 +23,7 @@ const DOOR_COLUMN: Record<DoorKind, "spaceDoorsDockHigh" | "spaceDoorsGradeLevel
   dock_high: "spaceDoorsDockHigh", grade_level: "spaceDoorsGradeLevel", drive_in: "spaceDoorsDriveIn", rail: "spaceDoorsRail",
 };
 /** The typed spec columns as a deal row (or a listing's projection facts, the same names) carries them. */
-export type SpecColumns = {
+type SpecColumns = {
   spaceType?: string | null; clearHeightFt?: number | null; spaceDoorsDockHigh?: number | null; spaceDoorsGradeLevel?: number | null;
   spaceDoorsDriveIn?: number | null; spaceDoorsRail?: number | null; spaceDoorsKindNotSaid?: number | null; parkingSpaces?: number | null;
   powerAmps?: number | null; powerVolts?: number[] | null; powerPhase?: string | null; restroomCount?: number | null; restroomKind?: string | null;

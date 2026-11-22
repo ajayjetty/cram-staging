@@ -6,11 +6,11 @@
 import { leaseDaySaid } from "../../../../shared/leaseDaySaid";
 
 /** A rent step as the arithmetic reads it: its words, its day as said and typed, whether replaced, its typed figures. */
-export type YearStep = { value: string; from: string; fromOn?: string; replacedBy?: string; figures?: { amount: number; per: "month" | "year"; yearlyRisePct?: number } };
+type YearStep = { value: string; from: string; fromOn?: string; replacedBy?: string; figures?: { amount: number; per: "month" | "year"; yearlyRisePct?: number } };
 /** The terms the arithmetic reads: the steps and the lease's typed end. */
 export type YearTerms<S extends YearStep = YearStep> = { end?: { on?: string }; rentSteps?: S[] };
 /** One lease year: its first day, its rent as figures or the step's words, and for a worked-out year the step and the rises. */
-export type RentYear<S extends YearStep = YearStep> = { year: number; on: string; amount?: number; per?: "month" | "year"; words?: string; worked?: { from: S; rises: number; pct: number } };
+type RentYear<S extends YearStep = YearStep> = { year: number; on: string; amount?: number; per?: "month" | "year"; words?: string; worked?: { from: S; rises: number; pct: number } };
 
 /** Rent steps in the order of their typed days; a step with no day keeps its place at the end. */
 export const byDay = <T extends { from: string; fromOn?: string }>(steps: T[]): T[] => [...steps].sort((a, b) => {

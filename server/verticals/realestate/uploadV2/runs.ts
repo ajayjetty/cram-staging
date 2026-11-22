@@ -16,7 +16,7 @@ type RunPatch = Partial<typeof extractionRuns.$inferInsert>;
 export const RUN_SAVED = "saved";
 export const RUN_REVIEW = "review";
 /** Refused by the owner after review (scripts/rc1/upload-review.ts --reject): nothing saved, the hand-back kept, never in answers. */
-export const RUN_REJECTED = "rejected";
+const RUN_REJECTED = "rejected";
 
 /**
  * THE UPLOADS HELD FOR REVIEW (the owner, 10-23, L102b): an upload whose newest run that ended (status saved, review or rejected) is
@@ -52,7 +52,7 @@ export async function patchRun(runId: number | null, patch: RunPatch): Promise<v
 }
 
 /** The fields whose null rate is measured on the stored suites: the fixed core columns, by column name. */
-export const CHECKED_FIELDS = ["space", "sfMin", "sfMax", "rentMin", "rentMonthMin", "rentQuoteUnit", "leaseBasis", "availability", "availableBy", "contact", "contactEmail", "town", "zip"] as const;
+const CHECKED_FIELDS = ["space", "sfMin", "sfMax", "rentMin", "rentMonthMin", "rentQuoteUnit", "leaseBasis", "availability", "availableBy", "contact", "contactEmail", "town", "zip"] as const;
 
 /** How far from the document's middle rent a rent is flagged: this many times above or below it. */
 const OUTLIER_TIMES = 4;

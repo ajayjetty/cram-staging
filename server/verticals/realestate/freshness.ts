@@ -22,7 +22,7 @@ export type Coverage = { towns: string[]; types: string[]; sfMin: number | null;
 async function db() { const d = await getDb(); if (!d) throw new Error("Database not available"); return d; }
 
 /** A report's coverage worked out from its own rows (its readings), and its day. */
-export async function coverageFromRows(businessId: number, docId: number, reportDate: string): Promise<Coverage> {
+async function coverageFromRows(businessId: number, docId: number, reportDate: string): Promise<Coverage> {
   const [c] = (await (await db()).execute(sql`
     SELECT array_remove(array_agg(DISTINCT l.town), NULL) AS towns, array_remove(array_agg(DISTINCT coalesce(l."spaceUse", p."propertyType")), NULL) AS types,
       min(coalesce(h."sfMin", h."sfMax"))::int AS smin, max(coalesce(h."sfMax", h."sfMin"))::int AS smax
@@ -74,7 +74,7 @@ export async function afterReportSaved(businessId: number, docId: number, report
 }
 
 /** STALE, in SQL: a listing whose newest reading is older than his staleListingWeeks weeks (his business's own setting). */
-export const staleSql = (businessId: number): SQL => sql`${listings.lastSeenAt} < now() - make_interval(weeks => (SELECT ${businesses.staleListingWeeks} FROM ${businesses} WHERE ${businesses.id} = ${businessId}))`;
+const staleSql = (businessId: number): SQL => sql`${listings.lastSeenAt} < now() - make_interval(weeks => (SELECT ${businesses.staleListingWeeks} FROM ${businesses} WHERE ${businesses.id} = ${businessId}))`;
 
 /** His weeks before a listing is stale; undefined when not on file (Rule 4: never 4), and then no listing is said stale by age. */
 export async function staleWeeksOf(businessId: number): Promise<number | undefined> {

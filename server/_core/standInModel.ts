@@ -16,7 +16,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { InvokeParams, InvokeResult, Message, ToolCall } from "./llm";
 
-export type ModelMode = "live" | "stand-in";
+type ModelMode = "live" | "stand-in";
 
 /** Which model answers: the real one when a key is set, the stand-in when none is (or when MODEL_MODE says so). */
 export function modelMode(): ModelMode {
@@ -26,8 +26,8 @@ export function modelMode(): ModelMode {
   return (process.env.ANTHROPIC_API_KEY ?? "").trim() ? "live" : "stand-in";
 }
 
-export const STAND_IN_NAME = "stand-in (no model key)";
-export const STAND_IN_NOTE = "This answer came from the built-in stand-in, which only runs simple lookups. Put your own model key in .env for real answers.";
+const STAND_IN_NAME = "stand-in (no model key)";
+const STAND_IN_NOTE = "This answer came from the built-in stand-in, which only runs simple lookups. Put your own model key in .env for real answers.";
 const HELP = "I am the built-in stand-in, not a model, so I cannot read what you type. Press one of the demo buttons above the message box, or put your own model key in .env and restart to talk to Cram for real.";
 
 /** The demo's buttons: a typed action each, with the words shown in the chat. */
@@ -41,7 +41,7 @@ export type DemoAction = (typeof DEMO_ACTIONS)[number]["id"];
 export const DEMO_ACTION_IDS = DEMO_ACTIONS.map((a) => a.id) as [DemoAction, ...DemoAction[]];
 
 /** The made-up person the "add" button adds. */
-export const SAMPLE_CONTACT = { name: "Priya Nair", email: "priya@example.com" } as const;
+const SAMPLE_CONTACT = { name: "Priya Nair", email: "priya@example.com" } as const;
 
 const pressed = new AsyncLocalStorage<DemoAction | undefined>();
 /** One chat turn, with the button that started it (none when words were typed). */

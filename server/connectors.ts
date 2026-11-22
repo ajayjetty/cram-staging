@@ -14,9 +14,9 @@
 
 import { isAggregatorConfigured } from "./socialPublisher";
 
-export type PlatformKey = "google" | "instagram" | "facebook" | "linkedin" | "twitter";
+type PlatformKey = "google" | "instagram" | "facebook" | "linkedin" | "twitter";
 
-export type PlatformConfig = {
+type PlatformConfig = {
   key: PlatformKey;
   label: string;
   brandColor: string;
@@ -89,21 +89,12 @@ export function getPlatform(key: string): PlatformConfig | undefined {
 // linked, lets us offer auto-posting BEFORE our own Meta/Google app review lands.
 const AGGREGATOR_PLATFORMS = new Set<string>(["google", "instagram", "facebook", "twitter", "linkedin"]);
 
-/** Can this platform be CONNECTED right now?, either our own OAuth app is set up,
- *  or an aggregator is configured that covers this platform. */
-export function connectAvailable(p: PlatformConfig): boolean {
-  return isPlatformConfigured(p) || (isAggregatorConfigured() && AGGREGATOR_PLATFORMS.has(p.key));
-}
 
-/** Is real AUTO-PUBLISHING available for this platform?, our own approved
- *  integration, or a configured aggregator. If false, connected posts are still
- *  drafted and published in ASSISTED mode (a human on the team posts them). */
-export function autoPublishAvailable(p: PlatformConfig): boolean {
-  return p.liveAutoPublish || (isAggregatorConfigured() && AGGREGATOR_PLATFORMS.has(p.key));
-}
+
+
 
 /** Our app credentials for a platform, from env (set once per platform when we register the app). */
-export function getClientCreds(p: PlatformConfig): { clientId?: string; clientSecret?: string } {
+function getClientCreds(p: PlatformConfig): { clientId?: string; clientSecret?: string } {
   return { clientId: process.env[p.clientIdEnv] || undefined, clientSecret: process.env[p.clientSecretEnv] || undefined };
 }
 

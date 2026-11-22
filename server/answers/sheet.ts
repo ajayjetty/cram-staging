@@ -46,7 +46,7 @@ export const CITED: SheetColumn[] = [
 export const EXTRAS_SAYS = "Every other fact the document states of it, typed: {key: {value, unit, basis, raw, page}}; read one with extras->'<key>'->>'value' (cast it: ::numeric for a figure), its unit with extras->'<key>'->>'unit'. The keys this account has are in v_extra_keys.";
 
 /** His contacts (every business). */
-export const CONTACT_SHEET: ViewSheet = {
+const CONTACT_SHEET: ViewSheet = {
   view: "v_contacts",
   rows: "one row per contact on his list (merged and removed ones are not in it)",
   columns: [
@@ -74,7 +74,7 @@ export const CONTACT_SHEET: ViewSheet = {
 };
 
 /** The extras keys this account has (every business with extras). */
-export const EXTRA_KEYS_SHEET: ViewSheet = {
+const EXTRA_KEYS_SHEET: ViewSheet = {
   view: "v_extra_keys",
   rows: "one row per extras key per entity, worked out live from the stored extras",
   columns: [
@@ -87,7 +87,7 @@ export const EXTRA_KEYS_SHEET: ViewSheet = {
 };
 
 /** The text of his uploads' pages (0122, L39): every business's files. */
-export const PAGES_SHEET: ViewSheet = {
+const PAGES_SHEET: ViewSheet = {
   view: "v_pages",
   rows: "one row per stored page of his uploads (files he took off are not in it)",
   columns: [
@@ -102,7 +102,7 @@ export const PAGES_SHEET: ViewSheet = {
 };
 
 /** What he told that he approved for public use (0130, the owner's knowledge feed): every business's. */
-export const KNOWLEDGE_SHEET: ViewSheet = {
+const KNOWLEDGE_SHEET: ViewSheet = {
   view: "v_knowledge",
   rows: "one row per entry of what he told that he approved for public use (private, internal, sensitive and deleted ones are never in it): the only entries a post, email, blog or page may use",
   columns: [
@@ -127,10 +127,10 @@ export const KNOWLEDGE_SHEET: ViewSheet = {
  * refusalsOf, by Postgres's own dependencies), so the sheet does not list them: a listed view that is refused invites the call. The four
  * views M6's dependency walk finds on a copy of live (v_extra_keys, v_properties, v_reports, v_suites).
  */
-export const ON_LISTINGS = new Set(["v_suites", "v_properties", "v_reports", "v_extra_keys"]);
+const ON_LISTINGS = new Set(["v_suites", "v_properties", "v_reports", "v_extra_keys"]);
 
 // A view of one kind lists every field of its kind: its own lines, then the fields generated from the registry (build-1031 Rule 1B, 0202).
-export const SHARED_SHEETS: ViewSheet[] = withKindColumns([CONTACT_SHEET, EXTRA_KEYS_SHEET, PAGES_SHEET, KNOWLEDGE_SHEET], SHARED_KIND_VIEWS, fromFact);
+const SHARED_SHEETS: ViewSheet[] = withKindColumns([CONTACT_SHEET, EXTRA_KEYS_SHEET, PAGES_SHEET, KNOWLEDGE_SHEET], SHARED_KIND_VIEWS, fromFact);
 
 /** The heading of the sheet in the instructions: the name query_sql's description points to. */
 export const SHEET_HEADING = "THE SCHEMA SHEET FOR query_sql";
@@ -154,7 +154,7 @@ export function schemaSheetText(module: { answerSheets?: ViewSheet[] } | null | 
 }
 
 /** The sheets as Claude reads them, one view after another, every column on one line. Pure. */
-export function sheetText(sheets: ViewSheet[]): string {
+function sheetText(sheets: ViewSheet[]): string {
   return sheets.map((s) => [
     `${s.view}: ${s.rows}.`,
     ...s.columns.map((c) => `  ${c.name} ${c.type}${c.unit ? `, unit ${c.unit}` : ""}${c.choices ? `, ${c.openChoices ? "usually one of" : "one of"} ${c.choices.join(" | ")}` : ""}: ${c.says}`),

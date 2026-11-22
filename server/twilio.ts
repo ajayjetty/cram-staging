@@ -428,10 +428,10 @@ export async function handleTranscription(_req: Request, res: Response) {
  * Send an SMS message via Twilio.
  */
 /** The occasion of a missed call's own text: the call. Pure. */
-export const missedCallOccasion = (callSid: string): string => `missed call ${callSid}`;
+const missedCallOccasion = (callSid: string): string => `missed call ${callSid}`;
 
 /** What a text's duplicate check is made on: its words, and the occasion when one is named. Pure. With none it is the words alone, as it always was. */
-export function claimedText(body: string, occasion?: string): string {
+function claimedText(body: string, occasion?: string): string {
   const o = (occasion ?? "").trim();
   return o ? `${body}\n[occasion: ${o}]` : body;
 }
@@ -441,7 +441,7 @@ export function claimedText(body: string, occasion?: string): string {
  * number, a number that opted out). A 5xx, a 408, or no answer at all is not an answer about
  * the message: it may have gone. Pure.
  */
-export function providerRefused(err: unknown): boolean {
+function providerRefused(err: unknown): boolean {
   const status = Number((err as { status?: unknown } | null)?.status);
   return Number.isInteger(status) && status >= 400 && status < 500 && status !== 408;
 }
@@ -545,9 +545,9 @@ export async function sendSms(
 /** Check if Twilio is configured (all three credentials present) */
 let saidUnset = false;
 /** Said when a text cannot be sent because of our own server's settings: never a setting's name (Bug 192). */
-export const TEXT_CANNOT_GO = "Texts cannot be sent just now, for a reason on our side, not yours";
+const TEXT_CANNOT_GO = "Texts cannot be sent just now, for a reason on our side, not yours";
 /** Said when the text service gave no answer at all (Bug 272): it may have gone, so it is not tried again by itself. */
-export const TEXT_NO_ANSWER = "it could not be sent just now: the text service did not answer, so it may or may not have gone, and it will not be sent twice";
+const TEXT_NO_ANSWER = "it could not be sent just now: the text service did not answer, so it may or may not have gone, and it will not be sent twice";
 
 export function isTwilioConfigured(): boolean {
   return !!(ENV.twilioAccountSid && ENV.twilioAuthToken && ENV.twilioPhoneNumber);

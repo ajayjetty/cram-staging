@@ -259,7 +259,7 @@ export function linkSecret(signIn: string): string {
 
 // ── The check ────────────────────────────────────────────────────────────────────
 
-export type SettingsReport = {
+type SettingsReport = {
   /** Required and not set: the server cannot do its job. */
   missing: string[];
   /** Set to a value the code will not accept. */
@@ -275,7 +275,7 @@ export type SettingsReport = {
 const byName = new Map(SETTINGS.map((s) => [s.name, s] as const));
 
 /** How many single-letter edits turn one name into the other, up to `max`. */
-export function editDistance(a: string, b: string, max = 3): number {
+function editDistance(a: string, b: string, max = 3): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -315,7 +315,7 @@ function valueProblem(s: Setting, raw: string): string | null {
 }
 
 /** What is wrong with the settings as they stand. Pure: pass the environment in. */
-export function checkSettings(env: Record<string, string | undefined> = process.env): SettingsReport {
+function checkSettings(env: Record<string, string | undefined> = process.env): SettingsReport {
   const production = (env.NODE_ENV ?? "").toLowerCase() === "production";
   const set = (name: string) => (env[name] ?? "").trim() !== "";
   const report: SettingsReport = { missing: [], invalid: [], dead: [], unknown: [], shared: [] };
@@ -352,7 +352,7 @@ export function checkSettings(env: Record<string, string | undefined> = process.
 }
 
 /** The report as the lines the log shows. Empty when there is nothing to say. */
-export function settingsLines(r: SettingsReport): string[] {
+function settingsLines(r: SettingsReport): string[] {
   const out: string[] = [];
   for (const name of r.missing) out.push(`MISSING: ${name} is not set. ${byName.get(name)?.what ?? ""}`.trim());
   for (const i of r.invalid) out.push(`NOT ACCEPTED: ${i.name}: ${i.why}. ${byName.get(i.name)?.what ?? ""}`.trim());

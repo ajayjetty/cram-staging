@@ -67,7 +67,7 @@ function packageHeld(d: { id: number; kind: string; status?: string | null; titl
 import { namePossessive } from "../../../shared/possessive";
 
 type Biz = { id: number; name: string };
-export type EmailDocumentArgs = { deal?: string; dealId?: number | string; documentId?: number | string; toContactId?: number | string; toRole?: string; document?: string; to?: string; note?: string;
+type EmailDocumentArgs = { deal?: string; dealId?: number | string; documentId?: number | string; toContactId?: number | string; toRole?: string; document?: string; to?: string; note?: string;
   /** A file he uploaded, by its file id: it goes as itself, attached, held for his yes (Flow 5, 10-15). */
   fileId?: number | string };
 
@@ -254,7 +254,7 @@ function pickRecipient(args: { to?: string; toContactId?: unknown; toRole?: stri
 const TOLD_MS = 30 * 60_000;
 const told = new Map<string, number>();
 
-export function notReadyToSend(
+function notReadyToSend(
   businessId: number, d: { id: number; blanks?: string[] | null; status?: string | null }, word: string, dealTitle: string,
   nowMs = Date.now(),
 ): string {
@@ -306,11 +306,11 @@ const MAKE_IN_CHAT: Array<[string, (dealId: number) => NextStep]> = [
 ];
 
 /** On the held email's card and in its lines when the out-of-date check could not be made (the desk, 10-10). */
-export const STALE_NOT_CHECKED = "Whether it is out of date could not be checked just now, so it may be. The held email carries this one as it stands";
+const STALE_NOT_CHECKED = "Whether it is out of date could not be checked just now, so it may be. The held email carries this one as it stands";
 /** Said in place of a hold on a listing's deal when the deals on the listing could not be read (the desk, 10-10). */
-export const LISTING_DEALS_NOT_READ = "The deals on this listing could not be read just now, so nothing was held to be emailed. Nothing was sent.";
+const LISTING_DEALS_NOT_READ = "The deals on this listing could not be read just now, so nothing was held to be emailed. Nothing was sent.";
 /** Said in place of a hold when the both-sides guard could not be read (the desk, 10-10). */
-export const BOTH_SIDES_NOT_READ = "Whether you are on both sides of this building could not be read just now, so nothing was held to be emailed. Nothing was sent.";
+const BOTH_SIDES_NOT_READ = "Whether you are on both sides of this building could not be read just now, so nothing was held to be emailed. Nothing was sent.";
 
 export async function execEmailDocument(biz: Biz, args: EmailDocumentArgs, said = ""): Promise<string> {
   // A DOCUMENT ON NO DEAL, BY ITS ID (the realtor's #3432/#3434: a PDF made in chat, filed in his documents, and a flyer

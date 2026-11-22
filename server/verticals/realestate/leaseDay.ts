@@ -49,7 +49,7 @@ export function leaseDay(written: string | null | undefined, edge: "start" | "en
   return null;
 }
 
-export type LeaseState = "past" | "future" | "current";
+type LeaseState = "past" | "future" | "current";
 
 /**
  * Where a tenancy stands today. "past" is his word (the keys are back). Otherwise the start DAY decides (leaseStartOn,

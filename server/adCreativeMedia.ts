@@ -27,7 +27,7 @@ import type { LaunchCreative } from "./adPlatforms/types";
 
 /** Anything carrying creative copy + (maybe) media. Deliberately loose: plans written
  *  before this feature existed have no media keys at all, and that is legitimate. */
-export type CreativeMediaLike = {
+type CreativeMediaLike = {
   platform?: string;
   imageUrl?: unknown;
   videoUrl?: unknown;
@@ -48,8 +48,8 @@ export function isUsableMediaUrl(url: unknown): url is string {
   return typeof url === "string" && /^https?:\/\//i.test(url); // parse-only: a URL's scheme
 }
 
-export type CreativeMediaKind = "image" | "video";
-export type CreativeMediaRef = { url: string; kind: CreativeMediaKind };
+type CreativeMediaKind = "image" | "video";
+type CreativeMediaRef = { url: string; kind: CreativeMediaKind };
 
 /**
  * The media one creative will launch with, or null.
@@ -65,24 +65,22 @@ export function creativeMedia(c: CreativeMediaLike | null | undefined): Creative
   return null;
 }
 
-export const hasCreativeMedia = (c: CreativeMediaLike | null | undefined): boolean =>
+const hasCreativeMedia = (c: CreativeMediaLike | null | undefined): boolean =>
   creativeMedia(c) !== null;
 
 /**
  * Is this surface a Meta one (Facebook or Instagram)? Delegates to `metaCreatives` rather
  * than re-testing the prefixes, so "what counts as Meta" has one definition.
  */
-export const isMetaSurface = (surface?: string): boolean =>
+const isMetaSurface = (surface?: string): boolean =>
   metaCreatives([{ platform: surface }] as LaunchCreative[]).length > 0;
 
-/** Only Meta surfaces can carry a video. A Google responsive search ad is text. */
-export const surfaceSupportsVideo = isMetaSurface;
 
-/** Does this surface REFUSE to run without media? Meta does; that's the whole story. */
-export const surfaceRequiresMedia = isMetaSurface;
+
+
 
 /** A plan's ads as a list (db.ts assembles them from their rows, adCreatives); anything else is none. */
-export const creativeList = <T extends CreativeMediaLike>(creatives: unknown): T[] =>
+const creativeList = <T extends CreativeMediaLike>(creatives: unknown): T[] =>
   (Array.isArray(creatives) ? creatives.filter((c) => c && typeof c === "object") : []) as T[];
 
 /**
@@ -133,7 +131,7 @@ export function carryCreativeMedia(next: unknown, prev: unknown): any[] {
 }
 
 /** What the owner is told, in the one place both the card and the launch read it from. */
-export const META_MEDIA_BLOCKER =
+const META_MEDIA_BLOCKER =
   "Meta needs an image on each ad, add one in the Ads tab. Pick one from your social posts, your Brand Kit, or generate one.";
 const NO_CREATIVES_BLOCKER =
   "This plan has no ads yet, add one in the Ads tab, with an image. Meta won't run an ad without media.";

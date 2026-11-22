@@ -50,7 +50,7 @@ export function cardsOf(metadata: unknown): Loose[] {
  * all answered with a heading and the answer one click away. Five in the thread; the
  * rest, counted, in the panel.
  */
-export const ROWS_IN_THREAD = 5;
+const ROWS_IN_THREAD = 5;
 /**
  * THE STEPS OF A ONE-TAP CARD (the Next card under an answer, Bug 224): each row with the
  * sentence its tap sends. Null for any other card, which opens as a record to read. A Next
@@ -78,7 +78,7 @@ const ANSWER_CARDS = new Set(["list", "shortlist", "readout", "diff", "requireme
  * sentences as bubbles under "Ask about this": the very panel Bug 224 took away from the tap.
  * Its rows are buttons in the conversation; it is not something to read beside it.
  */
-export function answerCardOf(cards: Loose[]): Loose | undefined {
+function answerCardOf(cards: Loose[]): Loose | undefined {
   // A card whose change started reading files never opens itself: this chat's files are on the right already (chatReads.ts).
   return cards.find((c) => ANSWER_CARDS.has(str(c.kind)) && !isNextCard(c) && !(Array.isArray(c.reads) && c.reads.length));
 }
@@ -125,7 +125,7 @@ export function panelLine(p: PanelOfAnswer | null, open: boolean): string | null
 }
 
 /** A Next card, whether or not every row has its sentence: marked by the server, or known by its shape. */
-export function isNextCard(card: Loose): boolean {
+function isNextCard(card: Loose): boolean {
   if (str(card.kind) !== "list") return false;
   return card.oneTap === true || (str(card.title) === "Next" && arr(card.rows).length > 0 && arr(card.rows).length === arr(card.actions).length);
 }
@@ -140,7 +140,7 @@ export function shortRows(card: Loose): { rows: Array<{ name: string; meta: stri
 }
 
 /** A card's name that opens with its own count: "4 customers", "1 of 32 deals". Its first character is a digit. Pure. */
-export function countsItself(title: string): boolean {
+function countsItself(title: string): boolean {
   const first = title.trim().charCodeAt(0);
   return first >= 48 && first <= 57;
 }

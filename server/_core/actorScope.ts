@@ -11,7 +11,7 @@ import { loginColumn } from "./loginScope";
 import { currentToolCallId } from "./toolCallScope";
 import { inTurn } from "./turnPayload";
 
-export const ACTORS = ["owner", "claude", "crew"] as const;
+const ACTORS = ["owner", "claude", "crew"] as const;
 export type Actor = (typeof ACTORS)[number];
 
 /** The actor of the change being written now. Pure but for the scopes. */

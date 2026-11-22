@@ -28,7 +28,7 @@ export type Cost = { micros: number; calls: number };
  * Each call to the latest message at or before it, while that message's window is open: until
  * the next message, and never more than ten minutes. Calls outside every window are nobody's.
  */
-export function attributeCalls(
+function attributeCalls(
   messages: Array<{ id: number; at: Date | string }>,
   calls: Array<{ at: Date | string; micros: number }>,
 ): Map<number, Cost> {

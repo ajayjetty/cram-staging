@@ -9,7 +9,7 @@
  */
 import { TRPCError } from "@trpc/server";
 
-export type NotificationPayload = {
+type NotificationPayload = {
   title: string;
   content: string;
 };

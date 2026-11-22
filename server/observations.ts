@@ -18,9 +18,9 @@
 //     offers" is an observation; "want me to build one?" is the product. An observation
 //     the owner can't act on in one click is just a nag.
 
-export type ObservationSeverity = "urgent" | "opportunity" | "housekeeping";
+type ObservationSeverity = "urgent" | "opportunity" | "housekeeping";
 
-export type Observation = {
+type Observation = {
   /** Stable id, so we can avoid re-raising the same thing every single turn. */
   key: string;
   severity: ObservationSeverity;
@@ -38,7 +38,7 @@ export type Observation = {
   weight: number;
 };
 
-export type ObservationInput = {
+type ObservationInput = {
   business: {
     name: string;
     website?: string | null;
@@ -89,7 +89,7 @@ const listOf = (items: string[]): string =>
  * Ordered by weight rather than by category: an expired offer that's still being promoted
  * matters more than a missing website field, regardless of which check found it.
  */
-export function observeBusiness(input: ObservationInput): Observation[] {
+function observeBusiness(input: ObservationInput): Observation[] {
   const out: Observation[] = [];
   const { business: biz, now } = input;
 

@@ -19,7 +19,7 @@ import { DEFAULT_LAPSE_DAYS, isLapsed, personaOf } from "./segments";
 import { namedExactly } from "./resolver";
 
 /** The audience the owner's sentence actually named. */
-export type ReviewAudience =
+type ReviewAudience =
   | { kind: "all" }
   | { kind: "named"; customer: Customer }
   /** The customers Claude chose, by their #ids (step 6, the owner's order 10-21). */
@@ -78,7 +78,7 @@ export function audienceFromArgs(
 }
 
 /** What "recent" means when no number of days is passed: the last 30 days (send_review_requests' days, documented there). */
-export const RECENT_DAYS_DEFAULT = 30;
+const RECENT_DAYS_DEFAULT = 30;
 
 /** The default said, never silent (the owner's rule): one sentence when recent was read by the default, else "". */
 export function recentDefaultSaid(aud: ReviewAudience): string {
@@ -112,7 +112,7 @@ export function audienceLabel(aud: ReviewAudience): string {
   }
 }
 
-export type EmailablePartition = {
+type EmailablePartition = {
   sendable: Customer[];
   noEmail: Customer[];
   optedOut: Customer[];

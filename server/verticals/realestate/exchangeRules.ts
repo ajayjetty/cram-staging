@@ -32,7 +32,7 @@ import { namePossessive } from "../../../shared/possessive";
 import { dealOpen } from "./entities/deal";
 
 
-export const EXCHANGE_PREFIX = "Between parties: ";
+const EXCHANGE_PREFIX = "Between parties: ";
 const DAY_MS = 86_400_000;
 
 /**
@@ -76,7 +76,7 @@ export function itemLine(i: ExchangeItem, today: string): string {
 }
 
 /** Every item still owed on the deals given, by person, what he owes first, then the longest waiting. Pure. */
-export function owedByPerson(all: Exchange[], today: string): Array<{ who: string; mine: boolean; rows: Array<{ deal: string; item: ExchangeItem }> }> {
+function owedByPerson(all: Exchange[], today: string): Array<{ who: string; mine: boolean; rows: Array<{ deal: string; item: ExchangeItem }> }> {
   const groups = new Map<string, { who: string; mine: boolean; rows: Array<{ deal: string; item: ExchangeItem }> }>();
   for (const x of all) {
     for (const i of x.items.filter(isOwed)) {
@@ -115,7 +115,7 @@ export async function exchangesByTask(businessId: number): Promise<Map<number, E
 }
 
 /** The items still owed on live deals, for the closings' view of who he is waiting on. A failed read is thrown. */
-export async function owedOnLiveDeals(businessId: number): Promise<Exchange[]> {
+async function owedOnLiveDeals(businessId: number): Promise<Exchange[]> {
   const all = await exchangesOf(businessId);
   if (!all.length) return [];
   const live = new Set((await listDeals(businessId)).filter((d) => dealOpen(d)).map((d) => d.id));

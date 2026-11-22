@@ -16,16 +16,7 @@ import { KIND_VIEW_COLUMNS } from "./kindViewColumns";
 /** A view whose rows are one kind: the kind's contract, and the view's column holding each row's record id. */
 export type KindView = { view: string; contract: () => EntityContract; idColumn: string };
 
-/**
- * A VIEW OF A RELATION OR A TALLY, DECLARED (build-1031, the desk 10-30, ruling (b)): its rows are no record, so it carries no record's id;
- * each row is linked by its own key, the view's own columns named here, and each record that key names has its complete read through
- * query_records. check-registry-1031 holds that each declared key is a column of the view; a view not declared here carries the id of
- * every record it reads.
- */
-export const AGGREGATE_VIEWS: Record<string, { key: string[]; why: string }> = {
-  "answers.v_extra_keys": { key: ["entity", "key"], why: "one row per extras key per kind of record, a tally of the keys; each record is read whole by query_records" },
-  "answers.v_reports": { key: ["document_id"], why: "one row per report, its figures tallied over the listings it printed; the report is read whole by its #id" },
-};
+
 
 /** A field generated onto a kind view: its view column, its fact, and the table column it reads. */
 export type KindViewColumn = { name: string; fact: string; column: string };
@@ -37,39 +28,12 @@ export function columnNameOf(key: string): string {
   return out;
 }
 
-/**
- * The fields of the kind a view must add: every fact bound to a column of the kind's own table that the hand-written SQL does not
- * read, except a fact the contract marks sensitive (never written out). `used`: the table's columns that SQL reads; `taken`: the
- * view's column names already. A name taken already is the field's name with "_of_<kind>" after it. Pure.
- */
-export function kindColumnsToAdd(contract: EntityContract, used: ReadonlySet<string>, taken: ReadonlySet<string>, before: readonly KindViewColumn[] = []): KindViewColumn[] {
-  // A VIEW ONLY GROWS (Postgres replaces a view only with its columns kept, in order): every field generated before stays where it is, and
-  // a new one is added after them. A field declared a copy of another record's (Rule 5, copyOf) is shown by its home, not added.
-  const out: KindViewColumn[] = [...before];
-  const seen = new Set<string>(before.map((c) => c.column));
-  for (const b of contract.bindings()) {
-    const column = (b.column as unknown as { name: string }).name;
-    const f = (contract.facts as Record<string, { sensitive?: boolean; copyOf?: string }>)[b.fact];
-    if (used.has(column) || seen.has(column) || f?.sensitive || f?.copyOf) continue;
-    seen.add(column);
-    const plain = columnNameOf(b.field);
-    out.push({ name: taken.has(plain) ? `${plain}_of_${columnNameOf(contract.name)}` : plain, fact: b.fact, column });
-  }
-  return out;
-}
 
-/** The view's SQL: its hand-written columns as they are, then every field generated for it, joined on the row's id. Pure. */
-export function kindViewSql(k: KindView, table: string, columns: KindViewColumn[]): string {
-  const added = columns.map((c) => `r."${c.column}" AS ${c.name}`);
-  return [
-    `CREATE OR REPLACE VIEW answers.${k.view} AS`,
-    `SELECT h.*${added.length ? `, ${added.join(", ")}` : ""}`,
-    `FROM answers_hand.${k.view} h LEFT JOIN "${table}" r ON r."id" = h.${k.idColumn};`,
-  ].join("\n");
-}
+
+
 
 /** The sheet's lines for the fields generated onto a view (the same list the migration made), each from its contract by the sheet's own fromFact. */
-export function kindSheetColumns(k: KindView, fromFact: (c: EntityContract, key: string, name: string) => SheetColumn): SheetColumn[] {
+function kindSheetColumns(k: KindView, fromFact: (c: EntityContract, key: string, name: string) => SheetColumn): SheetColumn[] {
   return (KIND_VIEW_COLUMNS[k.view] ?? []).map((c) => fromFact(k.contract(), c.fact, c.name));
 }
 

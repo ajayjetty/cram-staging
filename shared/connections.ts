@@ -2,7 +2,7 @@
  * ONE CONNECTION ON THE CONNECTIONS SCREEN (New feature 84): what it brings in, where it stands,
  * and the one thing to press. Shared by the server, the web and the phone.
  */
-export type ConnectionState = "connected" | "some" | "none" | "not_available" | "coming";
+type ConnectionState = "connected" | "some" | "none" | "not_available" | "coming";
 export type Connection = {
   key: string;
   label: string;

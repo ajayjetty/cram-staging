@@ -15,7 +15,7 @@
 import { cellNumber, rowsOf, splitRow } from "../shared/rowCells";
 
 /** A column with this many different values or fewer is counted value by value. */
-export const FEW_VALUES = 12;
+const FEW_VALUES = 12;
 /** How many of the most common values a column with many is shown with. */
 const TOP = 5;
 

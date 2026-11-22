@@ -44,8 +44,8 @@
  *             saying out loud. The weakest signal and always last, because promoting it
  *             above real blockage is how a list becomes a nag nobody reads.
  */
-export const GAP_PRIORITIES = ["blocked", "overdue", "aging"] as const;
-export type GapPriority = (typeof GAP_PRIORITIES)[number];
+const GAP_PRIORITIES = ["blocked", "overdue", "aging"] as const;
+type GapPriority = (typeof GAP_PRIORITIES)[number];
 
 /** Lower sorts first. Written as data so the ordering can be read in one line. */
 const PRIORITY_RANK: Record<GapPriority, number> = { blocked: 0, overdue: 1, aging: 2 };

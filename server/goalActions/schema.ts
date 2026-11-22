@@ -24,7 +24,7 @@ import type { DiffCard } from "../../shared/cards";
 import type { Business } from "../../drizzle/schema";
 
 /** Pure: the card and the step result. Exported for tests. */
-export function schemaCard(
+function schemaCard(
   biz: Pick<Business, "name" | "industry" | "website">,
   rating: { ratingValue: number; reviewCount: number } | null,
   paste: { code: string; included: string[]; missing: string[] },

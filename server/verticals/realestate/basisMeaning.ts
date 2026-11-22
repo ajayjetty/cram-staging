@@ -10,7 +10,7 @@
 import { oldPathCalled } from "../../modules/file-reading/guard";
 import type { NewBasis } from "./reportSpaces";
 
-export type BasisMeaning = { taxes: boolean | null; insurance: boolean | null; commonArea: boolean | null; structure: boolean | null };
+type BasisMeaning = { taxes: boolean | null; insurance: boolean | null; commonArea: boolean | null; structure: boolean | null };
 export type BasisMeanings = ReadonlyMap<string, BasisMeaning>;
 
 const none: BasisMeaning = { taxes: false, insurance: false, commonArea: false, structure: false };

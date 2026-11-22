@@ -27,13 +27,13 @@ const DOC_PART = "word/document.xml";
  * three in text), with its quotes written as entities too (as this file writes a run it has joined), and as it
  * reads. Each once, the most escaped first. Pure.
  */
-export function xmlForms(token: string): string[] {
+function xmlForms(token: string): string[] {
   // parse-only: DOCX XML structure, or how the form writes a blank Claude named (its marks, never its words)
   const three = token.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return Array.from(new Set([escapeXml(token), three, token]));
 }
 
-export function escapeXml(s: string): string {
+function escapeXml(s: string): string {
   return String(s ?? "")
     // parse-only: DOCX XML structure, or how the form writes a blank Claude named (its marks, never its words)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -204,7 +204,7 @@ function readParagraph(para: string): { text: string; parts: TextPart[] } {
  * every other text they reached keeps what it holds outside them, in its own run and its own formatting.
  * No run is joined, moved or restyled. Pure.
  */
-export function putInRange(para: string, start: number, end: number, value: string): string {
+function putInRange(para: string, start: number, end: number, value: string): string {
   const { parts } = readParagraph(para);
   const reach = parts.map((p) => {
     // Each unit's place in the paragraph's text, so a cut never lands inside an entity.
@@ -247,7 +247,7 @@ function joinSplitBlanks(para: string, tokens: string[]): string {
   return out;
 }
 
-export function mergeRuns(xml: string, tokens?: string[]): string {
+function mergeRuns(xml: string, tokens?: string[]): string {
   /**
    * ONLY A PARAGRAPH THAT NEEDS IT IS TOUCHED (a tester's run, 10-07: the acceptance and
    * signature lines of the drafted letter came out misaligned). Every paragraph of the file used to be
@@ -386,7 +386,7 @@ export function aroundBlank(before: string, after: string): { leadingMark?: stri
 const PRINTED_BLANK = /<<[^<>\n]{1,60}>>|<[^<>\s][^<>\n]{0,59}>|\{\{[^{}\n]{1,60}\}\}|\{[^{}\n]{1,60}\}|\[[ _\u00a0]+\]|\([ _\u00a0]{3,}\)|_{3,}/g;
 
 /** What an empty value cell is written as before a form is read (formBytes): a line to fill in by hand, as an unfilled blank prints. */
-export const EMPTY_CELL_LINE = "____________";
+const EMPTY_CELL_LINE = "____________";
 
 /**
  * THE FORM AS ITS BLANKS ARE READ AND FILLED (the class of FIX3 item 3): an empty table cell that follows a cell with text in its row (a
@@ -425,7 +425,7 @@ export function formBytes(buffer: Buffer): Buffer {
 }
 
 /** Where a token stands in the form's whole text, its lines joined by "\n" (a token of two lines stands across them). Pure. */
-export function placesInText(text: string, token: string): number[] {
+function placesInText(text: string, token: string): number[] {
   return placesIn(text ?? "", token);
 }
 
@@ -591,7 +591,7 @@ export function aroundMark(line: string, mark: string): string {
   return `${before.length > 3 ? "… " : ""}${kept}${after.length > 3 ? " …" : ""}`;
 }
 
-export function fillWholeParagraphs(xml: string, token: string, value: string): string {
+function fillWholeParagraphs(xml: string, token: string, value: string): string {
   const want = aloneOnLine(token);
   return xml.replace(PARAGRAPH, (para) => {
     const text = xmlToText(para).trim();
@@ -648,7 +648,7 @@ export function withTopLine(buffer: Buffer, text: string): Buffer {
  *           are kept after it, under their own heading, by the upload (documents.ts extractWordText, redline.ts).
  * There is no other reader of a Word file's words. Pure.
  */
-export type WordTextMode = "form" | "stored";
+type WordTextMode = "form" | "stored";
 export function wordText(buffer: Buffer, mode: WordTextMode): string {
   const zip = new PizZip(buffer);
   const xml = zip.file(DOC_PART)?.asText() ?? "";
@@ -692,7 +692,7 @@ const WRITTEN_AS_BLANK = /\([^()\n]*\)|\*[^*\n]+\*|[#$][A-Za-z][A-Za-z0-9]*/g;
  * the line's own blanks were never named back). Each mark once, in the line's order; the marks inside `outside` are
  * not counted. How a blank is written, never a reading of its words. Parse-only.
  */
-export function marksInLine(line: string, outside = ""): string[] {
+function marksInLine(line: string, outside = ""): string[] {
   const bare = outside ? String(line ?? "").split(outside).join(" ") : String(line ?? "");
   // parse-only: DOCX XML structure, or how the form writes a blank Claude named (its marks, never its words)
   return Array.from(new Set(bare.match(WRITTEN_AS_BLANK) ?? []));
@@ -1083,7 +1083,7 @@ export function fillDocx(
  * row itself is laid out. Placed after the last paragraph that holds `token`; nothing else in the file
  * changes. The file unchanged when no paragraph holds it.
  */
-export function addLineAfter(xml: string, token: string, label: string, text: string): string {
+function addLineAfter(xml: string, token: string, label: string, text: string): string {
   // parse-only: DOCX XML structure, or how the form writes a blank Claude named (its marks, never its words)
   const paras = Array.from(xml.matchAll(PARAGRAPH)).filter((m) => textsOf(m[0]).some((t) => t.includes(token)));
   const hit = paras[paras.length - 1];
@@ -1149,7 +1149,7 @@ function replaceParagraphText(para: string, text: string): string {
  * An unclosed block drops everything after it, which would silently truncate somebody's
  * contract, so an unterminated marker is an error rather than a guess.
  */
-export function applyClauseBlocks(xml: string, include: string[]): { xml: string; removed: string[] } {
+function applyClauseBlocks(xml: string, include: string[]): { xml: string; removed: string[] } {
   const chosen = new Set(include.map((c) => c.toLowerCase()));
   // parse-only: DOCX XML structure, or how the form writes a blank Claude named (its marks, never its words)
   const paragraphs = xml.match(PARAGRAPH) ?? [];

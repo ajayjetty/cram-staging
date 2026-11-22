@@ -92,7 +92,7 @@ async function listingSaid(deal: Record<string, unknown>): Promise<Pick<LetterCo
   return { $asking: askingFigure(a, LEASE_BASIS_WORDS as Record<string, string>) || a?.words?.trim() || undefined, $listingType: deal.kind === "listing_sale" ? "Sale" : "Lease" };
 }
 
-export type AskingFacts = { value: number | null; unit: string | null; basis: string | null; words: string | null };
+type AskingFacts = { value: number | null; unit: string | null; basis: string | null; words: string | null };
 /** A listing's asking, figure first ("$2.60/SF/mo NNN"), from its typed facts; "" with no figure. The one way it is printed (letters, his site). Pure. */
 export function askingFigure(a: AskingFacts | null | undefined, basisWords: Record<string, string>): string {
   const per = a?.unit === "per_sf_month" ? "/SF/mo" : a?.unit === "per_sf_year" ? "/SF/yr" : a?.unit === "per_month" ? "/mo" : "";
@@ -115,7 +115,7 @@ export function isOwnerSide(deal: { side?: string | null; kind?: string | null }
  * kind by the side he is on (a manager acts for the landlord, as peopleSides.ts partySide). Null when neither
  * says. One role, never a second one tried. Pure.
  */
-export function clientRoleOf(deal: { side?: string | null; kind?: string | null }): string | null {
+function clientRoleOf(deal: { side?: string | null; kind?: string | null }): string | null {
   const byKind = CLIENT_ROLE[String(deal.kind ?? "")];
   if (byKind) return byKind;
   const side = String(deal.side ?? "");
@@ -123,7 +123,7 @@ export function clientRoleOf(deal: { side?: string | null; kind?: string | null 
 }
 
 /** The role across the table from his client's: a tenant's landlord, a buyer's seller, and the other way on a listing. Null when his client's role is not known. Pure. */
-export function otherRoleOf(clientRole: string | null | undefined): string | null {
+function otherRoleOf(clientRole: string | null | undefined): string | null {
   return ({ tenant: "landlord", landlord: "tenant", buyer: "seller", seller: "buyer" } as Record<string, string>)[String(clientRole ?? "")] ?? null;
 }
 
@@ -230,7 +230,7 @@ export function mapAsItPrints(map: NonNullable<GeneratedLetter["mapToConfirm"]>,
  * typed records only: a tenant's letter (the trade's default side), the space only when a listing was named (its building and suite),
  * no round (no terms: each term blank is named). Nothing is stored; the letter is filed on the person.
  */
-export type ForContact = { contactId: number; companyId?: number; listingId?: number };
+type ForContact = { contactId: number; companyId?: number; listingId?: number };
 export async function contactDeal(businessId: number, f: ForContact): Promise<NonNullable<Awaited<ReturnType<typeof getDeal>>> | null> {
   const { CONTACT_STORE } = await import("../../entities/horizontal/index");
   const person = (await CONTACT_STORE.get(businessId, f.contactId).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string | null } | null;
@@ -241,7 +241,7 @@ export async function contactDeal(businessId: number, f: ForContact): Promise<No
     propertyId: lf.propertyId ?? null, suite: lf.space ?? null, marketListingId: listing ? f.listingId : null } as never;
 }
 /** The parties of a letter with no deal: the company he named as the client, its person beside it; else the person alone. Pure. */
-export function contactParties(f: ForContact): Array<{ role: string; contactId: number; isPrimary: boolean }> {
+function contactParties(f: ForContact): Array<{ role: string; contactId: number; isPrimary: boolean }> {
   return f.companyId ? [{ role: "tenant", contactId: f.companyId, isPrimary: true }, { role: "tenant", contactId: f.contactId, isPrimary: false }]
     : [{ role: "tenant", contactId: f.contactId, isPrimary: true }];
 }
@@ -293,7 +293,7 @@ export const placeLetterBlanksFirst = (forms: Array<{ id: number; name: string }
  * Pure.
  */
 type BrokerOnListing = { contact?: string | null; leasingCompany?: string | null };
-export function firmOfListingBroker(rows: BrokerOnListing[], broker: string | undefined): string | undefined {
+function firmOfListingBroker(rows: BrokerOnListing[], broker: string | undefined): string | undefined {
   const want = (broker ?? "").trim().toLowerCase();
   if (!want) return undefined;
   const firms = new Map<string, string>();
@@ -329,7 +329,7 @@ async function listingsAt(businessId: number, address: string, town?: string | n
 }
 
 /** The firm of the listing broker on a deal at this building, read from his exports; undefined when there is no one certain firm. */
-export async function otherAgencyOf(businessId: number, address: string | null | undefined, broker: string | undefined, town?: string | null): Promise<string | undefined> {
+async function otherAgencyOf(businessId: number, address: string | null | undefined, broker: string | undefined, town?: string | null): Promise<string | undefined> {
   if (!address?.trim() || !broker?.trim()) return undefined;
   return firmOfListingBroker(await listingsAt(businessId, address, town), broker);
 }
@@ -343,7 +343,7 @@ export async function otherAgencyOf(businessId: number, address: string | null |
  * and the "Tenant" blank stayed empty (or took another company already on the deal). Pure.
  */
 export const TENANT_OVERRIDE = "$tenantName";
-export function overrideKey(forOwner: boolean, key: string): string {
+function overrideKey(forOwner: boolean, key: string): string {
   return key === TENANT_OVERRIDE ? (forOwner ? "$otherPartyName" : "$clientName") : key;
 }
 
@@ -521,7 +521,7 @@ export function buildValues(
  * A typed figure's number alone, in its own unit, for a blank whose form prints the unit or basis around it: "$1.90",
  * "60", "6,200", "3". The form's own sign against the blank ("$") is not printed again. Formatting only. Pure.
  */
-export function numberAlone(f: TermFigure, leadingMark?: string): string {
+function numberAlone(f: TermFigure, leadingMark?: string): string {
   const n = (d: number) => f.value.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: Math.max(d, 2) });
   const dollars = f.unit.startsWith("usd");
   const num = f.unit === "usd_per_sf_month" || f.unit === "usd_per_sf_year" ? n(2) : f.unit === "date" ? sayFigure(f) : n(0);
@@ -551,7 +551,7 @@ export function linesWithOwnFigures(formText: string, placed: ReadonlyArray<{ to
 // parse-only: the bracket marks a form writes around a blank
 export const markedAsBlank = (token: string): boolean => /^\s*(\[[^\]]*\]|<+[^<>]*>+|\{+[^{}]*\}+|\([^()]*\))\s*$/.test(token);
 
-export type GeneratedLetter = FillResult & {
+type GeneratedLetter = FillResult & {
   /** Agreed terms with no line of their own, put under the template's "Other". */
   placedInOther?: string[];
   /** Filled blanks with the template's words around them, as each line reads. */
@@ -659,7 +659,7 @@ export function letterheadSaid(names: string[] | undefined): string | null {
  */
 // A TERM IN MONTHS OR YEARS PRINTS ITS FIGURE TOO (the owner's order BUILD-1030, F2: the LOI KEY reads "Term: 5 years" and "Free Rent:
 // 2 months" where the round recorded "five years" and "two months free"). Words recorded beyond the figure are said back (printedAsFigure).
-export const LETTER_FIGURE_UNITS: readonly FigureUnit[] = ["usd", "days", "months", "years"];
+const LETTER_FIGURE_UNITS: readonly FigureUnit[] = ["usd", "days", "months", "years"];
 
 /**
  * The terms as a letter prints them: a term whose stored figure (Claude's typed value on the round) is
@@ -700,7 +700,7 @@ export function termsForLetter(terms: Terms, figures: TermFigures): Terms {
  * so "$60,000" recorded and "$60,000" printed is no entry. A term this letter was given its own line value for
  * (overrides) is printed as given and is not here. Pure.
  */
-export function printedAsFigure(terms: Terms, figures: TermFigures, overrides: Record<string, unknown> = {}): Array<{ field: string; recorded: string; printed: string }> {
+function printedAsFigure(terms: Terms, figures: TermFigures, overrides: Record<string, unknown> = {}): Array<{ field: string; recorded: string; printed: string }> {
   const bare = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ""); // parse-only: a recorded figure against the printed one, letter for letter
   return Object.entries(figures).flatMap(([field, f]) => {
     const recorded = String(terms[field] ?? "").trim();
@@ -734,7 +734,7 @@ export function moreWordsLine(out: { inMoreWords?: Array<{ field: string; record
  * (the round's own basis, or carried); with none on the figure, none is printed (Rule 4, BUILD-1031:
  * never read out of the recorded words). Words with no figure are printed as recorded. Formatting only. Pure.
  */
-export function letterRate(f: TermFigure): string {
+function letterRate(f: TermFigure): string {
   const per = f.unit === "usd_per_sf_year" ? "per SF per year" : "per SF per month";
   const basis = f.basis?.trim() || "";
   return `$${f.value.toFixed(2)} ${per}${basis ? ` ${/^nnn$/i.test(basis) ? "NNN" : basis}` : ""}`; // parse-only: the spelling of the NNN abbreviation
@@ -745,7 +745,7 @@ export function letterRate(f: TermFigure): string {
  * together, co-owners selling) are all named, the primary first: "Mary Chen and John Chen". The
  * letter named only whichever came first, so a joint buyer was left off their own offer.
  */
-export function holderNames(
+function holderNames(
   parties: Array<{ role: string; contactId: number; isPrimary?: boolean | null }>,
   contacts: Array<{ id: number; name: string }>,
   role: string,
@@ -761,7 +761,7 @@ export function holderNames(
 }
 
 /** Who is on a deal, each by role and name ("landlord Corwin Hale"), for Claude. Pure. */
-export function partiesSaid(parties: Array<{ role: string; contactId: number }>, contacts: Array<{ id: number; name: string }>): string[] {
+function partiesSaid(parties: Array<{ role: string; contactId: number }>, contacts: Array<{ id: number; name: string }>): string[] {
   return parties.flatMap((p) => { const n = contacts.find((c) => c.id === p.contactId)?.name; return n ? [`${p.role.replace(/_/g, " ")} ${n}`] : []; }); // parse-only: underscores of our own status or role codes
 }
 
@@ -1338,14 +1338,14 @@ export function homeForEveryTerm(
 }
 
 /** The label of the line a form gets on his yes for terms it has no line for. */
-export const ADDED_TERMS_LABEL = "Additional terms:";
+const ADDED_TERMS_LABEL = "Additional terms:";
 
 /**
  * WHERE AN ADDITIONAL-TERMS LINE GOES: at the end of the terms, after the form's last row whose blank
  * is placed on a term of the deal's kind (not a name or a date from the file), filled or still blank,
  * in the form's order. The row is copied for its layout (fillDocx). Null when no blank is on a term. Pure.
  */
-export function addTermsLine(
+function addTermsLine(
   placeholders: Array<{ token: string; field: string | null }>,
   templateText: string,
   sale: boolean,
@@ -1365,7 +1365,7 @@ export function addTermsLine(
  * filled); when it was not (its blank is not in the file, or an optional block took it out), every one
  * of them is said as not on the letter. Pure.
  */
-export function otherAsWritten(
+function otherAsWritten(
   homes: { other?: string; placed: string[]; homeless: string[] },
   placeholders: Array<{ token: string; field: string | null }>,
   filled: string[],
@@ -1390,7 +1390,7 @@ export function otherAsWritten(
  * hold it as written", a round at a time). A key the form does not hold as given, that it holds once with runs of spaces and tabs read as one,
  * is that text of the form. Only text positions are compared; nothing is read for meaning. Pure.
  */
-export function asTheFormSpacesIt(templateText: string, given: Record<string, unknown>): Record<string, unknown> {
+function asTheFormSpacesIt(templateText: string, given: Record<string, unknown>): Record<string, unknown> {
   const text = templateText ?? "";
   return Object.fromEntries(Object.entries(given).map(([k, v]) => {
     const key = k.trim();
@@ -1444,7 +1444,7 @@ export function blanksOfForm(templateText: string, kept: MappedPlaceholder[], gi
  * optional while naming a blank beside them on the line. A kept name Claude says nothing of is judged as before.
  * Only text positions are compared; nothing is read for meaning. Pure.
  */
-export function wordsAroundNamedBlanks(placeholders: MappedPlaceholder[], namedNow: Set<string>, templateText: string): string[] {
+function wordsAroundNamedBlanks(placeholders: MappedPlaceholder[], namedNow: Set<string>, templateText: string): string[] {
   const placedNow = placeholders.filter((q) => namedNow.has(q.token) && !!q.field && q.field !== OPTIONAL_BLANK);
   if (!placedNow.length) return [];
   const lines = (templateText ?? "").split("\n");
@@ -1479,7 +1479,7 @@ function lettersOf(p: MappedPlaceholder, templateText: string): Array<[number, n
  * part it reaches: the kept one is no blank of the form any more. Two names of one call on the same letters are still
  * said to Claude (docx.ts fillDocx); a kept bare name is judged as before (namedByLine). Pure.
  */
-export function oneNameAPlace(placeholders: MappedPlaceholder[], namedNow: Set<string>, templateText: string): MappedPlaceholder[] {
+function oneNameAPlace(placeholders: MappedPlaceholder[], namedNow: Set<string>, templateText: string): MappedPlaceholder[] {
   const taken = placeholders.filter((p) => namedNow.has(p.token)).flatMap((p) => lettersOf(p, templateText));
   if (!taken.length) return placeholders;
   return placeholders.filter((p) => {
@@ -1512,7 +1512,7 @@ const SEVERAL_WORDS = /^[A-Za-z][\s\S]*\s\S/;
  * called by that part; and a blank named by its bare text is no blank of its own once every place it stands is
  * inside a line-named one (it would be said as still blank on every letter, though each place is filled). Pure.
  */
-export function namedByLine(placeholders: MappedPlaceholder[], templateText: string): MappedPlaceholder[] {
+function namedByLine(placeholders: MappedPlaceholder[], templateText: string): MappedPlaceholder[] {
   const byLine = placeholders.filter((p) => p.part);
   if (!byLine.length) return placeholders;
   const around = new Map(blanksIn(templateText, byLine.map((p) => p.token), Object.fromEntries(byLine.map((p) => [p.token, p.part]))).map((f) => [f.token, f]));
@@ -1549,7 +1549,7 @@ export function draftedLine(fields: number, blanks: string[]): string {
  * one read "88 Kestrel Quay" where the building holds its town). Street, town, state and zip, in that order; a
  * column not on file is left out, never guessed, and one the street's own words already hold is not said twice. Pure.
  */
-export function addressOnFile(p: { address?: string | null; city?: string | null; state?: string | null; postalCode?: string | null } | null | undefined, how: { /** The street to write in place of the building's own: with the deal's unit, or without one. */ street?: string } = {}): string {
+function addressOnFile(p: { address?: string | null; city?: string | null; state?: string | null; postalCode?: string | null } | null | undefined, how: { /** The street to write in place of the building's own: with the deal's unit, or without one. */ street?: string } = {}): string {
   const street = String(how.street ?? p?.address ?? "").trim();
   if (!street) return "";
   const has = (v: string) => street.toLowerCase().includes(v.toLowerCase()); // parse-only: stored address parts already in the street, so they are not printed twice
@@ -1641,7 +1641,7 @@ export function namingSays(out: { notTaken?: NotTaken[]; replacedWhole?: string[
  * with its field, so "Years" stays printed and is read as the word after it. Its context words are
  * cleared, to be read again from the text (mergePlaceholders). One entry a token, the first kept. Pure.
  */
-export function storedBlanksAsWritten(placeholders: MappedPlaceholder[], templateText: string): MappedPlaceholder[] {
+function storedBlanksAsWritten(placeholders: MappedPlaceholder[], templateText: string): MappedPlaceholder[] {
   const out: MappedPlaceholder[] = [];
   for (const p of placeholders) {
     // Named with the words of its line, it is those words: never narrowed to a bracket inside them.

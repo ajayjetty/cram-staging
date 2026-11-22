@@ -32,7 +32,7 @@ import { namePossessive } from "../../shared/possessive";
 import { couldNotRead, backgroundWriteFailed } from "../notRead";
 import { averageStars, starred } from "../../shared/reviewWords";
 
-export type ReviewBiz = { id: number; name: string; industry?: string | null };
+type ReviewBiz = { id: number; name: string; industry?: string | null };
 export type ReviewRow = { id: number; reviewerName?: string | null; rating: number | null; reviewText?: string | null; platform?: string | null; reviewedAt?: Date | string | null; createdAt: Date | string };
 
 const at = (r: ReviewRow): number => {
@@ -46,7 +46,7 @@ const DAY = 86_400_000;
 export type Distribution = { stars: number; count: number }[];
 
 /** Pure: the numbers the wall states, all counted from real rows. Exported for tests. */
-export function reviewStats(reviews: ReviewRow[]): { count: number; average: number | null; distribution: Distribution; withText: number } {
+function reviewStats(reviews: ReviewRow[]): { count: number; average: number | null; distribution: Distribution; withText: number } {
   const count = reviews.length;
   // Reviews given no stars are counted, and left out of the average and the star counts (rule 3).
   const avg = averageStars(reviews);
@@ -61,7 +61,7 @@ export type Pick = { review: ReviewRow & { rating: number }; score: number; why:
  * Pure: the review worth quoting, and why. Exported for tests. 4–5★ with real text only;
  * ranked by its stars, its length, how recent it is and whether it carries a name.
  */
-export function pickTestimonial(reviews: ReviewRow[], now = Date.now()): Pick | null {
+function pickTestimonial(reviews: ReviewRow[], now = Date.now()): Pick | null {
   const eligible = starred(reviews).filter((r) => r.rating >= 4 && (r.reviewText ?? "").trim().length >= 40);
   if (!eligible.length) return null;
   let best: Pick | null = null;
@@ -81,7 +81,7 @@ export function pickTestimonial(reviews: ReviewRow[], now = Date.now()): Pick | 
 }
 
 /** Pure: the social draft, the quote verbatim, one lead-in line that asserts nothing. */
-export function testimonialPost(biz: { name: string }, p: Pick): string {
+function testimonialPost(biz: { name: string }, p: Pick): string {
   const text = (p.review.reviewText ?? "").trim().replace(/\s+/g, " "); // parse-only: whitespace tidy
   const who = firstName(p.review.reviewerName);
   const stars = "★".repeat(Math.max(1, Math.min(5, p.review.rating)));
@@ -113,7 +113,7 @@ function wallSections(biz: { name: string }, reviews: ReviewRow[], stats: Return
 }
 
 /** Pure: the wall's card and result. Exported for tests. */
-export function wallCard(input: {
+function wallCard(input: {
   biz: { name: string };
   stats: ReturnType<typeof reviewStats>;
   page: { title: string; slug: string } | null;
@@ -153,7 +153,7 @@ export function wallCard(input: {
 
 /** Catalog row 87, the hosted wall of real reviews. */
 /** What the review wall is made for, typed on its page (microsites.madeFor). */
-export const REVIEW_WALL = "review_wall";
+const REVIEW_WALL = "review_wall";
 
 export async function execReviewWall(biz: ReviewBiz, userId: number): Promise<string> {
   // Both decide what is written (the wall, or that one exists): a failed read writes nothing.
@@ -211,7 +211,7 @@ export async function execReviewWall(biz: ReviewBiz, userId: number): Promise<st
 }
 
 /** Pure: the harvest card. Exported for tests. */
-export function harvestCard(biz: { name: string }, p: Pick | null, draftId: number | null, eligible: number): { card: ListCard; result: string } {
+function harvestCard(biz: { name: string }, p: Pick | null, draftId: number | null, eligible: number): { card: ListCard; result: string } {
   const card: ListCard = {
     kind: "list",
     title: p

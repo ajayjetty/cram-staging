@@ -32,20 +32,20 @@ import { averageStars } from "../shared/reviewWords";
 // ─── Thresholds, every one named, with the reason it sits where it does ─────────
 
 /** A GEO scan older than this is stale, monthly re-scan is the catalog's own cadence (tactic 40). */
-export const GEO_STALE_DAYS = 30;
+const GEO_STALE_DAYS = 30;
 /** At or below this, AI engines mostly can't find the business, visibility is a problem, not a
  *  tune-up. Inclusive on purpose: a 40 IS the "not found on two of three engines" profile. */
-export const GEO_LOW_SCORE = 40;
+const GEO_LOW_SCORE = 40;
 /** Under ~10 reviews a listing reads unproven; "first 10 reviews" is the seed plan's own bar. */
-export const REVIEWS_THIN_BELOW = 10;
+const REVIEWS_THIN_BELOW = 10;
 /** Under 25 contacts an email campaign can't produce a result worth reading, build the list first. */
-export const LIST_THIN_BELOW = 25;
+const LIST_THIN_BELOW = 25;
 /** A list not mailed in two months is going cold: opens drop and bounces climb from here. */
-export const EMAIL_ACTIVE_DAYS = 60;
+const EMAIL_ACTIVE_DAYS = 60;
 /** A feed with nothing new in a month reads abandoned, to customers and to the engines that crawl it. */
-export const SOCIAL_ACTIVE_DAYS = 30;
+const SOCIAL_ACTIVE_DAYS = 30;
 /** No appointment created or held in two months means the booking rail isn't in real use. */
-export const BOOKING_ACTIVE_DAYS = 60;
+const BOOKING_ACTIVE_DAYS = 60;
 /** Below this on-page score, basic SEO signals are failing (seoReadiness passes ~everything at 80+). */
 export const WEBSITE_AUDIT_LOW = 60;
 
@@ -113,7 +113,7 @@ export type Gap = { key: string; label: string; severity: 1 | 2 | 3; subgoal: st
 
 // The minimal row shapes the pure builder reads, callers pass real drizzle rows,
 // tests pass plain objects (the fastAnswers contract).
-export type AccountData = {
+type AccountData = {
   biz: {
     website?: string | null;
     googleRating?: string | number | null;
@@ -146,7 +146,7 @@ export type AccountData = {
 };
 
 /** Pure: how many published hosted pages still lack what the on-page rewrite fixes. */
-export function countOnPageGaps(microsites: Array<unknown>): number {
+function countOnPageGaps(microsites: Array<unknown>): number {
   let n = 0;
   for (const raw of microsites) {
     const m = raw as { status?: string; metaDescription?: string | null; heroHeadline?: string | null; targetKeyword?: string | null } | null;
@@ -174,7 +174,7 @@ function withinDays(d: Date | string | null | undefined, days: number, now: Date
  * for it. Parsing that line is the honest read of "what did the last audit say";
  * exported so the format has a test pinning it to the writer.
  */
-export function parseWebsiteAuditScore(details: string | null | undefined): number | null {
+function parseWebsiteAuditScore(details: string | null | undefined): number | null {
   const m = /(\d{1,3})\s*\/\s*100/.exec(details ?? "");
   if (!m) return null;
   const score = Number(m[1]);
@@ -182,7 +182,7 @@ export function parseWebsiteAuditScore(details: string | null | undefined): numb
 }
 
 /** Build the scorecard from plain rows. Pure, the clock comes in as an argument. */
-export function buildFlags(data: AccountData, now: Date = new Date()): AccountFlags {
+function buildFlags(data: AccountData, now: Date = new Date()): AccountFlags {
   const { biz } = data;
 
   const hasWebsite = !!biz.website?.toString().trim();
@@ -375,7 +375,7 @@ const GAP_RULES: GapRule[] = [
  * The ranked "biggest gaps" list. PURE: flags in, gaps out, same answer every time.
  * Ordered by severity desc, then by rule-table position (the fix-first order above).
  */
-export function deriveGaps(flags: AccountFlags): Gap[] {
+function deriveGaps(flags: AccountFlags): Gap[] {
   return GAP_RULES
     .filter((r) => r.when(flags))
     .map((r, i) => ({ rule: r, i }))

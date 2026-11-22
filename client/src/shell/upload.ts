@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { MAX_DOCUMENT_MB, notAddedWhy, overLimitWhy } from "@shared/fileSize";
 
-export const bytesOf = (file: File): Promise<string> =>
+const bytesOf = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => {

@@ -36,7 +36,7 @@ const ms = (d: Date | string | null | undefined): number | null => {
 /** The days a page's facts state: its own typed days. Pure. */
 const factDates = (p: PageRow): string[] => [p.startDate, p.endDate].filter((v): v is string => typeof v === "string" && !!v);
 
-export type StalePage = { id: number; title: string; slug: string; ageDays: number; reasons: string[] };
+type StalePage = { id: number; title: string; slug: string; ageDays: number; reasons: string[] };
 
 /** Pure: every published page with how many days since it was last changed and the dates it states that have passed. Exported for tests. */
 export function stalePages(pages: PageRow[], now = Date.now()): StalePage[] {
@@ -55,7 +55,7 @@ export function stalePages(pages: PageRow[], now = Date.now()): StalePage[] {
 }
 
 /** Pure: the list card and the step result. Exported for tests. */
-export function stalePagesCard(stale: StalePage[], published: number): { card: ListCard; result: string } {
+function stalePagesCard(stale: StalePage[], published: number): { card: ListCard; result: string } {
   const card: ListCard = {
     kind: "list",
     title: `Your ${published} live page${published === 1 ? "" : "s"}: when each was last changed`,

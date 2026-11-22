@@ -17,7 +17,7 @@ import { formatInZone, nextWeeklyRun, safeZone, wallClockToUtc, zoneParts } from
 export type Freq = "once" | "daily" | "weekly" | "monthly" | "quarterly";
 
 /** The cadences a catalog row may declare (shared/playbooks/types.ts `cadence`). */
-export const CADENCES = ["daily", "weekly", "monthly", "quarterly"] as const;
+const CADENCES = ["daily", "weekly", "monthly", "quarterly"] as const;
 export type Cadence = (typeof CADENCES)[number];
 
 export type Recurrence = {
@@ -43,7 +43,7 @@ const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
  * the month's last day rather than skipping the month, a "monthly on the 31st" job that
  * silently skipped June would be a job the owner thinks is running.
  */
-export function nextMonthlyRun(
+function nextMonthlyRun(
   dayOfMonth: number, h: number, mi: number, tz: string | null | undefined, after: Date, stepMonths = 1,
 ): Date | null {
   const zone = safeZone(tz);
@@ -74,7 +74,7 @@ export function nextRun(rec: Recurrence, after: Date = new Date()): Date | null 
   }
 }
 
-export type ReArm =
+type ReArm =
   | { next: Date; runCount: number }
   | { next: null; runCount: number; reason: "once" | "ended_by_count" | "ended_by_date" | "no_match" };
 
@@ -145,7 +145,7 @@ export function recurrenceForCadence(cadence: Cadence, tz: string | null | undef
  * A TASK'S SCHEDULE, FROM ITS TYPED COLUMNS (G3.5: no JSON): how often, which days, the time and zone, when it ends and
  * how many runs so far. Null when it repeats on no schedule. Pure.
  */
-export type RecurrenceCols = {
+type RecurrenceCols = {
   recurrenceFreq: string | null; recurrenceWeekdays: number[] | null; recurrenceDayOfMonth: number | null; recurrenceTime: string | null;
   recurrenceZone: string | null; recurrenceEnds: string | null; recurrenceEndsAfter: number | null; recurrenceEndsOn: string | null; recurrenceRunCount: number | null;
 };

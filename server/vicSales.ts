@@ -81,14 +81,14 @@ const t = (v: string | Date | null | undefined): number => {
 };
 
 /** email preferred (richer message), else SMS; null = unreachable. */
-export function vicChannelFor(c: CustomerRow): "email" | "sms" | null {
+function vicChannelFor(c: CustomerRow): "email" | "sms" | null {
   if (c.email && c.optInEmail !== false) return "email";
   if (c.phone && c.optInSms !== false) return "sms";
   return null;
 }
 
 /** Fresh leads: recent, from a lead source, reachable. Newest first. */
-export function findFreshLeads(customers: CustomerRow[], now = Date.now()): CustomerRow[] {
+function findFreshLeads(customers: CustomerRow[], now = Date.now()): CustomerRow[] {
   const cutoff = now - VIC_LIMITS.freshLeadHours * 60 * 60 * 1000;
   return customers
     .filter(c =>
@@ -101,7 +101,7 @@ export function findFreshLeads(customers: CustomerRow[], now = Date.now()): Cust
 }
 
 /** Form sources that count as an inquiry (`audit_tool` is a prospect of the audit page, not a customer). */
-export const FORM_LEAD_SOURCES = new Set(["landing_page", "web_assistant"]);
+const FORM_LEAD_SOURCES = new Set(["landing_page", "web_assistant"]);
 
 type LeadRowLike = { source: string; email?: string | null; phone?: string | null; createdAt?: string | Date | null; message?: string | null };
 
@@ -112,7 +112,7 @@ type LeadRowLike = { source: string; email?: string | null; phone?: string | nul
  * the unique index instead and would otherwise get no reply at all (verified live: a form
  * from an address already on the list drafted nothing). Newest first; a contact appears once.
  */
-export function formLeadContacts(leads: LeadRowLike[], customers: CustomerRow[], now = Date.now()): CustomerRow[] {
+function formLeadContacts(leads: LeadRowLike[], customers: CustomerRow[], now = Date.now()): CustomerRow[] {
   const cutoff = now - VIC_LIMITS.freshLeadHours * 60 * 60 * 1000;
   const fresh = leads
     // Sam files complaints in Captured Leads too, so the owner sees them. A sales follow-up
@@ -137,7 +137,7 @@ export function formLeadContacts(leads: LeadRowLike[], customers: CustomerRow[],
 }
 
 /** Lapsed regulars: real customers (2+ visits, or flagged lapsed/lost) gone quiet. */
-export function findLapsedCustomers(customers: CustomerRow[], now = Date.now(), /** His lapse window (Settings). */ lapseDays = DEFAULT_LAPSE_DAYS): CustomerRow[] {
+function findLapsedCustomers(customers: CustomerRow[], now = Date.now(), /** His lapse window (Settings). */ lapseDays = DEFAULT_LAPSE_DAYS): CustomerRow[] {
   // LAPSED, ONE RULE (the test lane on night #26: a win-back was drafted by a fourth rule, 60 days and two visits, his
   // own label ignored): marked lapsed or lost by him; else past his lapse window with a visit (segments.ts isLapsed).
   const cutoff = now - lapseDays * DAY_MS;
@@ -154,7 +154,7 @@ export function findLapsedCustomers(customers: CustomerRow[], now = Date.now(), 
 // ─── The draft (LLM) ────────────────────────────────────────────────────────────
 
 
-export function buildVicDraftPrompt(
+function buildVicDraftPrompt(
   biz: { name?: string | null; industry?: string | null; phone?: string | null },
   customer: CustomerRow,
   kind: "lead" | "winback",
@@ -180,12 +180,12 @@ Respond with ONLY a JSON object, no code fences:
 {"subject": ${channel === "sms" ? '""' : '"<subject>"'}, "body": "<the message>"}`;
 }
 
-export interface VicDraft {
+interface VicDraft {
   subject: string;
   body: string;
 }
 
-export function parseVicDraft(raw: string): VicDraft | null {
+function parseVicDraft(raw: string): VicDraft | null {
   if (!raw || typeof raw !== "string") return null;
   // parse-only: the JSON fence around a model's JSON
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -231,7 +231,7 @@ export function recentlyContacted(tasks: Array<{ payload?: unknown; createdAt?: 
   return out;
 }
 
-export function draftsToday(tasks: Array<{ payload?: unknown; createdAt?: string | Date | null }>, now = Date.now(), kind?: "lead" | "winback"): number {
+function draftsToday(tasks: Array<{ payload?: unknown; createdAt?: string | Date | null }>, now = Date.now(), kind?: "lead" | "winback"): number {
   const dayStart = new Date(now).setUTCHours(0, 0, 0, 0);
   return tasks.filter(task => {
     const p = task.payload as any;

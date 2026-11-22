@@ -107,7 +107,7 @@ export type MoveSeed = {
  * The crew member a not-yet-run move belongs to: the owner (ACTION_AGENT) of the tool its
  * catalog tactic runs. A move with no tactic, or a tactic with no tool, has no agent.
  */
-export function agentForMove(tacticKey: string | null | undefined): string | null {
+function agentForMove(tacticKey: string | null | undefined): string | null {
   const key = (tacticKey ?? "").trim();
   if (!key) return null;
   return agentForTool(tacticByKey(key)?.exists);
@@ -510,7 +510,7 @@ export async function completeBlockedSend(
  *   brief     a research goal's decision brief, his to decide on
  */
 export const BLOCK_KINDS = ["approval", "owner", "unbuilt", "refused", "brief"] as const;
-export type BlockKind = (typeof BLOCK_KINDS)[number];
+type BlockKind = (typeof BLOCK_KINDS)[number];
 
 export async function blockMove(businessId: number, moveId: number, kind: BlockKind, reason: string, brief?: DecisionBrief): Promise<void> {
   // `reason` is the glance line, the goal card, the timeline and the orchestrator prompt
@@ -844,7 +844,7 @@ const PASSIVE_ACTIONS = new Set([
 ]);
 
 /** One line describing what a turn produced, built from the execution notes themselves. */
-export function summariseTurn(notes: string[], actions: string[]): string {
+function summariseTurn(notes: string[], actions: string[]): string {
   const clean = notes.map((n) => n.trim()).filter(Boolean);
   // Whole: it was cut at 2,000 characters with "…".
   if (clean.length) return clean.join(" · ");
@@ -862,7 +862,7 @@ function humanAction(a: string): string {
  * verbatim. Letting the client compose it from display text is how "Start phase 1" ended up
  * re-sending "give me an action plan to grow this business" and regenerating the strategy.
  */
-export type MissionCard = {
+type MissionCard = {
   id: number;
   title: string;
   goal: string | null;
@@ -951,7 +951,7 @@ export async function abandonActiveMission(businessId: number): Promise<boolean>
 }
 
 /** Recent finished missions, so the crew can say "we already did that" months later. */
-export async function recentMissions(businessId: number, limit = 5): Promise<Mission[]> {
+async function recentMissions(businessId: number, limit = 5): Promise<Mission[]> {
   // Every goal not running (any status but active, as written), latest finished first; the caller's count kept.
   return (await rowsOf<Mission>(GOAL, businessId, {}, { where: [ne(missions.status, "active")] }))
     .sort((a, b) => laterFirst(a.finishedAt, b.finishedAt)).slice(0, limit);

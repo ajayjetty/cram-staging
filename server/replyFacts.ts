@@ -20,7 +20,7 @@ export type Fact =
   | { t: "count"; n: number };
 
 /** The typed values a message read, to back its reply. */
-export type Backing = { numbers: Array<{ n: number; unit: string | null }>; days: Array<{ y: number | null; m: number; d: number }>; text: string; links: Set<string> };
+type Backing = { numbers: Array<{ n: number; unit: string | null }>; days: Array<{ y: number | null; m: number; d: number }>; text: string; links: Set<string> };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
@@ -51,7 +51,7 @@ function amountOf(digits: string, suffix: string | undefined): number {
 }
 
 /** EVERY FACT-SHAPED RUN IN WORDS, AS TYPED VALUES, outside our markers, each with where it sits. Pure. */
-export function factsIn(words: string): Array<{ fact: Fact; at: number }> {
+function factsIn(words: string): Array<{ fact: Fact; at: number }> {
   const out: Array<{ fact: Fact; at: number }> = [];
   // parse-only: our own markers are code's facts, not Claude's words; masked so their digits are not read
   const text = words.replace(/\{\{[^}]*\}\}/g, (m) => " ".repeat(m.length));

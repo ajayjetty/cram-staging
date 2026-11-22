@@ -45,7 +45,7 @@ export function copyOfMove(m: KeptMoveIn): KeptMoveIn {
 }
 
 /** A repair as the readers here take it: its task's #id and status, what it is, how urgent, when it came, its facts. */
-export type RepairSeen = { taskId: number; status: "open" | "dispatched" | "done"; issue: string; urgency: "emergency" | "routine"; createdAt: Date | null; propertyId: number | null };
+type RepairSeen = { taskId: number; status: "open" | "dispatched" | "done"; issue: string; urgency: "emergency" | "routine"; createdAt: Date | null; propertyId: number | null };
 const REPAIR_STATUS: Record<string, RepairSeen["status"]> = { pending: "open", in_progress: "dispatched", done: "done", escalated: "open" };
 
 /** Every repair of the business with its facts, newest first, through the repair's store. Throws when unread. */
@@ -66,13 +66,13 @@ export async function linkedRepairs(businessId: number, m: MoveIn): Promise<Link
   return out;
 }
 /** The open repairs linked to a turn, counted (for its next step). */
-export const openRepairsCount = (m: MoveIn, linked: Linked) => m.items.filter((i) => i.repairId != null && linked.has(i.repairId) && linked.get(i.repairId)!.r.status !== "done").length;
+const openRepairsCount = (m: MoveIn, linked: Linked) => m.items.filter((i) => i.repairId != null && linked.has(i.repairId) && linked.get(i.repairId)!.r.status !== "done").length;
 export async function openRepairsOf(businessId: number, m: MoveIn): Promise<number> {
   return openRepairsCount(m, await linkedRepairs(businessId, m));
 }
 
 /** A repair's state in a few words, read from its own record now. Pure. */
-export function repairState(r: RepairSeen, f: RepairFacts): string {
+function repairState(r: RepairSeen, f: RepairFacts): string {
   return [
     r.status,
     f.vendorName ? `${f.vendorName} has it` : "",
@@ -98,7 +98,7 @@ export function owedLine(t: Pick<Tenancy, "id" | "tenantName" | "balanceAmount" 
 }
 
 /** Tenants who have moved out of this business's buildings and still owe. Throws when unread (never $0 owed). */
-export async function leftOwing(businessId: number): Promise<Array<{ propertyId: number; name: string; unit: string | null; amount: number; fell?: boolean }>> {
+async function leftOwing(businessId: number): Promise<Array<{ propertyId: number; name: string; unit: string | null; amount: number; fell?: boolean }>> {
   const out: Array<{ propertyId: number; name: string; unit: string | null; amount: number; fell?: boolean }> = [];
   for (const t of await pastTenancies(businessId)) {
     const amount = t.balanceAmount;
@@ -127,7 +127,7 @@ export async function lateMoveInsGap(businessId: number, today: string): Promise
 }
 
 /** A move-out day passed with the keys not back; a deposit's return-by day passed with the accounting not sent. Pure. */
-export function moveOutGapsFrom(turns: KeptMoveIn[], today: string): Gap[] {
+function moveOutGapsFrom(turns: KeptMoveIn[], today: string): Gap[] {
   const open = turns.filter((m) => m.turn && !m.closed);
   const out: Gap[] = [];
   const keysLate = open.filter((m) => !!m.moveOutOn && m.moveOutOn < today && itemOf(m, KEYS_BACK) && !itemOf(m, KEYS_BACK)!.done);
@@ -176,7 +176,7 @@ export type BuildingFacts = {
   vacancies?: Array<{ unit: string; prospects: Array<{ name: string; company?: string; stage: string }> }>;
 };
 
-export type BuildingSummary = {
+type BuildingSummary = {
   address: string; tenants: number; units: number | null; rentRoll: number; rentsStated: number; owed: number; behind: number;
   ending: number; repairsOpen: number; line: string;
   /** Units with a tenant in them (two tenants in one unit are one unit), never more than the building has. */
@@ -272,7 +272,7 @@ type StatementRow = { status: unknown; createdAt: unknown; propertyId: number | 
  * The statements whose figures count: READY, one per building and period (the newest), tied to a building by its id. A
  * statement still waiting on his yes, one made twice, or one tied to no building counts for nothing here. Pure.
  */
-export function statementsToCount(rows: StatementRow[]): Statement[] {
+function statementsToCount(rows: StatementRow[]): Statement[] {
   const newest = new Map<string, { at: number; s: Statement }>();
   for (const r of rows) {
     if (r.status !== "ready" || r.propertyId == null) continue;

@@ -118,7 +118,7 @@ export const DOCUMENT_KINDS: Record<string, DocumentKind> = {
  */
 export const LETTER_KINDS: ReadonlySet<string> = new Set(["loi", "purchase_offer"]);
 
-export const KIND_GROUPS: Record<string, string[]> = {
+const KIND_GROUPS: Record<string, string[]> = {
   contract: ["loi", "addendum", "purchase_offer"],
 };
 
@@ -193,7 +193,7 @@ export const KIND_IDS = [...Object.keys(DOCUMENT_KINDS), ...Object.keys(KIND_GRO
  * of an ask: "letters_of_intent" is the plural this table already names. A value that is none of
  * these is refused plainly by the schema, with the ids.
  */
-export const KIND_SPELLINGS: Record<string, string> = (() => {
+const KIND_SPELLINGS: Record<string, string> = (() => {
   const out: Record<string, string> = {};
   // parse-only: our own document kind keys
   const add = (spelled: string, id: string) => { const k = norm(spelled); if (k && !(k in out) && !KIND_IDS.includes(k)) out[k] = id; };

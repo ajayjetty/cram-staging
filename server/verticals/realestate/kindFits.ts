@@ -59,7 +59,7 @@ export function termsOfOtherKind(dealKind: string | null | undefined, fields: st
 }
 
 /** The same, keeping each name as it was given beside the name it has in the other kind's table. Pure. */
-export function otherKindFields(dealKind: string | null | undefined, fields: string[]): Array<{ given: string; as: string }> {
+function otherKindFields(dealKind: string | null | undefined, fields: string[]): Array<{ given: string; as: string }> {
   const mine = familyOfDeal(dealKind);
   if (!mine) return [];
   const own = TABLE[mine];
@@ -73,21 +73,7 @@ export function otherKindFields(dealKind: string | null | undefined, fields: str
   return out;
 }
 
-/**
- * WHAT A NEW ROUND CARRIES FORWARD AFTER A DEAL'S KIND HAS CHANGED (the test lane's run of the kind change, 10-10:
- * a buyer's purchase became a tenant rep deal, and its next round read "Free rent: six months ... Unchanged:
- * Purchase price 1.9 million"). A round's terms are whole: each new round carries the last one's forward. The
- * fields that belong only to the OTHER kind than the deal's present one are not carried on; a field in neither
- * table, or in both, is carried as before. The earlier rounds keep everything they held: nothing stored is
- * cleared or rewritten. Returns the terms to carry, and the names left behind. Pure.
- */
-export function carriedOfThisKind<T extends Record<string, unknown>>(dealKind: string | null | undefined, terms: T | null): { terms: T | null; left: string[] } {
-  if (!terms) return { terms, left: [] };
-  const other = otherKindFields(dealKind, Object.keys(terms));
-  if (!other.length) return { terms, left: [] };
-  const drop = new Set(other.map((f) => f.given));
-  return { terms: Object.fromEntries(Object.entries(terms).filter(([k]) => !drop.has(k))) as T, left: other.map((f) => f.as) };
-}
+
 
 // parse-only: our own key or enum shown as words, or words back to the key
 const kindWords = (kind: string) => String(kind).replace(/_/g, " ");

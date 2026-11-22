@@ -42,7 +42,7 @@ import { agentTypeFor } from "../shared/workOwners";
 import { backgroundWriteFailed, optionalRead } from "./notRead";
 import { PLACE } from "./_core/place";
 
-export type JobKind = "intake" | "enrichment" | "import" | "index" | "document";
+type JobKind = "intake" | "enrichment" | "import" | "index" | "document";
 
 export type JobHandle = {
   id: number; label: string;
@@ -93,9 +93,9 @@ export function startAgainWith(name: string, work: Again): void {
 const BOOT = randomUUID();
 const BEAT_MS = 15_000;
 /** Three missed beats: its process is gone. */
-export const JOB_DEAD_AFTER_S = 45;
+const JOB_DEAD_AFTER_S = 45;
 /** A reason written as a clause, as a sentence: a capital first, a full stop last. Pure. */
-export const asSentence = (m: string): string => {
+const asSentence = (m: string): string => {
   const t = m.trim();
   if (!t) return t;
   const head = t.charAt(0).toUpperCase() + t.slice(1);
@@ -111,7 +111,7 @@ const LOOK_EVERY_MS = 30_000;
  * A job's failure on his feed: the direct error, and nothing of ours beside it (the owner, 10-05;
  * audit category C, 10-06: the old line ended on a promise to pick it up that code made). Pure.
  */
-export function jobFailedLine(label: string, why: string): string {
+function jobFailedLine(label: string, why: string): string {
   return `⚠️ "${label}" failed. The error: ${asSentence(why.trim() || "no message came with it")}`;
 }
 
@@ -121,7 +121,7 @@ export const STARTED_AGAIN = "The app restarted while I was working on this, so 
 const liveRows = new Set<number>();
 
 /** Touch every row this process is working on: "still alive". */
-export async function beatLiveJobs(): Promise<void> {
+async function beatLiveJobs(): Promise<void> {
   if (!liveRows.size) return;
   // Outside any account's scope: the timer is armed inside the first job's request and beats
   // every account's running job from then on (the same reason as a turn's beat).
@@ -269,7 +269,7 @@ export async function runInBackground(
 }
 
 /** What a document job makes its document for (2.7 G1): the deal or client search by #id, and the tool it runs. */
-export type DocumentTarget = { dealId?: number; searchId?: number; documentJob: string };
+type DocumentTarget = { dealId?: number; searchId?: number; documentJob: string };
 
 /** A whole #id, or none. Pure. */
 const idOf = (v: unknown): number | undefined => { const n = Array.isArray(v) ? Number(v[0]) : Number(v); return Number.isInteger(n) && n > 0 ? n : undefined; };
@@ -508,7 +508,7 @@ export async function recentJobs(businessId: number, limit?: number) {
  */
 export const STALE_AFTER_MS = 15 * 60_000;
 /** Still "running" after this long, it is stuck, whoever is touching it. */
-export const STUCK_AFTER_S = 2 * 60 * 60;
+const STUCK_AFTER_S = 2 * 60 * 60;
 
 export async function reapStaleJobs(): Promise<number> {
   const db = await getDb();

@@ -21,7 +21,7 @@ import { tenanciesOf } from "./propertyWork";
 import { sayUnit } from "./units";
 
 type Biz = { id: number; name: string };
-export type TextTenantArgs = { propertyId?: number | string; property?: string; unit?: string; contactId?: number | string; phone?: string; message?: string };
+type TextTenantArgs = { propertyId?: number | string; property?: string; unit?: string; contactId?: number | string; phone?: string; message?: string };
 
 export async function execTextTenant(biz: Biz, args: TextTenantArgs = {}, said = ""): Promise<string> {
   const message = (args.message ?? "").trim();

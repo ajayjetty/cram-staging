@@ -40,7 +40,7 @@ export async function saveCrawl(biz: CrawlHolder, crawl: SiteCrawl): Promise<voi
   await updateBusiness(biz.id, crawlWrite(crawl, from.siteContent));
 }
 
-export type CrawledPage = { url: string; title: string; text: string; rendered?: boolean };
+type CrawledPage = { url: string; title: string; text: string; rendered?: boolean };
 export type SiteCrawl = {
   at: string;
   /** The address read, as normalised. */
@@ -59,11 +59,11 @@ export type SiteCrawl = {
 /** Pages read when no number is asked for; a caller may ask for more, with no upper bound. */
 export const PAGES_READ = 30;
 /** Fewer words than this in a page's HTML means the page is drawn by scripts. */
-export const THIN_PAGE = 300;
-export const CRAWL_MS = 60_000;
+const THIN_PAGE = 300;
+const CRAWL_MS = 60_000;
 /** Pages read under one top-level section before the others get their turn. */
-export const SECTION_SHARE = 6;
-export const CRAWL_REUSE_MS = 7 * 24 * 60 * 60 * 1000;
+const SECTION_SHARE = 6;
+const CRAWL_REUSE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Addresses that are not pages: files, and the machine endpoints of a site's software. Its words are never read for what a page holds. */
 // parse-only: file extensions and CMS/app machine endpoints in a URL path
@@ -73,7 +73,7 @@ const SKIP_PATH = /(?:^|\/)(?:wp-admin|wp-json|wp-login\.php|xmlrpc\.php|feed|rs
 const host = (u: URL) => u.hostname.toLowerCase().replace(/^www\./, "");
 
 /** The address in one spelling: same site, no fragment, no query, no trailing slash; null when it is not a page of this site. */
-export function normalizePageUrl(base: string, href: string): string | null {
+function normalizePageUrl(base: string, href: string): string | null {
   let b: URL; let u: URL;
   try { b = new URL(base); u = new URL(href, base); } catch { return null; }
   // parse-only: URL scheme
@@ -87,7 +87,7 @@ export function normalizePageUrl(base: string, href: string): string | null {
 }
 
 /** Earlier is better: the front page, then the shallow pages. The words in an address are never read for what a page holds (rule 14, 10-16). */
-export function rankPage(url: string): number {
+function rankPage(url: string): number {
   let path = "/";
   try { path = new URL(url).pathname.toLowerCase(); } catch { /* ranked last */ }
   if (path === "/" || path === "") return 0;
@@ -95,7 +95,7 @@ export function rankPage(url: string): number {
 }
 
 /** The addresses in a sitemap or a sitemap index; an index's children are named so the caller can read them. */
-export function readSitemap(xml: string): { pages: string[]; sitemaps: string[] } {
+function readSitemap(xml: string): { pages: string[]; sitemaps: string[] } {
   // parse-only: sitemap XML
   const locs = Array.from(xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)).map((m) => m[1].trim());
   // parse-only: sitemap XML
@@ -104,7 +104,7 @@ export function readSitemap(xml: string): { pages: string[]; sitemaps: string[] 
 }
 
 /** The sitemap addresses robots.txt names. */
-export function sitemapsInRobots(robots: string): string[] {
+function sitemapsInRobots(robots: string): string[] {
   // parse-only: robots.txt syntax
   return Array.from(robots.matchAll(/^\s*sitemap:\s*(\S+)\s*$/gim)).map((m) => m[1]);
 }
@@ -118,7 +118,7 @@ const attr = (tag: string, name: string): string => {
 const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ");
 
 /** What a page says about itself: the title, the description, the headings, its links, and the structured facts. */
-export function readPageHtml(html: string, pageUrl: string): { title: string; description: string; headings: string[]; links: string[]; structured: string[]; text: string } {
+function readPageHtml(html: string, pageUrl: string): { title: string; description: string; headings: string[]; links: string[]; structured: string[]; text: string } {
   // parse-only: HTML title tag
   const title = decode(stripHtml(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? ""));
   // parse-only: HTML meta tags
@@ -142,7 +142,7 @@ export function readPageHtml(html: string, pageUrl: string): { title: string; de
 }
 
 /** The lines worth keeping from one JSON-LD object. */
-export function factsFromLd(item: unknown): string[] {
+function factsFromLd(item: unknown): string[] {
   if (!item || typeof item !== "object") return [];
   const o = item as Record<string, unknown>;
   const type = Array.isArray(o["@type"]) ? String(o["@type"][0]) : String(o["@type"] ?? "");
@@ -175,7 +175,7 @@ export function factsFromLd(item: unknown): string[] {
   return out;
 }
 
-export type CrawlDeps = {
+type CrawlDeps = {
   fetch: (url: string) => Promise<string>;
   /** Text of the page after its scripts ran, or null when no browser is available. */
   render?: (url: string) => Promise<string | null>;
@@ -186,7 +186,7 @@ export type CrawlDeps = {
  * Read the site. Pure over its dependencies: the fetcher and the renderer are passed in, so the
  * whole thing is tested with a fake site.
  */
-export async function crawlSite(website: string, deps: CrawlDeps, opts: { pages?: number } = {}): Promise<SiteCrawl> {
+async function crawlSite(website: string, deps: CrawlDeps, opts: { pages?: number } = {}): Promise<SiteCrawl> {
   const toRead = Math.max(1, Math.floor(Number(opts.pages) || PAGES_READ));
   const now = deps.now ?? Date.now;
   const started = now();
@@ -277,13 +277,13 @@ export function crawlIsFresh(crawl: SiteCrawl | null | undefined, website: strin
 // ── The live dependencies ────────────────────────────────────────────────────────────────
 
 /** The fetcher the rest of the product uses (8 s, HTML only, capped). */
-export const liveFetch = (url: string) => fetchPage(url);
+const liveFetch = (url: string) => fetchPage(url);
 
 /**
  * A page opened in the headless browser the PDF renderer uses, its scripts run, its words read.
  * One browser per crawl; null when the browser is off or missing (the crawl then keeps the HTML).
  */
-export function makeRenderer(): { render: (url: string) => Promise<string | null>; close: () => Promise<void> } {
+function makeRenderer(): { render: (url: string) => Promise<string | null>; close: () => Promise<void> } {
   let browser: { newPage: () => Promise<{ goto: (u: string, o: unknown) => Promise<unknown>; evaluate: (f: unknown) => Promise<unknown>; close: () => Promise<void> }>; close: () => Promise<void> } | null = null;
   let failed = false;
   const open = async () => {

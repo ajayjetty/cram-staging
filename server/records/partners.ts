@@ -25,7 +25,7 @@ type JointRow = Awaited<ReturnType<typeof getCoMarketingCampaignsForBusiness>>[n
  * joint offer shared, scheduled or drafted; agreed; the pitch sent; an invite sent; the pitch
  * drafted. Which joint offer it is goes on the label (`#7`), not here.
  */
-export function lastStepOf(p: PartnershipRow, joint: JointRow[], nowMs = Date.now()): string {
+function lastStepOf(p: PartnershipRow, joint: JointRow[], nowMs = Date.now()): string {
   if (p.status === "declined") return "declined";
   const newest = newestOffer(joint);
   if (newest) {
@@ -41,7 +41,7 @@ export function lastStepOf(p: PartnershipRow, joint: JointRow[], nowMs = Date.no
 }
 
 /** The newest joint offer with this partner, the one share_partner_offer takes by #id. */
-export const newestOffer = (joint: JointRow[]): JointRow | undefined => [...joint].sort((a, b) => b.id - a.id)[0];
+const newestOffer = (joint: JointRow[]): JointRow | undefined => [...joint].sort((a, b) => b.id - a.id)[0];
 
 type PartnerView = { p: PartnershipRow; name: string; email: string; joint: JointRow[] };
 
@@ -50,7 +50,7 @@ type PartnerView = { p: PartnershipRow; name: string; email: string; joint: Join
  * other business drafted but never sent is theirs alone, so it is not here (as on the page). A read that fails is
  * thrown, never "no partners" (G8).
  */
-export async function partnerViews(businessId: number): Promise<PartnerView[]> {
+async function partnerViews(businessId: number): Promise<PartnerView[]> {
   const rows = (await getPartnershipsForBusiness(businessId)) as PartnershipRow[];
   const mine = rows.filter((p) => p.initiatedBy === businessId || !!p.proposalSentAt);
   const otherIdOf = (p: PartnershipRow) => (p.businessId === businessId ? p.partnerBusinessId : p.businessId);

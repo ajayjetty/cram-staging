@@ -47,13 +47,7 @@ export const TENANT_ROLE = "cram_app";
  */
 const ON_THIS_ACCOUNT = `EXISTS (SELECT 1 FROM "accountMembers" m WHERE m."userId" = "users"."id" AND m."businessId" = ${CUR} AND m."removedAt" IS NULL)`;
 
-export const PEOPLE_RULES: Rule[] = [
-  { table: "accountMembers", kind: "own" },
-  { table: "accountInvites", kind: "own" },
-  { table: "users", kind: "via",
-    using: `"id" = tenant_owner() OR ${ON_THIS_ACCOUNT}`,
-    check: `("id" = tenant_owner() AND ("role"::text || ':' || coalesce("isSuperAdmin", false)::text) = tenant_login_marks()) OR (${ON_THIS_ACCOUNT} AND "role"::text = 'user' AND coalesce("isSuperAdmin", false) = false)` },
-];
+
 
 
 /**

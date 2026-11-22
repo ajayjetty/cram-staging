@@ -21,7 +21,7 @@
 import type { GeoQuery } from "./geoEngines";
 import { forClaude } from "./whichOne";
 
-export type GeoOptimization = {
+type GeoOptimization = {
   /** Short name, in the owner's language. */
   title: string;
   /** What it is and why it moves the number, in one or two plain sentences. */

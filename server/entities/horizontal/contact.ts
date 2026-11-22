@@ -24,7 +24,7 @@ import { fact, type TextFact } from "../facts";
 import { toE164 } from "../../phoneFormat";
 
 /** The groups he may set a contact in by hand (the Customers screen's persona override). */
-export const CONTACT_PERSONAS = ["new", "regular", "occasional", "lapsed", "lost"] as const;
+const CONTACT_PERSONAS = ["new", "regular", "occasional", "lapsed", "lost"] as const;
 /** A contact's type (0114, L30): the list every business starts from; a word his business adds is kept (open list "contact_type"). */
 export const CONTACT_TYPES = ["client", "lead", "tenant", "broker", "vendor"] as const;
 
@@ -47,7 +47,7 @@ const E164 = /^\+[1-9]\d{7,14}$/;
 
 
 /** The number's whole international form, when it makes one; null when it does not (letters, an extension, too few digits). */
-export function phoneE164Of(phone: unknown): string | null {
+function phoneE164Of(phone: unknown): string | null {
   if (typeof phone !== "string" || !phone.trim()) return null;
   const e = toE164(phone, "+1");
   // parse-only: the form of an E.164 number

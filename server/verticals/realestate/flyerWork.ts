@@ -43,7 +43,7 @@ import { markStoppedForCorrection } from "../../_core/turnPayload";
 const stopped = (text: string): string => { markStoppedForCorrection(); return text; };
 
 type Biz = { id: number; name: string };
-export type MakeFlyerArgs = {
+type MakeFlyerArgs = {
   deal?: string; note?: string; /** The deal by its #id, when a reply named one (item 74, 10-05). */ dealId?: number | string;
   /** His photos by #id, the first on the cover (the owner's word, 10-11 night: photos on every page). */ mediaIds?: Array<number | string>;
   /** The look he named. */ look?: string;
@@ -61,7 +61,7 @@ const pick = (terms: Record<string, unknown>, ...keys: string[]): string | null 
 /** The flyer's facts, from the deal, its building and its latest round. Pure, so it is tested. */
 const LISTING_KINDS_FOR_FLYER = new Set(["listing_lease", "listing_sale"]);
 
-export function flyerInputsFrom(input: {
+function flyerInputsFrom(input: {
   deal: { title: string; kind: string; notes?: string | null; askingWords?: string | null };
   property?: { name?: string | null; address?: string | null; city?: string | null; state?: string | null; propertyType?: string | null; buildingSf?: number | null } | null;
   terms?: Record<string, unknown> | null;
@@ -112,12 +112,12 @@ export function flyerInputsFrom(input: {
  * asked him to check). Read from what composeFlyer made and what the layout adds around it, so nothing is guessed. Pure.
  */
 /** `reach`: the business's phone and email on file, which the designed page's contact falls back to (designedPages.ts). */
-export type FlyerReach = { phone?: string | null; email?: string | null } | null | undefined;
+type FlyerReach = { phone?: string | null; email?: string | null } | null | undefined;
 /** What the designed page draws for this flyer, read from its own blocks (designedPages.ts flyerDrawn). Pure. */
 const drawnOf = (s: FlyerSections, template: string, businessName: string | null | undefined, reach: FlyerReach, photos: number) =>
   flyerDrawn({ ...s, template }, { name: businessName ?? "", phone: reach?.phone ?? null, email: reach?.email ?? null }, photos);
 
-export function flyerPrintedLines(s: FlyerSections, opts: { businessName?: string | null; template?: string | null; photos: number; reach?: FlyerReach }): string[] {
+function flyerPrintedLines(s: FlyerSections, opts: { businessName?: string | null; template?: string | null; photos: number; reach?: FlyerReach }): string[] {
   const c = s.contact;
   // THE DESIGNED PAGE SAYS ONLY WHAT IT DRAWS (the test lane, 10-15: a "Talk to ..." heading was named that the page,
   // with no phone, email or licence, left off): its contact, headings and foot read from its own blocks.
@@ -154,7 +154,7 @@ export function flyerPrintedLines(s: FlyerSections, opts: { businessName?: strin
  * What the flyer could not print, said plainly so the owner can add it. A deal that is no listing has no asking price
  * to print, and its offer figures never go on a flyer (the desk, 10-13): the price is not named as missing there. Pure.
  */
-export function flyerGaps(inputs: FlyerInputs, opts: { asking?: boolean } = {}): string[] {
+function flyerGaps(inputs: FlyerInputs, opts: { asking?: boolean } = {}): string[] {
   const gaps: string[] = [];
   if (!inputs.availableSf) gaps.push("the size");
   if (!inputs.askingPrice && opts.asking !== false) gaps.push(inputs.purpose === "for_sale" ? "the price" : "the rate");
@@ -194,8 +194,8 @@ export async function execMakeFlyer(biz: Biz, args: MakeFlyerArgs, said = ""): P
  * to read the brochure). Claude opens the file and passes what it prints, each as printed; no word is read by code. Code
  * checks the shape only: the file's #id, lease or sale, and short strings. Pure.
  */
-export type FlyerFacts = { fileId?: unknown; name?: unknown; propertyName?: unknown; address?: unknown; purpose?: unknown; price?: unknown; size?: unknown; type?: unknown; features?: unknown };
-export function flyerFactsArg(v: unknown): { fileId: number; facts: Partial<FlyerInputs> } | { bad: string; onlyFileId?: true } {
+type FlyerFacts = { fileId?: unknown; name?: unknown; propertyName?: unknown; address?: unknown; purpose?: unknown; price?: unknown; size?: unknown; type?: unknown; features?: unknown };
+function flyerFactsArg(v: unknown): { fileId: number; facts: Partial<FlyerInputs> } | { bad: string; onlyFileId?: true } {
   const f = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as FlyerFacts;
   // parse-only: an id with its #
   const fileId = Number(String(f.fileId ?? "").trim().replace(/^#/, ""));
@@ -261,7 +261,7 @@ type FlyerSource = { kind: "deal"; id: number; title: string; /** A listing's ow
  * its own). The page count, the sections in order and the placeholders, read from what was composed and stored and from
  * what the layout does with it (render.ts renderFlyer, designedPages.ts renderFlyerDesigned). Pure.
  */
-export function flyerPageFacts(s: FlyerSections & { template?: string | null }, businessName?: string | null, reach?: FlyerReach): string {
+function flyerPageFacts(s: FlyerSections & { template?: string | null }, businessName?: string | null, reach?: FlyerReach): string {
   const photos = (s.photoAssetIds ?? []).length;
   if (s.template) {
     // The sections after the top are the blocks the page draws, by their headings (designedPages.ts flyerDrawn).

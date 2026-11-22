@@ -17,7 +17,7 @@ import { documentSlug } from "./docSlug";
 import { fmtUsd, settlementWords, tenantSaid, type NnnReconciliation, type TenantLine } from "./nnn";
 import { backgroundWriteFailed, couldNotRead } from "../../notRead";
 
-export const NNN_STATEMENT_HELD = "A triple-net statement is shown to you before a tenant or the owner of the building can open it.";
+const NNN_STATEMENT_HELD = "A triple-net statement is shown to you before a tenant or the owner of the building can open it.";
 
 export type NnnStatementSections = {
   audience: "tenant" | "owner";
@@ -40,7 +40,7 @@ export type NnnStatementSections = {
 const whoOf = (t: Pick<TenantLine, "unit" | "tenant">): string => tenantSaid(t);
 
 /** The statements' contents from the reconciliation. Pure. */
-export function nnnStatements(r: NnnReconciliation): NnnStatementSections[] {
+function nnnStatements(r: NnnReconciliation): NnnStatementSections[] {
   const expenses = r.categories.filter((c) => c.actualAnnual !== null).map((c) => ({ category: c.category, amount: c.actualAnnual as number }));
   const held = { needsOwner: true as const, said: NNN_STATEMENT_HELD };
   const paidOnes = r.tenants.filter((t) => !t.unpaidUnknown);
@@ -68,7 +68,7 @@ export function nnnStatements(r: NnnReconciliation): NnnStatementSections[] {
  * aside on the building and the tenant. "" for one with no typed building on file. Compared whole, and by its first two
  * parts for a building's period (the run that replaces the earlier ones).
  */
-export function statementKeyOf(d: { propertyLabel?: string | null; periodLabel?: string | null; audience?: string | null; audienceName?: string | null } | null | undefined): string {
+function statementKeyOf(d: { propertyLabel?: string | null; periodLabel?: string | null; audience?: string | null; audienceName?: string | null } | null | undefined): string {
   if (!d?.propertyLabel || !d.periodLabel) return "";
   // resolver-ok: a statement's own key, record against record, not his words
   return `${d.propertyLabel.toLowerCase()}|${d.periodLabel}|${d.audience === "owner" ? "owner" : String(d.audienceName ?? "").toLowerCase()}`;

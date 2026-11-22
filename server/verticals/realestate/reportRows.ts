@@ -22,7 +22,7 @@ import { forClaude } from "../../whichOne";
  * conversation, when the file was sent earlier and is not sent again: its listings are in his records, and read_file gives
  * its text when a question needs it (the desk's item 13, 10-20: later turns re-read a 158-page report whole).
  */
-export type InListings = { ids: number[]; names: string[]; note: string; earlier: string };
+type InListings = { ids: number[]; names: string[]; note: string; earlier: string };
 
 export async function filesInListings(businessId: number, uploadIds: number[]): Promise<InListings | null> {
   const ids = Array.from(new Set(uploadIds.filter((n) => Number.isInteger(n) && n > 0)));

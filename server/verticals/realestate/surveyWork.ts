@@ -102,7 +102,7 @@ function toProperty(
  * client's own name on file. It is only ever the words on the document: it never finds, picks
  * or asks about a client, so a new name cannot land on another client who shares its first word.
  */
-export function surveyPrintedName(searchName: string | null, printedName: unknown): string | null {
+function surveyPrintedName(searchName: string | null, printedName: unknown): string | null {
   const typed = typeof printedName === "string" ? printedName.trim() : "";
   return typed || searchName;
 }
@@ -113,7 +113,7 @@ export function datedSurveyTitle(madeAt: Date, tz?: string | null): string {
 }
 
 /** A survey's title: "<client> survey, <day made>" in his zone (W2); null for a survey for nobody named. Pure. */
-export function surveyTitle(who: string | null | undefined, madeAt: Date, tz?: string | null): string | null {
+function surveyTitle(who: string | null | undefined, madeAt: Date, tz?: string | null): string | null {
   const name = (who ?? "").trim();
   return name ? `${name} survey, ${madeAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: safeZone(tz) })}` : null;
 }
@@ -134,20 +134,7 @@ async function surveyClient(biz: Biz, args: Record<string, unknown>): Promise<{ 
 const NO_LISTINGS_SURVEY = resultText("No survey was made.", { made: false, needs: ["listings"] }, [{ job: "match" }, { job: "survey_for_search" }]);
 const noneOfTheIds = (ids: Array<string | number>) => resultLine({ notSurveyed: { notHisListings: ids } }, [{ job: "survey_for_search" }]);
 
-/**
- * What the survey would answer without building anything, said in the turn instead of in a job
- * (the module's askFirst): whose survey it is, no listings passed, or listings named that are not his.
- * Null when it can be built. Reads only.
- */
-export async function surveyAskFirst(biz: Biz, args: Record<string, unknown>): Promise<string | null> {
-  const who = await surveyClient(biz, args);
-  if ("ask" in who) return who.ask;
-  const chosenIds = listingIdsOf(args?.listings);
-  if (!chosenIds.length) return NO_LISTINGS_SURVEY;
-  const got = await listingsOfIds(biz.id, chosenIds);
-  if (!got.rows.length) return noneOfTheIds(chosenIds);
-  return notFitAsk(biz.id, args, got.rows);
-}
+
 
 /**
  * A PLACE THAT DOES NOT FIT THE CLIENT'S NEEDS NOW IS SAID BEFORE THE SURVEY IS MADE (the real run's T14, 10-30: "make a survey of the four

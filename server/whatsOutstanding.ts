@@ -34,7 +34,7 @@ import type { Gap } from "./gaps";
 import { HORIZONTAL_CHECKED, horizontalGaps, readHorizontalSignals } from "./gapsHorizontal";
 import { moduleGapsFor, reviewAudienceFor } from "./verticalModule";
 
-export type OutstandingRead = {
+type OutstandingRead = {
   gaps: Gap[];
   /** What was actually read, in plain words. Only ever said when there is nothing to report. */
   checked: string[];

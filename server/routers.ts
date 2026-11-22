@@ -515,7 +515,7 @@ export function article(word: string): string {
  * formatter silently renders a different string in production than it does here.
  */
 /** The event's day Claude typed for a campaign, as noon UTC of that day; null when it is not a real day. */
-export function eventDayOf(eventDate: string | null | undefined): Date | null {
+function eventDayOf(eventDate: string | null | undefined): Date | null {
   // parse-only: a year-month-day's digits, and a real day ("2026-9-18" counts; "2026-02-30" does not).
   const ymd = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(eventDate ?? "").trim());
   const when = ymd ? new Date(Date.UTC(+ymd[1], +ymd[2] - 1, +ymd[3], 12)) : null;
@@ -527,14 +527,14 @@ export function eventDayOf(eventDate: string | null | undefined): Date | null {
  * with TODAY's date in its place, with no word. "" when the day is a real one or none was given (the stamp is
  * then today's date, as before); else what he reads, with the form and the call again for Claude alone.
  */
-export function eventDayRefusal(eventDate: string | null | undefined, tool: string): string {
+function eventDayRefusal(eventDate: string | null | undefined, tool: string): string {
   const said = String(eventDate ?? "").trim();
   if (!said || eventDayOf(said)) return "";
   return `Nothing was drafted: the event's day could not be understood.\n\n`
     + forClaude(`eventDate came as "${said.slice(0, 80)}". Pass the day as YYYY-MM-DD (${HOW_TO_TYPE_A_DAY}); when what he said is not one day, ask him. Then call ${tool} again now with the same arguments and that eventDate; leave eventDate out only when the campaign is for no particular day.`);
 }
 
-export function campaignTitle(
+function campaignTitle(
   campaignType: string,
   goal: string,
   /** The event's date as Claude typed it (create_campaign `eventDate`, ISO "2026-09-18", its

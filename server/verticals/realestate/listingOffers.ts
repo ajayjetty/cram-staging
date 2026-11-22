@@ -55,7 +55,7 @@ import { dealOpen } from "./entities/deal";
 type Biz = { id: number; name: string; timezone?: string | null; email?: string | null };
 type Terms = Record<string, string>;
 
-export const OFFER_REPLY_TITLE_PREFIX = "Offer replies: ";
+const OFFER_REPLY_TITLE_PREFIX = "Offer replies: ";
 
 /** One listing, as a key a held record carries: its kind, its building row and its suite. Never matched by a title. Pure. */
 export const listingKeyOf = (deal: { kind: string; propertyId?: number | null; title: string; suite: string | null; id?: number }): string =>
@@ -180,14 +180,14 @@ export function lacks(kind: string, row: OfferRow): string[] {
 }
 
 /** Whether a signing stands over another deal on its listing: that deal was already open when it was signed. A date that cannot be read counts as standing. Pure. */
-export function standsOverDeal(signed: Pick<ListingDeal, "closedAt">, other: Pick<ListingDeal, "openedAt">): boolean {
+function standsOverDeal(signed: Pick<ListingDeal, "closedAt">, other: Pick<ListingDeal, "openedAt">): boolean {
   const t = (d: Date | string | null | undefined) => { const n = d == null ? NaN : new Date(d).getTime(); return Number.isNaN(n) ? null : n; };
   const [at, opened] = [t(signed.closedAt), t(other.openedAt)];
   return at == null || opened == null || at >= opened;
 }
 
 /** The side by side, as the reply. Pure: the rows, the asking, the day words. */
-export function sayOffers(kind: string, listing: string, asking: string | null, rows: OfferRow[], day: (d: Date | string) => string): string {
+function sayOffers(kind: string, listing: string, asking: string | null, rows: OfferRow[], day: (d: Date | string) => string): string {
   const live = rows.filter((r) => dealOpen(r.deal));
   const rest = rows.filter((r) => !dealOpen(r.deal));
   // WHO MOVED LAST, in those words: "their move" read as whose turn it is, the opposite (the read, 10-01).
@@ -233,7 +233,7 @@ export function sayOffers(kind: string, listing: string, asking: string | null, 
  * the term run for different numbers of months: each one's months, its total, and its year on
  * average. No ranking. Empty when the lengths are the same or fewer than two have a total. Pure.
  */
-export function termsDiffer(kind: string, live: OfferRow[]): string[] {
+function termsDiffer(kind: string, live: OfferRow[]): string[] {
   if (kind === "listing_sale") return [];
   const each = live.map((r) => ({ who: r.deal.other.map((o) => o.name).join(" and ") || r.deal.title, t: r.latest ? overTerm(r.latest.terms, r.latest.figures, r.buildingSf, !!r.suiteSize, !!r.spaceSize) : null }))
     .filter((x): x is { who: string; t: NonNullable<ReturnType<typeof overTerm>> } => !!x.t);
@@ -257,7 +257,7 @@ export function listingName(deals: Array<Pick<ListingDeal, "id" | "title">>): st
 }
 
 /** The listing's name from the building's own row: its street, THIS listing's suite, its town. Pure. */
-export function addressName(street: string, city: string | null | undefined, suite: string): string {
+function addressName(street: string, city: string | null | undefined, suite: string): string {
   // The street as the building's row keeps it; the suite is the deal's own column (g12), never read out of the street.
   const bare = street.trim();
   const town = String(city ?? "").trim();
@@ -282,7 +282,7 @@ export function addressName(street: string, city: string | null | undefined, sui
  * `fromRecord` is false when the deal has no building row and its name is all there is: that
  * name is then checked word by word against the other companies (leaks).
  */
-export async function outsideName(businessId: number, rows: OfferRow[]): Promise<{ name: string; fromRecord: boolean }> {
+async function outsideName(businessId: number, rows: OfferRow[]): Promise<{ name: string; fromRecord: boolean }> {
   const first = [...rows].sort((x, y) => x.deal.id - y.deal.id)[0]?.deal;
   if (!first) return { name: "", fromRecord: false };
   const p = first.propertyId ? ((await getProperty(businessId, first.propertyId)) as { address?: string | null; city?: string | null } | null) : null;
@@ -294,13 +294,13 @@ export async function outsideName(businessId: number, rows: OfferRow[]): Promise
 // ── The messages (pure) ───────────────────────────────────────────────────────────
 
 /** Words too common in a lease or a firm's name to mark a company out. */
-export const REQUESTS = {
+const REQUESTS = {
   /** With one company on the listing it does not speak of "each party": that would claim others he did not (the read, 10-01). */
   best_and_final: (by: string, many = true) => `We are asking ${many ? "each party for its" : "for your"} best and final offer${by ? ` by ${by}` : ""}.`,
 } as const;
 
 /** The message one company gets: the request or his words, and the terms as they stand with THEM. Pure. */
-export function offerMessage(bizName: string, listing: string, to: string, request: string, standing: string, offered: boolean): string {
+function offerMessage(bizName: string, listing: string, to: string, request: string, standing: string, offered: boolean): string {
   // parse-only: ending punctuation
   const line = request.trim().replace(/[.!?]*$/, ".");
   return [
@@ -364,7 +364,7 @@ export async function offersOn(businessId: number, deal: { id: number; kind: str
 // ── What a held message rests on ─────────────────────────────────────────────────
 
 /** How one company's deal stood when a message to it was written: its listing's name, who it is with, who is written to, its rounds and the terms as they stand. Pure. */
-export function stampOf(kind: string, row: OfferRow, listing: string): string {
+function stampOf(kind: string, row: OfferRow, listing: string): string {
   return JSON.stringify([
     listing, dealOpen(row.deal), row.contact?.id ?? 0, (row.contact?.email ?? "").toLowerCase(), row.deal.other.map((o) => o.contactId).sort((a, b) => a - b), row.rounds,
     row.latest ? [row.latest.by, !!row.latest.agreed, sayTerms(kind, row.latest.terms, row.latest.figures)] : null,
@@ -418,7 +418,7 @@ export async function stillStands(businessId: number, draft: Pick<HeldDraft, "re
 }
 
 /** The task and its held messages, written together (heldSendStore.ts insertHeldTask); its id, or null when it could not be written. */
-export async function madeHeld(businessId: number, values: HeldTaskValues, drafts: HeldDraft[]): Promise<number | null> {
+async function madeHeld(businessId: number, values: HeldTaskValues, drafts: HeldDraft[]): Promise<number | null> {
   return insertHeldTask(businessId, values, drafts).catch((e: unknown) => {
     console.error(`[listing] biz=${businessId}: held messages could not be kept: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
     return null;
@@ -426,7 +426,7 @@ export async function madeHeld(businessId: number, values: HeldTaskValues, draft
 }
 
 /** One held email to a company on a listing, or null when there is nobody to write to. `rests` is what it is checked against when sent. */
-export function heldEmail(row: OfferRow, title: string, subject: string, body: string, replyTo: string | null, rests: NonNullable<HeldDraft["rests"]>): HeldDraft | null {
+function heldEmail(row: OfferRow, title: string, subject: string, body: string, replyTo: string | null, rests: NonNullable<HeldDraft["rests"]>): HeldDraft | null {
   if (!row.contact) return null;
   return {
     id: randomUUID(), kind: "offer_reply",
@@ -443,7 +443,7 @@ export type HeldRow = { id: number; title: string; status: string; description: 
 /** The two kinds of held record kept for a listing (server/taskRecord.ts); each keeps the listing's key on the task's typed column. */
 export type HeldKind = "offerReplies" | "taken";
 /** What a held record says it is for: the listing's own key, and for a signing the deal that took the suite (typed columns, step 6). Null for a row of another kind. Pure. */
-export const heldKey = (t: Pick<HeldRow, "recordKind" | "listingKey" | "dealId">, kind: HeldKind): { listingKey?: string; dealId?: number } | null =>
+const heldKey = (t: Pick<HeldRow, "recordKind" | "listingKey" | "dealId">, kind: HeldKind): { listingKey?: string; dealId?: number } | null =>
   t.recordKind === kind ? { ...(t.listingKey ? { listingKey: t.listingKey } : {}), ...(t.dealId != null ? { dealId: t.dealId } : {}) } : null;
 
 /**
@@ -460,14 +460,14 @@ export async function heldFor(businessId: number, kind: HeldKind, listingKey: st
 }
 
 /** Said in place of "withdrawn" when what is waiting for a listing's companies could not be read or withdrawn (the desk, 10-10). */
-export const OFFER_REPLIES_NOT_READ = "The messages to the companies on this listing that may be waiting for your yes could not be read or withdrawn just now. Each is checked again when it is sent, and one written before this change will not go.";
+const OFFER_REPLIES_NOT_READ = "The messages to the companies on this listing that may be waiting for your yes could not be read or withdrawn just now. Each is checked again when it is sent, and one written before this change will not go.";
 
 /**
  * The messages to a listing's companies that are still waiting for his yes are withdrawn: the
  * terms in them are no longer the latest, a deal on the listing was lost or signed, or he has
  * asked for them again. Returns how many were withdrawn.
  */
-export async function withdrawOfferReplies(businessId: number, listingKey: string): Promise<number> {
+async function withdrawOfferReplies(businessId: number, listingKey: string): Promise<number> {
   // A read that fails, or a withdraw whose write fails, is thrown (strict for every caller, G8 10-17).
   const waiting = (await heldFor(businessId, "offerReplies", listingKey)).filter((t) => t.status === "pending");
   let withdrawn = 0;
@@ -476,7 +476,7 @@ export async function withdrawOfferReplies(businessId: number, listingKey: strin
 }
 
 /** The line a door says for what was waiting for a listing's companies: withdrawn, or that it could not be read. Never throws. */
-export async function offerRepliesWithdrawnLine(businessId: number, listingKey: string): Promise<string> {
+async function offerRepliesWithdrawnLine(businessId: number, listingKey: string): Promise<string> {
   try { return withdrawnLine(await withdrawOfferReplies(businessId, listingKey)); }
   catch (e) {
     console.error(`[offer replies] biz=${businessId}: what is waiting for the listing's companies could not be read or withdrawn: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);

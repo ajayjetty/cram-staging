@@ -75,7 +75,7 @@ export type QueryOut =
       /** With noneHold, on a kind that keeps its other facts (otherFacts.ts): each row carries them, and this says so (real-run-1031 item 1). */
       otherFactsOn?: string }
   | { groups: Array<{ group: unknown; value: number | null; records: number }>; measure: string; total: number; leftOut?: { records: number; said: string } };
-export type CatalogField = { field: string; label: string; type: string; unit?: string | null; choices?: string[]; link?: string; added?: boolean; records: number;
+type CatalogField = { field: string; label: string; type: string; unit?: string | null; choices?: string[]; link?: string; added?: boolean; records: number;
   /** A field of the record it is part of, read when it has none of its own (N1): that record's label. */ of?: string };
 
 // ── The schema a path walks ──────────────────────────────────────────────────────────────────────────────────────────────

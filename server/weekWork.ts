@@ -10,9 +10,9 @@ import { sentLog, type SentRow } from "./sentLog";
 import { opensTracked } from "./emailTracking";
 import { averageStars, NO_STARS } from "../shared/reviewWords";
 
-export type WeekKindKey = "campaigns" | "emails" | "texts" | "reviews" | "social" | "search" | "records";
+type WeekKindKey = "campaigns" | "emails" | "texts" | "reviews" | "social" | "search" | "records";
 export type WeekKind = { key: WeekKindKey; label: string; done: number; lines: string[]; cameOf: string | null };
-export type WeekByKind = { days: number; since: string; kinds: WeekKind[] };
+type WeekByKind = { days: number; since: string; kinds: WeekKind[] };
 
 type ReviewIn = { rating: number | null; createdAt: Date | string; reviewedAt?: Date | string | null };
 type PostIn = { platform: string; status: string; postedAt?: Date | string | null; updatedAt?: Date | string | null; content?: string | null };
@@ -22,7 +22,7 @@ const t = (d: Date | string | null | undefined) => (d ? new Date(d).getTime() : 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** The week, from what the records hold. Pure. */
-export function weekFrom(
+function weekFrom(
   sent: SentRow[], reviews: ReviewIn[], posts: PostIn[], reports: ReportIn[], nowMs = Date.now(), days = 7,
   /** Whether opens can reach us at all (emailTracking.ts): without it an unopened send is not "0 opens". */
   tracked = true,

@@ -18,7 +18,7 @@ export function directError(what: string, why: string): string {
  * exception to the no-canned-text rule: credit, overload, auth or an outage is ours, not his). The
  * provider's error is never shown to him; it stays in the team log and the outage alert.
  */
-export const OUR_SIDE = "There's an issue on our side that we're working on right now. We'll be back shortly.";
+const OUR_SIDE = "There's an issue on our side that we're working on right now. We'll be back shortly.";
 
 /**
  * The heads a failed AI call's reply begins with: directError("the AI call", ...), and the call that writes
@@ -63,7 +63,7 @@ const OUR_PREFIX = "LLM invoke failed:";
  * or a body with no message, is returned as it came. Format parsing only (parse-only): JSON.parse
  * of the body, and the digits of the status in front of it. Pure.
  */
-export function providerWords(why: string): string {
+function providerWords(why: string): string {
   const at = why.indexOf("{");
   if (at < 0) return why;
   let body: unknown;

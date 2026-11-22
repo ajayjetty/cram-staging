@@ -154,7 +154,7 @@ export type ModuleLike = {
   widens?: Widening[];
 } | null | undefined;
 
-export type ChatTurn = { role: "user" | "assistant"; content: string };
+type ChatTurn = { role: "user" | "assistant"; content: string };
 
 /**
  * The Brain, cheap reads: the open deals with their
@@ -162,7 +162,7 @@ export type ChatTurn = { role: "user" | "assistant"; content: string };
  * plainly when nothing is recorded, an honest gap beats an invented fact, in the
  * snapshot exactly as in the product.
  */
-export type BrainState = {
+type BrainState = {
   /** `id` and `people` so a write can name its deal by id; the floor reply shows neither. */
   openDeals: Array<{ id?: number; title: string; stage: string; people?: string }>;
   exportName: string | null;
@@ -217,7 +217,7 @@ export type BrainState = {
 };
 
 /** The parts of the state, as they are named when one could not be read. */
-export const BRAIN_PART = {
+const BRAIN_PART = {
   deals: "the open deals",
   exports: "the market exports on file",
   repairs: "the open repair requests",
@@ -229,7 +229,7 @@ export const BRAIN_PART = {
 } as const;
 
 /** What a part that could not be read says in its place. */
-export const NOT_READ_THIS_TURN = "could not be read this turn";
+const NOT_READ_THIS_TURN = "could not be read this turn";
 
 /**
  * The four reads, as data.
@@ -286,7 +286,7 @@ function exportsLine(state: Pick<BrainState, "exportName" | "exportNames">, none
   return state.exportName ? `Market export on file: ${state.exportName}` : none;
 }
 
-export function renderBrainSnapshot(state: BrainState): string {
+function renderBrainSnapshot(state: BrainState): string {
   const missed = new Set(state.unread ?? []);
   return [
     missed.has(BRAIN_PART.deals) ? `Open deals: ${NOT_READ_THIS_TURN}`
@@ -379,7 +379,7 @@ async function readPlan(businessId: number): Promise<BrainState["plan"]> {
 }
 
 /** A correction as its trace line: what it replaces, then what is true now. Our own format. */
-export const correctionWhy = (was: string, now: string): string => `was: ${was.trim().slice(0, 90)} | now: ${now.trim().slice(0, 90)}`;
+const correctionWhy = (was: string, now: string): string => `was: ${was.trim().slice(0, 90)} | now: ${now.trim().slice(0, 90)}`;
 
 /**
  * ONE LAYER: archive the notes Claude named as replaced by note `newId`. Code only finds the
@@ -405,7 +405,7 @@ async function archiveNamed(
   return gone;
 }
 
-export async function readMemory(businessId: number, profile?: string | null): Promise<string | null> {
+async function readMemory(businessId: number, profile?: string | null): Promise<string | null> {
   const [biz, rows] = await Promise.all([
     getBusinessById(businessId),
     getNotesByBusinessId(businessId) as Promise<Array<{
@@ -508,7 +508,7 @@ function warnMemorySize(businessId: number, block: string, factCount: number): v
 /** What he is told when a job waits for the report sent with his message (2.7, 1eg-f): printed by code, never Claude's words. */
 export const WAITS_FOR_REPORT = "I'll do this as soon as your report is read.";
 
-export async function readOpenDeals(businessId: number): Promise<BrainState["openDeals"]> {
+async function readOpenDeals(businessId: number): Promise<BrainState["openDeals"]> {
   const db = await getDb();
   if (!db) return [];
   const rows = await db
@@ -554,7 +554,7 @@ async function readExportNames(businessId: number): Promise<string[]> {
 }
 
 /** A file Claude named a market export (fileNames.ts), and nothing else: its name, not a word in it. Pure. */
-export function isMarketExport(kind: string | null | undefined): boolean {
+function isMarketExport(kind: string | null | undefined): boolean {
   return kind === "market_export";
 }
 
@@ -575,7 +575,7 @@ async function readOpenRepairCount(businessId: number): Promise<number> {
 }
 
 /** What of the conversation one turn is sent: its messages word for word, oldest first, and their measure. */
-export type TurnHistory = {
+type TurnHistory = {
   turns: ChatTurn[];
   /** The estimated tokens of the messages sent (tokensOfChars). */
   tokens: number;
@@ -711,7 +711,7 @@ export function modelFenceOpen(businessId: number, module: ModuleLike): boolean 
  * result is the ONLY set of people, properties, deals and documents the turn is allowed
  * to be about. See server/resolve.ts for why that constraint exists.
  */
-export const RESOLVE = "resolve_entity";
+const RESOLVE = "resolve_entity";
 
 /**
  * Remembering something ABOUT A THING, which the account's knowledge base cannot hold.
@@ -752,14 +752,14 @@ export const RECALL = "recall";
  * business's own files only, handed over as data. The work is in server/readFile.ts (Bug 264:
  * his uploads were listed nowhere, and a file opened only by a number no list showed).
  */
-export const READ_FILE = "read_file";
+const READ_FILE = "read_file";
 /**
  * HIS FILES, OPENED IN CLAUDE'S CODE SANDBOX (the sandbox file tool, 10-04). Claude's own service
  * only (the direct path): Claude names the uploads it needs, code puts them in its sandbox
  * (server/sandboxFiles.ts), and Claude answers from code it runs over every row. The categories
  * path keeps read_file.
  */
-export const OPEN_FILES = "open_files";
+const OPEN_FILES = "open_files";
 /**
  * A FILE WHOSE RECORDS ARE STORED IS NEVER CLOSED TO THE TURN (the owner, 10-19; the realtor's 633-637 Lorimer St, 10-18: a
  * report's overview gave CAM, a TI credit, free rent, the term and options, key money and time on market on pages 20 and 21,
@@ -769,9 +769,9 @@ export const OPEN_FILES = "open_files";
  */
 /** A file longer than this many of its own pages, read and saved by the trade in the background, is not sent whole into the reply
  *  turn (L14, the owner's line of 10-22: "a report over about 20 pages"). */
-export const LONG_FILE_PAGES = 20;
+const LONG_FILE_PAGES = 20;
 export const RECORDS_AND_TEXT = "Its records answer searches, counts and lists (the tool named above). For what the document itself SAYS, and for any fact those records do not hold, read its text and answer from it, naming the page; a fact the records lack is \"not stated in our records\", never \"not in the file\", until its text is read.";
-export const OPEN_FILES_SPEC: Tool = {
+const OPEN_FILES_SPEC: Tool = {
   type: "function",
   function: {
     name: OPEN_FILES,
@@ -829,7 +829,7 @@ export const HANDOFF = "hand_to_operator";
  * records every message, never remembered, so it cannot go stale. The values are JSON-encoded: a deal title or a file name is outside
  * data, never an instruction (see stateBlock).
  */
-export async function buildFocusBlock(businessId: number, module: ModuleLike | null | undefined, said: string, open?: OpenThing | null,
+async function buildFocusBlock(businessId: number, module: ModuleLike | null | undefined, said: string, open?: OpenThing | null,
   /** The record of the Next button he pressed to send this message, when it was one (nextSteps.ts pressedStep). */ pressed?: { type: string; id: number } | null): Promise<string | null> {
   // NOT "the last thing made": it was the newest post or page of the
   // last three hours anywhere on the account, handed over under "then they mean this", so "post it" in one chat
@@ -973,7 +973,7 @@ function allCandidates(module: ModuleLike): Candidate[] {
  * Every capability this business has, as the tool sent: its description and its fields' generated from the registry (item 2.11,
  * router/describe.ts). toolSpecsFor sends these; the instructions ratchet reads them to tell a generated description from a handwritten one.
  */
-export function capabilitySpecsFor(module: unknown): Tool[] {
+function capabilitySpecsFor(module: unknown): Tool[] {
   const contracts = new Map(everyContract(module ? [module as never] : []).map((c) => [c.name, c] as const));
   // A field tied to a contract fact reads the fact's describe; one tied to a tool control (entities/controls.ts) reads the control's.
   const facts = (kind: string, fact: string): string | undefined => (contracts.get(kind)?.facts as Record<string, { describe?: string }> | undefined)?.[fact]?.describe ?? controlDescribe(kind, fact);
@@ -1023,7 +1023,7 @@ export function toolSpecsFor(module: ModuleLike): Tool[] {
  */
 
 /** Every tool a turn may call for this business: the registered ones, answer_changes, and remember with its replaces. Pure. */
-export function turnToolSpecs(module: ModuleLike): Tool[] {
+function turnToolSpecs(module: ModuleLike): Tool[] {
   // remember's form takes `replaces` (loopForms.ts): a correction names the earlier fact it replaces, and code archives that note.
   return [...toolSpecsFor(module), answerChangesSpec() as unknown as Tool];
 }
@@ -1080,7 +1080,7 @@ function strictWanted(): boolean {
  */
 /** A tool a module names with no form of its own takes any fields, as before (architecture.test.ts holds every real trade's tools to their forms). */
 const ANY_FIELDS = z.record(z.string(), z.unknown());
-export function toolShape(schema: unknown): { parameters: Record<string, unknown>; strict?: true } {
+function toolShape(schema: unknown): { parameters: Record<string, unknown>; strict?: true } {
   const form = schema && typeof (schema as { safeParse?: unknown }).safeParse === "function" ? schema as z.ZodTypeAny : ANY_FIELDS;
   const t = toolSchemaOf(form, { strict: strictWanted() });
   return t.strict ? { parameters: t.parameters, strict: true } : { parameters: t.parameters };
@@ -1116,7 +1116,7 @@ export const ANSWER_LENGTH = [
   `- When there is more than they asked for (more detail, more records, the rest of a long list beyond what answers them), give what answers them and end with one short offer of the rest, such as "Want the rest?"; on their yes, give it whole.`,
 ].join("\n");
 
-export function buildLoopSystem(_opts: { bizName?: string } = {}): string {
+function buildLoopSystem(_opts: { bizName?: string } = {}): string {
   return [
     `You are the crew running the owner's business (named below), a business whose account has a trade module.`,
     `You are talking to the owner, usually dictated from a phone, often garbled, often`,
@@ -1197,7 +1197,7 @@ export function buildLoopSystem(_opts: { bizName?: string } = {}): string {
  * The rules and the category index, marked for reuse: the mark sits on the index,
  * the last fixed message, so everything before it (tools, rules, index) is kept together.
  */
-export function markCatalogue(messages: Message[], catalogue: string, mark: { type: "ephemeral"; ttl?: "1h" }): Message[] {
+function markCatalogue(messages: Message[], catalogue: string, mark: { type: "ephemeral"; ttl?: "1h" }): Message[] {
   return messages.map((m) => (m.role === "system" && m.content === catalogue
     ? { ...m, content: [{ type: "text" as const, text: catalogue, cache_control: mark }] }
     : m));
@@ -1249,7 +1249,7 @@ export const READ_AGAIN =
   // A NAME IS WRITTEN IN FROM ITS RECORD (L57, 10-22: "Avery Chen" named where the record holds Avery Garcia): nameMarkers.ts.
   + NAME_MARKER_RULE;
 
-export function buildLoopMessages(opts: {
+function buildLoopMessages(opts: {
   bizName: string;
   brainSnapshot: string;
   /** Preferred: the state as data, JSON-encoded. Falls back to the prose snapshot. */
@@ -1366,7 +1366,7 @@ function stateBlock(opts: { brainSnapshot: string; state?: BrainState; moduleLin
  * list there, the list is what the tool is given; when the form takes only text there, the text stands as
  * sent. The form decides, by being asked; nothing of what the words mean is read. Pure.
  */
-export function listsSentAsText(
+function listsSentAsText(
   schema: { safeParse: (v: unknown) => { success: boolean; error?: { issues?: Array<{ path?: unknown[] }> } } },
   args: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -1390,7 +1390,7 @@ export function listsSentAsText(
  * once, at the door, for every tool now and later. Each field of the call that carries a value and is not among
  * the fields the form kept, with its value. Top level only: what is inside a field is the form's to judge. Pure.
  */
-export function notTakenBy(sent: Record<string, unknown>, kept: Record<string, unknown>): Array<{ field: string; value: string }> {
+function notTakenBy(sent: Record<string, unknown>, kept: Record<string, unknown>): Array<{ field: string; value: string }> {
   const carries = (v: unknown): boolean =>
     v !== null && v !== undefined && !(typeof v === "string" && !v.trim()) && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && !Object.keys(v as object).length);
   return Object.entries(sent ?? {}).filter(([k, v]) => !(k in kept) && carries(v))
@@ -1402,7 +1402,7 @@ export function notTakenBy(sent: Record<string, unknown>, kept: Record<string, u
  * that none of them was kept, and what to do (keep it with the tool that takes it, or tell him it was not kept;
  * say nothing of a field he never said). "" when the tool took everything. Pure.
  */
-export function notTakenNote(tool: string, notTaken: Array<{ field: string; value: string; why?: string }>): string {
+function notTakenNote(tool: string, notTaken: Array<{ field: string; value: string; why?: string }>): string {
   if (!notTaken.length) return "";
   const one = notTaken.length === 1;
   return `[For you, not the owner: ${tool} has no place for ${notTaken.map((x) => `${x.field} (${JSON.stringify(x.value)}${x.why ? `: ${x.why}` : ""})`).join(", ")}, so ${one ? "it was" : "they were"} not kept and nothing was done with ${one ? "it" : "them"}. `
@@ -1410,7 +1410,7 @@ export function notTakenNote(tool: string, notTaken: Array<{ field: string; valu
 }
 
 /** What the one argument check answers (checkArgs): the arguments the tool is given, or why none run. */
-export type ArgCheck = {
+type ArgCheck = {
   args: Record<string, unknown>; ok: boolean; why?: string; notTaken?: Array<{ field: string; value: string; why?: string }>; unknown?: string[]; fields?: string[];
   /** The form's own complaints, each field and what is wrong with it, when it refused the call. */
   issues?: Array<{ path: string; message: string }>;
@@ -1480,12 +1480,12 @@ export function checkArgs(
  * before it runs, these as every capability is. change_record and query_records are checked by their own doors (change.ts validatePatch,
  * queryTool.ts), with the record's contract.
  */
-export const LOOP_FORMS: Record<string, z.ZodTypeAny> = {
+const LOOP_FORMS: Record<string, z.ZodTypeAny> = {
   [RESOLVE]: RESOLVE_FORM, [HANDOFF]: HANDOFF_FORM, [REMEMBER]: REMEMBER_FORM, [RECALL]: RECALL_FORM, [READ_FILE]: READ_FILE_FORM,
   [OPEN_FILES]: OPEN_FILES_FORM, [ANSWER_CHANGES]: ANSWER_CHANGES_FORM,
 };
 /** The tools checked by their own doors, not here. */
-export const CHECKED_BY_THEIR_DOORS = new Set<string>([CHANGE_RECORD, QUERY_RECORDS]);
+const CHECKED_BY_THEIR_DOORS = new Set<string>([CHANGE_RECORD, QUERY_RECORDS]);
 
 export function validateArgs(module: ModuleLike, tool: string, sent: Record<string, unknown>): ArgCheck {
   const cap = capabilityFor(module as never, tool);
@@ -1527,7 +1527,7 @@ export function validateArgs(module: ModuleLike, tool: string, sent: Record<stri
  * console, and the item lands in THEIR review queue. The product was promising a team
  * that does not exist. Until one does, this is a task on the owner's list and says so.
  */
-export const HANDOFF_FILED = "Added to the owner's list";
+const HANDOFF_FILED = "Added to the owner's list";
 
 
 /**
@@ -1597,7 +1597,7 @@ export function stepsThatDidWork(steps: LoopStep[]): LoopStep[] {
  * module's single execute door and hands the result back. `async` means the module
  * runs it as a job and `text` is the acknowledgment the owner sees now.
  */
-export type ToolRunner = (call: {
+type ToolRunner = (call: {
   tool: string; args: Record<string, unknown>;
   /** The sentence the call answers, when it is not this turn's: a saved step's own. */
   said?: string;
@@ -1617,7 +1617,7 @@ export type ToolRunner = (call: {
   onCard?: boolean;
 }>;
 
-export type LoopOutcome =
+type LoopOutcome =
   /** Tools ran. `reply` is their own output, verbatim and in order, never paraphrased. */
   | { kind: "worked"; steps: LoopStep[]; reply: string; rounds: number; ms: number; tokens: Tokens; composed?: { source: "model" | "verbatim"; why?: string; ms: number };
       /** The turn ended because the AI call failed, with the error: written on the turn's trace (server/unanswered.ts). */
@@ -1705,7 +1705,7 @@ export type Tokens = {
  *
  * Horizontal belongs to every business; the witness has to see what horizontal writes.
  */
-export type Witness = {
+type Witness = {
   deals: number;
   stages: string;
   notes: number;
@@ -1771,7 +1771,7 @@ export async function readWitness(businessId: number): Promise<Witness | null> {
 }
 
 /** Did anything move? `true` when it did, `false` when the stores are identical. */
-export async function verifyWrite(businessId: number, before: Witness | null): Promise<boolean> {
+async function verifyWrite(businessId: number, before: Witness | null): Promise<boolean> {
   if (!before) return true; // no witness taken, so nothing to contradict
   const after = await readWitness(businessId);
   if (!after) return true;
@@ -1810,13 +1810,13 @@ const MAX_CALLS = Number.POSITIVE_INFINITY;
 const MAX_ROUNDS = Number.POSITIVE_INFINITY;
 /** A model call that has not answered in this long is hung, and only then is it stopped. */
 const HUNG_CALL_MS = 5 * 60 * 1000;
-export function turnBudget(): { ms: number; usd: number } {
+function turnBudget(): { ms: number; usd: number } {
   const secs = Number((process.env.CHAT_TURN_SECONDS ?? "").trim());
   const usd = Number((process.env.CHAT_TURN_USD ?? "").trim());
   return { ms: (Number.isFinite(secs) && secs > 0 ? secs : 120) * 1000, usd: Number.isFinite(usd) && usd > 0 ? usd : 0.75 };
 }
 /** Is there room for another round: it and the answer after it, in time, and money left? Pure. */
-export function roomForRound(elapsedMs: number, spentUsd: number, callMs: number, budget = turnBudget()): boolean {
+function roomForRound(elapsedMs: number, spentUsd: number, callMs: number, budget = turnBudget()): boolean {
   return elapsedMs + 2 * callMs <= budget.ms && spentUsd < budget.usd;
 }
 /** What one model call cost: the provider's own bill when it sent one, else list price. */
@@ -1830,8 +1830,8 @@ function callCost(r: { model?: string; usage?: unknown }): number {
  * HOW MUCH A TURN HAS READ (Improvement 119; clearing stopped by the owner's rule of 10-13: nothing a turn read is taken
  * from view). Past CLEAR_RESULTS_AT characters a long turn is warned of once. Pure.
  */
-export const CLEAR_RESULTS_AT = 40_000;
-export function resultsSize(messages: Message[], meta: Map<Message, unknown>): number {
+const CLEAR_RESULTS_AT = 40_000;
+function resultsSize(messages: Message[], meta: Map<Message, unknown>): number {
   return messages.filter((m) => m.role === "tool" && meta.has(m)).reduce((n, m) => n + (typeof m.content === "string" ? m.content.length : JSON.stringify(m.content).length), 0);
 }
 
@@ -1848,7 +1848,7 @@ export function notOpenedWhileRead(ids: number[], files: ReadonlyArray<{ id: num
 }
 
 /** One key per call: the tool and its arguments, key order not mattering. */
-export function callKey(name: string, args: string | undefined): string {
+function callKey(name: string, args: string | undefined): string {
   let norm = args ?? "";
   try {
     const sort = (v: unknown): unknown => Array.isArray(v) ? v.map(sort)
@@ -1869,12 +1869,12 @@ export function callKey(name: string, args: string | undefined): string {
 // parse-only: our own fixed refusal wording
 
 /** The steps before round 1 on one line (fix 4): each with its ms, in the order each finished, and the whole wait before the first call. Pure. */
-export function preRoundLine(businessId: number, steps: Array<[string, number]>, totalMs: number): string {
+function preRoundLine(businessId: number, steps: Array<[string, number]>, totalMs: number): string {
   return `[ChatRouter] biz=${businessId} before round 1: ${steps.map(([s, ms]) => `${s}=${ms}ms`).join(" ") || "no step"} total=${totalMs}ms`;
 }
 
 /** The rounds on one line, for the trace: each model call, the answer, the tools. */
-export function roundsLine(t: { read: number; model: number[]; answer?: number; tools: number[]; calls?: CallStats[] }): string {
+function roundsLine(t: { read: number; model: number[]; answer?: number; tools: number[]; calls?: CallStats[] }): string {
   const s = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
   const calls = t.model.length + (t.answer != null ? 1 : 0);
   const n = (x: number) => x.toLocaleString("en-US");
@@ -1888,7 +1888,7 @@ export function roundsLine(t: { read: number; model: number[]; answer?: number; 
 }
 
 /** Why a model reply had no words: its finish, any tool asked for, how much it reasoned. */
-export function whyEmpty(r: { choices?: Array<{ finish_reason?: string | null; message?: unknown }>; usage?: { completion_tokens?: number } }): string {
+function whyEmpty(r: { choices?: Array<{ finish_reason?: string | null; message?: unknown }>; usage?: { completion_tokens?: number } }): string {
   const m = r.choices?.[0]?.message as { tool_calls?: unknown[]; reasoning?: string; reasoning_chars?: number } | undefined;
   return `finish=${r.choices?.[0]?.finish_reason ?? "?"}, tool calls=${m?.tool_calls?.length ?? 0}, `
     + `reasoning=${m?.reasoning?.length ?? m?.reasoning_chars ?? 0} chars, completion=${r.usage?.completion_tokens ?? "?"} tokens`;
@@ -1941,7 +1941,7 @@ export const ANSWER_CAP = 128_000; // the same as MODEL_MAX_OUTPUT, set below
  * it also says how the rest is had, because the rest is now a real step under it (CONTINUE_STEP): a new turn
  * that reads his records again, not a promise.
  */
-export function answerCutLine(cap: number): string {
+function answerCutLine(cap: number): string {
   return `(Stopped: the answer reached its ${cap.toLocaleString("en-US")}-token limit. Continue, below, writes the rest from your records, read again.)`;
 }
 /**
@@ -1951,10 +1951,10 @@ export function answerCutLine(cap: number): string {
  * answer in the conversation and is asked to read the records again, since nothing a turn looked up is kept for
  * the next one. No sentence is added to what Claude is told.
  */
-export const CONTINUE_STEP = { label: "Continue", say: CONTINUE_SAY, why: "the answer stopped at its length limit", tool: "", whyByCode: true, action: "continue" };
+const CONTINUE_STEP = { label: "Continue", say: CONTINUE_SAY, why: "the answer stopped at its length limit", tool: "", whyByCode: true, action: "continue" };
 /** Whether the cut reached his answer (a cut inside the closing note left the answer whole: withCutNotice). Pure. */
 // parse-only: the <note> tag our protocol asks for, markup
-export const answerWasCut = (text: string, cut: boolean): boolean => cut && !text.includes("<note>");
+const answerWasCut = (text: string, cut: boolean): boolean => cut && !text.includes("<note>");
 /**
  * An answer the cap cut, with its stop reason under it. ONE place, for every way the loop ends on
  * Claude's own words: an answer with no tool run this turn was stored cut mid-sentence
@@ -1963,7 +1963,7 @@ export const answerWasCut = (text: string, cut: boolean): boolean => cut && !tex
  * A cut that fell inside the note left the answer above it whole, so nothing is said. A cut in
  * the middle of the note's opening mark ("<no") takes that fragment off before the reason.
  */
-export function withCutNotice(text: string, cut: boolean, cap: number): string {
+function withCutNotice(text: string, cut: boolean, cap: number): string {
   // parse-only: the <note> tag our protocol asks for, markup
   if (!cut || text.includes("<note>")) return text;
   let body = text.trimEnd();
@@ -1984,20 +1984,20 @@ export function withCutNotice(text: string, cut: boolean, cap: number): string {
  */
 // NO NUMBER OF OURS CUTS AN ANSWER: the model's own output maximum, 128K tokens for every
 // current Claude model (the models overview). A reply that reaches it still ends with the Continue notice.
-export const MODEL_MAX_OUTPUT = CLAUDE_MAX_OUTPUT;
-export const DECIDE_CAP = MODEL_MAX_OUTPUT;
+const MODEL_MAX_OUTPUT = CLAUDE_MAX_OUTPUT;
+const DECIDE_CAP = MODEL_MAX_OUTPUT;
 /** A round once his files are in the sandbox: the same room. */
-export const SANDBOX_CAP = MODEL_MAX_OUTPUT;
+const SANDBOX_CAP = MODEL_MAX_OUTPUT;
 /** The model took in all it can hold at once (its context window): said plainly, never as an outage. */
-export const CONTEXT_FULL = "This turn took in more than the AI can hold at once, so it stopped here.";
+const CONTEXT_FULL = "This turn took in more than the AI can hold at once, so it stopped here.";
 
 /** The answer round's last message: the tools are done, the answer is due. */
 /** After a round that wrote nothing, with the turn's time and money still there: the fact, for Claude. */
-export const CARRY_ON =
+const CARRY_ON =
   "[For you, not the owner: your last round wrote nothing and called no tool. Tools can still run in this turn: "
   + "carry on with what the owner asked, calling the tools it needs, or write your answer.]";
 
-export const ANSWER_NOW =
+const ANSWER_NOW =
   "No more tools can run in this turn. Write your answer to the owner now, from what the tools above returned. "
   + "Answer each question the owner asked, directly, first. If something they asked for was not done, "
   + "say what was not done and what to say to have it done.";
@@ -2028,7 +2028,7 @@ export function routerModel(): string | undefined {
  * Collected in an async scope the loop opens, so the judges and the resolver write to it
  * without a single signature changing.
  */
-export type TraceNotes = {
+type TraceNotes = {
   /** What the turn's model calls cost, every one made inside it. */
   cost?: { micros: number; calls: number };
   /** The conversation this turn sent word for word, in messages and estimated tokens, and the oldest left to the running summary. */
@@ -2070,7 +2070,7 @@ export type TurnDiscovery = {
 };
 
 /** The turn's discovery from what the loop noted: the offered sizes, its refusals. Pure. */
-export function discoveryOf(notes: Pick<TraceNotes, "offered" | "verdicts">): TurnDiscovery {
+function discoveryOf(notes: Pick<TraceNotes, "offered" | "verdicts">): TurnDiscovery {
   const count = (check: string) => (notes.verdicts ?? []).filter((v) => v.check === check).length;
   return {
     upFrontSchemaTokens: Math.round((notes.offered?.upFrontChars ?? 0) / 4),
@@ -2117,7 +2117,7 @@ async function handoffRecord(businessId: number, kind: HandoffKind, id: number):
   return (await mod?.recordName?.(businessId, kind, id)) ?? null;
 }
 
-export async function recordOnFile(businessId: number, kind: NoteRecordKind, id: number): Promise<string | null> {
+async function recordOnFile(businessId: number, kind: NoteRecordKind, id: number): Promise<string | null> {
   const db = await getDb();
   if (!db) throw new Error("the records could not be read");
   if (kind === "contact") {
@@ -2133,7 +2133,7 @@ export async function recordOnFile(businessId: number, kind: NoteRecordKind, id:
 }
 
 /** A person's own email or number from a kept fact, put on the contact whose id Claude passed; never on one found by a name. */
-export async function keepOnContact(businessId: number, contactId: number | null, about: string | null, given: ReachGiven, run: ToolRunner): Promise<string> {
+async function keepOnContact(businessId: number, contactId: number | null, about: string | null, given: ReachGiven, run: ToolRunner): Promise<string> {
   if (!given.email && !given.phone) return "";
   const what = [given.email, given.phone].filter(Boolean).join(" and ");
   if (contactId == null) {
@@ -2177,7 +2177,7 @@ export async function keepOnContact(businessId: number, contactId: number | null
  * checked). It reads only the reply we wrote, never his words or a file, and decides nothing about what anything means: each
  * configured name found in our reply is said as "the report", and which ones is written on the turn's trace. Pure.
  */
-export function withoutSourceNames(text: string, names: string[]): { text: string; named: string[] } {
+function withoutSourceNames(text: string, names: string[]): { text: string; named: string[] } {
   const named: string[] = [];
   let out = text;
   for (const name of names) {
@@ -2197,7 +2197,7 @@ export function withoutSourceNames(text: string, names: string[]): { text: strin
 }
 
 /** UNSAID_SOURCE_NAMES, read each turn: the names, trimmed, none empty. */
-export function unsaidSourceNames(): string[] {
+function unsaidSourceNames(): string[] {
   return (process.env.UNSAID_SOURCE_NAMES ?? "").split(",").map((n) => n.trim()).filter(Boolean);
 }
 
@@ -4440,7 +4440,7 @@ const OWN_ID_MARK = /\s?\((?:(?:repair|closing|move-in|turn|intake) )?id \d+\)/g
  * HE PRESSED STOP: said as that, then what had already landed, the same way a failure says it (whatLanded).
  * No answer of the call that was given up is written. Pure.
  */
-export function stoppedReply(steps: LoopStep[] = []): string {
+function stoppedReply(steps: LoopStep[] = []): string {
   // ONLY WHAT REALLY RAN IS NAMED (the test lane, 10-09: "Already done before you stopped it: make survey", when the
   // survey had only been asked for and was never made). A step that asked for background work has done nothing by
   // itself: on a stopped turn that work is not started (routers.ts), and work already running is said by the
@@ -4454,7 +4454,7 @@ export function stoppedReply(steps: LoopStep[] = []): string {
   ].join("\n\n");
 }
 
-export function failedReply(what: string, why: string, steps: LoopStep[] = []): string {
+function failedReply(what: string, why: string, steps: LoopStep[] = []): string {
   const { ran, held } = whatLanded(steps);
   return [
     directError(what, why),
@@ -4525,7 +4525,7 @@ export function outOfTimeReply(secs: number, steps: LoopStep[] = [], stillReadin
  * (ownTrouble). Otherwise it is a thing no tool does, logged under Asked for, unless the feature request door's op ask
  * already logged it. Nothing is written in his reply either way. Pure.
  */
-export function cannotGoesTo(t: { cannot: boolean; ownTrouble: boolean; toolFailed: boolean; dryRun: boolean; featureAsked: boolean }): "ours" | "askedFor" | null {
+function cannotGoesTo(t: { cannot: boolean; ownTrouble: boolean; toolFailed: boolean; dryRun: boolean; featureAsked: boolean }): "ours" | "askedFor" | null {
   if (!t.cannot || t.dryRun) return null;
   if (t.ownTrouble || t.toolFailed) return "ours";
   return t.featureAsked ? null : "askedFor";
@@ -4538,7 +4538,7 @@ export function cannotGoesTo(t: { cannot: boolean; ownTrouble: boolean; toolFail
  * (Flow 2, 10-05). Nor when the read-back saw nothing move and nothing was held (the test lane's T4, 10-13: the
  * ask closed the renewal tool's "Nothing was drafted." and a rent link that wrote nothing). Pure.
  */
-export function tasteNote(review: boolean, out: { text: string; async?: boolean; held?: unknown; wrote?: boolean }): string {
+function tasteNote(review: boolean, out: { text: string; async?: boolean; held?: unknown; wrote?: boolean }): string {
   return review && !out.async && !(out.wrote === false && !out.held) && forTheOwner(out.text).trim()
     ? "\n\n[Close your reply by showing the owner what was produced and asking, in one "
       + "short question, whether it works for them. Only ever about this artifact.]"
@@ -4586,7 +4586,7 @@ const OWN_ARG_ID = /\s?\(\b[a-z][A-Za-z]*Id: #?\d+\)|\s?\b[a-z][A-Za-z]*Id: #?\d
 /** The turn's own clock ran out on a call (withTimeout): our time, not the provider failing. */
 export class TurnTimeUp extends Error {}
 /** He pressed Stop while a model call was in flight (runToolLoop, unlessStopped). */
-export class StoppedByOwner extends Error {}
+class StoppedByOwner extends Error {}
 
 export function withTimeout<T>(p: Promise<T>, ms: number, stop?: AbortController): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;

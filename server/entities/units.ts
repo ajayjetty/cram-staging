@@ -13,7 +13,7 @@
 type Measure = "length" | "area" | "volume" | "weight" | "load" | "current" | "apparent_power" | "power" | "voltage" | "time_days" | "time_months" | "count";
 
 /** Each unit: what it measures, and its size in that measure's base unit (metre, square metre, litre, kilogram, kg per square metre, amp, volt-ampere, watt, volt, day, month, one). */
-export const UNIT_TABLE: Readonly<Record<string, { measure: Measure; base: number }>> = {
+const UNIT_TABLE: Readonly<Record<string, { measure: Measure; base: number }>> = {
   // Length (base: metre).
   m: { measure: "length", base: 1 }, cm: { measure: "length", base: 0.01 }, mm: { measure: "length", base: 0.001 }, km: { measure: "length", base: 1000 },
   ft: { measure: "length", base: 0.3048 }, inches: { measure: "length", base: 0.0254 }, yards: { measure: "length", base: 0.9144 }, miles: { measure: "length", base: 1609.344 },
@@ -40,7 +40,7 @@ export const UNIT_TABLE: Readonly<Record<string, { measure: Measure; base: numbe
 export const UNIT_NAMES: readonly string[] = Object.keys(UNIT_TABLE);
 
 /** What the value was given at, for a conversion between amps and kVA: its volts, and its phase. */
-export type PowerGiven = { volts?: number | null; phase?: "single" | "three" | null };
+type PowerGiven = { volts?: number | null; phase?: "single" | "three" | null };
 
 const round = (x: number) => Math.round(x * 1e6) / 1e6;
 

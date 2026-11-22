@@ -34,7 +34,7 @@ export const PLACE_RULES = ["not_south_of", "not_north_of", "not_east_of", "not_
 export const COUNTED = ["clearHeightFt", "dockDoors", "parkingSpaces"] as const;
 
 /** The stored counts a named need may be counted from (requirement.ts SUMMABLE's names). */
-export const COUNTED_FROM = ["dock doors", "grade doors", "parking"] as const;
+const COUNTED_FROM = ["dock doors", "grade doors", "parking"] as const;
 
 /** The says' structure names (requirement.ts STRUCTURE_CHOICE's values) and the one list of lease bases, both ways. */
 const BASIS_OF: Record<string, LeaseBasis> = LEASE_BASIS_OF_READ;

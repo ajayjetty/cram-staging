@@ -6,7 +6,7 @@
  */
 
 /** A drafted reply's state. */
-export const REPLY_STATE_SAID: Record<string, string> = {
+const REPLY_STATE_SAID: Record<string, string> = {
   draft: "Waiting for your yes",
   approved: "Approved, not on Google yet",
   rejected: "Skipped",
@@ -22,14 +22,7 @@ export function replyStateSaid(r: { status: string; approvedAt?: Date | string |
   return REPLY_STATE_SAID[r.status] ?? "";
 }
 
-/** A review request's state, as the email service reported it. */
-export const REQUEST_STATE_SAID: Record<string, string> = {
-  sent: "Asked",
-  opened: "Opened the email",
-  clicked: "Opened the review page",
-  completed: "Left a review",
-  failed: "Did not go",
-};
+
 
 /**
  * A REVIEW GIVEN NO STARS (G3.9, rule 3): Google can send a review with no star rating; it is kept with its stars empty,

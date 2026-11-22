@@ -14,7 +14,7 @@ import { couldNotRead } from "./notRead";
 const DAY = 86_400_000;
 
 /** An email lower-cased, a phone as its last ten digits. Reading fixed formats; nothing judged. */
-export function contactKeys(email?: string | null, phone?: string | null): string[] {
+function contactKeys(email?: string | null, phone?: string | null): string[] {
   const out: string[] = [];
   const e = (email ?? "").trim().toLowerCase();
   if (e.includes("@")) out.push(e); // parse-only: email syntax
@@ -28,7 +28,7 @@ type Contact = { id: number; email: string | null; phone: string | null };
 type Booking = { id: number; customerId: number | null; customerEmail: string | null; customerPhone: string | null; startsAt: Date | string; status: string; createdAt: Date | string };
 
 export type Step = "came_in" | "upcoming" | "did_not_come" | "not_marked" | "not_booked" | "not_in_contacts" | "unreachable";
-export type Followed = { lead: Lead; step: Step; booking?: Booking };
+type Followed = { lead: Lead; step: Step; booking?: Booking };
 
 const ms = (d: Date | string) => new Date(d).getTime();
 
@@ -37,7 +37,7 @@ const ms = (d: Date | string) => new Date(d).getTime();
  * enquiry's email or phone (on the booking, or on its contact) and was made no earlier than the
  * day before the enquiry: a booking from before they enquired is not where the enquiry went.
  */
-export function followEnquiries(leads: Lead[], contacts: Contact[], bookings: Booking[], nowMs: number, days: number): Followed[] {
+function followEnquiries(leads: Lead[], contacts: Contact[], bookings: Booking[], nowMs: number, days: number): Followed[] {
   const since = nowMs - days * DAY;
   const contactsByKey = new Map<string, Contact[]>();
   for (const c of contacts) for (const k of contactKeys(c.email, c.phone)) contactsByKey.set(k, [...(contactsByKey.get(k) ?? []), c]);
@@ -70,7 +70,7 @@ export function followEnquiries(leads: Lead[], contacts: Contact[], bookings: Bo
 
 const SOURCE: Record<string, string> = { web_assistant: "the website assistant", landing_page: "a landing page", audit_tool: "the free audit" };
 
-export function enquiryPathText(rows: Followed[], days: number, anyBookings: boolean, tz: string | null): string {
+function enquiryPathText(rows: Followed[], days: number, anyBookings: boolean, tz: string | null): string {
   if (!rows.length) {
     return `No enquiries came in over the last ${days} days. Enquiries are recorded from the website assistant, landing page forms and the free audit.`;
   }

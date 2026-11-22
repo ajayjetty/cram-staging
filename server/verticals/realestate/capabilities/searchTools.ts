@@ -26,8 +26,8 @@ const WORDS = z.string().describe("His words for it, VERBATIM.");
 const CLASS = z.enum(NEED_CLASSES).describe("must, preference, flexible (said as about, around, or able to stretch), or unknown (asked of the client, never scored).");
 
 /** The needs a bound is on, and the units each takes (BOUND_UNITS). */
-export const BOUND_NEEDS = ["size", "contiguous", "rent", "budget", "price"] as const;
-export const BOUND_UNITS = ["sf", "usd_per_sf_month", "usd_per_sf_year", "usd_per_month", "usd_per_year", "usd"] as const;
+const BOUND_NEEDS = ["size", "contiguous", "rent", "budget", "price"] as const;
+const BOUND_UNITS = ["sf", "usd_per_sf_month", "usd_per_sf_year", "usd_per_month", "usd_per_year", "usd"] as const;
 const UNITS_OF: Record<typeof BOUND_NEEDS[number], readonly typeof BOUND_UNITS[number][]> = {
   size: ["sf"], contiguous: ["sf"], rent: ["usd_per_sf_month", "usd_per_sf_year"], budget: ["usd_per_month", "usd_per_year"], price: ["usd"],
 };

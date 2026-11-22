@@ -14,12 +14,12 @@
  * This file imports nothing of ours.
  */
 export const MODULES = ["file-reading", "form-filling", "real-estate", "inbox", "phone-answering", "front-of-house"] as const;
-export type ModuleName = (typeof MODULES)[number];
+type ModuleName = (typeof MODULES)[number];
 
 /** On when nothing is set. */
-export const DEFAULT_MODULES: readonly ModuleName[] = ["file-reading", "form-filling", "real-estate"];
+const DEFAULT_MODULES: readonly ModuleName[] = ["file-reading", "form-filling", "real-estate"];
 
-export const MODULE_WORDS: Record<ModuleName, string> = {
+const MODULE_WORDS: Record<ModuleName, string> = {
   "file-reading": "File reading",
   "form-filling": "Form filling",
   "real-estate": "The real estate module",

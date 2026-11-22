@@ -18,7 +18,7 @@
 // ("dominates on volume and rating"), never judgements ("badly run"). Volume and rating
 // are facts; anything beyond them would be us editorialising about someone's livelihood.
 
-export type TableCompetitor = {
+type TableCompetitor = {
   name: string;
   rating: number | null;
   reviewCount: number;
@@ -26,9 +26,9 @@ export type TableCompetitor = {
   distanceMiles?: number | null;
 };
 
-export type ThreatLevel = "apex" | "strong" | "quality" | "low" | "self";
+type ThreatLevel = "apex" | "strong" | "quality" | "low" | "self";
 
-export type TableRow = {
+type TableRow = {
   name: string;
   rating: number | null;
   reviewCount: number;
@@ -236,7 +236,7 @@ export function haversineMiles(aLat: number, aLng: number, bLat: number, bLng: n
 }
 
 /** Compass direction from a → b, as a word an owner would use. */
-export function compassBearing(aLat: number, aLng: number, bLat: number, bLng: number): string {
+function compassBearing(aLat: number, aLng: number, bLat: number, bLng: number): string {
   const y = Math.sin(rad(bLng - aLng)) * Math.cos(rad(bLat));
   const x =
     Math.cos(rad(aLat)) * Math.sin(rad(bLat)) -

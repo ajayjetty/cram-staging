@@ -81,11 +81,11 @@ export const asOwn = <T extends Record<string, object>>(facts: T, why: Record<st
 /** One column a fact is kept in. */
 export type Col = AnyPgColumn;
 
-export type IntegerFact = Common & { kind: "integer"; column: Col; unit: Unit; min?: number; max?: number; schema: z.ZodNumber };
-export type NumberFact = Common & { kind: "number"; column: Col; unit: Unit; schema: z.ZodNumber };
+type IntegerFact = Common & { kind: "integer"; column: Col; unit: Unit; min?: number; max?: number; schema: z.ZodNumber };
+type NumberFact = Common & { kind: "number"; column: Col; unit: Unit; schema: z.ZodNumber };
 /** A day, kept with how exact it was said (FIX3, 0218): its precision column, and whether it is a day said ahead (a period ended is refused). */
 export type DateFact = Common & { kind: "date"; column: Col; schema: z.ZodString; precision: Col; ahead?: true };
-export type DatetimeFact = Common & { kind: "datetime"; column: Col; schema: z.ZodString };
+type DatetimeFact = Common & { kind: "datetime"; column: Col; schema: z.ZodString };
 /** The zod schema of a choice from a fixed list. */
 export type EnumSchema<V extends readonly [string, ...string[]]> = z.ZodEnum<{ [K in V[number]]: K }>;
 export type EnumFact<V extends readonly [string, ...string[]] = readonly [string, ...string[]]> = Common & {
@@ -131,8 +131,8 @@ export type RefFact = Common & {
    */
   alone?: true;
 };
-export type ObjectFact<S extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>> = Common & { kind: "object"; column: Col; schema: S };
-export type ListFact = Common & { kind: "list"; column: Col; schema: z.ZodArray<z.ZodTypeAny> };
+type ObjectFact<S extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>> = Common & { kind: "object"; column: Col; schema: S };
+type ListFact = Common & { kind: "list"; column: Col; schema: z.ZodArray<z.ZodTypeAny> };
 /**
  * A FIGURE WITH ITS UNIT AND, ON A LEASE, ITS BASIS (e.g. 2.10 / per SF per month / NNN; rule 14). Shown to the model as
  * `<name>Value`, `<name>Unit`, `<name>Basis` and, when it keeps his words beside it, `<name>` itself.

@@ -32,7 +32,7 @@ export type VerticalKey =
   | "retail"
   | "generic";
 
-export type VerticalProfile = {
+type VerticalProfile = {
   key: VerticalKey;
   /** How to describe the business in a prompt: "a coworking space". */
   label: string;

@@ -91,7 +91,7 @@ export function kindFacts(f: { bed: string | null; guarantorName: string | null;
 // ── The checklist of a move-in or a unit turn ────────────────────────────────────
 
 /** The checklist's own names for the steps a turn acts on (propertyKinds.ts, turnItems), whole and lower case. */
-export const WALKTHROUGH = ["move-out walkthrough done, with photos"];
+const WALKTHROUGH = ["move-out walkthrough done, with photos"];
 export const KEYS_BACK = ["old tenant's keys returned", "old tenant's keys and access cards returned"];
 export const ACCOUNTING = ["deposit accounting sent to the old tenant"];
 export const LISTED = ["unit listed, or the next tenant confirmed", "space listed, or the next tenant confirmed"];
@@ -189,7 +189,7 @@ export function turningBit(openMoves: MoveIn[]): string {
  * THE NEXT STEP FOR A UNIT BEING TURNED, from its record, in the order a turn goes: the walkthrough, the keys, the deposit
  * accounting, the open repairs, the listing. Null when none is waiting. `needs` is what only his word moves on. Pure.
  */
-export type MoveOutStep = { label: string; say: string; why: string; tool: string; needs: string | null };
+type MoveOutStep = { label: string; say: string; why: string; tool: string; needs: string | null };
 export function moveOutStep(m: MoveIn, today: string, openRepairs = 0): MoveOutStep | null {
   const walk = itemOf(m, WALKTHROUGH), keys = itemOf(m, KEYS_BACK), acct = itemOf(m, ACCOUNTING), listed = itemOf(m, LISTED);
   const where = placeOf(m);

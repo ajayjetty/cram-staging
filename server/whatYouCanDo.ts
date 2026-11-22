@@ -9,7 +9,7 @@
 import type { FlowTip } from "../shared/flowTip";
 
 /** The flows as the model reads them: each group, then each piece with a sentence to try. Pure. */
-export function flowsText(flows: FlowTip[]): string {
+function flowsText(flows: FlowTip[]): string {
   const groups = new Map<string, Array<{ part: string; say: string }>>();
   for (const f of flows) {
     const at = f.flow.indexOf(": ");

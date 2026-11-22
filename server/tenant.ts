@@ -65,7 +65,7 @@ export function currentScope(): Scope | undefined {
   return storage.getStore() ?? undefined;
 }
 
-export type TenantMode = "off" | "audit" | "on";
+type TenantMode = "off" | "audit" | "on";
 
 export function tenantMode(): TenantMode {
   const v = (process.env.TENANT_RLS ?? "").trim().toLowerCase();
@@ -83,7 +83,7 @@ export function tenantMode(): TenantMode {
  *   log       it runs as the app, as before, and each caller is written down once.
  *   all       it runs as the app. The behaviour before this setting existed.
  */
-export type UnscopedMode = "all" | "log" | "nothing";
+type UnscopedMode = "all" | "log" | "nothing";
 
 export function unscopedMode(): UnscopedMode {
   const v = (process.env.TENANT_UNSCOPED ?? "").trim().toLowerCase();
@@ -118,7 +118,7 @@ export function noteUndeclared(): void {
  * the policy function, and a value that fails to cast raises inside every policy on every
  * table, which reads as a database outage rather than a bad argument.
  */
-export function usableBusinessId(id: unknown): id is number {
+function usableBusinessId(id: unknown): id is number {
   return typeof id === "number" && Number.isInteger(id) && id > 0;
 }
 
@@ -151,7 +151,7 @@ export type Client = Tx & {
  * reaches here; nothing else is ever put in this text. SET LOCAL takes no snapshot, so a
  * transaction that sets its own isolation level can still do so after it.
  */
-export function scopeSql(businessId: number | null): string {
+function scopeSql(businessId: number | null): string {
   // No account at all: the restricted role alone. Every policy compares against an account that is not there.
   if (businessId === null) return `SET LOCAL ROLE ${TENANT_ROLE}`;
   if (!usableBusinessId(businessId)) throw new Error(`Refusing to scope the database to ${JSON.stringify(businessId)}`);
@@ -181,7 +181,7 @@ function inScopedTx<T>(real: Client, businessId: number | null, work: (tx: Tx) =
 const isTemplate = (v: unknown): v is TemplateStringsArray => Array.isArray(v) && Array.isArray((v as { raw?: unknown }).raw);
 
 /** What a statement is, by its first word. This reads SQL the code wrote, nobody's words. */
-export function statementKind(query: string): "read" | "write" | "other" {
+function statementKind(query: string): "read" | "write" | "other" {
   const head = query.trimStart().slice(0, 12).toLowerCase();
   if (head.startsWith("select") || head.startsWith("with")) return "read";
   if (head.startsWith("insert") || head.startsWith("update") || head.startsWith("delete")) return "write";
@@ -189,7 +189,7 @@ export function statementKind(query: string): "read" | "write" | "other" {
 }
 export const isRead = (query: string): boolean => statementKind(query) === "read";
 
-export type AuditNote = (line: { businessId: number | null; query: string; today: number; walled: number | null; error?: string }) => void;
+type AuditNote = (line: { businessId: number | null; query: string; today: number; walled: number | null; error?: string }) => void;
 
 /** The same line once an hour at most: an audit that repeats itself buries what it found. */
 const said = new Map<string, number>();
@@ -342,7 +342,7 @@ export function scopedClient(real: Client, businessId: number | null, opts: { au
  * Run `fn` with every query inside it scoped to one business. The client is passed in so the
  * sequencing can be tested without a database; `withBusinessScope` is the one callers use.
  */
-export async function runInScope<T>(
+async function runInScope<T>(
   client: Client,
   businessId: number,
   fn: (db: Db) => Promise<T>,

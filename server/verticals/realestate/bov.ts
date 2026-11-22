@@ -103,14 +103,14 @@ export type BOVSections = {
  * broker has a contemplated interest by definition, because the document exists to
  * win the listing.
  */
-export const BOV_DISCLAIMER_PARAGRAPHS = [
+const BOV_DISCLAIMER_PARAGRAPHS = [
   "This is a Broker's Opinion of Value prepared by a licensed real estate broker in the ordinary course of brokerage business. It is not an appraisal of the market value of the property and may not be used in lieu of one. If an appraisal is desired, the services of a licensed or certified appraiser should be obtained.",
   "This opinion may not be used by any party as the primary basis to determine the value of a parcel of, or interest in, real property for a mortgage loan origination, including first and second mortgages, refinances, or equity lines of credit, and is not intended for use in any federally related transaction, or for litigation, tax, estate, or financial reporting purposes.",
   "This opinion is effective only as of the date stated above. It is based on information supplied by the owner and on third-party sources believed reliable but not independently verified. It assumes marketable title, no undisclosed environmental conditions, no deferred maintenance beyond that noted, compliance with applicable zoning and building codes, and no undisclosed leases or encumbrances. No engineering, environmental, survey or legal review has been performed.",
   "Disclosure of interest: this opinion has been prepared in connection with a proposed listing engagement, and the preparer has a contemplated interest in the subject property as prospective listing broker.",
 ];
 
-export const BOV_DISCLAIMER = BOV_DISCLAIMER_PARAGRAPHS.join("\n\n");
+const BOV_DISCLAIMER = BOV_DISCLAIMER_PARAGRAPHS.join("\n\n");
 
 /**
  * THE SENTENCES THAT CALL THIS AN APPRAISAL, FLAGGED. A broker's opinion of value may not be called an appraisal
@@ -130,7 +130,7 @@ const appraisalFinding = (match: string, why: string): Finding => ({
   severity: "block", match: match.trim().slice(0, 240), category: "not_an_appraisal", why, suggestion: "Call it an opinion of value.",
 });
 
-export async function appraisalFlags(prose: string): Promise<Finding[]> {
+async function appraisalFlags(prose: string): Promise<Finding[]> {
   if (!prose.trim()) return [];
   const notRead = appraisalFinding(prose, "This draft could not be checked for being called an appraisal, so it is held for you to read (California B&P 11302(b)).");
   try {
@@ -148,7 +148,7 @@ export async function appraisalFlags(prose: string): Promise<Finding[]> {
 
 /** Which income stream was capitalised. Unlabelled NOI is the most criticised
  *  failing in a BOV, so this is required and printed beside every value. */
-export type NoiBasis = "in_place" | "stabilized" | "pro_forma";
+type NoiBasis = "in_place" | "stabilized" | "pro_forma";
 
 export const NOI_BASIS_LABEL: Record<NoiBasis, string> = {
   in_place: "In-place (trailing 12 months)",
@@ -157,7 +157,7 @@ export const NOI_BASIS_LABEL: Record<NoiBasis, string> = {
 };
 
 /** Cap rates to show when the broker names none: bracket the comps, else a default band. */
-export function defaultCapRates(sales: SalesApproach | null): number[] {
+function defaultCapRates(sales: SalesApproach | null): number[] {
   const indicated = sales?.indicatedCapRatePct;
   if (indicated && indicated > 0) {
     return [
@@ -184,7 +184,7 @@ export function propertyFacts(i: BOVInputs): Array<{ label: string; value: strin
   return out;
 }
 
-export function buildBovPrompt(
+function buildBovPrompt(
   biz: { name: string } & VoiceColumns,
   inputs: BOVInputs,
   range: ValueRange,
@@ -236,7 +236,7 @@ Respond with ONLY a JSON object, no code fences:
 {"summary": "...", "positioning": "..."}`;
 }
 
-export function parseBovProse(raw: string): { summary: string; positioning: string } | null {
+function parseBovProse(raw: string): { summary: string; positioning: string } | null {
   if (!raw) return null;
   // parse-only: strips markdown fences around model JSON
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");

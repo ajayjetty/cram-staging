@@ -11,7 +11,7 @@ import { getDb } from "../../db";
 import { CLIENT_ROLE } from "./deals";
 import { dealOpenWhere } from "./entities/deal";
 
-export type DocumentRecords = { dealId?: number | null; searchId?: number | null; propertyId?: number | null; listingId?: number | null; contactId?: number | null };
+type DocumentRecords = { dealId?: number | null; searchId?: number | null; propertyId?: number | null; listingId?: number | null; contactId?: number | null };
 
 export async function documentRecords(businessId: number, given: DocumentRecords): Promise<DocumentRecords> {
   const db = await getDb();
@@ -117,7 +117,7 @@ export async function draftRecords(businessId: number, given: Link[], rows: Arra
  * read found first): the client its client search names; else its one party marked primary in the client's role (deals.ts CLIENT_ROLE); else
  * its one party in that role; else none, said why (none on it, or several and none named), with the several by their #ids. Typed ids only.
  */
-export type DealClient = { contactId: number; from: "search" | "primary" | "only" } | { contactId: null; why: "none" | "several"; among: number[] };
+type DealClient = { contactId: number; from: "search" | "primary" | "only" } | { contactId: null; why: "none" | "several"; among: number[] };
 export async function clientOfDeal(businessId: number, dealId: number): Promise<DealClient> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");

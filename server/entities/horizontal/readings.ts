@@ -110,7 +110,7 @@ export const CHANNEL_READING = defineEntity({
   display: { card: ["value", "metric", "channel", "day"] },
 });
 
-export const GROWTH_WINDOWS = ["week", "any"] as const;
+const GROWTH_WINDOWS = ["week", "any"] as const;
 
 /** One news item of a growth read's window (was growthIntel.payload.<window>.news). */
 export const GROWTH_READ_NEWS = defineEntity({

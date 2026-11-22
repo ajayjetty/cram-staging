@@ -32,7 +32,7 @@ export { PROOF_CHECKS, type ProofCheck };
 
 export type Brief = { steps: string[]; needs: string; done: string; check: ProofCheck };
 export type Who = { id: number; name: string };
-export type CheckResult = { kind: ProofCheck; ok: boolean; found: string; at: string };
+type CheckResult = { kind: ProofCheck; ok: boolean; found: string; at: string };
 export type Proof = { link: string; note: string | null; check: CheckResult; by: Who; at: string };
 export type Verified = { by: Who; at: string };
 
@@ -43,7 +43,7 @@ const line = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, 
  * The brief as given, or null when a part is missing. Steps and what done looks like are
  * required; "what is needed" may honestly be nothing.
  */
-export function cleanBrief(raw: { steps?: unknown; needs?: unknown; done?: unknown; check?: unknown } | null | undefined): Brief | null {
+function cleanBrief(raw: { steps?: unknown; needs?: unknown; done?: unknown; check?: unknown } | null | undefined): Brief | null {
   if (!raw) return null;
   const steps = (Array.isArray(raw.steps) ? raw.steps : []).map((s) => line(s)).filter(Boolean);
   const done = line(raw.done);
@@ -55,7 +55,7 @@ export function cleanBrief(raw: { steps?: unknown; needs?: unknown; done?: unkno
 }
 
 /** What Claude is told when it files a task for our team without its brief. Nothing is filed. */
-export const BRIEF_MISSING = `Nothing was filed. A task for our team needs its brief: "steps" (each step, in order), "needs" (the logins or files, or leave it empty) and "doneLooksLike". Call add_task again with them in brief.`;
+const BRIEF_MISSING = `Nothing was filed. A task for our team needs its brief: "steps" (each step, in order), "needs" (the logins or files, or leave it empty) and "doneLooksLike". Call add_task again with them in brief.`;
 
 /**
  * The brief for a task being filed, from the tool's typed fields. A task only our team can do
@@ -126,7 +126,7 @@ for (const [net, bits] of [
 ] as const) INWARD.addSubnet(net, bits, "ipv6");
 
 /** Is this numeric address one the server must never load. Anything that is not an address is refused too. */
-export function isInwardAddress(address: string): boolean {
+function isInwardAddress(address: string): boolean {
   const family = isIP(address);
   if (!family) return true;
   if (family === 4) return INWARD.check(address, "ipv4");
@@ -201,7 +201,7 @@ const MAX_HOPS = 4;
 const MAX_BYTES = 1_000_000;
 
 export type Loaded = { status: number; location: string | null; body: string };
-export type ProofWeb = {
+type ProofWeb = {
   /** Every address the name leads to. */
   resolve: (host: string) => Promise<string[]>;
   /** One GET to that exact address, reading at most `maxBytes` of the page when asked to. */

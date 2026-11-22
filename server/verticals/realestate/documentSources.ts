@@ -44,7 +44,7 @@ import { shownZoneOfId, type ShownZone } from "../../zone";
 /** Why a document is out of date, and the job that makes it again, as a typed next step (plan 11-03, item 2.5; DECISIONS 1ar). */
 export type OutOfDate = { why: string; update: NextStep };
 /** A judged document: its row's own columns (the deal and search it was made from) and its own typed values. */
-export type SourcedDoc = { id: number; kind: string; title: string; createdAt: Date; dealId: number | null; searchId: number | null; values: DocumentValues };
+type SourcedDoc = { id: number; kind: string; title: string; createdAt: Date; dealId: number | null; searchId: number | null; values: DocumentValues };
 type Search = StoredSearch;
 type Upload = { fileName: string; createdAt: Date };
 
@@ -95,7 +95,7 @@ export function nowAsCopyHeld(copy: RequirementFacts, now: RequirementFacts): Re
  * The client a document was built for: the search it recorded, by its id. One built before it
  * recorded one has no client here: no document is matched to a search by its words (10-16). Pure.
  */
-export function searchFor(d: { searchId?: number | null }, searches: Search[]): Search | null {
+function searchFor(d: { searchId?: number | null }, searches: Search[]): Search | null {
   const id = Number(d.searchId);
   return Number.isFinite(id) && id > 0 ? searches.find((s) => s.id === id) ?? null : null;
 }

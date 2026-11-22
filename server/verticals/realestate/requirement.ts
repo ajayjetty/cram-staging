@@ -160,7 +160,7 @@ export type ReadCriterion = Criterion & {
  */
 // lease_through (0211, the owner's FIX2 rule 1): the space can be held through the day: a direct lease, or a sublease that runs through it.
 export const FIELD_TESTS = ["match", "at_least", "at_most", "within_days", "present", "lease_through"] as const;
-export type FieldTest = (typeof FIELD_TESTS)[number];
+type FieldTest = (typeof FIELD_TESTS)[number];
 /** A need tied to a field of his listings: the field (a listing column's name, or a field on file by its key), the test, the value in its type. */
 export type FieldTie = { field: string; test: FieldTest; number?: number; text?: string; yes?: boolean; /** A day, YYYY-MM-DD (lease_through): the period's first day. */ day?: string;
   /** How exact the day is as said (FIX3, the owner 10-31: "through at least February 2029" is a month): the period's precision; none is a day. */ dayPrecision?: DatePrecision };
@@ -228,11 +228,11 @@ const NEED_NAMES: Record<string, string> = {
   clearHeightFt: "clear height", dockDoors: "dock doors", parkingSpaces: "parking",
 };
 /** A need's name as it is said back, and in the tool's description. */
-export function needName(attribute: string): string {
+function needName(attribute: string): string {
   return NEED_NAMES[attribute] ?? (attribute.startsWith("feature:") ? attribute.slice(8).replace(/-/g, " ") : attribute); // parse-only: our own feature: key
 }
 /** The need a name is: the names above exactly, else a feature by its key. */
-export function needAttribute(name: string): string | null {
+function needAttribute(name: string): string | null {
   const n = name.trim().toLowerCase().replace(/\s+/g, " "); // parse-only: whitespace and line breaks
   if (!n) return null;
   const known = Object.entries(NEED_NAMES).find(([, v]) => v === n);
@@ -258,7 +258,7 @@ export function canonicalNeed(name: string, key?: unknown): { attribute: string;
  * name as said, whatever its name; any other is canonicalNeed's. One function for the criteria and the classes, so a
  * need's class is always kept under the need it is. Null for no name and no key.
  */
-export function needOfArg(n: unknown): { attribute: string; label: string } | null {
+function needOfArg(n: unknown): { attribute: string; label: string } | null {
   const o = (n ?? {}) as { need?: unknown; key?: unknown; field?: unknown };
   const name = String(o.need ?? "").trim().replace(/\s+/g, " "); // parse-only: whitespace and line breaks
   if (typeof o.field === "string" && o.field.trim()) {
@@ -272,7 +272,7 @@ export function needOfArg(n: unknown): { attribute: string; label: string } | nu
  * Claude's class for one need: one of the four words, or the older `must` flag
  * (true a must, false a preference), still accepted. Null when neither was given.
  */
-export function needClassOf(n: unknown): NeedClass | null {
+function needClassOf(n: unknown): NeedClass | null {
   const o = (n ?? {}) as { class?: unknown; must?: unknown };
   const c = String(o.class ?? "").trim().toLowerCase().replace(/^a\s+/, ""); // parse-only: typed class enum
   if (c === "must" || c === "preference" || c === "flexible" || c === "unknown") return c;
@@ -665,8 +665,7 @@ function inKeyOrder(v: unknown): string {
   return JSON.stringify(v ?? null);
 }
 
-/** Whether any say on it carries Claude's typed reading (a search copied from before has none). Pure. */
-export const isTyped = (r: Requirement): boolean => r.criteria.some((c) => c != null);
+
 
 /** What a monthly budget that can stretch says after its figure. */
 const STRETCH_SAID = ", but can stretch for the right one";
@@ -863,7 +862,7 @@ function readTyped(says: TypedCriteria[]): ReadRequirement {
  * Place rules with later ones laid over them: one rule per side ("not south of" once) and one
  * distance. A later rule of the same kind replaces the earlier; the rest stand. Pure.
  */
-export function mergePlaceRules(had: PlaceRule[], said: PlaceRule[]): PlaceRule[] {
+function mergePlaceRules(had: PlaceRule[], said: PlaceRule[]): PlaceRule[] {
   let out = [...had];
   const opposite: Record<string, string> = { not_south_of: "not_north_of", not_north_of: "not_south_of", not_east_of: "not_west_of", not_west_of: "not_east_of" };
   for (const r of said) {
@@ -877,7 +876,7 @@ export function mergePlaceRules(had: PlaceRule[], said: PlaceRule[]): PlaceRule[
 }
 
 /** Within this many miles of an address, a town's middle does not say which side a listing is on. */
-export const ADDRESS_NEAR_MILES = 3;
+const ADDRESS_NEAR_MILES = 3;
 
 /** The towns as they are read back: "A and B" for a between, "A, B or C" for a list. */
 function sayTowns(cities: string[], between: boolean, downtown: string[]): string {
@@ -1114,7 +1113,7 @@ function rowOf(c: ReadCriterion): { label: string; value: string; mustHave: bool
  * worked out here from the need's own figures, ", give or take 10% (2,520 to 3,960 sq ft)" or ", give or take 5% (up to $3.57)". "" for a
  * need with no band. Pure.
  */
-export function bandSaid(c: ReadCriterion): string {
+function bandSaid(c: ReadCriterion): string {
   const t = typeof c.tolerance === "number" && c.tolerance > 0 && c.mustHave ? c.tolerance : null;
   if (t == null) return "";
   const pct = `${Math.round(t * 1000) / 10}%`;
@@ -1162,7 +1161,7 @@ function priceRow(c: ReadCriterion): string {
  * thousands commas and a dollar sign ("3,200,000", "$3200000"), or with k, m or mm after it ("3.2M",
  * "$850k"). Format only; no word decides a meaning. Null when it is none of these. Pure.
  */
-export function priceArg(v: unknown): number | null {
+function priceArg(v: unknown): number | null {
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
   const s = typeof v === "string" ? v.trim().toLowerCase().replace(/\s+/g, "") : ""; // parse-only: money format
   // parse-only: the figure's own format.

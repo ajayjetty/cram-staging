@@ -7,7 +7,7 @@ import { EMAIL_LETTER } from "./capabilities/emailLetter";
 import type { NextStep } from "../../sendResult";
 
 /** The email area's send job for a document that is not a letter (capabilities/documents.ts). */
-export const EMAIL_DOCUMENT_JOB = "email_document";
+const EMAIL_DOCUMENT_JOB = "email_document";
 /** The document kinds with a send job of their own (deliverables.kind to its job). */
 export const OWN_SEND_JOB: Readonly<Record<string, string>> = { loi: EMAIL_LETTER };
 

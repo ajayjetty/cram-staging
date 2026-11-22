@@ -37,7 +37,7 @@
  */
 import { LEAST_OF, type ComparableOption, type Criterion } from "../../shared/capabilities";
 
-export type Contribution = {
+type Contribution = {
   criterion: string;
   /** The typed attribute the criterion judges (Criterion.attribute), so code reads the key, never the label's words. */
   attribute?: string;
@@ -54,7 +54,7 @@ export type Contribution = {
   flat?: true;
 };
 
-export type ScoredOption = {
+type ScoredOption = {
   option: ComparableOption;
   /** 0 to 100. Relative to the set being compared, never an absolute quality. */
   score: number;
@@ -129,7 +129,7 @@ export function normalize(
  * match weighs nothing: it passes or rules out, and every option it leaves has it alike. A PREFERENCE that has to match
  * weighs its weight (it used to weigh nothing, so a feature the client preferred never moved the order).
  */
-export function normalizeWeights(criteria: Criterion[]): Map<string, number> {
+function normalizeWeights(criteria: Criterion[]): Map<string, number> {
   const usable = criteria.filter((c) => !(c.direction === "match" && c.mustHave) && (c.weight ?? 0) > 0);
   const total = usable.reduce((t, c) => t + c.weight, 0);
   const out = new Map<string, number>();
@@ -137,7 +137,7 @@ export function normalizeWeights(criteria: Criterion[]): Map<string, number> {
   return out;
 }
 
-export type ScoreResult = {
+type ScoreResult = {
   ranked: ScoredOption[];
   /** Criteria that separated nothing, so a trade can drop them. */
   uninformative: string[];
@@ -189,7 +189,7 @@ function failsRequirement(option: ComparableOption, criteria: Criterion[]): stri
  * nothing more, and price and the other needs decide between the options that fit. A one-sided must
  * ("at least 8,000") and a range that is only preferred are not one.
  */
-export function mustBand(c: Criterion): { low: number; high: number } | null {
+function mustBand(c: Criterion): { low: number; high: number } | null {
   if (!c.mustHave || c.direction === "match") return null;
   const low = numberOf(c.required);
   const high = numberOf((c as RangeCriterion).upTo);
@@ -197,7 +197,7 @@ export function mustBand(c: Criterion): { low: number; high: number } | null {
   return { low: Math.min(low, high), high: Math.max(low, high) };
 }
 
-export type ScoreOptionsOpts = {
+type ScoreOptionsOpts = {
   /**
    * The options still in play after every rule the caller applies (a place, a use, a price cap, a
    * doubtful figure, a requirement on another basis), by label: the fits and the close ones. Only

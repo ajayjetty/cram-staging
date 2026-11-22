@@ -33,12 +33,12 @@ import { partsNotRead, optionalRead } from "../notRead";
 type Staff = { id: number; email?: string | null; role?: string | null; isSuperAdmin?: boolean | null };
 
 /** Superadmin, or an account manager. Everyone else is refused. */
-export function isStaff(u: Staff | null | undefined): boolean {
+function isStaff(u: Staff | null | undefined): boolean {
   return !!u && (u.isSuperAdmin === true || u.role === "admin");
 }
 
 /** The accounts this person may see: every one for a superadmin, the assigned ones for a manager. */
-export function visibleTo<B extends { id: number; accountManagerId?: number | null }>(u: Staff, all: B[]): B[] {
+function visibleTo<B extends { id: number; accountManagerId?: number | null }>(u: Staff, all: B[]): B[] {
   return u.isSuperAdmin ? all : all.filter((b) => b.accountManagerId === u.id);
 }
 
@@ -110,7 +110,7 @@ async function finishedFor(accounts: Array<{ id: number; name: string }>, nowMs 
  * The accounts that need us first: a customer waiting on our support reply, then work only we
  * can do, then turns that did not finish this week; by name after that.
  */
-export function byNeedsUs(
+function byNeedsUs(
   a: { name: string; manager: number; failedWeek: number; support: string | null },
   b: { name: string; manager: number; failedWeek: number; support: string | null },
 ): number {

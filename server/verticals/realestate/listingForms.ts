@@ -18,7 +18,7 @@ export function listingIdsOf(v: unknown): string[] {
 }
 
 /** Which of his uploads a listing must be in, by their #ids: the listing door's own filters (records.ts) and the snapshot's. */
-export const IN_FILES = {
+const IN_FILES = {
   inFiles: z.array(z.number().int().positive()).min(1).optional().describe("Only listings that any of these uploads states, by their #ids."),
   inEveryFile: z.array(z.number().int().positive()).min(1).optional().describe("Only listings that every one of these uploads states, by their #ids (the ones in both files)."),
 };

@@ -6,10 +6,10 @@ import { namePossessive } from "../../../shared/possessive";
  */
 export type Unit = "year" | "month";
 
-export type RatedRow = { dealId: number; who: string; rate: number; said: string; unit: Unit | null };
+type RatedRow = { dealId: number; who: string; rate: number; said: string; unit: Unit | null };
 
 /** Two rates on one listing about ten times apart (eight or more), with a unit not known on either. Pure. */
-export function needsUnit(rows: RatedRow[]): RatedRow[] {
+function needsUnit(rows: RatedRow[]): RatedRow[] {
   const known = rows.filter((r) => r.rate > 0);
   for (const a of known) {
     for (const b of known) {

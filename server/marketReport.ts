@@ -12,7 +12,7 @@
 import type { CompetitorTable, DensityPicture } from "./competitorTable";
 import type { Demographics, NeighbourhoodNote } from "./demographics";
 
-export type ReportSection = {
+type ReportSection = {
   /** Heading, in the owner's language. */
   title: string;
   /** Short framing line, or "" when the rows speak for themselves. */
@@ -21,7 +21,7 @@ export type ReportSection = {
   points: string[];
 };
 
-export type MarketReport = {
+type MarketReport = {
   businessName: string;
   address: string | null;
   sections: ReportSection[];
@@ -43,7 +43,7 @@ export type MarketReport = {
   attribution: string | null;
 };
 
-export type ReportInput = {
+type ReportInput = {
   businessName: string;
   address: string | null;
   /** What to call this trade in prose, "dental practices", "restaurants". */

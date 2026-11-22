@@ -42,7 +42,7 @@ export type Saved = { suitesGiven: number; suitesStored: number; propertiesStore
  * value that fails its type is stored as none with its raw and a flag, never refused, never moved to words): each value the
  * contract's fact would refuse is made none and named. The extras are checked by the contract for their entries' shape only. Pure.
  */
-export function typedOnly(facts: Record<string, { schema?: { safeParse: (v: unknown) => { success: boolean; error?: { issues: Array<{ message: string }> } } } }>,
+function typedOnly(facts: Record<string, { schema?: { safeParse: (v: unknown) => { success: boolean; error?: { issues: Array<{ message: string }> } } } }>,
   values: Record<string, unknown>, where: string, flags: string[], keep: ReadonlySet<string> = new Set()): Record<string, unknown> {
   const out: Record<string, unknown> = { ...values };
   for (const [k, x] of Object.entries(values)) {

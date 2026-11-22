@@ -30,20 +30,20 @@ import type { DiffCard } from "../../shared/cards";
 import { forClaude } from "../whichOne";
 import { FAIR_HOUSING_RULES } from "../fairHousing";
 
-export type OnPageBiz = {
+type OnPageBiz = {
   id: number; name: string; industry?: string | null; address?: string | null;
   brandTone?: string | null;
 };
 
-export type PageForRewrite = {
+type PageForRewrite = {
   id: number; title: string; slug: string; status: string; templateType?: string | null;
   targetKeyword?: string | null; metaDescription?: string | null; heroHeadline?: string | null; heroSubhead?: string | null;
 };
 
 /** The pages Claude chose, each with the phrase it is pointed at, and the area it names (step 6, the owner's order 10-21). */
-export type OnPageArgs = { pages?: Array<{ id?: unknown; phrase?: unknown }>; area?: string };
+type OnPageArgs = { pages?: Array<{ id?: unknown; phrase?: unknown }>; area?: string };
 
-export const META_MAX = 155;
+const META_MAX = 155;
 
 export type Rewrite = { heroHeadline?: string; heroSubhead?: string; metaDescription?: string };
 
@@ -87,7 +87,7 @@ Return STRICT JSON only: {"heroHeadline":"...","heroSubhead":"...","metaDescript
 }
 
 /** Pure: which of a draft's fields may be applied. Exported for tests. */
-export function applyGuard(p: PageForRewrite, draft: Rewrite): Rewrite {
+function applyGuard(p: PageForRewrite, draft: Rewrite): Rewrite {
   const out: Rewrite = {};
   if (draft.heroHeadline && draft.heroHeadline !== p.heroHeadline) out.heroHeadline = draft.heroHeadline;
   if (draft.heroSubhead && draft.heroSubhead !== p.heroSubhead) out.heroSubhead = draft.heroSubhead;
@@ -97,10 +97,10 @@ export function applyGuard(p: PageForRewrite, draft: Rewrite): Rewrite {
   return out;
 }
 
-export type PageChange = { page: PageForRewrite; phrase: string; applied: Rewrite };
+type PageChange = { page: PageForRewrite; phrase: string; applied: Rewrite };
 
 /** Pure: the diff card. Exported for tests. */
-export function onPageCard(changes: PageChange[], considered: number, base: string): { card: DiffCard; result: string } {
+function onPageCard(changes: PageChange[], considered: number, base: string): { card: DiffCard; result: string } {
   const label = (f: keyof Rewrite) => (f === "heroHeadline" ? "H1" : f === "heroSubhead" ? "supporting line" : "meta description");
   const changed = changes.filter((c) => Object.keys(c.applied).length);
   const card: DiffCard = {

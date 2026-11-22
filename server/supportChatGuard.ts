@@ -58,24 +58,24 @@ export function keyOpens(sessionId: unknown, key: unknown): boolean {
 
 const HOUR = 60 * 60_000;
 /** By the caller's address, each hour: chats started, messages sent, people asked for. */
-export const startsByAddress = makeLimiter(6, HOUR);
+const startsByAddress = makeLimiter(6, HOUR);
 export const messagesByAddress = makeLimiter(60, HOUR);
-export const handoffsByAddress = makeLimiter(4, HOUR);
+const handoffsByAddress = makeLimiter(4, HOUR);
 /**
  * FOR EVERYONE TOGETHER, each hour: limits no caller can choose their way around. The address
  * is read from headers, and where an edge passes a caller's own header through, a script can
  * be a new address on every call (rateLimit.ts says so). These hold whatever it sends: so many
  * chats started, so many hand-off emails, so many model replies, across all visitors.
  */
-export const startsInAll = makeLimiter(120, HOUR);
-export const handoffsInAll = makeLimiter(20, HOUR);
-export const modelRepliesInAll = makeLimiter(300, HOUR);
+const startsInAll = makeLimiter(120, HOUR);
+const handoffsInAll = makeLimiter(20, HOUR);
+const modelRepliesInAll = makeLimiter(300, HOUR);
 const ALL = "all";
 export const mayStart = (address: string): boolean => startsByAddress.allow(address) && startsInAll.allow(ALL);
 export const mayHandOff = (address: string): boolean => handoffsByAddress.allow(address) && handoffsInAll.allow(ALL);
 /** In one session, in all: what a visitor may write, and how many replies the model gives. */
 export const MAX_VISITOR_MESSAGES = 60;
-export const MAX_MODEL_REPLIES = 30;
+const MAX_MODEL_REPLIES = 30;
 /** What a visitor may type. */
 export const MAX_MESSAGE_CHARS = 2000;
 export const MAX_NAME_CHARS = 80;
@@ -97,7 +97,7 @@ export const CHAT_GONE = "This chat is no longer open. Reload the page to start 
 export const visitorChatDailyUsd = (): number => { const n = Number(process.env.VISITOR_CHAT_DAILY_USD); return Number.isFinite(n) && n > 0 ? n : 2; };
 
 /** The first instant of today in Pacific time. */
-export function pacificDayStart(now: Date = new Date()): Date {
+function pacificDayStart(now: Date = new Date()): Date {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: TEAM_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return wallClockToUtc(get("year"), get("month"), get("day"), 0, 0, TEAM_ZONE);
@@ -140,7 +140,7 @@ export async function modelMayAnswer(repliesSoFar: number): Promise<boolean> {
 // ── What goes in the hand-off email ──────────────────────────────────────────────
 
 /** Text made safe to sit inside markup: a visitor's words are never live in our inbox. */
-export const escapeMarkup = (s: string): string =>
+const escapeMarkup = (s: string): string =>
   // parse-only: HTML/JSON escaping
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 

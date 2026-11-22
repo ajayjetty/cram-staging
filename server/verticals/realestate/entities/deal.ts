@@ -179,7 +179,7 @@ export const DEAL = defineEntity({
 
 /** What a deal needs for these two questions: its kind and stored stage, how it ended, its archive and delete marks. Each is required,
  * so a row that does not carry one is a type error, never read as on the books. */
-export type DealStanding = { kind: string | null; stage: string | null; outcome: string | null; archivedAt: Date | string | null; deletedAt: Date | string | null };
+type DealStanding = { kind: string | null; stage: string | null; outcome: string | null; archivedAt: Date | string | null; deletedAt: Date | string | null };
 
 /** ON HIS BOOKS: not archived (its own mark, or the outcome "withdrawn" it was stored as before 0119) and not deleted. Pure. */
 export const dealInBook = (d: Pick<DealStanding, "outcome" | "archivedAt" | "deletedAt">): boolean => d.outcome !== "withdrawn" && d.archivedAt == null && d.deletedAt == null;
@@ -197,7 +197,7 @@ export const dealOpen = (d: DealStanding): boolean => dealInBook(d) && !dealEnde
 export type DealColumns = (column: "kind" | "stage" | "outcome" | "archivedAt" | "deletedAt") => SQL;
 
 /** dealInBook, as SQL on the columns given. */
-export function dealInBookSql(col: DealColumns): SQL {
+function dealInBookSql(col: DealColumns): SQL {
   return sql`(coalesce(${col("outcome")}::text, '') <> 'withdrawn' and ${col("archivedAt")} is null and ${col("deletedAt")} is null)`;
 }
 

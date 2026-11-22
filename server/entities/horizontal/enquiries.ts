@@ -18,7 +18,7 @@ import { fact } from "../facts";
 
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
-export const ENQUIRY_SOURCES = ["web_assistant", "audit_tool", "landing_page"] as const;
+const ENQUIRY_SOURCES = ["web_assistant", "audit_tool", "landing_page"] as const;
 
 export const ENQUIRY = defineEntity({
   name: "enquiry",
@@ -44,8 +44,8 @@ export const ENQUIRY = defineEntity({
   display: { card: ["name", "source", "message"] },
 });
 
-export const CONVERSATION_CHANNELS = ["web", "sms", "email"] as const;
-export const CONVERSATION_STATUSES = ["open", "waiting", "closed"] as const;
+const CONVERSATION_CHANNELS = ["web", "sms", "email"] as const;
+const CONVERSATION_STATUSES = ["open", "waiting", "closed"] as const;
 
 export const CUSTOMER_CONVERSATION = defineEntity({
   name: "customer_conversation",
@@ -72,7 +72,7 @@ export const CUSTOMER_CONVERSATION = defineEntity({
   display: { card: ["visitorName", "status", "lastMessageAt"] },
 });
 
-export const MESSAGE_SENDERS = ["visitor", "agent", "owner"] as const;
+const MESSAGE_SENDERS = ["visitor", "agent", "owner"] as const;
 
 export const CUSTOMER_MESSAGE = defineEntity({
   name: "customer_message",

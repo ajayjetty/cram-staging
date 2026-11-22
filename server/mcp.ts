@@ -39,7 +39,7 @@ import { namePossessive } from "../shared/possessive";
 import { backgroundWriteFailed } from "./notRead";
 
 const KEY = () => new TextEncoder().encode(`mcp:${ENV.jwtSecret}`);
-export const ACCESS_SECONDS = 3600;
+const ACCESS_SECONDS = 3600;
 const REFRESH_SECONDS = 30 * 86_400;
 const CODE_MS = 5 * 60_000;
 const SCOPE = "read";
@@ -57,7 +57,7 @@ export const OUTSIDE_TOOLS = [
 
 /** Where the resource and the sign-in live: the app's public address. */
 // parse-only: trailing slash on a URL
-export const issuer = () => new URL(ENV.appUrl.replace(/\/+$/, ""));
+const issuer = () => new URL(ENV.appUrl.replace(/\/+$/, ""));
 // parse-only: trailing slash on a URL
 export const resourceUrl = () => new URL(`${ENV.appUrl.replace(/\/+$/, "")}/mcp`);
 
@@ -73,7 +73,7 @@ async function verify<T>(token: string, typ: string): Promise<(T & { exp?: numbe
 }
 
 /** A return address an app may register: https, or a loopback address for a desktop app. Pure. */
-export function redirectAllowed(uri: string): boolean {
+function redirectAllowed(uri: string): boolean {
   try {
     const u = new URL(uri);
     if (u.hash) return false;
@@ -86,7 +86,7 @@ export function redirectAllowed(uri: string): boolean {
 
 // ── The stores the library reads ───────────────────────────────────────────────────
 
-export const clientsStore: OAuthRegisteredClientsStore = {
+const clientsStore: OAuthRegisteredClientsStore = {
   async getClient(clientId: string) {
     const db = await getDb();
     if (!db) return undefined;
@@ -209,7 +209,7 @@ const back = (redirect: string, params: Record<string, string>) => {
 type Asked = { c: string; n: string; ru: string; cc: string; st: string; rs: string };
 
 /** GET: signed in, he is asked. Not signed in, he signs in first and comes back here. */
-export async function consentGet(req: Request, res: Response) {
+async function consentGet(req: Request, res: Response) {
   const asked = await verify<Asked>(String(req.query.r ?? ""), "mcp_request");
   if (!asked) return res.status(400).send("This sign-in request expired or could not be checked. Start again from the assistant.");
   const session = req.cookies?.[COOKIE_NAME] ? await verifyToken(req.cookies[COOKIE_NAME]) : null;
@@ -222,7 +222,7 @@ export async function consentGet(req: Request, res: Response) {
 }
 
 /** POST: his answer. Allow writes one grant and returns a one-use code to the app. */
-export async function consentPost(req: Request, res: Response) {
+async function consentPost(req: Request, res: Response) {
   const b = (req.body ?? {}) as Record<string, unknown>;
   const asked = await verify<Asked>(String(b.r ?? ""), "mcp_request");
   const session = req.cookies?.[COOKIE_NAME] ? await verifyToken(req.cookies[COOKIE_NAME]) : null;
@@ -269,7 +269,7 @@ export async function outsideTools(businessId: number): Promise<Array<{ name: st
 }
 
 /** One call, as the person who allowed it: refused unless it is one of the reads open from outside. */
-export async function callOutsideTool(grant: { businessId: number; userId: number }, name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
+async function callOutsideTool(grant: { businessId: number; userId: number }, name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
   const allowed = await outsideTools(grant.businessId);
   if (!allowed.some((t) => t.name === name)) return { text: `${name} is not open from outside Cram: only reading tools are.`, isError: true };
   const biz = await getBusinessByUserId(grant.userId);

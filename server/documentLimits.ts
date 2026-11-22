@@ -11,7 +11,7 @@
  * names), and keeps a fifth of the window for the turn's own instructions, tools, history and answer.
  */
 /** The chat model's context window, in tokens (CHAT_CONTEXT_TOKENS; 1,000,000 for Claude Opus 5.5). Read when used. */
-export function contextTokens(): number {
+function contextTokens(): number {
   const v = Number(process.env.CHAT_CONTEXT_TOKENS);
   return Number.isFinite(v) && v > 0 ? v : 1_000_000;
 }
@@ -34,7 +34,7 @@ export function historyWholeTokens(): number {
 /** The share of the window kept for the turn itself (its instructions, tools, history and answer). */
 const TURN_SHARE = 0.2;
 /** How many characters of file text fit beside a turn in one model call. Pure but for the setting. */
-export function fileRoomChars(): number {
+function fileRoomChars(): number {
   return Math.floor(contextTokens() * (1 - TURN_SHARE) * CHARS_PER_TOKEN);
 }
 /** Whether this much more file text fits in the turn, beside what is already given. Never a cut: one that does not fit goes to the sandbox whole. */
@@ -54,7 +54,7 @@ export function isTableFile(fileName: string, mimeType?: string | null): boolean
 }
 
 /** A PDF with less text than this, and bigger than a page of text would be, is a scan or mostly pictures. */
-export const SCAN_TEXT = 400, SCAN_BYTES = 40_000;
+const SCAN_TEXT = 400, SCAN_BYTES = 40_000;
 
 /**
  * Whether a file is a scan or mostly pictures: a PDF bigger than a page of text would be, with
@@ -77,7 +77,7 @@ export function isScan(fileName: string, mimeType: string | null | undefined, ch
  * fewer printed characters than this has no text layer to read by code. Counted from the page, never read from its words.
  * No reader calls it since the one-call report read (10-20); kept until the desk says.
  */
-export const PAGE_TEXT_MIN = 20;
+const PAGE_TEXT_MIN = 20;
 /** Whether one page goes to Claude's eyes: fewer printed characters than PAGE_TEXT_MIN. Pure. */
 export const pageNeedsEyes = (chars: number): boolean => chars < PAGE_TEXT_MIN;
 

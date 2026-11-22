@@ -41,19 +41,19 @@ import { addTurnStated, markStoppedForCorrection } from "../../_core/turnPayload
 type Biz = { id: number; name: string };
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-export type FillPacketArgs = { dealId?: unknown; forms?: unknown;
+type FillPacketArgs = { dealId?: unknown; forms?: unknown;
   /** One form by its template id, as his other tools take it: the same as forms holding that id. */ templateId?: unknown;
   /** A Word file he just sent, by its upload id: used when it is already one of his forms; otherwise Claude is told the two steps. */ uploadId?: unknown };
 
 /** One blank across the packet: its plain name, the sentence that fills it, the forms it is in. */
-export type PacketBlank = { name: string; say: string; forms: string[]; /** Still blank only for how it is named: Claude names it again, he is not asked. */ naming?: boolean;
+type PacketBlank = { name: string; say: string; forms: string[]; /** Still blank only for how it is named: Claude names it again, he is not asked. */ naming?: boolean;
   /** The form's own line the blank stands in, whole, as the filled page reads (lineOfBlank): what the ask quotes. */ line?: string };
 
 /**
  * The packet's blanks, each named ONCE. A blank mapped to a record field is the same blank
  * in every form that has it; one with nothing mapped is its own, per form. Pure.
  */
-export function packetBlanks(
+function packetBlanks(
   forms: Array<{ form: string; rows: Array<{ field?: string | null; label: string; state: string; naming?: boolean; line?: string }> }>,
   dealTitle: string,
   /** The deal's kind: who "the client" and "the other side" are depends on the side he is on (Bug 179). */

@@ -39,7 +39,7 @@ import { getDb } from "./db";
 import { turnRowOf } from "./turnRecovery";
 
 export type LiveStep = { label: string; status: "running" | "done" | "failed"; detail?: string; link?: string };
-export type LiveView = { steps: LiveStep[]; done: boolean; stopping: boolean; draft: string };
+type LiveView = { steps: LiveStep[]; done: boolean; stopping: boolean; draft: string };
 
 type Entry = {
   steps: LiveStep[];
@@ -64,7 +64,7 @@ type Db = NonNullable<Awaited<ReturnType<typeof getDb>>>;
 /** One turn's key: its account and the id its screen made. */
 export const liveKey = (biz: number, runId: string): string => `${biz}:${runId}`;
 
-export type LiveDeps = {
+type LiveDeps = {
   /** The row of a turn THIS server is running, by its key. */
   rowOf: (key: string) => number | undefined;
   db: () => Promise<Db | null>;
@@ -86,7 +86,7 @@ const wellFormed = (s: string): string => (s as string & { toWellFormed?: () => 
 /** Memory is kept this long after a turn's last change: the screen has long stopped asking. */
 const KEEP_MS = 3 * 60 * 1000;
 
-export const STOPPED_BEFORE = "Stopped before it started.";
+const STOPPED_BEFORE = "Stopped before it started.";
 
 const view = (e: Entry): LiveView => ({ steps: e.steps, done: e.done, stopping: !!e.stop, draft: e.draft ?? "" });
 
@@ -102,7 +102,7 @@ function stepOf(raw: unknown): LiveStep | null {
   };
 }
 
-export function makeTurnLive(deps: LiveDeps) {
+function makeTurnLive(deps: LiveDeps) {
   const turns = new Map<string, Entry>();
   const seen = new Map<string, { at: number; view: LiveView | null }>();
   let lastWarned = 0;

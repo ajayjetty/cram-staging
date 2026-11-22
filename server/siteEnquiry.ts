@@ -42,18 +42,18 @@ import { backgroundWriteFailed, optionalRead } from "./notRead";
 
 export const ENQUIRY_PATH = "/api/public/enquiry";
 
-export type EnquiryForm = { name: string; business: string; trade: string; email: string; phone: string; wants: string };
+type EnquiryForm = { name: string; business: string; trade: string; email: string; phone: string; wants: string };
 
 const CAPS = { name: 120, business: 160, trade: 80, email: 320, phone: 40, wants: 2000 } as const;
 /** A person takes longer than this to fill six fields. */
 const TOO_FAST_MS = 2000;
 /** The field a person cannot see. Named so that no browser's autofill thinks it knows it. */
-export const TRAP_FIELD = "oj_leave_blank";
+const TRAP_FIELD = "oj_leave_blank";
 
-export const KEEP_PER_HOUR = 40;
-export const KEEP_PER_DAY = 200;
-export const TELL_PER_HOUR = 10;
-export const TELL_PER_DAY = 40;
+const KEEP_PER_HOUR = 40;
+const KEEP_PER_DAY = 200;
+const TELL_PER_HOUR = 10;
+const TELL_PER_DAY = 40;
 
 // ── The form, cleaned ────────────────────────────────────────────────────────
 
@@ -91,7 +91,7 @@ export type Cleaned =
   /** A trap was tripped: the sender is told "ok" and nothing is kept. */
   | { ok: "dropped"; why: string };
 
-export function cleanEnquiry(body: unknown): Cleaned {
+function cleanEnquiry(body: unknown): Cleaned {
   const b = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
   if (oneLine(b[TRAP_FIELD], 200)) return { ok: "dropped", why: "the hidden field was filled" };
   // How long the form was open, when the page said: a number (or digits) from 0 up. Anything
@@ -129,7 +129,7 @@ export function formOf(raw: unknown): EnquiryForm | null {
 const perVisitor = makeLimiter(5, 10 * 60_000);
 
 /** The same enquiry (address, number and words) inside an hour is kept once. In this server's memory. */
-export function makeRepeats(now: () => number = Date.now) {
+function makeRepeats(now: () => number = Date.now) {
   const seen = new Map<string, number>();
   const HOUR = 60 * 60_000;
   const keyOf = (f: EnquiryForm) => `${f.email}|${f.phone}|${f.wants}`;
@@ -159,7 +159,7 @@ export function decide(c: Counts): { keep: boolean; tell: boolean; lastRing: boo
 const rowsOf = (out: unknown): Array<Record<string, unknown>> => (Array.isArray(out) ? out : ((out as { rows?: unknown[] } | null)?.rows ?? [])) as Array<Record<string, unknown>>;
 
 /** How many were kept, and how many rang, in the last hour and day. Counted where a restart cannot reset it. */
-export async function enquiryCounts(): Promise<Counts> {
+async function enquiryCounts(): Promise<Counts> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const [r] = rowsOf(await db.execute(sql`
@@ -173,7 +173,7 @@ export async function enquiryCounts(): Promise<Counts> {
 }
 
 /** Keep one enquiry. Returns its id. */
-export async function fileEnquiry(form: EnquiryForm, told: boolean): Promise<number> {
+async function fileEnquiry(form: EnquiryForm, told: boolean): Promise<number> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const [r] = rowsOf(await db.execute(sql`
@@ -185,7 +185,7 @@ export async function fileEnquiry(form: EnquiryForm, told: boolean): Promise<num
   return id;
 }
 
-export type EnquiryRow = EnquiryForm & { id: number; at: string; done: boolean; takenBy: { id: number; name: string } | null };
+type EnquiryRow = EnquiryForm & { id: number; at: string; done: boolean; takenBy: { id: number; name: string } | null };
 
 /** Every enquiry still open (the newest 500), newest first, and the last twenty that are done. */
 export async function listEnquiries(): Promise<EnquiryRow[]> {
@@ -242,10 +242,10 @@ export async function setEnquiryDone(id: number, done: boolean): Promise<boolean
 // ── Our team is told. The enquirer is not. ────────────────────────────────────
 
 // parse-only: trailing slash on a URL
-export const staffEnquiryLink = (id: number): string => `${(ENV.appUrl || "https://app.example.com").replace(/\/+$/, "")}/staff?enquiry=${id}`;
+const staffEnquiryLink = (id: number): string => `${(ENV.appUrl || "https://app.example.com").replace(/\/+$/, "")}/staff?enquiry=${id}`;
 
 /** What our people are sent: the push to superadmins' phones, and one mail to the shared inbox. */
-export function teamNotice(id: number, f: EnquiryForm, lastRing = false): {
+function teamNotice(id: number, f: EnquiryForm, lastRing = false): {
   push: { title: string; body: string; data: Record<string, unknown> };
   mail: { subject: string; text: string; html: string; replyTo?: string; headers: Record<string, string> };
 } {
@@ -275,7 +275,7 @@ export function teamNotice(id: number, f: EnquiryForm, lastRing = false): {
 }
 
 /** Never throws: the enquiry is already kept, and a failed notice must not fail the form. */
-export async function tellTeamOfEnquiry(id: number, f: EnquiryForm, lastRing = false): Promise<{ mailed: boolean; phones: number }> {
+async function tellTeamOfEnquiry(id: number, f: EnquiryForm, lastRing = false): Promise<{ mailed: boolean; phones: number }> {
   try {
     // Our own team's notice, optional by design: the enquiry is already kept, and the mail below still goes.
     const supers = (await getSuperAdmins().catch((e) => optionalRead("the team's logins for an enquiry notice", e))) as Array<{ id: number }> | undefined;
@@ -304,7 +304,7 @@ async function tellTeamOfFlood(c: Counts): Promise<void> {
 const OUR_SITES = ["https://www.example.com", "https://example.com"];
 
 /** The sites whose pages may post from a browser: ours, any ENQUIRY_ORIGINS adds, and the app itself. */
-export function allowedOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
+function allowedOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
   // parse-only: trailing slash on an origin URL
   const added = (env.ENQUIRY_ORIGINS ?? "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
   let app = "";
@@ -313,7 +313,7 @@ export function allowedOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
 }
 
 /** A request with no Origin is not a browser's cross-site post. One with an Origin must be ours. */
-export function originAllowed(origin: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
+function originAllowed(origin: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
   if (!origin) return true;
   // An origin is short. A long one is not looked at, so nothing is spent matching it.
   if (origin.length > 200) return false;

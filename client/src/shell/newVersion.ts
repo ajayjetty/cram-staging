@@ -23,11 +23,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { inflight } from "./inflight";
 
 /** How often an open tab asks. */
-export const CHECK_EVERY_MS = 5 * 60_000;
+const CHECK_EVERY_MS = 5 * 60_000;
 /** Not more often than this, however many times the tab comes back into view. */
-export const CHECK_GAP_MS = 60_000;
+const CHECK_GAP_MS = 60_000;
 /** While a newer version waits, how often the tab looks for a safe moment. */
-export const SAFE_EVERY_MS = 20_000;
+const SAFE_EVERY_MS = 20_000;
 
 /** One attribute of one tag as written: `src="/assets/index-abc.js"` gives the path. Null when absent. Pure. */
 function attribute(tag: string, name: string): string | null {
@@ -51,7 +51,7 @@ function attribute(tag: string, name: string): string | null {
 }
 
 /** The script a page runs: the `src` of its first module script. Null for a page with none. Pure. */
-export function entryScriptOf(html: string): string | null {
+function entryScriptOf(html: string): string | null {
   const lower = (html ?? "").toLowerCase();
   let at = 0;
   while ((at = lower.indexOf("<script", at)) >= 0) {
@@ -72,14 +72,14 @@ export function entryScriptOf(html: string): string | null {
  * development server's page names its source file, which never changes: nothing is said there.
  * A page that could not be read (offline, an error page) is not a newer version. Pure.
  */
-export function isNewerVersion(running: string | null, served: string | null): boolean {
+function isNewerVersion(running: string | null, served: string | null): boolean {
   // parse-only: URL syntax
   const built = (s: string | null): s is string => !!s && s.includes("/assets/");
   return built(running) && built(served) && running !== served;
 }
 
 /** Is this a moment a reload loses nothing? Every one of these must be clear. Pure. */
-export function safeToReload(now: { inView: boolean; reading: boolean; busy: boolean; waiting: number; echo: boolean; typed: boolean; saving: number; dialog: boolean }): boolean {
+function safeToReload(now: { inView: boolean; reading: boolean; busy: boolean; waiting: number; echo: boolean; typed: boolean; saving: number; dialog: boolean }): boolean {
   return !now.inView && now.reading && !now.busy && now.waiting === 0 && !now.echo && !now.typed && now.saving === 0 && !now.dialog;
 }
 

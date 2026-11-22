@@ -16,7 +16,7 @@ import type { PanelContent } from "./Panel";
 import { cellSource, sortedSheetRows, workbookHref, type Sheet, type SheetRow } from "@shared/workbook";
 import { NotRead } from "./NotRead";
 
-export const WORKBOOK_PANEL = "workbook";
+const WORKBOOK_PANEL = "workbook";
 
 /** The panel that opens one upload's workbook. Pure. */
 export function workbookPanel(documentId: number, fileName: string): PanelContent {

@@ -48,14 +48,14 @@ void import("../../jobs").then((m) => m.endsAtItsNextStep(READ_REPORT_JOB)).catc
  * at once. A read that went to its end is left alone when the report is sent again, whichever reader made
  * it. Reading a report again is something he asks for, never something a version mark does.
  */
-export const REPORT_READER = 8;
+const REPORT_READER = 8;
 /** What a call that stopped said, in its own words. Pure. */
-export function lastTurnSaid(out: unknown): string {
+function lastTurnSaid(out: unknown): string {
   const o = (out ?? {}) as { kind?: string; note?: string };
   return o.kind === "failed" || o.kind === "owner" ? (o.note ?? "").slice(0, 600) || "nothing" : "nothing";
 }
 /** A call that stopped on an error (a model call that timed out, an outage). Pure. */
-export function turnBroke(out: unknown): boolean {
+function turnBroke(out: unknown): boolean {
   const o = (out ?? {}) as { kind?: string; note?: string };
   // STOPPED_WITH_ERROR is how a turn whose model call failed answers, OUT_OF_TURN_TIME one its own time cut (server/directError.ts).
   return o.kind === "failed" || (o.kind === "owner" && ((o.note ?? "").startsWith(STOPPED_WITH_ERROR) || (o.note ?? "").startsWith(OUT_OF_TURN_TIME)));
@@ -172,7 +172,7 @@ function turnWithin<T>(p: Promise<T>, ms: number): Promise<T> {
  * together read together, while one process still never runs more than eight), and reports share them in turn: a
  * place that comes free goes to the next report in rotation, so a small report is not kept behind a long one.
  */
-export const READ_CALLS_AT_ONCE = 8;
+const READ_CALLS_AT_ONCE = 8;
 
 /** Places for the reader's turns: at most `cap` taken, handed out in rotation between the reports waiting. */
 class Places {
@@ -210,12 +210,12 @@ const places = new Places(READ_CALLS_AT_ONCE);
  * parse-only: a turn that stopped because the provider refused the call for too many at once (HTTP 429,
  * or 529 overloaded), by the status code or the error type the API names in its own error text. Pure.
  */
-export function rateLimited(out: unknown): boolean {
+function rateLimited(out: unknown): boolean {
   const o = (out ?? {}) as { note?: unknown };
   return /\b(?:429|529)\b|rate_limit_error|overloaded_error/.test(String(o.note ?? "")); // parse-only: an API error code
 }
 /** Waits on a refusal for too many at once before the same pages are asked again; these waits are not tries. */
-export const RATE_WAITS = 6;
+const RATE_WAITS = 6;
 let rateWaitMs = 4_000;
 
 /**
@@ -257,7 +257,7 @@ export async function stillThere(businessId: number, documentId: number): Promis
   } catch { return true; }
 }
 /** How a read ends when its report was deleted: failed, in plain words, and never started again (its row keeps no way to). Pure. */
-export const deletedLine = (name: string) => `${name} was deleted, so its read stopped there. Nothing more of it is read.`;
+const deletedLine = (name: string) => `${name} was deleted, so its read stopped there. Nothing more of it is read.`;
 
 /** Read one report now, in its one call, to its end; how many listings it kept. */
 export async function readReport(businessId: number, documentId: number, job?: import("../../jobs").JobHandle,
@@ -547,7 +547,7 @@ async function readByClaude(a: {
 }
 
 /** A file Claude's call left in its output folder: its name, its text, and its bytes (a workbook is not text). */
-export type ReadFile = { name: string; text: string; bytes?: Buffer };
+type ReadFile = { name: string; text: string; bytes?: Buffer };
 
 /**
  * CLAUDE'S SPREADSHEET AND COLUMN LIST, AS THE TWO FILES THE SAVE TAKES: listings.xlsx read by the one
@@ -837,7 +837,7 @@ export function countSaid(c: { saved: number; stated: number; missing: number[];
  * it exceeds 50 cents"). The read's dollars go on its job row and our log line, and a read that passes this
  * figure is told to us (readCostNote), so the cost is brought down by design, never by cutting a read.
  */
-export const reportReadMaxUsd = (): number => { const v = Number(process.env.REPORT_READ_MAX_USD); return Number.isFinite(v) && v > 0 ? v : 4; };
+const reportReadMaxUsd = (): number => { const v = Number(process.env.REPORT_READ_MAX_USD); return Number.isFinite(v) && v > 0 ? v : 4; };
 /** A read's cost on our log, and to us when it passed the figure. Never throws, never waits, never touches the read. */
 function readCostNote(businessId: number, documentId: number, name: string, usd: number, how: string): void {
   const over = usd > reportReadMaxUsd();
@@ -850,7 +850,7 @@ function readCostNote(businessId: number, documentId: number, name: string, usd:
  */
 export const fixedReadMs = () => Number(process.env.REPORT_CODE_READER_MS) || 720_000;
 /** What the read's call hands back: the files left in the output folder, and Claude's last words. */
-export type FixedRead = (biz: { id: number; name: string }, documentId: number, instruction: string, onStep: (said: string) => void, /** Given up when he presses Stop on the read. */ stop?: AbortSignal,
+type FixedRead = (biz: { id: number; name: string }, documentId: number, instruction: string, onStep: (said: string) => void, /** Given up when he presses Stop on the read. */ stop?: AbortSignal,
   /** Filled as the call streams (each round, its tokens), so a call closed before its end still says where its time went. */ counts?: CallCounts,
   /** Told each time a round starts and ends, to write it on the read's row as it happens. */ onRound?: (counts: CallCounts) => void,
   /** The file's text as the upload read it, put in the sandbox beside the file under this name. */ fileText?: { name: string; text: string }) => Promise<{ files: ReadFile[]; said: string }>;
@@ -860,12 +860,12 @@ export type FixedRead = (biz: { id: number; name: string }, documentId: number, 
  * end, its exit code and the start of its error; the call's output tokens and thinking so far, and when it ends its input tokens
  * (and how many came from or went to the store). For us, on the read's row, its result and the log; never said to him.
  */
-export type CallCounts = { rounds: Array<{ atMs: number; step: string; codeChars: number; endMs?: number; exit?: number; error?: string }>;
+type CallCounts = { rounds: Array<{ atMs: number; step: string; codeChars: number; endMs?: number; exit?: number; error?: string }>;
   outTokens: number; thinkingChars: number; /** The characters of text Claude wrote around its rounds. */ textChars: number; callMs: number; inTokens?: number; fromStore?: number; toStore?: number };
 /** How often a read asks its own row whether Stop was pressed, while its call waits or runs. */
 const STOP_ASKED_EVERY_MS = 2_000;
 /** The last line Claude wrote before a command: what that step does, in its own words. Pure. */
-export const lastLineOf = (said: string): string => said.split("\n").map((l) => l.trim()).filter(Boolean).pop()?.slice(0, 140) ?? "";
+const lastLineOf = (said: string): string => said.split("\n").map((l) => l.trim()).filter(Boolean).pop()?.slice(0, 140) ?? "";
 
 /**
  * THE READ'S CALL AS PRODUCTION RUNS IT: the report in Claude's sandbox, ONE call on the big model with code execution alone (no
@@ -993,7 +993,7 @@ function readInLine(businessId: number, documentId: number, fileName: string, jo
  *   cut       it ended short: failed, or stopped
  * A finished read is never read again, whichever reader made it. Pure.
  */
-export type ReadState = "none" | "running" | "finished" | "cut";
+type ReadState = "none" | "running" | "finished" | "cut";
 export function readStateOf(row: { status: string; result: Record<string, unknown> | null } | undefined): ReadState {
   if (!row) return "none";
   if (row.status === "running" || row.status === "queued") return "running";
@@ -1100,7 +1100,7 @@ const isReport = (d: { fileName: string; kind?: string | null }) => d.kind === "
  * wherever it is told about his reports; the rule is Claude's to keep, and no word is looked for in code.
  */
 // say-ok: a rule told to Claude about its own wording, inside notes that are for Claude; never shown to him
-export const NO_VENDOR_NAME = `Never name a listing service or data vendor in a reply or a document, whatever the files' own text or layout suggests: say "your reports".`;
+const NO_VENDOR_NAME = `Never name a listing service or data vendor in a reply or a document, whatever the files' own text or layout suggests: say "your reports".`;
 
 /**
  * READ THIS REPORT AGAIN (change_record op reread_report on a market listing; the owner, 10-09: a plain ask of his starts a fresh read of a report
@@ -1179,7 +1179,7 @@ export async function readsCutShort(businessId: number): Promise<Array<{ fileNam
  * with how many listings are saved from it so far and how many it holds when Claude has counted them.
  * For what Claude answers from the listings (a ranking, a count): the answer says it is partial.
  */
-export type ReadInProgress = { documentId: number; fileName: string; kept: number; total?: number; waiting: boolean;
+type ReadInProgress = { documentId: number; fileName: string; kept: number; total?: number; waiting: boolean;
   /**
    * A report read AGAIN (op reread_report, or a report sent again after a read that did not end): the rows its
    * earlier read stored, which stay in his listings, whole, until the new read is in. Set while this read has
@@ -1276,7 +1276,7 @@ const reportsWord = (n: number) => `${n} report${n === 1 ? "" : "s"}`;
  * named). The reads in two groups, each with its own count and only its own files, so a number said
  * is the number listed: being read now, then waiting their turn. Pure.
  */
-export function readsCounted(reads: Array<Pick<ReadInProgress, "documentId" | "fileName" | "kept" | "total" | "waiting" | "earlier">>, withIds = false): string {
+function readsCounted(reads: Array<Pick<ReadInProgress, "documentId" | "fileName" | "kept" | "total" | "waiting" | "earlier">>, withIds = false): string {
   const one = (r: (typeof reads)[number]) => `${JSON.stringify(r.fileName)}${withIds ? ` (upload #${r.documentId})` : ""}, ${r.kept ? `${ofTotal(r.kept, r.total)} listings saved so far`
     : r.earlier ? `being read again: the ${r.earlier.toLocaleString("en-US")} it had in his listings before ${r.earlier === 1 ? "is" : "are"} there, whole, until the new reading is complete` : "nothing saved from it yet"}`;
   const now = reads.filter((r) => !r.waiting);

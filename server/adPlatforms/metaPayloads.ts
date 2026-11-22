@@ -44,7 +44,7 @@ export function metaDailyShare(ctx: LaunchContext): number {
 }
 
 /** Our goal → Meta's ODAX objective. */
-export const META_OBJECTIVE: Record<string, string> = {
+const META_OBJECTIVE: Record<string, string> = {
   foot_traffic: "OUTCOME_TRAFFIC",
   leads: "OUTCOME_LEADS",
   event: "OUTCOME_ENGAGEMENT",
@@ -61,7 +61,7 @@ const OPTIMIZATION_GOAL: Record<string, string> = {
 };
 
 /** "all" → omit (Meta treats absent as all); male → [1]; female → [2]. */
-export function metaGenders(gender?: string | null): number[] | undefined {
+function metaGenders(gender?: string | null): number[] | undefined {
   const g = String(gender ?? "all").toLowerCase();
   if (g === "male") return [1];
   if (g === "female") return [2];

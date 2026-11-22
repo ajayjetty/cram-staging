@@ -27,7 +27,7 @@ function rentStep(s: Record<string, unknown>): string {
 const OPTION: Record<string, string> = { renew: "a renewal option", expand: "an expansion option", terminate: "an early termination option", purchase: "a purchase option" };
 
 /** What a held lease_terms would keep, figures first, in sentences. Pure. */
-export function leaseTermsGoes(a: Record<string, unknown>): string {
+function leaseTermsGoes(a: Record<string, unknown>): string {
   const parts: string[] = [];
   const steps = items(a.rentSteps).map(rentStep).filter(Boolean);
   if (steps.length) parts.push(`Rent ${steps.join(", then ")}`);

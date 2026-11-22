@@ -19,7 +19,7 @@ import { heldRowsOf } from "./heldSendStore";
 
 const DAY_MS = 86_400_000;
 /** How far back a paper made and not sent is said: older ones are on the documents list. */
-export const NOT_SENT_DAYS = 30;
+const NOT_SENT_DAYS = 30;
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export async function paperGaps(businessId: number, nowMs: number): Promise<Gap[]> {

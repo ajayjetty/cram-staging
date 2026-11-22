@@ -32,15 +32,15 @@ import type { ScheduleCard } from "../../shared/cards";
 import { FAIR_HOUSING_RULES } from "../fairHousing";
 import { forClaude } from "../whichOne";
 
-export type SequenceBiz = { id: number; name: string; industry?: string | null; vertical?: string | null; timezone?: string | null; winbackLapseDays?: number | null; description?: string | null; knowledgeBase?: string | null };
+type SequenceBiz = { id: number; name: string; industry?: string | null; vertical?: string | null; timezone?: string | null; winbackLapseDays?: number | null; description?: string | null; knowledgeBase?: string | null };
 
 const DAY = 86_400_000;
 
-export function ladderOf(kind: string | undefined): Ladder | null {
+function ladderOf(kind: string | undefined): Ladder | null {
   return LADDERS[(kind ?? "").trim().toLowerCase() as LadderKind] ?? null;
 }
 
-export type DraftTouch = { stepNumber: number; channel: "email" | "sms"; subject: string; body: string };
+type DraftTouch = { stepNumber: number; channel: "email" | "sms"; subject: string; body: string };
 
 function buildPrompt(biz: SequenceBiz, ladder: Ladder): string {
   return [
@@ -78,7 +78,7 @@ async function draftTouches(biz: SequenceBiz, ladder: Ladder): Promise<DraftTouc
 }
 
 /** Pure: the schedule card for a ladder. Exported for tests. */
-export function sequenceCard(input: {
+function sequenceCard(input: {
   ladder: Ladder;
   touches: DraftTouch[];
   active: boolean;
@@ -185,7 +185,7 @@ export async function execCreateSequence(biz: SequenceBiz, userId: number, args:
 }
 
 /** Pure: who qualifies for a ladder, from real records. Exported for tests. */
-export function audienceFor(
+function audienceFor(
   kind: LadderKind,
   input: {
     customers: Array<{ id: number; name: string; createdAt?: Date | string; email?: string | null; phone?: string | null; optInEmail?: boolean; optInSms?: boolean }>;

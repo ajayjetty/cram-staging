@@ -17,7 +17,7 @@
  */
 
 /** The default for each job. The variable beside each job below overrides it. */
-export const DEFAULT_MODEL = {
+const DEFAULT_MODEL = {
   /** Every call that names no model of its own: Claude, through Claude's own service (10-05: every model call goes to Claude). */
   general: "claude-haiku-4-5",
   /** Asking each answer engine what it says (visibility probes, market sources, research). */
@@ -88,7 +88,7 @@ const base = (override: string | undefined, standard: string): string => (overri
  * proxy, another region) without a code change. New in Improvement 39; unset, the addresses
  * are the ones that were written into the code.
  */
-export const vendorBase = {
+const vendorBase = {
   openAi: (): string => base(process.env.VENDOR_OPENAI_URL, "https://api.openai.com/v1"),
   perplexity: (): string => base(process.env.VENDOR_PERPLEXITY_URL, "https://api.perplexity.ai"),
   gemini: (): string => base(process.env.VENDOR_GEMINI_URL, "https://generativelanguage.googleapis.com/v1beta"),

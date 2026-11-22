@@ -15,8 +15,8 @@ import { defineEntity } from "../defineEntity";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const JOINT_OFFER_TYPES = ["cross_offer", "poster", "event"] as const;
-export const JOINT_OFFER_STATUSES = ["draft", "active", "archived"] as const;
+const JOINT_OFFER_TYPES = ["cross_offer", "poster", "event"] as const;
+const JOINT_OFFER_STATUSES = ["draft", "active", "archived"] as const;
 const WHOLE = Number.MAX_SAFE_INTEGER;
 
 export const JOINT_OFFER = defineEntity({

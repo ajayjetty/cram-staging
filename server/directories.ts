@@ -16,7 +16,7 @@ import { createTask } from "./taskStore";
 import { resolveVertical } from "./verticals";
 import { forClaude } from "./whichOne";
 
-export type Directory = { name: string; why: string };
+type Directory = { name: string; why: string };
 
 const EVERY: Directory[] = [
   { name: "Google Business Profile", why: "the map and the reviews most people read first" },
@@ -87,13 +87,13 @@ type Biz = {
 };
 
 /** This business's list, in a fixed order: its # is its place here. */
-export function directoriesFor(biz: Biz): Directory[] {
+function directoriesFor(biz: Biz): Directory[] {
   const key = resolveVertical(biz as never).key;
   return [...EVERY, ...(BY_TRADE[key] ?? [])];
 }
 
 /** What we know about one directory for this business. */
-export function knownState(biz: Biz, d: Directory): string {
+function knownState(biz: Biz, d: Directory): string {
   if (d.name !== "Google Business Profile") return "not checked";
   if (biz.gmbConnectedAt) return "on it, and connected";
   if (biz.googlePlaceId) return "on it (found at set-up), not connected";

@@ -96,7 +96,7 @@ async function brochurePictures(biz: any): Promise<string[]> {
 }
 
 /** Sections, each with the next of his pictures beside it while they last. Pure. */
-export function withPictures<T extends { heading?: string; text: string }>(sections: T[], pictures: string[]): Array<T & { image?: string }> {
+function withPictures<T extends { heading?: string; text: string }>(sections: T[], pictures: string[]): Array<T & { image?: string }> {
   return sections.map((s, i) => (pictures[i] ? { ...s, image: pictures[i] } : s));
 }
 

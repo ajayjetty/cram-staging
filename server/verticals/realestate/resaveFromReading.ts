@@ -13,7 +13,7 @@ import { oldPathCalled } from "../../modules/file-reading/guard";
 import { createHash } from "node:crypto";
 
 /** sha256 of an upload's text as its upload read it. Pure. */
-export const textHashOf = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+const textHashOf = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
 
 /** The two files a read's program wrote, by their names (reportSpaces.ts ROWS_FILE, LABELS_FILE). */
 type ReadFiles = Array<{ name: string; text: string }>;
@@ -34,18 +34,12 @@ export async function keepReading(businessId: number, uploadId: number, files: R
 }
 
 /** One change the save again made (or would make): the record, its field, the value before and after. */
-export type ResaveChange = { kind: string; recordId: number; field: string; before: unknown; after: unknown; noted: boolean };
-export type Resaved = { uploadId: number; fileName: string; readingId: number; spaces: number; applied: boolean; changes: ResaveChange[] } | { uploadId: number; why: string };
+type ResaveChange = { kind: string; recordId: number; field: string; before: unknown; after: unknown; noted: boolean };
+type Resaved = { uploadId: number; fileName: string; readingId: number; spaces: number; applied: boolean; changes: ResaveChange[] } | { uploadId: number; why: string };
 
 class DryRun extends Error { constructor(readonly changes: ResaveChange[]) { super("dry run: rolled back"); } }
 
-/** The newest kept reading of each upload of the business that has one, by upload id. Read only. */
-export async function uploadsWithReadings(businessId: number): Promise<number[]> {
-  const { rowsOf } = await import("../../entities/store");
-  const { UPLOAD_READING } = await import("./entities");
-  const rs = await rowsOf<{ uploadId: number }>(UPLOAD_READING as never, businessId, {});
-  return Array.from(new Set(rs.map((r) => Number(r.uploadId)))).sort((a, b) => a - b);
-}
+
 
 /** The save again of one upload from its newest kept reading. `apply` false: nothing is written. Never a model call. */
 export async function resaveFromReading(businessId: number, uploadId: number, opts: { apply: boolean }): Promise<Resaved> {
@@ -95,14 +89,4 @@ export async function resaveFromReading(businessId: number, uploadId: number, op
   }
 }
 
-/** What a save again changed, by field: how many, and the first few values before and after. Pure. */
-export function resaveLines(r: Resaved): string[] {
-  if ("why" in r) return [`upload #${r.uploadId}: not saved again: ${r.why}`];
-  const shown = (v: unknown) => (v == null ? "none" : typeof v === "object" ? JSON.stringify(v) : String(v));
-  const by = new Map<string, ResaveChange[]>();
-  for (const c of r.changes) { const k = `${c.kind}.${c.field}${c.noted ? " (kept as on file, the difference noted)" : ""}`; by.set(k, [...(by.get(k) ?? []), c]); }
-  return [
-    `upload #${r.uploadId} ${r.fileName}: reading #${r.readingId}, ${r.spaces} spaces; ${r.applied ? "SAVED AGAIN" : "dry run, nothing written"}: ${r.changes.length} changes in ${by.size} fields`,
-    ...Array.from(by).sort((a, b) => b[1].length - a[1].length).map(([k, cs]) => `  ${k}: ${cs.length}; e.g. ${cs.slice(0, 3).map((c) => `#${c.recordId} ${shown(c.before)} -> ${shown(c.after)}`).join("; ")}`),
-  ];
-}
+

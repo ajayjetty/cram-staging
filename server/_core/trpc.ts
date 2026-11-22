@@ -95,7 +95,7 @@ export const publicPageProcedure = t.procedure.use(({ next }) => outsideScope(()
 const businessOf = new Map<number, { id: number; at: number }>();
 const REMEMBER_MS = 60_000;
 
-export async function inBusinessScope<T>(user: { id: number; role?: string | null; isSuperAdmin?: boolean | null }, run: () => Promise<T>): Promise<T> {
+async function inBusinessScope<T>(user: { id: number; role?: string | null; isSuperAdmin?: boolean | null }, run: () => Promise<T>): Promise<T> {
   const mode = tenantMode();
   if (mode === "off") return run();
   // Our own staff work across accounts on purpose, and that is said (TENANT_UNSCOPED).
@@ -131,7 +131,7 @@ export async function inBusinessScope<T>(user: { id: number; role?: string | nul
  */
 const loginOf = new Map<number, { login: Login | null; at: number }>();
 
-export async function loginFor(userId: number): Promise<Login | null> {
+async function loginFor(userId: number): Promise<Login | null> {
   const known = loginOf.get(userId);
   if (known && Date.now() - known.at < REMEMBER_MS) return known.login;
   const { getBusinessByUserId } = await import("../db");

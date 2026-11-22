@@ -34,7 +34,7 @@ function nameKey(s: string): string {
  * "Maya's Coffee" no longer resolves to "Maya's Coffee Roasters": that find stays a plain
  * line under "also worth knowing" rather than a card for a business it may not be.
  */
-export function namesMatch(candidate: string, placeName: string): boolean {
+function namesMatch(candidate: string, placeName: string): boolean {
   const a = nameKey(candidate);
   const b = nameKey(placeName);
   return !!a && a === b;
@@ -53,7 +53,7 @@ const PLACE_TYPES = new Set([
   "route", "street_address", "natural_feature",
 ]);
 
-export function isPlaceNotBusiness(types: string[] | undefined | null): boolean {
+function isPlaceNotBusiness(types: string[] | undefined | null): boolean {
   return (types ?? []).some((t) => PLACE_TYPES.has(t));
 }
 
@@ -65,7 +65,7 @@ export type ResolveContext = {
   city: string;
 };
 
-export type ResolvedEntity = MarketEntity & {
+type ResolvedEntity = MarketEntity & {
   /** Straight-line miles from the owner's business, when both ends had coordinates. */
   distanceMiles: number | null;
 };
@@ -151,7 +151,7 @@ const CONSUMER_TYPES = new Set([
  * ("establishment", "point_of_interest") is UNKNOWN, not corporate: plenty of real local
  * shops are tagged that thinly, and they must not be penalised for Google's laziness.
  */
-export function consumerFacingFromTypes(types: string[] | undefined | null): boolean | null {
+function consumerFacingFromTypes(types: string[] | undefined | null): boolean | null {
   const t = (types ?? []).filter((x) => x !== "establishment" && x !== "point_of_interest");
   if (!t.length) return null;
   return t.some((x) => CONSUMER_TYPES.has(x));

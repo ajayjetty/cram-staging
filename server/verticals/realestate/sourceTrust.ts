@@ -11,7 +11,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "../../db";
 
-export type SourceKind = "report" | "broker_flyer";
+type SourceKind = "report" | "broker_flyer";
 
 /** The kind of file an upload is, from what Claude named it; null when it was named neither. */
 export async function sourceKindOf(businessId: number, documentId: number): Promise<SourceKind | null> {

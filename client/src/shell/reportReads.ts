@@ -44,7 +44,7 @@ const spaces = (k: number) => `${n(k)} ${k === 1 ? "space" : "spaces"}`;
  * The stage by name ("Reading the pages", "Saving the listings"), the pages ("32 pages", then "all 32 pages read"), the
  * listings and spaces saved so far, and the time since he uploaded it, all from the job rows' own times. No promise word. Pure.
  */
-export function progressSaid(f: ReadsView["files"][number], now: number): string {
+function progressSaid(f: ReadsView["files"][number], now: number): string {
   const pages = f.pages ? (f.stage === "reading the pages" ? `${n(f.pages)} ${f.pages === 1 ? "page" : "pages"}` : `all ${n(f.pages)} ${f.pages === 1 ? "page" : "pages"} read`) : "";
   // WHAT IS SAVED, NEVER WHAT WAS FOUND (the owner's test, 10-19, #13): `saved` and `listings` are the database's own count of
   // what is in his listings from this file (server reportBatch.ts savedNow). Nothing saved yet is said as nothing, never as 0.
@@ -82,7 +82,7 @@ const tookSaid = (f: ReadsView["files"][number]) => (f.fromUploadMs ? `done in $
  * HOW LONG, SAID HONESTLY (the owner, 10-09): only what the account's own earlier reads show, as "usually", never
  * as time left. Nothing when it is not known: the clock on each row is then all there is. Pure.
  */
-export function usualSaid(u: ReadsView["usual"]): string {
+function usualSaid(u: ReadsView["usual"]): string {
   if (!u) return "";
   return u.low === u.high ? `Your reports usually take about ${u.low} ${u.low === 1 ? "minute" : "minutes"}` : `Your reports usually take ${u.low} to ${u.high} minutes`;
 }
@@ -92,15 +92,15 @@ export function usualSaid(u: ReadsView["usual"]): string {
  * something the app does with listings today: rank them for a client, answer about them, make the survey.
  * While they are read it is one plain sentence; when they are in, three sentences he can tap.
  */
-export const WHILE_READING_CAN = "When they are in you can ask what fits a client, compare rents by town, or have a survey made.";
-export const WHEN_IN_ASK = ["Which of these fit my clients' searches?", "Compare the rents in these by town.", "Make an availability survey from these."];
+const WHILE_READING_CAN = "When they are in you can ask what fits a client, compare rents by town, or have a survey made.";
+const WHEN_IN_ASK = ["Which of these fit my clients' searches?", "Compare the rents in these by town.", "Make an availability survey from these."];
 
 /**
  * THE PANEL'S TITLE NEVER SAYS THEY ARE IN WHEN ONE IS NOT (the owner's screen, 10-10: "Your files are in" stood
  * over a report that could not be read). All in: as it was. Some not: how many of them are. None: that they could
  * not be read. Pure.
  */
-export function readsTitle(v: ReadsView): string {
+function readsTitle(v: ReadsView): string {
   if (!v.finished) return v.files.length === 1 ? "Reading your file" : "Reading your files";
   const total = v.files.length;
   // Saved for review (L102b) is neither saved into his listings nor not saved: said as that.
@@ -117,14 +117,14 @@ export function readsTitle(v: ReadsView): string {
  * WHEN WHERE THEY STAND COULD NOT BE READ, THE PANEL KEEPS WHAT IT HAD AND SAYS SO (the desk, 10-10). It never
  * shows none, never closes and never says the reports are read on the strength of a look that failed.
  */
-export const NOT_REFRESHED = "This could not be refreshed just now. It shows where things stood a moment ago.";
+const NOT_REFRESHED = "This could not be refreshed just now. It shows where things stood a moment ago.";
 
 /** The view to draw from a request's outcome: the answer, or what the panel last had, marked, when the request failed. Pure. */
 export function viewToShow(data: ReadsView | null | undefined, failed: boolean, /** When `data` was last read (ms). */ readAt?: number): ReadsView | null | undefined {
   return failed && data ? { ...data, notRefreshed: true, ...(readAt ? { frozenAt: readAt } : {}) } : data;
 }
 /** "Last update 2:48 PM": when a panel that could not be refreshed last had where things stand. Pure. */
-export function lastUpdateSaid(at: number): string {
+function lastUpdateSaid(at: number): string {
   return `Last update ${new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`;
 }
 
@@ -165,13 +165,4 @@ export function readsPanel(v: ReadsView, /** The time now, for the time each rea
   };
 }
 
-/**
- * What the panel does with a new view: open it once for a batch first seen while it is being read
- * (never for one already finished, say after a reload), and keep it current while it is the panel
- * on screen. Returns the panel to show, or "leave" to leave the panel as it is. Pure.
- */
-export function nextReadsPanel(v: ReadsView | null | undefined, openedFor: number | null, shownKey: string | undefined): { show: PanelContent; openedFor: number } | "leave" {
-  if (!v || !v.files.length) return "leave";
-  if (openedFor !== v.since) return v.finished ? "leave" : { show: readsPanel(v), openedFor: v.since };
-  return shownKey === READS_PANEL ? { show: readsPanel(v), openedFor } : "leave";
-}
+

@@ -41,7 +41,7 @@ async function recordOf(businessId: number, dealId: number): Promise<OpenExchang
   catch { return refuse("What moved between the parties could not be read just now, so nothing was kept."); }
 }
 
-export type ItemInput = {
+type ItemInput = {
   dealId: number; contactId?: number; who?: string; email?: string; phone?: string; samePerson?: boolean; role?: string; forSide?: string;
   sent?: string; owes?: string; owedBy?: "them" | "me"; on?: string; dueOn?: string; discussed?: string;
 };

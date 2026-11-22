@@ -72,7 +72,7 @@ function buildingsAt<T extends { address: string; name?: string | null; city?: s
  * Every tool that names a building goes through one of the two and already passes on a question from them: this
  * is a third answer, with `none` never set, so no caller is touched and none writes on it.
  */
-export const BUILDINGS_NOT_READ = "Your buildings could not be read just now, so I cannot say which one that is. Nothing was changed; ask again in a moment.";
+const BUILDINGS_NOT_READ = "Your buildings could not be read just now, so I cannot say which one that is. Nothing was changed; ask again in a moment.";
 async function buildingsOrNotRead(businessId: number, where: string): Promise<Awaited<ReturnType<typeof listProperties>> | null> {
   return listProperties(businessId).catch((e: unknown) => {
     console.error(`[${where}] biz=${businessId}: the buildings could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
@@ -346,7 +346,7 @@ export async function addTenancy(businessId: number, propertyId: number, t: { te
 
 /* ── a packet ─────────────────────────────────────────────────────────────── */
 
-export type BuildPacketArgs = {
+type BuildPacketArgs = {
   documents?: string[] | string; name?: string; property?: string; propertyId?: number | string;
   /** The pieces in order, each an upload or a made document by its #id. */
   pieces?: Array<{ uploadId?: number | string; documentId?: number | string }>;
@@ -511,14 +511,14 @@ export async function execBuildPacket(biz: Biz, args: BuildPacketArgs = {}, _sai
 
 /* ── AppFolio, from its own export ────────────────────────────────────────── */
 
-export type RentRollRow = { property: string; unit?: string; tenant: string; rent?: string; leaseFrom?: string; leaseTo?: string; status?: string };
+type RentRollRow = { property: string; unit?: string; tenant: string; rent?: string; leaseFrom?: string; leaseTo?: string; status?: string };
 
 /**
  * A DATE CELL OF THE EXPORT, AS A DAY (g5-rent): AppFolio writes its lease dates in one fixed shape, MM/DD/YYYY (an export
  * saved again may hold YYYY-MM-DD). Only those two shapes are read, the day checked real; any other cell is kept as
  * written and gives no day (parse-only: the export's own cell format, never words). Pure.
  */
-export function exportCellDay(cell: string | undefined): string | undefined {
+function exportCellDay(cell: string | undefined): string | undefined {
   const v = (cell ?? "").trim();
   const us = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
   return isoDay(us ? `${us[3]}-${us[1]}-${us[2]}` : v) ?? undefined;
@@ -529,7 +529,7 @@ export function exportCellDay(cell: string | undefined): string | undefined {
  * run, 10-06: "Notice-Unrented" was not read as notice given). Data: a fixed map of the system's own
  * codes, never word reading. A value not in it is kept as written and changes nothing.
  */
-export const APPFOLIO_UNIT_STATUS: Readonly<Record<string, "current" | "notice" | "vacant" | "evict">> = {
+const APPFOLIO_UNIT_STATUS: Readonly<Record<string, "current" | "notice" | "vacant" | "evict">> = {
   "Current": "current",
   "Notice-Unrented": "notice",
   "Notice-Rented": "notice",
@@ -538,21 +538,21 @@ export const APPFOLIO_UNIT_STATUS: Readonly<Record<string, "current" | "notice" 
   "Evict": "evict",
 };
 /** What an AppFolio status cell is, by the map; null when it is not one of AppFolio's own. Pure. */
-export function appfolioStatusOf(cell: string | undefined): (typeof APPFOLIO_UNIT_STATUS)[string] | null {
+function appfolioStatusOf(cell: string | undefined): (typeof APPFOLIO_UNIT_STATUS)[string] | null {
   const v = (cell ?? "").trim();
   return Object.prototype.hasOwnProperty.call(APPFOLIO_UNIT_STATUS, v) ? APPFOLIO_UNIT_STATUS[v] : null;
 }
 
 /** What each column of a rent roll can be. Claude names the export's own heading for each. */
-export const ROLL_FIELDS = ["property", "unit", "tenant", "rent", "leaseFrom", "leaseTo", "status"] as const;
-export type RollField = typeof ROLL_FIELDS[number];
+const ROLL_FIELDS = ["property", "unit", "tenant", "rent", "leaseFrom", "leaseTo", "status"] as const;
+type RollField = typeof ROLL_FIELDS[number];
 /**
  * Claude's reading of a rent roll: the export's own heading for each field, the
  * rows that are not tenants (totals, subtotals: skipRows) and the rows that are vacant units
  * (vacantRows), each by its row number in the file, 1 being the file's first line (in a workbook,
  * each sheet's first row). Nothing in the file's words decides which row is which.
  */
-export type RollMap = {
+type RollMap = {
   columns: Partial<Record<RollField, string>>; skipRows: number[]; vacantRows: number[];
   /** Rows that name the building for the rows under them, by row number (Claude's reading). */
   groupRows: number[];
@@ -572,7 +572,7 @@ function rowNumbers(v: unknown): number[] {
 }
 
 /** Claude's map as passed to import_appfolio, forgiving: extra keys ignored, empty headings dropped. Pure. */
-export function rollMapOf(args: Record<string, unknown>): RollMap {
+function rollMapOf(args: Record<string, unknown>): RollMap {
   const o = (args.columns && typeof args.columns === "object" && !Array.isArray(args.columns) ? args.columns : {}) as Record<string, unknown>;
   const columns: Partial<Record<RollField, string>> = {};
   for (const f of ROLL_FIELDS) if (typeof o[f] === "string" && String(o[f]).trim()) columns[f] = String(o[f]).trim();
@@ -592,7 +592,7 @@ export function rollMapOf(args: Record<string, unknown>): RollMap {
  * A row Claude named in skipRows is left out; one in vacantRows, or with no tenant in it, is a vacant
  * unit. Null when no row holds the headings named. Pure.
  */
-export function parseAppfolioExport(text: string, map: RollMap): { rows: RentRollRow[]; vacant: number; vacantUnits: Array<{ property: string; unit?: string }> } | null {
+function parseAppfolioExport(text: string, map: RollMap): { rows: RentRollRow[]; vacant: number; vacantUnits: Array<{ property: string; unit?: string }> } | null {
   // Each line with its row number: 1 is the file's first line, and in a workbook each sheet's first row.
   // A workbook keeps its blank rows as empty lines (documents.ts), so these are the sheet's own row numbers (B12, 10-06).
   const numbered: Array<{ no: number; line: string }> = [];

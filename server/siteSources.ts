@@ -31,7 +31,7 @@ import { researchTopic } from "./webResearch";
 import { optionalRead } from "./notRead";
 import { SOURCE_READS } from "./entities/horizontal/website";
 
-export const SOURCE_SOCIAL_KEYS = ["instagram", "facebook", "linkedin", "x", "youtube", "tiktok", "yelp"] as const;
+const SOURCE_SOCIAL_KEYS = ["instagram", "facebook", "linkedin", "x", "youtube", "tiktok", "yelp"] as const;
 export type SourceSocialKey = (typeof SOURCE_SOCIAL_KEYS)[number];
 
 export type SiteSources = {
@@ -87,7 +87,7 @@ const SOCIAL_HOSTS: Array<[RegExp, SourceSocialKey]> = [
 const NOT_A_PROFILE = /\/(sharer|share|intent|plugins|dialog|embed|hashtag|search|login|signup|p\/|reel\/|watch\?)/i;
 
 /** A profile address on a known network, or null. */
-export function socialOf(href: string): [SourceSocialKey, string] | null {
+function socialOf(href: string): [SourceSocialKey, string] | null {
   try {
     const u = new URL(href);
     // parse-only: social network hostnames
@@ -159,7 +159,7 @@ const isPageAddress = (p: string, pageUrl: string) => {
  * One copy of each picture. Image hosts serve the same file at several sizes by a setting in
  * the address (?format=1500w, ?w=800); the first address seen for a file is kept.
  */
-export function samePhotoOnce(urls: string[]): string[] {
+function samePhotoOnce(urls: string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const u of urls) {
@@ -248,7 +248,7 @@ const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/jpg": "jpg", "
  * rather than on the next tick; one it calls not a photo is kept out of the site and the
  * library (stored as failed, so it is not copied again). No file-name word list (10-05).
  */
-export async function copyPhotos(bizId: number, candidates: string[]): Promise<string[]> {
+async function copyPhotos(bizId: number, candidates: string[]): Promise<string[]> {
   if (!candidates.length) return [];
   // The library guards the copy: a library that cannot be read copies nothing (G8, 10-17).
   const existing = (await getMediaAssetsByBusinessId(bizId)) as Array<{ url: string; storageKey?: string | null; status?: string | null }>;

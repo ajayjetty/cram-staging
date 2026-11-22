@@ -14,7 +14,7 @@
 import { LEASE_BASIS_OF_READ, type LeaseBasis, type ReadBasis } from "./entities/vocabularies";
 
 /** The listing's typed fields this reads (listingSearch.ts listingsOfIds rows' fields). */
-export type CostFields = {
+type CostFields = {
   address?: unknown; space?: unknown; sfMin?: unknown; sfMax?: unknown; rentMonthMin?: unknown; rentMonthMax?: unknown;
   leaseBasis?: unknown; opexMonth?: unknown; leaseTerm?: unknown; leaseType?: unknown; offMarketAs?: unknown; offMarketOn?: unknown;
 };

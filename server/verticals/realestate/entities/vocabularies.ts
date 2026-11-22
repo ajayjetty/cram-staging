@@ -53,7 +53,7 @@ export const ROUND_PARTY: Record<DealKind, { us: RoundParty; them: RoundParty }>
   listing_sale: { us: "seller", them: "buyer" },
   management: { us: "landlord", them: "tenant" },
 };
-export type RoundParty = "tenant" | "landlord" | "buyer" | "seller";
+type RoundParty = "tenant" | "landlord" | "buyer" | "seller";
 /** A round's party, from its deal's kind and its author; null for a kind not on file. Pure. */
 export function roundParty(kind: string | null | undefined, authoredBy: string | null | undefined): RoundParty | null {
   const p = ROUND_PARTY[kind as DealKind];
@@ -121,7 +121,7 @@ export const RESTROOM_KINDS = ["private", "shared", "ada"] as const;
  * accepted on read only, never written.
  */
 export const DEAL_STAGES = [...STAGE_WORDS, ...LEGACY_STAGE_WORDS] as const;
-export type DealStage = (typeof DEAL_STAGES)[number];
+type DealStage = (typeof DEAL_STAGES)[number];
 
 /** THE STAGES EACH KIND OF DEAL TAKES, IN ORDER (shared/dealStage.ts STAGE_LIST, the one list). */
 export const STAGES: Record<DealKind, DealStage[]> = Object.fromEntries(Object.entries(STAGE_LIST).map(([k, v]) => [k, [...v]])) as Record<DealKind, DealStage[]>;

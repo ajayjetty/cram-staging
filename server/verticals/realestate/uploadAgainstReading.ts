@@ -27,9 +27,9 @@ import { getDb } from "../../db";
 /** A cell the read kept as written, not read as its field's value (listingsTable.ts CellNotRead). */
 type CellNotRead = { listing: string; field: string; asWritten: string; why: string; where?: string };
 /** The read's own counts: given by the reader as it ends, or read from its job (the script). */
-export type ReadCounts = { spacesRead?: number; rowsNotStored?: number; spacesStated?: number; listingsStated?: number; /** Each cell it kept as written (N5). */ cellsNotRead?: CellNotRead[] };
-export type UploadMismatch = { kind: "count" | "lost" | "differs" | "building" | "duplicate" | "no listing" | "not read"; said: string; listingId?: number; readingId?: number; field?: string };
-export type UploadCheck = { uploadId: number; fileName: string; readings: number; listings: number; counts: ReadCounts | null; mismatches: UploadMismatch[]; extras: string[] };
+type ReadCounts = { spacesRead?: number; rowsNotStored?: number; spacesStated?: number; listingsStated?: number; /** Each cell it kept as written (N5). */ cellsNotRead?: CellNotRead[] };
+type UploadMismatch = { kind: "count" | "lost" | "differs" | "building" | "duplicate" | "no listing" | "not read"; said: string; listingId?: number; readingId?: number; field?: string };
+type UploadCheck = { uploadId: number; fileName: string; readings: number; listings: number; counts: ReadCounts | null; mismatches: UploadMismatch[]; extras: string[] };
 
 const blank = (v: unknown) => v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
 /** A value as compared: a day as its day, a figure to six places, a list in order, words trimmed. Pure. */
@@ -42,20 +42,7 @@ function compared(v: unknown): string | null {
 }
 const shown = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : Array.isArray(v) ? v.join(", ") : String(v));
 
-/** The read's counts kept on its job, newest first: the job that read this upload. Null when none is on file. */
-export async function readCountsOf(businessId: number, uploadId: number): Promise<ReadCounts | null> {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  const { jobs } = await import("../../../drizzle/schema");
-  const { sql, desc } = await import("drizzle-orm");
-  const [job] = await db.select({ result: jobs.result }).from(jobs).where(and(eq(jobs.businessId, businessId), eq(jobs.kind, "document"), eq(jobs.status, "done"),
-    sql`(${jobs.result}->>'documentId' = ${String(uploadId)} or ${jobs.result}->'resume'->'args'->>'documentId' = ${String(uploadId)})`)).orderBy(desc(jobs.id)).limit(1);
-  const r = job?.result as Record<string, unknown> | null | undefined;
-  if (!r) return null;
-  const n = (k: string) => (typeof r[k] === "number" ? (r[k] as number) : undefined);
-  return { spacesRead: n("spacesRead"), rowsNotStored: Array.isArray(r.rowsNotStored) ? r.rowsNotStored.length : 0, spacesStated: n("spacesStated"), listingsStated: n("listingsStated"),
-    cellsNotRead: Array.isArray(r.cellsNotRead) ? (r.cellsNotRead as CellNotRead[]) : [] };
-}
+
 
 /** The upload's listings against its reading. Read only. Throws when the upload is not his or cannot be read. */
 export async function uploadAgainstReading(businessId: number, uploadId: number, counts: ReadCounts | null): Promise<UploadCheck> {
@@ -145,7 +132,7 @@ export async function uploadAgainstReading(businessId: number, uploadId: number,
 }
 
 /** The check, as lines. Pure. */
-export function uploadCheckLines(c: UploadCheck): string[] {
+function uploadCheckLines(c: UploadCheck): string[] {
   const n = c.counts;
   return [
     `upload #${c.uploadId} ${c.fileName}: ${c.readings} readings, ${c.listings} listings; ${n ? `the read: ${n.spacesRead ?? "?"} spaces handed over, ${n.rowsNotStored ?? 0} not stored, ${n.spacesStated ?? "?"} spaces and ${n.listingsStated ?? "?"} listings stated` : "the read's counts are not on file"}`,

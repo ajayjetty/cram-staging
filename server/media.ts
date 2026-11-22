@@ -64,7 +64,7 @@ export function isVideo(url: unknown): boolean {
 }
 
 /** Lowercased extension of a video URL ("mp4"), or null when it isn't a video. */
-export function videoExtension(url: string): string | null {
+function videoExtension(url: string): string | null {
   const m = VIDEO_EXT_RE.exec(url);
   return m ? m[1]!.toLowerCase() : null;
 }
@@ -82,15 +82,15 @@ const MIME_BY_EXT: Record<string, string> = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Max bytes we will download as a clip source. Matches the 50 MB upload cap. */
-export const MAX_SOURCE_BYTES = 50 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 50 * 1024 * 1024;
 /** Longest clip we will produce (stream copy). */
-export const MAX_CLIP_SECONDS = 120;
+const MAX_CLIP_SECONDS = 120;
 /** Shortest clip worth making, guards against zero-length ffmpeg output. */
-export const MIN_CLIP_SECONDS = 0.5;
+const MIN_CLIP_SECONDS = 0.5;
 /** Sanity ceiling on a start offset (24h) so nonsense input dies at validation. */
 const MAX_OFFSET_SECONDS = 24 * 60 * 60;
 /** Hard wall-clock kill for the ffmpeg child (stream copy is normally <1s). */
-export const FFMPEG_TIMEOUT_MS = 60_000;
+const FFMPEG_TIMEOUT_MS = 60_000;
 /** Timeout for downloading the source from our own storage. */
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 
@@ -98,26 +98,13 @@ const DOWNLOAD_TIMEOUT_MS = 60_000;
 // Feature flag
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Ship-behind-a-flag gate. Read from `process.env` at CALL time (not module
- * load) so a restart picks it up and tests can flip it.
- *
- * NOTE: this deliberately reads `process.env` directly rather than going
- * through `server/_core/env.ts`, env.ts is owned by a parallel workstream
- * right now. Move `MEDIA_CLIPPING_ENABLED` into `ENV` when convenient.
- *
- * Flag: **MEDIA_CLIPPING_ENABLED**, set to "1"/"true"/"yes"/"on" to enable.
- * Unset/anything else → the mutation refuses and the UI hides the Trim button.
- */
-export function isClippingEnabled(): boolean {
-  return /^(1|true|yes|on)$/i.test((process.env.MEDIA_CLIPPING_ENABLED ?? "").trim()); // parse-only: coercing a typed yes/no argument
-}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Errors
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type ClipErrorCode =
+type ClipErrorCode =
   | "disabled"
   | "invalid_input"
   | "forbidden_source"
@@ -130,7 +117,7 @@ export type ClipErrorCode =
   | "empty_output";
 
 /** Typed failure so the tRPC layer can map to a sensible HTTP/TRPC code. */
-export class ClipError extends Error {
+class ClipError extends Error {
   constructor(
     readonly code: ClipErrorCode,
     message: string,
@@ -144,7 +131,7 @@ export class ClipError extends Error {
 // Input validation (pure, unit-tested)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type ClipRangeCheck =
+type ClipRangeCheck =
   | { ok: true; durationSec: number }
   | { ok: false; error: string };
 
@@ -153,7 +140,7 @@ export type ClipRangeCheck =
  * Rejects NaN/Infinity, negatives, inverted or zero-length ranges, and
  * anything longer than the cap for the chosen mode.
  */
-export function validateClipRange(
+function validateClipRange(
   startSec: unknown,
   endSec: unknown,
 ): ClipRangeCheck {
@@ -191,7 +178,7 @@ export function validateClipRange(
  * is included because that's where non-video brand uploads go and we'd rather
  * the allow-list describe "our storage" than one bucket.
  */
-export function allowedSourcePrefixes(): string[] {
+function allowedSourcePrefixes(): string[] {
   const base = (ENV.supabaseUrl ?? "").replace(/\/+$/, ""); // parse-only: a URL's trailing slash
   if (!base) return [];
   const buckets = [ENV.supabaseMediaBucket, ENV.supabaseImageBucket].filter(Boolean);
@@ -216,7 +203,7 @@ export function allowedSourcePrefixes(): string[] {
  *
  * Pure: pass `prefixes` explicitly in tests.
  */
-export function isAllowedSourceUrl(
+function isAllowedSourceUrl(
   raw: unknown,
   prefixes: string[] = allowedSourcePrefixes(),
 ): boolean {
@@ -240,7 +227,7 @@ export function isAllowedSourceUrl(
 // Concurrency guard (pure-ish, unit-tested)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type Semaphore = {
+type Semaphore = {
   /** Take a slot, or null when full. Call the returned fn to release. */
   tryAcquire(): (() => void) | null;
   /** Slots currently held. */
@@ -256,7 +243,7 @@ export type Semaphore = {
  *
  * Release is idempotent: double-calling a release fn cannot corrupt the count.
  */
-export function createSemaphore(limit: number): Semaphore {
+function createSemaphore(limit: number): Semaphore {
   const cap = Math.max(1, Math.floor(limit));
   let active = 0;
   return {
@@ -280,7 +267,7 @@ export function createSemaphore(limit: number): Semaphore {
 }
 
 /** Process-wide clip concurrency. 1 by default; override with MEDIA_CLIP_CONCURRENCY. */
-export const clipSemaphore = createSemaphore(
+const clipSemaphore = createSemaphore(
   Number.parseInt(process.env.MEDIA_CLIP_CONCURRENCY ?? "", 10) || 1,
 );
 
@@ -309,7 +296,7 @@ async function resolveFfmpegPath(): Promise<string> {
  * `-to <timestamp>`) sits after `-i` because with input seeking the output
  * clock restarts at 0, which makes `-to` ambiguous and `-t` unambiguous.
  */
-export function buildFfmpegArgs(opts: {
+function buildFfmpegArgs(opts: {
   inputPath: string;
   outputPath: string;
   startSec: number;
@@ -438,7 +425,7 @@ async function downloadCapped(url: string, maxBytes: number): Promise<Buffer> {
 // The clip
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type ClipInput = {
+type ClipInput = {
   /** Tenant scope, the clip is stored under this business's prefix. */
   businessId: number;
   /** MUST be one of our own public storage URLs (see isAllowedSourceUrl). */
@@ -447,7 +434,7 @@ export type ClipInput = {
   endSec: number;
 };
 
-export type ClipResult = {
+type ClipResult = {
   url: string;
   key: string;
   durationSec: number;
@@ -456,89 +443,4 @@ export type ClipResult = {
   frameAccurate: boolean;
 };
 
-/**
- * Trim `sourceUrl` to [startSec, endSec] and upload the result to the public
- * `business-media` bucket. Returns the new public URL.
- *
- * Temp files ALWAYS get cleaned up (success, failure, or timeout) and the
- * concurrency slot is ALWAYS released, both live in the same `finally`.
- *
- * The caller is responsible for tenant checks beyond the storage prefix (the
- * router additionally requires the source to be in this business's brandPhotoUrls).
- */
-export async function clipVideo(input: ClipInput): Promise<ClipResult> {
-  const { businessId, sourceUrl } = input;
 
-  // 1. Validate the range before touching the network.
-  const range = validateClipRange(input.startSec, input.endSec);
-  if (!range.ok) throw new ClipError("invalid_input", range.error);
-
-  // 2. SSRF gate, only our own storage, and only something video-shaped.
-  if (!isAllowedSourceUrl(sourceUrl)) {
-    throw new ClipError(
-      "forbidden_source",
-      "That video isn't in your media library, only uploaded brand videos can be trimmed.",
-    );
-  }
-  if (!Number.isInteger(businessId) || businessId <= 0) {
-    throw new ClipError("invalid_input", "Missing business.");
-  }
-
-  // Stream copy carries the source's existing codecs untouched, so the output must
-  // stay in a container that can hold them → keep the source container.
-  const outExt = videoExtension(sourceUrl) ?? "mp4";
-
-  // 3. Take a concurrency slot or bail immediately.
-  const release = clipSemaphore.tryAcquire();
-  if (!release) {
-    throw new ClipError("busy", "Another clip is being made right now, try again in a moment.");
-  }
-
-  let workDir: string | null = null;
-  try {
-    workDir = await mkdtemp(path.join(tmpdir(), "cram-clip-"));
-    const inputPath = path.join(workDir, `source.${outExt}`);
-    const outputPath = path.join(workDir, `clip.${outExt}`);
-
-    const sourceBytes = await downloadCapped(sourceUrl, MAX_SOURCE_BYTES);
-    await writeFile(inputPath, sourceBytes);
-
-    const bin = await resolveFfmpegPath();
-    const args = buildFfmpegArgs({
-      inputPath,
-      outputPath,
-      startSec: input.startSec,
-      durationSec: range.durationSec,
-    });
-    await runFfmpeg(bin, args, FFMPEG_TIMEOUT_MS);
-
-    const info = await stat(outputPath).catch((e) => optionalRead("the clip's output file (none means ffmpeg wrote nothing)", e));
-    if (!info || info.size === 0) {
-      // Typically: the requested window sits past the end of the source.
-      throw new ClipError("empty_output", "That selection produced an empty clip, try a different range.");
-    }
-    const outBytes = await readFile(outputPath);
-
-    // Keep the video extension in the key (brandPhotoUrls types media by extension
-    // alone). storagePut inserts its hash before the dot, so ".mp4" survives.
-    const stored = await storagePut(
-      `clips/${businessId}/clip-${Date.now()}.${outExt}`,
-      outBytes,
-      MIME_BY_EXT[outExt] ?? "video/mp4",
-      { bucket: ENV.supabaseMediaBucket },
-    );
-
-    return {
-      url: stored.url,
-      key: stored.key,
-      durationSec: range.durationSec,
-      bytes: outBytes.length,
-      // Always a keyframe-snapped cut now, the frame-accurate re-encode is gone.
-      // Kept in the result so existing callers/UI copy don't have to change.
-      frameAccurate: false,
-    };
-  } finally {
-    release();
-    if (workDir) await rm(workDir, { recursive: true, force: true }).catch((e) => backgroundWriteFailed("removing the temporary video folder", e));
-  }
-}

@@ -49,7 +49,7 @@ const todayIn = (tz: string, nowMs: number) => dayIn(tz, new Date(nowMs));
 // ── Who is behind on rent ────────────────────────────────────────────────────────
 
 /** Who is behind, counted from the rows: each tenant, and the total at risk per building and in all. Pure. */
-export function lateRentLines(rows: Array<{ t: Tenancy; f: TenancyFacts }>, buildings: Building[], today: string, sent: ReadonlySet<number>, tz: string): string[] {
+function lateRentLines(rows: Array<{ t: Tenancy; f: TenancyFacts }>, buildings: Building[], today: string, sent: ReadonlySet<number>, tz: string): string[] {
   const dayOf = (iso: string) => (iso.length > 10 ? new Date(iso).toLocaleDateString("en-CA", { timeZone: tz }) : iso);
   const behind = rows.filter((x) => x.f.balance?.amount != null && x.f.balance.amount > 0).sort((a, b) => b.f.balance!.amount - a.f.balance!.amount);
   if (!behind.length) return [];

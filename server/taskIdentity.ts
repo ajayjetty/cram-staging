@@ -12,7 +12,7 @@ import { tasks } from "../drizzle/schema";
 import { getDb } from "./db";
 
 /** What a task is told apart by. */
-export type TaskKey = {
+type TaskKey = {
   title: string; reminder: boolean; assignedTo?: number | null;
   dealId?: number | null; contactId?: number | null; tenancyId?: number | null; propertyId?: number | null; searchId?: number | null;
   waitsOnKind?: string | null; waitsOnId?: number | null;
@@ -23,7 +23,7 @@ const minuteOf = (v: Date | string | null | undefined): number | null => (v == n
 const same = (a: unknown, b: unknown) => (a ?? null) === (b ?? null);
 
 /** Whether two tasks are one by the rule: an exact repeat. Pure. */
-export function sameTask(a: TaskKey, b: TaskKey): boolean {
+function sameTask(a: TaskKey, b: TaskKey): boolean {
   // The title whole and exactly as stored (resolver.ts namedExactly, item 2.8): no case or spacing is read.
   return namedExactly([a], (t) => t.title, String(b.title ?? "")).length > 0 && a.reminder === b.reminder && same(a.assignedTo, b.assignedTo)
     && same(a.dealId, b.dealId) && same(a.contactId, b.contactId) && same(a.tenancyId, b.tenancyId) && same(a.propertyId, b.propertyId)

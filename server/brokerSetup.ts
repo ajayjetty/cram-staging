@@ -7,7 +7,7 @@
  */
 import type { RecordKind } from "./records/types";
 
-export type SetupStep = {
+type SetupStep = {
   key: "reports" | "forms" | "contacts" | "profile" | "connect";
   title: string;
   done: boolean;

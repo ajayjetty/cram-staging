@@ -47,7 +47,7 @@ const CONTEXT_LABELS: Record<string, string> = {
  * which unit, from when. Income and employer are for the decision, and belong in the
  * summary, not in the lease.
  */
-export function leaseValuesFromApplication(read: ReadApplication): Array<{ field: string; label: string; value: string }> {
+function leaseValuesFromApplication(read: ReadApplication): Array<{ field: string; label: string; value: string }> {
   const by = new Map(read.fields.map((f) => [f.key, f.value]));
   const out: Array<{ field: string; label: string; value: string }> = [];
   const put = (field: string, label: string, v: string | undefined) => { if (v) out.push({ field, label, value: v }); };
@@ -63,7 +63,7 @@ export function leaseValuesFromApplication(read: ReadApplication): Array<{ field
  * the letter as the tenant (Bug 179's reader: on a listing it filled the "Client" blank and
  * left the "Tenant" blank empty). Pure.
  */
-export function applicantAsTenant(overrides: Record<string, string> | undefined): Record<string, string> | undefined {
+function applicantAsTenant(overrides: Record<string, string> | undefined): Record<string, string> | undefined {
   if (!overrides || !("$clientName" in overrides)) return overrides;
   const { $clientName, ...rest } = overrides;
   return { ...rest, [TENANT_OVERRIDE]: $clientName };

@@ -414,7 +414,7 @@ const RECORD_FORM = { ...STEP_FORM, ...REFERRER, touched: z.boolean().optional()
  * need, the next step and its day and time, a touch, where it came from and who referred it. A lead signed or lost closes
  * with its task; its deal goes to engaged or lost, unless other leads are still open on it.
  */
-export async function recordOnLead(businessId: number, lead: OpenLead, patch: Patch, reason: string, who: Who): Promise<string> {
+async function recordOnLead(businessId: number, lead: OpenLead, patch: Patch, reason: string, who: Who): Promise<string> {
   const biz = await bizOf(businessId);
   const today = todayIn(biz.timezone);
   const deal = await dealRec(businessId, lead.dealId);

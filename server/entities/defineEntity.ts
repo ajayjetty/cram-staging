@@ -34,9 +34,9 @@ type MoneyFieldsOf<K extends string, M> = M extends MoneyFact<infer U, infer B>
   ? { [P in `${K}Value`]: z.ZodNumber } & { [P in `${K}Unit`]: EnumSchema<U> } & { [P in `${K}Basis`]: EnumSchema<B> } & { [P in K]: z.ZodString }
   : never;
 type OneFieldOf<K extends string, Fa> = Fa extends { schema: infer S extends z.ZodTypeAny } ? { [P in K]: S } : never;
-export type FieldSchemas<F extends Facts> = UnionToIntersection<{ [K in keyof F & string]: F[K] extends { kind: "money" } ? MoneyFieldsOf<K, F[K]> : OneFieldOf<K, F[K]> }[keyof F & string]>;
+type FieldSchemas<F extends Facts> = UnionToIntersection<{ [K in keyof F & string]: F[K] extends { kind: "money" } ? MoneyFieldsOf<K, F[K]> : OneFieldOf<K, F[K]> }[keyof F & string]>;
 /** Every field optional, as a form takes them (a create's required facts are checked by the form at run time). */
-export type OptionalShape<F extends Facts> = { [P in keyof FieldSchemas<F> & string]: z.ZodOptional<FieldSchemas<F>[P] & z.ZodTypeAny> };
+type OptionalShape<F extends Facts> = { [P in keyof FieldSchemas<F> & string]: z.ZodOptional<FieldSchemas<F>[P] & z.ZodTypeAny> };
 
 /** One model-visible field: its fact and part, its value schema, its column. */
 export type FieldDef = {
@@ -943,7 +943,7 @@ export const PROVENANCE_KEYS: readonly string[] = ["stated", "inferred"];
 
 /** Every form part the registry's own generators make (provenanceForm's stated and inferred), by its schema: read by the toolgen checks as
  *  generated from the registry, not typed by a tool (toolgen, 11-04). */
-export const REGISTRY_MADE = new WeakSet<object>();
+const REGISTRY_MADE = new WeakSet<object>();
 
 export function provenanceForm(parts: Array<[EntityContract, readonly string[]]>): ProvenanceForm {
   const facts: ProvenanceForm["facts"] = [];

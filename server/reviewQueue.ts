@@ -17,7 +17,7 @@ import { REVIEW_ITEM } from "./entities/horizontal/inbox";
 import { rowOf, rowsOf } from "./entities/store";
 import { bandOf } from "../shared/bands";
 
-export type ReviewKind =
+type ReviewKind =
   | "draft_document" | "fill_contract" | "compose_survey"
   | "flag_confidential" | "flag_compliance" | "review_counter" | "read_application"
   | "client_feedback"
@@ -33,7 +33,7 @@ export type ReviewKind =
    */
   | "operator_handoff";
 
-export type NewReview = {
+type NewReview = {
   businessId: number;
   kind: ReviewKind;
   title: string;
@@ -103,7 +103,7 @@ export async function addReview(input: NewReview) {
  * words. Now only the same title is the same job. A reworded follow-up files a second item
  * the owner can tick off; two different jobs are never merged into one.
  */
-export function sameHandoff(a: string, b: string): boolean {
+function sameHandoff(a: string, b: string): boolean {
   const n = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase(); // parse-only: whitespace and line breaks
   return !!n(a) && n(a) === n(b);
 }
@@ -186,7 +186,7 @@ export async function resolveReview(businessId: number, id: number, outcome: "do
  * figures I could not account for" is a thing a person can finish.
  */
 /** What the line is made from, each a typed figure or choice (the counts the writer has; an answer's own values). */
-export type ReviewLineFacts = {
+type ReviewLineFacts = {
   problems?: number; untraced?: number; missing?: number; leaks?: number; findings?: number; changed?: number;
   decision?: "approve" | "changes" | null; comment?: string | null;
 };

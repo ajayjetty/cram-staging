@@ -105,7 +105,7 @@ import { asPeriod, periodSaid } from "../../entities/datePrecision";
 const sayDay = (iso: string) => { const p = asPeriod(String(iso ?? "").trim()); return p && p.precision !== "day" ? periodSaid(p.day, p.precision) : new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }); };
 
 /** The rows each line of the buildings' side is counted from. */
-export type BuildingsRows = {
+type BuildingsRows = {
   /** `balance` and `promises`: their typed facts (tenancyFacts.ts). */
   tenancies: Array<{ tenantName: string; unit: string | null; propertyId: number; balance?: { amount: number; asOf: string }; promises?: Array<{ amount: number; by: string; saidOn: string; heldTaskId?: number }>; createdAtMs: number }>;
   repairs: Array<{ issue: string; propertyLabel: string; urgency: "emergency" | "routine" | null; createdAtMs: number | null }>;
@@ -118,7 +118,7 @@ export type BuildingsRows = {
  * day, a promise's day said, a lead's step) is a day in the business's zone, set against
  * `sinceDay`, the window's first day there. Pure.
  */
-export function buildingsLines(rows: BuildingsRows, sinceMs: number, sinceDay: string, untilMs = Number.POSITIVE_INFINITY, untilDay = "9999-12-31"): string[] {
+function buildingsLines(rows: BuildingsRows, sinceMs: number, sinceDay: string, untilMs = Number.POSITIVE_INFINITY, untilDay = "9999-12-31"): string[] {
   const inMs = (t: number) => t >= sinceMs && t <= untilMs;
   const inDay = (d: string) => d >= sinceDay && d <= untilDay;
   const where = (t: { unit: string | null; propertyId: number }) =>

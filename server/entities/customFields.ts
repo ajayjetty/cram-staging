@@ -28,7 +28,7 @@ import { figureSaid } from "./display";
 
 /** The types a field he adds may have. */
 export const CUSTOM_TYPES = ["integer", "number", "money", "date", "boolean", "enum", "text"] as const;
-export type CustomType = (typeof CUSTOM_TYPES)[number];
+type CustomType = (typeof CUSTOM_TYPES)[number];
 /** A money figure's unit. */
 export const MONEY_UNITS = ["usd", "usd_per_month", "usd_per_year", "usd_per_sf", "usd_per_sf_per_month", "usd_per_sf_per_year"] as const;
 /** The kinds the store logs these changes under, on the record of changes. */
@@ -151,7 +151,7 @@ export function formOfDef(def: Pick<CustomDef, "key" | "label" | "type" | "unit"
 type DefShape = { label: string; type: CustomType; unit?: string | null; choices?: string[] | null };
 
 /** The schema a value of the field is checked against (the type said in his words when it is refused). Pure. */
-export function valueSchemaOf(def: Pick<DefShape, "type" | "choices">): z.ZodTypeAny {
+function valueSchemaOf(def: Pick<DefShape, "type" | "choices">): z.ZodTypeAny {
   switch (def.type) {
     case "integer": return z.number({ message: "a whole number" }).refine(Number.isInteger, { message: "a whole number" });
     case "number": return z.number({ message: "a figure" });
@@ -187,7 +187,7 @@ function typed(def: Pick<DefShape, "type" | "unit">, parsed: unknown): CustomVal
 export type CustomInput = number | string | boolean | { value: number; basis?: string };
 
 /** What a value of the field is, in his words ("a dollar figure", "one of A, B"), for a value that is not of it. Pure. */
-export function typeSaid(def: Pick<DefShape, "type" | "choices">): string {
+function typeSaid(def: Pick<DefShape, "type" | "choices">): string {
   switch (def.type) {
     case "integer": return "a whole number";
     case "number": return "a figure";
@@ -226,7 +226,7 @@ export function columnsOf(def: CustomDef, v: CustomValue): Pick<typeof V.$inferI
 }
 
 /** A stored value read back as its field's type; null when the row holds none of its type. Pure. */
-export function readValue(def: CustomDef, row: Pick<typeof V.$inferSelect, "valueNumber" | "valueUnit" | "valueBasis" | "valueDate" | "valueBool" | "valueText" | "valueEnum"> & { valueDatePrecision?: string | null }): CustomValue | null {
+function readValue(def: CustomDef, row: Pick<typeof V.$inferSelect, "valueNumber" | "valueUnit" | "valueBasis" | "valueDate" | "valueBool" | "valueText" | "valueEnum"> & { valueDatePrecision?: string | null }): CustomValue | null {
   const n = row.valueNumber == null ? null : Number(row.valueNumber);
   switch (def.type) {
     case "integer": case "number": return n;

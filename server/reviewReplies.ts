@@ -36,7 +36,7 @@ const DRAFTS_NOTE = "approve_review_response with no responseId lists the drafte
 type Biz = NonNullable<Awaited<ReturnType<typeof getBusinessByUserId>>>;
 
 /** A review as the drafting reads it: its typed facts. */
-export type ReviewFacts = { id: number; rating: number | null; author: string | null; text: string | null; sample: boolean };
+type ReviewFacts = { id: number; rating: number | null; author: string | null; text: string | null; sample: boolean };
 const reviewOf = (p: Projection): ReviewFacts => ({
   id: p.id, rating: typeof p.facts.rating === "number" ? p.facts.rating : null, author: (p.facts.author as string | null) ?? null, text: (p.facts.text as string | null) ?? null, sample: p.facts.sample === true,
 });
@@ -92,7 +92,7 @@ export async function reviewById(businessId: number, id: number): Promise<Review
 }
 
 /** The reviews a search found, and those it could not compare for want of a fact asked about (each named, never dropped). */
-export type FoundReviews = { reviews: ReviewFacts[]; none: Array<{ review: ReviewFacts; lacks: string }> };
+type FoundReviews = { reviews: ReviewFacts[]; none: Array<{ review: ReviewFacts; lacks: string }> };
 
 /**
  * THE REVIEWS CUSTOMERS WROTE, FOUND FROM THE CONTRACT'S SEARCH IN SQL (G3.9): samples left out by their typed column, and
@@ -124,7 +124,7 @@ function noneSaid(none: FoundReviews["none"], lead: string): string {
   return Array.from(by.entries()).map(([lacks, who]) => `${lead}, no ${lacks} on file: ${who.join("; ")}.`).join("\n");
 }
 
-export type DraftReviewResponseArgs = { reviewId?: number | string; rating?: number };
+type DraftReviewResponseArgs = { reviewId?: number | string; rating?: number };
 
 /** draft_review_response: one reply to the review Claude named by its #id; with none, the reviews listed with their ids. */
 export async function execDraftReviewResponse(biz: Biz, args: DraftReviewResponseArgs): Promise<string> {
@@ -159,7 +159,7 @@ export async function execDraftReviewResponse(biz: Biz, args: DraftReviewRespons
     + `\n\n${forClaude(`the drafted reply is #${kept.responseId}; approve_review_response takes responseId: ${kept.responseId}.`)}`;
 }
 
-export type ReplyToReviewsArgs = { rating?: number; source?: string; limit?: number | string; stated?: unknown; inferred?: unknown };
+type ReplyToReviewsArgs = { rating?: number; source?: string; limit?: number | string; stated?: unknown; inferred?: unknown };
 
 /** "Reply to all the ones I haven't answered." Every unanswered review a customer wrote, drafted and held, as one list. */
 export async function execReplyToReviews(biz: Biz, _userId: number, args: ReplyToReviewsArgs = {}): Promise<string> {
@@ -249,7 +249,7 @@ export async function rewordReviewReply(businessId: number, responseId: number, 
   return w.ok ? { ok: true } : { ok: false, refused: w.refused, ...(w.missing ? { missing: true as const } : {}) };
 }
 
-export type ApproveOutcome = { approved: boolean; posted: boolean; note: string };
+type ApproveOutcome = { approved: boolean; posted: boolean; note: string };
 
 /**
  * Approve one drafted reply, and post it where the listing is connected. "Posted" means

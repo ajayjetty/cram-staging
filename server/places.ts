@@ -28,13 +28,13 @@ export function isPlacesConfigured(): boolean {
  * the server and the response is cacheable, which also stops us re-billing Places for
  * every view of the same partner card.
  */
-export function placePhotoUrl(photoRef: string | null | undefined, maxWidth = 800): string {
+function placePhotoUrl(photoRef: string | null | undefined, maxWidth = 800): string {
   const ref = (photoRef ?? "").trim();
   if (!ref) return "";
   return `/api/place-photo?ref=${encodeURIComponent(ref)}&w=${maxWidth}`;
 }
 
-export type PlaceSuggestion = {
+type PlaceSuggestion = {
   placeId: string;
   primary: string; // business name
   secondary: string; // address line
@@ -58,7 +58,7 @@ export async function autocompleteBusiness(input: string): Promise<PlaceSuggesti
   }));
 }
 
-export type NearbyBusiness = {
+type NearbyBusiness = {
   placeId: string;
   name: string;
   address: string;
@@ -113,7 +113,7 @@ export async function textSearchBusinesses(query: string): Promise<NearbyBusines
   });
 }
 
-export type PlaceProfile = {
+type PlaceProfile = {
   placeId: string;
   name: string;
   address: string;

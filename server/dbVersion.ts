@@ -27,7 +27,7 @@ function entries(): Entry[] {
   return journal;
 }
 
-export type MigrationState = { at: string | null; expects: string; missing: string[]; upToDate: boolean };
+type MigrationState = { at: string | null; expects: string; missing: string[]; upToDate: boolean };
 
 /** Where the database stands against the code's journal. Throws when either cannot be read. */
 export async function migrationState(): Promise<MigrationState> {
@@ -71,7 +71,7 @@ export function missingOf<E extends { tag: string; byName: boolean }>(list: E[],
   return Array.from(new Set(list.filter((e) => (!e.byName || PIPELINE_TAGS.has(e.tag)) && !has(e)).map((e) => e.tag)));
 }
 
-export class DatabaseNotUpToDate extends Error {
+class DatabaseNotUpToDate extends Error {
   constructor(readonly missing: string[]) {
     super(`database not up to date: missing ${missing.join(", ")}. Nothing was read and no model was called.`);
     this.name = "DatabaseNotUpToDate";

@@ -64,7 +64,7 @@ export function partsOf(body: { system?: Block[]; tools?: Tool[]; messages?: Msg
 }
 
 /** What Claude wrote back, measured. Pure. */
-export function replyOf(content: Block[]) {
+function replyOf(content: Block[]) {
   const sum = (type: string, f: (b: Block) => unknown) => content.filter((b) => b.type === type).reduce((n, b) => n + charsOf(f(b) ?? ""), 0);
   return {
     thinkingChars: sum("thinking", (b) => b.thinking),
@@ -122,7 +122,7 @@ export function recordRound(call: { model: string; purpose?: string; ms: number;
  * file ids), each whole as JSON. And one line per text block: its index, when it began and ended, its size. Logging only: nothing is
  * sent, written or changed. Never throws.
  */
-export function logCodeRuns(turnId: string, round: number, content: Block[], blockAt: number[], blockEnd: number[] = []): void {
+function logCodeRuns(turnId: string, round: number, content: Block[], blockAt: number[], blockEnd: number[] = []): void {
   try {
     const ms = (i: number) => (typeof blockAt[i] === "number" ? String(blockAt[i]) : "-");
     const end = (i: number) => (typeof blockEnd[i] === "number" ? String(blockEnd[i]) : "-");

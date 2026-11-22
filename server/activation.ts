@@ -32,7 +32,7 @@ async function previewed(businessId: number): Promise<boolean> {
 }
 
 /** Every business's three quick wins. */
-export async function sharedWins(businessId: number): Promise<ActivationStep[]> {
+async function sharedWins(businessId: number): Promise<ActivationStep[]> {
   const { assessAccount } = await import("./accountState");
   const flags = (await assessAccount(businessId)).flags;
   return [
@@ -43,7 +43,7 @@ export async function sharedWins(businessId: number): Promise<ActivationStep[]> 
 }
 
 /** Connect first, then the trade's three wins (or every business's). Null once every step is done. Pure apart from the reads handed in. */
-export function activationOf(connected: boolean, wins: ActivationStep[]): Activation | null {
+function activationOf(connected: boolean, wins: ActivationStep[]): Activation | null {
   const steps: ActivationStep[] = [
     { key: "connect", label: "Bring in what you already have", why: "Your Google profile, your customer list, your files, your history from another assistant.", go: "/app/settings#set-connections", done: connected },
     ...wins,
@@ -68,20 +68,20 @@ export async function activationFor(businessId: number): Promise<Activation | nu
 }
 
 /** The core flows as the card, or null when there are none or all are finished (then `whenDone` runs). Pure but for it. */
-export async function flowsCard(flows: ActivationStep[], whenDone: () => Promise<void>): Promise<Activation | null> {
+async function flowsCard(flows: ActivationStep[], whenDone: () => Promise<void>): Promise<Activation | null> {
   if (!flows.length) return null;
   const doneCount = flows.filter((f) => f.done).length;
   if (doneCount === flows.length) { await whenDone().catch((e) => backgroundWriteFailed("the activation record", e)); return null; }
   return { steps: flows, doneCount, total: flows.length, phase: "flows", title: "Your core work" };
 }
 
-export const ACTIVATED = "account_activated";
+const ACTIVATED = "account_activated";
 
 /**
  * THE ACTIVATION MOMENT, RECORDED FOR US (New feature 93): the first time every core flow of his
  * trade is finished, one activity row (kept for our counts) and a line to our team. Once.
  */
-export async function recordActivated(businessId: number): Promise<boolean> {
+async function recordActivated(businessId: number): Promise<boolean> {
   const db = await getDb();
   if (!db) return false;
   const [r] = await db.select({ n: count() }).from(activityLogs)
@@ -97,14 +97,14 @@ export async function recordActivated(businessId: number): Promise<boolean> {
 }
 
 /** What a preview text to his own phone came to: one plain sentence for him either way. */
-export type ToMe = { sent: boolean; say: string };
+type ToMe = { sent: boolean; say: string };
 
 /**
  * HIS OWN NUMBER, AND NO OTHER (New feature 88's last piece, the owner's yes 10-04). The number a
  * caller is passed to when they want a person (his own line), else the business's phone on file.
  * Read from the business row here and nowhere else: no number from a message reaches this send.
  */
-export function ownNumberOf(biz: { humanHandoffPhone?: string | null; phone?: string | null }): string | null {
+function ownNumberOf(biz: { humanHandoffPhone?: string | null; phone?: string | null }): string | null {
   const n = (biz.humanHandoffPhone ?? "").trim() || (biz.phone ?? "").trim();
   return n || null;
 }
@@ -140,4 +140,4 @@ export async function textReviewToMe(businessId: number): Promise<ToMe> {
 }
 
 /** The activity-log action that ticks the review step when the preview went to him. */
-export const REVIEW_PREVIEWED = "review_request_previewed";
+const REVIEW_PREVIEWED = "review_request_previewed";

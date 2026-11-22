@@ -21,7 +21,7 @@ async function db(): Promise<Db> {
   return d;
 }
 /** Whose cells: a listing's, or one file's reading's. */
-export type CellOwner = "listing" | "history";
+type CellOwner = "listing" | "history";
 const ownerColumn = (o: CellOwner) => (o === "listing" ? listingCells.listingId : listingCells.historyId);
 
 /** Each owner's cells, by its id, in order, what a later write took off left out. A read that fails throws. */

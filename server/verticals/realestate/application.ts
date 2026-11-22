@@ -31,14 +31,14 @@ import { forClaude } from "../../whichOne";
  * "drop it" loses nothing anywhere. So it goes to the owner, who knows their jurisdiction.
  */
 
-export type ApplicationField = {
+type ApplicationField = {
   key: string;
   /** What the owner calls it. */
   label: string;
   value: string;
 };
 
-export type SetAside = {
+type SetAside = {
   label: string;
   /** Why it is not in the extract, in a sentence the owner can act on. */
   why: string;
@@ -124,10 +124,10 @@ const EXPECTED = [
 ];
 
 /** The keys Claude passes for what it read off an application, with what the owner calls each. */
-export const APPLICATION_FIELDS: ReadonlyArray<{ key: string; label: string }> = PULLS.map(({ key, label }) => ({ key, label }));
+const APPLICATION_FIELDS: ReadonlyArray<{ key: string; label: string }> = PULLS.map(({ key, label }) => ({ key, label }));
 
 /** The kinds of set-aside information Claude says are on the form (never their values), by key. */
-export const SET_ASIDE_KEYS: Record<string, string> = {
+const SET_ASIDE_KEYS: Record<string, string> = {
   dateOfBirth: "Date of birth",
   occupants: "Occupants and their ages",
   accommodation: "Accommodation or accessibility needs",

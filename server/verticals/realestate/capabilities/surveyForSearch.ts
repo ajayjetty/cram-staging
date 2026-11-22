@@ -10,7 +10,7 @@ import { z } from "zod";
 import { defineCapability, type Capability } from "../../../capabilities/define";
 import { brokerageRun } from "./call";
 
-export const SURVEY_FOR_SEARCH = "survey_for_search";
+const SURVEY_FOR_SEARCH = "survey_for_search";
 
 const SURVEY_FOR_SEARCH_CAPABILITY = defineCapability({
   name: SURVEY_FOR_SEARCH,

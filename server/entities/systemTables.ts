@@ -8,7 +8,7 @@
  * Each by the name the schema exports, with its family and why it is the platform's. Adding a table here is a decision:
  * a table that holds a business's own records gets a contract instead. Pure data.
  */
-export type SystemFamily =
+type SystemFamily =
   | "sign-in and access"
   | "connections"
   | "turns"

@@ -15,7 +15,7 @@ import { contactTies } from "../drizzle/schema";
 import { nextPosition, readChildren, type ChildTable } from "./entities/childRows";
 import type { TieRoleKind } from "./entities/horizontal/contact";
 
-export type EntityLink = { contactId: number; role: string; roleKind: TieRoleKind | null; of?: true };
+type EntityLink = { contactId: number; role: string; roleKind: TieRoleKind | null; of?: true };
 
 const TIE_ROWS: ChildTable = { table: contactTies, parent: contactTies.customerId, business: contactTies.businessId, position: contactTies.position, removedAt: contactTies.removedAt };
 type TieRow = typeof contactTies.$inferSelect;

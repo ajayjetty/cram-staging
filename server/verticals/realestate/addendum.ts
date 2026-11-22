@@ -32,7 +32,7 @@
 import { forClaude } from "../../whichOne";
 import { resultLine, resultText } from "../../sendResult";
 
-export type AmendedTerm = {
+type AmendedTerm = {
   /** What the parties call it. */
   label: string;
   /** What the contract says now. Null when this is a new term rather than a change. */
@@ -41,14 +41,14 @@ export type AmendedTerm = {
   to: string;
 };
 
-export type StruckClause = {
+type StruckClause = {
   /** The clause as the owner referred to it: "14", "14.2", "the option to renew". */
   reference: string;
   /** What it says, when we could find it in the contract. */
   text?: string | null;
 };
 
-export type AddendumInput = {
+type AddendumInput = {
   /** The contract being amended. */
   contract: {
     title: string;
@@ -88,7 +88,7 @@ const ordinal = (n: number): string => {
  * A number, or a number with a sub-part. Anything else is the owner describing a clause
  * from memory, which is a fine way to talk and a terrible way to amend a contract.
  */
-export function clauseIsIdentified(s: StruckClause): boolean {
+function clauseIsIdentified(s: StruckClause): boolean {
   // parse-only: a clause number's format, and a length
   return /^\d+(\.\d+)*$/.test(s.reference.trim()) || Boolean(s.text && s.text.trim().length > 20);
 }

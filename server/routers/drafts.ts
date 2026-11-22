@@ -12,9 +12,9 @@ const KIND_WORD: Record<string, string> = { page: "Page", post: "Post", email: "
 const STATUS_WORD: Record<string, string> = { draft: "Draft", flagged: "Draft, a figure to check", held: "Waiting for your yes", done: "Done" };
 
 /** Where a draft stands, typed, as stored (entities/horizontal/draft.ts DRAFT_STATUSES): draft, flagged, held or done on the shelf. */
-export type DraftShelfStatus = (typeof DRAFT_STATUSES)[number];
+type DraftShelfStatus = (typeof DRAFT_STATUSES)[number];
 
-export type DraftShelfRow = {
+type DraftShelfRow = {
   id: number; kind: string; what: string; title: string; state: string; version: number; madeAt: string;
   /** Where it stands, typed (`state` says it in words); `publishedAt`: when this version was published (ISO), null when it is not. */
   status: DraftShelfStatus; publishedAt: string | null;

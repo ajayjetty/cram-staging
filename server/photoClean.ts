@@ -13,7 +13,7 @@
  * Any other format (a phone's HEIC photo, a GIF) has no public copy made here: null, and the caller says so. Pure.
  */
 
-export type CleanPhoto = { bytes: Buffer; mime: "image/jpeg" | "image/png" | "image/webp" };
+type CleanPhoto = { bytes: Buffer; mime: "image/jpeg" | "image/png" | "image/webp" };
 
 /** The public copy, or null when the format is not one cleaned here. */
 export function publicCopy(src: Buffer): CleanPhoto | null {
@@ -24,7 +24,7 @@ export function publicCopy(src: Buffer): CleanPhoto | null {
 }
 
 /** The orientation an EXIF block states (1 to 8), or null. Reads the TIFF header and the first directory only. */
-export function exifOrientation(app1: Buffer): number | null {
+function exifOrientation(app1: Buffer): number | null {
   // app1: the segment's body after its length: "Exif\0\0" then the TIFF data.
   if (app1.length < 14 || app1.subarray(0, 6).toString("latin1") !== "Exif\u0000\u0000") return null;
   const t = app1.subarray(6);
@@ -58,7 +58,7 @@ function orientationSegment(o: number): Buffer {
 }
 
 /** A JPEG with its metadata segments left out (above). Null when its structure cannot be followed. */
-export function cleanJpeg(src: Buffer): Buffer | null {
+function cleanJpeg(src: Buffer): Buffer | null {
   const out: Buffer[] = [src.subarray(0, 2)];
   let orientation: number | null = null;
   let i = 2;
@@ -94,7 +94,7 @@ export function cleanJpeg(src: Buffer): Buffer | null {
 const PNG_DROP = new Set(["eXIf", "tEXt", "zTXt", "iTXt", "tIME"]);
 
 /** A PNG with its text, EXIF and time chunks left out. Null when its structure cannot be followed. */
-export function cleanPng(src: Buffer): Buffer | null {
+function cleanPng(src: Buffer): Buffer | null {
   const out: Buffer[] = [src.subarray(0, 8)];
   let i = 8;
   while (i + 12 <= src.length) {
@@ -110,7 +110,7 @@ export function cleanPng(src: Buffer): Buffer | null {
 }
 
 /** A WebP with its EXIF and XMP chunks left out and its header flags for them cleared. Null when its structure cannot be followed. */
-export function cleanWebp(src: Buffer): Buffer | null {
+function cleanWebp(src: Buffer): Buffer | null {
   const chunks: Buffer[] = [];
   let i = 12;
   while (i + 8 <= src.length) {
@@ -131,22 +131,7 @@ export function cleanWebp(src: Buffer): Buffer | null {
   return Buffer.concat([head, body]);
 }
 
-/** Whether a JPEG still carries an EXIF GPS block or XMP: for the proof that a copy is clean. Pure. */
-export function jpegHasLocation(src: Buffer): boolean {
-  let i = 2;
-  while (i + 4 <= src.length && src[i] === 0xff) {
-    const marker = src[i + 1];
-    if (marker === 0xda || marker === 0xd9) return false;
-    const len = src.readUInt16BE(i + 2);
-    if (marker === 0xe1) {
-      const body = src.subarray(i + 4, i + 2 + len);
-      if (body.subarray(0, 4).toString("latin1") === "http") return true;           // XMP
-      if (body.subarray(0, 6).toString("latin1") === "Exif\u0000\u0000" && hasGpsPointer(body)) return true;
-    }
-    i += 2 + len;
-  }
-  return false;
-}
+
 
 /** An EXIF block's first directory names a GPS directory (tag 0x8825). */
 function hasGpsPointer(app1: Buffer): boolean {

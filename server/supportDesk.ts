@@ -20,14 +20,14 @@
 import { extractJsonObject } from "./businessContext";
 import { outputForm } from "./_core/outputForms";
 
-export const SUPPORT_THREAD = "support thread";
-export const SUPPORT_REPLY = "support reply";
-export const SUPPORT_STATE = "support status";
+const SUPPORT_THREAD = "support thread";
+const SUPPORT_REPLY = "support reply";
+const SUPPORT_STATE = "support status";
 export const SUPPORT_TAKEN = "support taken";
 export const SUPPORT_KIND = "support kind";
 
-export const SUPPORT_KINDS = ["bug", "how_to", "request", "billing", "other"] as const;
-export type SupportKind = (typeof SUPPORT_KINDS)[number];
+const SUPPORT_KINDS = ["bug", "how_to", "request", "billing", "other"] as const;
+type SupportKind = (typeof SUPPORT_KINDS)[number];
 
 export type DeskRow = { id: number; body: string; subjectLabel?: string | null; createdAt: Date | string }; // createdAt: NOT NULL on notes
 
@@ -66,7 +66,7 @@ function readTaken(body: string): { id: number; name: string } | null {
 }
 
 /** What a kind row says, or null when it is not one of ours. */
-export function readKind(body: string): { kind: SupportKind; about: string | null } | null {
+function readKind(body: string): { kind: SupportKind; about: string | null } | null {
   const o = extractJsonObject(body ?? "");
   const kind = SUPPORT_KINDS.find((k) => k === o?.kind);
   if (!kind) return null;
@@ -168,7 +168,7 @@ export function lastExchangeMessages(rows: DeskRow[]): Array<{ fromUs: boolean; 
     .map((r) => ({ fromUs: r.subjectLabel === SUPPORT_REPLY, text: r.body }));
 }
 
-export type WeekRead = {
+type WeekRead = {
   /** Exchanges that began or closed in the window, or are still open. */
   total: number;
   byKind: Array<{ kind: SupportKind | "not_named" | "open"; n: number }>;
@@ -213,7 +213,7 @@ export function weekRead(threads: Array<{ businessId: number; business: string; 
 }
 
 /** The form Claude fills when a thread is marked done. */
-export const KIND_SCHEMA = outputForm({
+const KIND_SCHEMA = outputForm({
   name: "support_kind",
   schema: {
     type: "object",

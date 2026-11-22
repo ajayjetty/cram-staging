@@ -61,7 +61,7 @@ export function grantIsLive(g: StandingPermission, nowMs: number): boolean {
 
 // ── What makes a request unusual ────────────────────────────────────────────────
 
-export type ActionFacts = {
+type ActionFacts = {
   action: string;
   /** How many people this reaches. */
   recipientCount?: number;
@@ -80,7 +80,7 @@ export type ActionFacts = {
   grantEditedSinceLastUse?: boolean;
 };
 
-export type AnomalyResult = {
+type AnomalyResult = {
   /** Empty means routine, and a standing permission may cover it. */
   reasons: string[];
   routine: boolean;
@@ -95,7 +95,7 @@ export type AnomalyResult = {
  */
 const OUT_OF_RANGE = 10;
 
-export function anomalyCheck(facts: ActionFacts, grant?: StandingPermission | null): AnomalyResult {
+function anomalyCheck(facts: ActionFacts, grant?: StandingPermission | null): AnomalyResult {
   const reasons: string[] = [];
 
   if (facts.confidentialFlagged) {
@@ -133,7 +133,7 @@ export function anomalyCheck(facts: ActionFacts, grant?: StandingPermission | nu
   return { reasons, routine: reasons.length === 0 };
 }
 
-export type Decision = {
+type Decision = {
   /** The band this actually runs in, after grants and anomalies. */
   band: 1 | 3;
   /** Why the owner is being asked, when they are. */

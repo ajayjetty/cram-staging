@@ -5,7 +5,7 @@
  * opened. The one place this line is made: the server's cards (server/entities/display.ts displayLine) and the web's lines
  * (client/src/lib/recordWhole.ts wholeLine) both call it; the phone shows the server's lines as sent. Pure.
  */
-export type StatedFact = { label: string; value: string };
+type StatedFact = { label: string; value: string };
 
 export function recordLine(stated: ReadonlyArray<StatedFact> | null | undefined): string {
   return (stated ?? []).map((e) => (e.label ? `${e.label}: ${e.value}` : e.value)).join(" · ");

@@ -27,12 +27,12 @@ import { dealOpen } from "./entities/deal";
 
 export type Holder = { userId: number | null; who: string };
 
-export type HeldItem = TeamWorkItem & { kind: "deal" | "search" };
+type HeldItem = TeamWorkItem & { kind: "deal" | "search" };
 
 const OWNER = "the owner";
 
 /** Pure: the holder of one deal, from its column, the team file and the names on the account. */
-export function dealHolderOf(
+function dealHolderOf(
   assignedTo: number | null | undefined,
   teamName: string | null | undefined,
   people: { holder: number | null; names: Map<number, string> },

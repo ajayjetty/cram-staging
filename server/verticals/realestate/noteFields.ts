@@ -14,7 +14,7 @@ import { inList } from "../../inList";
 import { entityAttributeDefs, entityAttributeValues, listingHistory, listings } from "../../../drizzle/schema";
 import { getDb } from "../../db";
 
-export type NotesPlan = { uploadId: number; listings: number; fields: Array<{ key: string; why: "the same on every listing" | "named"; values: number; sample: string }>; offs: Array<{ listingId: number; key: string }> };
+type NotesPlan = { uploadId: number; listings: number; fields: Array<{ key: string; why: "the same on every listing" | "named"; values: number; sample: string }>; offs: Array<{ listingId: number; key: string }> };
 
 /** The plan for an upload's listings. Read only. */
 export async function notesPlan(businessId: number, uploadId: number, named: readonly string[] = []): Promise<NotesPlan> {
@@ -42,13 +42,7 @@ export async function notesPlan(businessId: number, uploadId: number, named: rea
   return plan;
 }
 
-/** The plan, as lines. Pure. */
-export function notesPlanLines(p: NotesPlan): string[] {
-  return [
-    `upload #${p.uploadId}: ${p.listings} live listings; ${p.fields.length} fields to take off them (${p.offs.length} values):`,
-    ...p.fields.map((f) => `  ${f.key} (${f.why}), ${f.values} values, e.g. "${f.sample}${f.sample.length >= 100 ? "..." : ""}"`),
-  ];
-}
+
 
 /** The plan, written in one transaction, each listing's values taken off on its line of the record of changes. Throws a refusal. */
 export async function applyNotes(businessId: number, p: NotesPlan): Promise<number> {

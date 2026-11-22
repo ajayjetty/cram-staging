@@ -17,8 +17,8 @@ import { factSlot } from "../../entities/factSlot";
 import { APPOINTMENT } from "../../entities/horizontal/appointment";
 import { TASK } from "../../entities/horizontal/task";
 
-export const BOOK_APPOINTMENT = "book_appointment";
-export const ADD_TASK = "add_task";
+const BOOK_APPOINTMENT = "book_appointment";
+const ADD_TASK = "add_task";
 
 /** One op of a record, run through the change door as the tool that owns it now (OpSpec.tool). */
 async function runOwnOp(ctx: CapabilityCtx, kind: string, op: string, patch: Record<string, unknown>, byTool: string): Promise<string> {

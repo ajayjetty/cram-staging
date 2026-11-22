@@ -73,7 +73,7 @@ export const REAL_ESTATE_ENTITIES = [LISTING, PROPERTY, DEAL, DEAL_PARTY, TENANC
  * The trade's contracts written through their stores that are no record kind of the doors (G3.15), and its tables described
  * on 10-19 (an owner's page address, a tenant texting line: ownerLinks.ts), registered as the module's `described`.
  */
-export const REAL_ESTATE_STORE_ONLY = [WORK_HANDOFF, OWNER_FILE,
+const REAL_ESTATE_STORE_ONLY = [WORK_HANDOFF, OWNER_FILE,
   // A client search's says, classes, place rules and named needs, and a kept ranking's rows (0046, 0047): written with their
   // search or ranking only (searchParts.ts, rankingKept.ts), no record kind of their own.
   ...SEARCH_CHILDREN, SEARCH_RANKING_ROW,

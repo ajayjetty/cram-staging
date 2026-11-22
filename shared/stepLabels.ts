@@ -14,7 +14,7 @@
  */
 
 /** The steps the owner is most likely to watch, in their words. */
-export const STEP_LABELS: Record<string, string> = {
+const STEP_LABELS: Record<string, string> = {
   update_knowledge_base: "Saving what I learned",
   // Every other tool, each in his words (10-09). Grouped as the tools are; a tool's name is never shown.
   read_file: "Reading your file",
@@ -53,7 +53,7 @@ export function registerStepLabel(tool: string, label: string): void {
 }
 
 /** What a step with no line of its own shows: never the tool's name. */
-export const WORKING_ON_IT = "Working on it";
+const WORKING_ON_IT = "Working on it";
 
 /**
  * EACH KIND OF RECORD, AS HE SAYS IT WHEN THERE ARE MANY (the owner's screen, 10-10: "Looking through your
@@ -61,7 +61,7 @@ export const WORKING_ON_IT = "Working on it";
  * its plural from here. A kind with no words here shows "records", never its stored name. stepLinesPlain.test.ts
  * fails when a kind the app has is missing from this table.
  */
-export const KIND_PLURALS: Record<string, string> = {
+const KIND_PLURALS: Record<string, string> = {
   customer: "customers", appointment: "appointments", campaign: "campaigns", task: "tasks", note: "notes",
   partner: "partners", media: "photos and videos", document: "documents",
   deal: "deals", client_search: "client searches", party: "people on your deals", repair: "repair requests", terms_round: "rounds of terms", nnn_charge: "NNN charges",
@@ -108,7 +108,7 @@ export function earlierSteps<T extends { label: string; status: string }>(steps:
 }
 
 /** After the last step, while the answer itself is written. */
-export const WRITING_ANSWER = "Writing your answer";
+const WRITING_ANSWER = "Writing your answer";
 
 /** The model's own work in a turn, as one step line (chatRouter.ts, each model call). */
 export const THINKING_STEP = "Working on your answer";
@@ -169,7 +169,7 @@ export function keepingLine(names: string[], kept: number): string {
  */
 // Never a step's search words or query (the owner, 10-09): those say how it looks, and can be code.
 const OBJECT_ARGS = ["name", "fileName", "file", "address", "client", "property", "title"] as const;
-export function stepObject(args?: Record<string, unknown> | null): string {
+function stepObject(args?: Record<string, unknown> | null): string {
   for (const k of OBJECT_ARGS) {
     const v = args?.[k];
     const s = Array.isArray(v) ? v.filter((x) => typeof x === "string").join(", ") : typeof v === "string" ? v : "";

@@ -57,26 +57,4 @@ export function tenancyRentShown(t: { rentMonthly?: number | null; rentRateValue
   return rentMonthlyShown(t.rentMonthly) || rentRateShown(t.rentRateValue, t.rentRateUnit, t.rentRateBasis);
 }
 
-/** A rent as it is shown. Pure. */
-export function rentShown(rent: string | null | undefined): string {
-  const raw = String(rent ?? "").trim();
-  if (!raw) return "";
-  const [first, ...rest] = raw.split(" ").filter(Boolean);
-  // "4,500/mo": the figure, then what follows the slash, kept. Only words after the slash:
-  // "1/2 of gross sales" is not a rent of one dollar.
-  const slash = first.indexOf("/");
-  const head = slash > 0 ? first.slice(0, slash) : first;
-  const tail = slash > 0 ? first.slice(slash) : "";
-  const letters = (w: string) => w.length > 0 && Array.from(w.toLowerCase()).every((ch) => ch >= "a" && ch <= "z");
-  if (tail && !tail.slice(1).split("/").every(letters)) return raw;
-  // ONLY WHEN THE FIGURE IS THE RENT. What follows must be how a rent is quoted ("NNN", "a
-  // month", "plus utilities"). "3 months free then 4,500", "4500 to 5000" and "12 months at
-  // 4,500" open with a number that is not the rent: shown as he wrote them (found by review, 10-01).
-  const quoted = (w: string) => { const k = w.toLowerCase().split("/").filter(Boolean); return k.length > 0 && k.every((x) => RENT_WORDS.has(x.split(",").join("").split(".").join(""))); };
-  if (!rest.every(quoted)) return raw;
-  const n = figureOf(head);
-  if (n == null) return raw;
-  const cents = Math.round(n * 100) % 100 !== 0;
-  const figure = `$${n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`;
-  return [`${figure}${tail}`, ...rest].join(" ");
-}
+

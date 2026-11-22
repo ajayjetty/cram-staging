@@ -51,7 +51,7 @@ export async function toOwnSideOnly(businessId: number, documentIds: number[], c
 }
 
 /** What a document's send goes as, at his yes: refused (why), or its PDFs, whether they go stamped DRAFT, and whether a blank is shown. */
-export type CarriedOutcome =
+type CarriedOutcome =
   | { why: string; failed: string }
   | { attachments: Array<{ filename: string; content: Buffer }>; asDraft: boolean; blanksShown: boolean };
 

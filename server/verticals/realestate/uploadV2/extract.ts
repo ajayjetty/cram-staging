@@ -23,10 +23,10 @@ import { extractionPrompt, FIX_ROUNDS_MOST, fixMinutesMost, pagePrompt, type Ext
 import type { Page } from "../../../modules/file-reading/pages";
 
 /** No stream event for this long is a stuck connection (env UPLOAD_STUCK_MS): the one timeout of the read. */
-export const stuckMs = (): number => Number(process.env.UPLOAD_STUCK_MS) || 600_000;
+const stuckMs = (): number => Number(process.env.UPLOAD_STUCK_MS) || 600_000;
 
 /** What the sandbox call hands back: the files it left in its output folder. */
-export type SandboxFile = { name: string; text: string; bytes?: Buffer };
+type SandboxFile = { name: string; text: string; bytes?: Buffer };
 /** Which limit of the loop's cap ended the call, and the rounds the newest report.json held (L102b). */
 export type CapHit = { by: "rounds" | "minutes" | "no-round"; rounds: number };
 
@@ -109,7 +109,7 @@ export function roundsCap(a: { name: (id: string) => Promise<string>; download: 
 export type PageCall = (a: { businessId: number; docId: number; pageNo: number; instruction: string; signal: AbortSignal }) => Promise<string>;
 
 /** The production sandbox call: the document and its text (and a kept parser) in the sandbox, one streamed call with code execution. */
-export const sandboxCall: SandboxCall = async ({ businessId, docId, instruction, extra, signal, onStep }) => {
+const sandboxCall: SandboxCall = async ({ businessId, docId, instruction, extra, signal, onStep }) => {
   const { openForSandbox, filesApiUploader } = await import("../../../sandboxFiles");
   const opened = await openForSandbox(businessId, [docId]);
   // The document in the sandbox, and a scan's pages shown as images too (openForSandbox's own rule for a scan).
@@ -127,7 +127,7 @@ export const sandboxCall: SandboxCall = async ({ businessId, docId, instruction,
  * files. Ended by the cap, the newest files written before it are the hand-back (none written: it fails with its reason). Else the
  * files of the reply, as before.
  */
-export async function sandboxStream({ businessId, docId, content, signal, onStep }: { businessId: number; docId: number; content: unknown[]; signal: AbortSignal; onStep: (s: string) => void }): Promise<{ files: SandboxFile[]; callMs: number; capped?: CapHit }> {
+async function sandboxStream({ businessId, docId, content, signal, onStep }: { businessId: number; docId: number; content: unknown[]; signal: AbortSignal; onStep: (s: string) => void }): Promise<{ files: SandboxFile[]; callMs: number; capped?: CapHit }> {
   const { downloadSandboxFile, fileIdsWritten, sandboxFileName } = await import("../../../sandboxFiles");
   const { invokeLLM } = await import("../../../_core/llm");
   const { modelFor } = await import("../../../_core/models");
@@ -172,7 +172,7 @@ export async function sandboxStream({ businessId, docId, content, signal, onStep
 }
 
 /** The production page call: one page's text to Claude, its lines back (no sandbox). */
-export const pageCall: PageCall = async ({ instruction, signal }) => {
+const pageCall: PageCall = async ({ instruction, signal }) => {
   const { invokeLLM } = await import("../../../_core/llm");
   const { modelFor } = await import("../../../_core/models");
   const out = await invokeLLM({ model: modelFor.reportCodeReader(), purpose: "upload.page", signal, messages: [{ role: "user", content: instruction }] });
@@ -181,7 +181,7 @@ export const pageCall: PageCall = async ({ instruction, signal }) => {
 };
 
 /** The parser kept for this layout, when one is (written for this hand-back's version). */
-export async function cachedParser(fingerprint: string): Promise<{ id: number; program: string } | null> {
+async function cachedParser(fingerprint: string): Promise<{ id: number; program: string } | null> {
   const db = await getDb();
   if (!db) return null;
   const [row] = await db.select({ id: parserCache.id, program: parserCache.program }).from(parserCache)
@@ -190,7 +190,7 @@ export async function cachedParser(fingerprint: string): Promise<{ id: number; p
 }
 
 /** The parser kept by its fingerprint: a new one made, a kept one put right when Claude fixed it, its use counted. Its id. */
-export async function keepParser(fingerprint: string, program: string, hit: { id: number; program: string } | null): Promise<number | null> {
+async function keepParser(fingerprint: string, program: string, hit: { id: number; program: string } | null): Promise<number | null> {
   const db = await getDb();
   if (!db) return null;
   if (hit) {
@@ -239,7 +239,7 @@ const fileNamed = (files: SandboxFile[], name: string) => files.filter((f) => f.
  * A page's lines from the fallback, each made the stored shape as the parser's are (a value not of its type kept as none with
  * its raw, flagged); the page's own number on every line. A page that gives no line, or a line that is not JSON, fails. Pure.
  */
-export function pageLinesOf(pageNo: number, text: string, flags: string[]): { suites: SuiteLine[]; properties: PropertyLine[] } | { why: string } {
+function pageLinesOf(pageNo: number, text: string, flags: string[]): { suites: SuiteLine[]; properties: PropertyLine[] } | { why: string } {
   const suites: SuiteLine[] = [], properties: PropertyLine[] = [];
   const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("{"));
   if (!lines.length) return { why: `page ${pageNo}: the fallback gave no lines` };

@@ -12,12 +12,12 @@ import { optionalRead } from "../notRead";
 import { recordUsage } from "./usage";
 import { modelFor, vendorAddress } from "./models";
 
-export type GenerateImageOptions = {
+type GenerateImageOptions = {
   prompt: string;
   originalImages?: Array<{ url?: string; b64Json?: string; mimeType?: string }>;
 };
 
-export type GenerateImageResponse = { url?: string };
+type GenerateImageResponse = { url?: string };
 
 /** The image service's own prompt length: a longer prompt is cut to it, and the cut is warned, never quiet. */
 function providerFit(prompt: string, max: number): string {
@@ -34,8 +34,8 @@ const IMAGEN_MODEL = modelFor.image();
  * the owner (a post's new picture, an ad's picture). A setting's name is ours to read, never his.
  */
 /** A picture the provider did not make: no provider's name, and no claim about whose side it is on. */
-export const PICTURE_NOT_MADE = "The picture could not be made just now";
-export const PICTURE_CANNOT_BE_MADE = "A picture cannot be made just now, for a reason on our side, not yours";
+const PICTURE_NOT_MADE = "The picture could not be made just now";
+const PICTURE_CANNOT_BE_MADE = "A picture cannot be made just now, for a reason on our side, not yours";
 
 export async function generateImage(options: GenerateImageOptions): Promise<GenerateImageResponse> {
   // The platform's budget for the period (MODEL_CAP_SCOPE=platform): used up, no picture is made.
@@ -85,7 +85,7 @@ export async function generateImage(options: GenerateImageOptions): Promise<Gene
  * AN IMAGE'S TYPE, READ, NEVER GUESSED (Rule 4, BUILD-1031): the type the provider or the file states, else the type its own first bytes
  * show (PNG, JPEG, WebP or GIF). Bytes that are none of these are not stored as a picture: thrown, said as the type not on file. Pure.
  */
-export function imageTypeOf(stated: string | null | undefined, bytes: Buffer): string {
+function imageTypeOf(stated: string | null | undefined, bytes: Buffer): string {
   const said = (stated ?? "").trim();
   if (said) return said;
   // parse-only: the file formats' own magic numbers
@@ -129,7 +129,7 @@ async function generateWithGemini(apiKey: string, prompt: string): Promise<Gener
 // Gemini image model (aka "nano banana") used for image EDITING (image + text → image).
 const IMAGE_EDIT_MODEL = modelFor.imageEdit();
 
-export type EditImageOptions = {
+type EditImageOptions = {
   prompt: string;     // the edit instruction (e.g. "make it brighter, add a snowy background")
   baseImage: string;  // the source image as a data URI or raw base64
   mimeType?: string;  // defaults to image/png (used only when baseImage is raw base64)

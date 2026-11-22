@@ -12,7 +12,7 @@ import { defineEntity } from "../defineEntity";
 import { fact } from "../facts";
 import { entityStore } from "../store";
 
-export const FEATURE_REQUEST_STATUSES = ["open", "planned", "built"] as const;
+const FEATURE_REQUEST_STATUSES = ["open", "planned", "built"] as const;
 const WHOLE = Number.MAX_SAFE_INTEGER;
 const OURS = "moved by our team and the Asked for screen";
 

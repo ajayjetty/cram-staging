@@ -65,7 +65,7 @@ const stamp = (v: unknown): number => {
  * A WRITE OF A CLIENT'S SEARCH THE STORE REFUSED (G3.11, 10-17): thrown by the doors below, never swallowed (G8: the old
  * remember returned no id and said nothing). Its message is the refusal in his words; the tools say it.
  */
-export class SearchRefused extends Error {
+class SearchRefused extends Error {
   constructor(readonly words: string) { super(words); this.name = "SearchRefused"; }
 }
 
@@ -118,7 +118,7 @@ export async function listArchivedSearches(businessId: number): Promise<StoredSe
  * the classes and his words as the reader reads them, the requirement as it stands typed (`typed`), and the client and the
  * deal by id. Pure.
  */
-export function searchOfProjection(p: Projection): StoredSearch {
+function searchOfProjection(p: Projection): StoredSearch {
   const f = p.facts;
   // A value kept in a shape the reader does not read is our fault: said, never read as no needs.
   const odd = Object.keys(p.untyped);
@@ -142,14 +142,14 @@ export function searchOfProjection(p: Projection): StoredSearch {
 const newestFirst = (a: StoredSearch, b: StoredSearch) => b.touchedAt - a.touchedAt || b.id - a.id;
 
 /** The searches matching the search form's filters, read in SQL by the store; a refused filter is said. */
-export async function findSearches(businessId: number, filter: Record<string, unknown>): Promise<StoredSearch[] | { refused: string }> {
+async function findSearches(businessId: number, filter: Record<string, unknown>): Promise<StoredSearch[] | { refused: string }> {
   // A FAILED READ IS THROWN, ALWAYS (G8, 10-17): it is never "none on file", for a caller that writes or one that answers.
   const found = await findSearchRecords(businessId, filter);
   if (!Array.isArray(found)) return found;
   return found.map(searchOfProjection).sort(newestFirst);
 }
 
-export async function readSearches(businessId: number, want: "active" | "archived"): Promise<StoredSearch[]> {
+async function readSearches(businessId: number, want: "active" | "archived"): Promise<StoredSearch[]> {
   const found = await findSearches(businessId, { status: [want] });
   if (!Array.isArray(found)) throw new Error(found.refused);
   return found;
@@ -161,10 +161,7 @@ export async function searchById(businessId: number, id: number): Promise<(Store
   return p ? { ...searchOfProjection(p), archived: p.facts.status === "archived" } : null;
 }
 
-/** Make this search the current focus, without changing a word of it: its time only, no fact, no change line. */
-export async function focusOnSearch(businessId: number, id: number): Promise<void> {
-  written(await SEARCH_STORE.update(businessId, id, {}, { columns: { updatedAt: new Date() } }));
-}
+
 
 /**
  * Give a search the client's name, once the owner has said it.
@@ -225,7 +222,7 @@ export async function pickRequirement(
 }
 
 /** "#1400", "1400" or 1400 → 1400; anything else → null. */
-export function readSearchId(v: unknown): number | null {
+function readSearchId(v: unknown): number | null {
   if (v == null) return null;
   // parse-only: our own "#n" id form
   const t = String(v).trim().replace(/^#/, "");
@@ -235,7 +232,7 @@ export function readSearchId(v: unknown): number | null {
 export const saidSearchId = (v: unknown): boolean => v != null && String(v).trim() !== "";
 
 /** The client searches to choose from, with their ids, and nothing changed. */
-export function searchChoices(rows: StoredSearch[], lead?: string): string {
+function searchChoices(rows: StoredSearch[], lead?: string): string {
   if (!rows.length) return `No client's needs are on file.${needsNote()}`;
   // The field and the value to send, by name: told only to "pass their id", Claude
   // sent the name again.
@@ -339,10 +336,10 @@ export type ParsedExport = {
 
 
 /** The export's headings are there and no listing is under them. */
-export const NO_LISTINGS = "it has its column headings and no listings under them, so the search behind it found nothing";
+const NO_LISTINGS = "it has its column headings and no listings under them, so the search behind it found nothing";
 
 /** A file whose columns Claude has not named yet: it is not read as listings until it is. */
-export const NOT_NAMED = "its columns have not been named yet: open it and name which heading is which (change_record kind upload op name, columns), and it is read by them";
+const NOT_NAMED = "its columns have not been named yet: open it and name which heading is which (change_record kind upload op name, columns), and it is read by them";
 
 // ── Resolving a parsed export against the requirement ───────────────────────────
 //
@@ -372,7 +369,7 @@ function oneSizeOf(a: Record<string, unknown>): number | null {
   return lo ?? hi ?? (typeof a.sizeSf === "number" ? a.sizeSf : null) ?? asNum(a.buildingSf);
 }
 /** "$3,546,000 ($266/SF)": the asking price, and its price per SF when the size is one figure. Pure. */
-export function priceWithPerSf(price: number, a: Record<string, unknown>): string {
+function priceWithPerSf(price: number, a: Record<string, unknown>): string {
   const sf = oneSizeOf(a);
   return `${fmtMoney(price)}${sf != null && sf > 0 ? ` (${fmtMoney(price / sf)}/SF)` : ""}`;
 }
@@ -815,7 +812,7 @@ export function tiedValueOf(f: ReadCriterion & { tie: FieldTie }, a: Record<stri
  * to a field on file. A figure or a money value is its number, a yes or no "true" or "false", a day or words as stored.
  * Throws when they cannot be read (a tied need is never scored on values that were not read).
  */
-export async function withListingFields(businessId: number, options: ComparableOption[], criteria: Criterion[]): Promise<void> {
+async function withListingFields(businessId: number, options: ComparableOption[], criteria: Criterion[]): Promise<void> {
   const reads = (criteria as ReadCriterion[]).filter((c) => c.tie).map((c) => readsOfTieField(c.tie!.field));
   // parse-only: our own read names (custom:<key>, extra:<key>)
   const keys = new Set(reads.filter((r) => r.startsWith(CUSTOM_READS)).map((r) => r.slice(CUSTOM_READS.length)));
@@ -879,7 +876,7 @@ async function withOtherFacts(businessId: number, rows: Array<Record<string, num
  * ranked above a San Jose space that fit exactly, for a client who asked for San Jose.
  * In area first, unplaceable next, out of area last. Nothing is removed for it.
  */
-export function orderKept<T extends { option: ComparableOption; score: number; excludedBy?: string; unstated?: number }>(
+function orderKept<T extends { option: ComparableOption; score: number; excludedBy?: string; unstated?: number }>(
   ranked: T[],
   resolved: Pick<Resolved, "sizeFit" | "place">,
 ): T[] {
@@ -905,7 +902,7 @@ export function orderKept<T extends { option: ComparableOption; score: number; e
  * said as a preference keep ranking as before. Shared by scoring and the survey, so the
  * two can never disagree about what fits.
  */
-export function ruleOutOfArea<T extends { option: ComparableOption; excludedBy?: string }>(
+function ruleOutOfArea<T extends { option: ComparableOption; excludedBy?: string }>(
   ranked: T[],
   resolved: Pick<Resolved, "place" | "outOfAreaTown" | "askedTowns" | "areaSaid">,
   locReq: { mustHave?: boolean } | undefined,
@@ -927,7 +924,7 @@ export function ruleOutOfArea<T extends { option: ComparableOption; excludedBy?:
  * set aside with the reason said. Anything else excluded ("second floor") is read back to
  * the owner and checked by hand; nothing here guesses it out of a listing.
  */
-export function ruleOutExcluded<T extends { option: ComparableOption; excludedBy?: string }>(
+function ruleOutExcluded<T extends { option: ComparableOption; excludedBy?: string }>(
   ranked: T[],
   resolved: Pick<Resolved, "town">,
   exclusions: string[] | undefined,
@@ -944,7 +941,7 @@ export function ruleOutExcluded<T extends { option: ComparableOption; excludedBy
 }
 
 /** What the place rules did, for the reply: each rule with the towns it ruled out, and what could not be placed. */
-export type AreaOutcome = { said: string[]; unplaced: string[] };
+type AreaOutcome = { said: string[]; unplaced: string[] };
 
 /**
  * PLACE RULES, WORKED OUT FROM COORDINATES (Improvement 47, Bug 119; the owner 09-30: "is there
@@ -958,7 +955,7 @@ export type AreaOutcome = { said: string[]; unplaced: string[] };
  * coordinates of its own. A listing with no town and no point cannot be placed: it is left in
  * and named, never guessed out.
  */
-export function ruleOutByArea<T extends { option: ComparableOption; excludedBy?: string }>(
+function ruleOutByArea<T extends { option: ComparableOption; excludedBy?: string }>(
   ranked: T[],
   resolved: Pick<Resolved, "town">,
   rules: PlaceRule[] | undefined,
@@ -1048,15 +1045,15 @@ export function doubtfulRents(options: ComparableOption[]): Map<string, { rent: 
 }
 
 /** Why a listing with a doubtful rent is out: said once, by doubtfulLine, never in the ruled-out list. */
-export const DOUBTFUL_OUT = "its rent is far below the rest of the file, probably a misread";
-export const isDoubtfulOut = (why: string | undefined): boolean => why === DOUBTFUL_OUT;
+const DOUBTFUL_OUT = "its rent is far below the rest of the file, probably a misread";
+const isDoubtfulOut = (why: string | undefined): boolean => why === DOUBTFUL_OUT;
 
 /**
  * The doubtful rents he KEEPS: the listings Claude passed in keepRent, by listing id or
  * address exactly as listed. Kept, a rent is his to stand by: it is ranked on its figure and goes on
  * a survey. Returns the doubtful map without them. Pure.
  */
-export function withoutKept<T>(doubtful: Map<string, T>, options: ComparableOption[], keep: unknown): Map<string, T> {
+function withoutKept<T>(doubtful: Map<string, T>, options: ComparableOption[], keep: unknown): Map<string, T> {
   const ids = listingIdsOf(keep);
   if (!ids.length || !doubtful.size) return doubtful;
   const out = new Map(doubtful);
@@ -1127,7 +1124,7 @@ function scoreWithoutDoubtful(options: ComparableOption[], criteria: Criterion[]
  * a $3.2M cap). A listing over the cap and within the stretch Claude passed is kept, close and not a fit
  * (`overPriceCap` says why); one ruled out on price says its price and the cap. Mutates the rows.
  */
-export function settlePrice<R extends { option: ComparableOption; excludedBy?: string }>(ranked: R[], criteria: Criterion[]): void {
+function settlePrice<R extends { option: ComparableOption; excludedBy?: string }>(ranked: R[], criteria: Criterion[]): void {
   const c = criteria.find((x) => x.attribute === "salePrice") as ReadCriterion | undefined;
   const cap = c && typeof c.required === "number" ? c.required : null;
   if (!c || cap == null) return;
@@ -1161,7 +1158,7 @@ export function settlePrice<R extends { option: ComparableOption; excludedBy?: s
  * a row whose own Space Use is written otherwise is ruled out, with it. A row that states none stays.
  * Equality only (case and spacing aside): no word decides what a use means. Mutates.
  */
-export function ruleOutUses<T extends { option: ComparableOption; excludedBy?: string }>(
+function ruleOutUses<T extends { option: ComparableOption; excludedBy?: string }>(
   ranked: T[], uses: unknown,
   /** The client's own use on the search, when it has one: the reason then names it ("its use is Distribution, not flex or R&D"). */
   clientUses?: readonly string[],
@@ -1188,7 +1185,7 @@ const ownUse = (o: ComparableOption): string => (typeof o.attributes.spaceUse ==
  * stored-kind table when it can decide), so the listing of a building that is looked at is one the
  * rules would keep, when it has one. With no use on the search every listing is 1. Pure.
  */
-export function useFitOf(own: string, clientUses: readonly string[] | undefined, kinds: readonly string[] | undefined, uses: unknown): number {
+function useFitOf(own: string, clientUses: readonly string[] | undefined, kinds: readonly string[] | undefined, uses: unknown): number {
   const named = listArg(uses).map((u) => u.trim()).filter(Boolean);
   const theirs = Array.from(new Set((clientUses ?? []).map((u) => u.trim()).filter(Boolean)));
   if (!named.length && !theirs.length) return 1;
@@ -1204,7 +1201,7 @@ export function useFitOf(own: string, clientUses: readonly string[] | undefined,
 }
 
 /** What a row that states no use misses, against a client's use (a must): it is close, never a fit. */
-export const USE_UNSTATED = "its use";
+const USE_UNSTATED = "its use";
 
 /**
  * THE CLIENT'S USE IS A MUST (the test lane, 10-07: a client who must have flex or R&D got one fit,
@@ -1222,7 +1219,7 @@ export const USE_UNSTATED = "its use";
  * only a row with no use is left to mark. No word is read for a meaning. Mutates; returns the file
  * values Claude has still to classify, each with how many rows write it.
  */
-export function holdToClientUse<T extends { option: ComparableOption; excludedBy?: string }>(
+function holdToClientUse<T extends { option: ComparableOption; excludedBy?: string }>(
   ranked: T[], clientUses: readonly string[] | undefined, kinds: readonly string[] | undefined, uses: unknown,
 ): Map<string, number> {
   const unclassified = new Map<string, number>();
@@ -1260,7 +1257,7 @@ export function holdToClientUse<T extends { option: ComparableOption; excludedBy
  *   not stated (no figure, no meaning) to confirm, never ruled out (scoreOptions already says so)
  * The ranked list, the ruled-out list and the "to confirm" list all read this one verdict.
  */
-export function settleStatedCounts<R extends { option: ComparableOption; excludedBy?: string; unverified?: string[]; contributions?: Array<{ criterion: string; note?: string }> }>(
+function settleStatedCounts<R extends { option: ComparableOption; excludedBy?: string; unverified?: string[]; contributions?: Array<{ criterion: string; note?: string }> }>(
   ranked: R[], criteria: Criterion[],
 ): R[] {
   const musts = criteria.filter((c) => c.mustHave && c.direction === "higher" && !c.attribute.startsWith("feature:"));
@@ -1288,7 +1285,7 @@ export function settleStatedCounts<R extends { option: ComparableOption; exclude
 }
 
 /** The line the owner reads about doubted rents: which, and why. */
-export function doubtfulLine(doubtful: Map<string, { rent: number; middle: number }>, suffix = ""): string | null {
+function doubtfulLine(doubtful: Map<string, { rent: number; middle: number }>, suffix = ""): string | null {
   if (!doubtful.size) return null;
   const all = Array.from(doubtful.entries());
   const named = all.map(([label, d]) => `${label} at ${fmtRate(d.rent)}${suffix}`).join("; ");
@@ -1305,7 +1302,7 @@ export function doubtfulLine(doubtful: Map<string, { rent: number; middle: numbe
  * ZIP's middle, and listings the ranking had ruled out came back on the survey (found by
  * review, 10-01). Read only when the search has a place rule. A failed read is thrown: a rule is never left unapplied in silence.
  */
-export async function pointsForRules(businessId: number, options: ComparableOption[], area: PlaceRule[] | undefined): Promise<Map<string, Point> | undefined> {
+async function pointsForRules(businessId: number, options: ComparableOption[], area: PlaceRule[] | undefined): Promise<Map<string, Point> | undefined> {
   if (!area?.length) return undefined;
   return pointsByLabel(options, await listingPoints(businessId));
 }
@@ -1433,7 +1430,7 @@ export function rowFacts(a: Record<string, unknown>, rentUnit: "year" | "month" 
  * week" compares the newest with the one before it (marketWork.ts).
  */
 type OnFile = { id: number; fileName?: string | null; createdAt?: Date | string | null; contentHash?: string | null; kind?: string | null; charCount?: number | null };
-export type MarketExport = { id: number; fileName: string; createdAt: Date | string | null; contentHash: string | null; readings: MarketRow[]; columns: ColumnMap | null };
+type MarketExport = { id: number; fileName: string; createdAt: Date | string | null; contentHash: string | null; readings: MarketRow[]; columns: ColumnMap | null };
 
 /** The market exports among these documents, in their order, each with its readings and its columns. Pure. */
 export function marketExportsFrom(docs: OnFile[], readings: MarketRow[], maps: Map<number, ColumnMap>): MarketExport[] {
@@ -1455,7 +1452,7 @@ export async function marketExports(businessId: number, opts: ExportsRead = {}):
  * of these): `names`, the exports of these file names only; `cells: false`, each reading's typed facts without the file's cells
  * (for a caller that reads no cell: its options, its counts, its listings).
  */
-export type ExportsRead = { names?: string[]; cells?: boolean };
+type ExportsRead = { names?: string[]; cells?: boolean };
 
 /**
  * THE STRICT READERS: for a tool that TELLS THE OWNER what is on file. They throw where
@@ -1542,7 +1539,7 @@ export function exportAsOf(exp: { createdAt?: Date | string | null } | null | un
  * town was dropped. The kept row takes the town (and ZIP) another row of the same place states, when
  * it states none itself; a town it states is never replaced. Mutates `kept`.
  */
-export function fillPlace(kept: Record<string, unknown>, other: Record<string, unknown>): void {
+function fillPlace(kept: Record<string, unknown>, other: Record<string, unknown>): void {
   const blank = (v: unknown) => v == null || String(v).trim() === "";
   if (blank(kept.city) && !blank(other.city)) kept.city = other.city;
   if (blank(kept.postcode) && !blank(other.postcode)) kept.postcode = other.postcode;
@@ -1555,7 +1552,7 @@ export function fillPlace(kept: Record<string, unknown>, other: Record<string, u
  * carrying each other row as its own listing, so the ranking stands it on the listing that fits
  * (listingThatFits) and every map keyed by label holds one building. Pure.
  */
-export function buildingsOfRows(rows: Array<{ id: string; fileName: string; fields: ListingFields; propertyKey?: string }>): Array<ComparableOption & { file: string; also: string[] }> {
+function buildingsOfRows(rows: Array<{ id: string; fileName: string; fields: ListingFields; propertyKey?: string }>): Array<ComparableOption & { file: string; also: string[] }> {
   const byKey = new Map<string, ComparableOption & { file: string; also: string[] }>();
   for (const r of rows) {
     const o = optionOfListing(r);

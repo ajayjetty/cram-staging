@@ -22,7 +22,7 @@ import { inList } from "../../inList";
 import { businessDocuments, listingHistory, listings } from "../../../drizzle/schema";
 import { getDb } from "../../db";
 
-export type SamePlan = {
+type SamePlan = {
   uploadId: number;
   /** The earlier uploads of the same text, on file. */ earlier: Array<{ id: number; fileName: string }>;
   /** Their live readings, each with its listing. */ readingsOff: Array<{ id: number; uploadId: number; listingId: number | null; address: string }>;
@@ -87,18 +87,7 @@ export async function samePlan(businessId: number, uploadId: number): Promise<Sa
   return plan;
 }
 
-/** The plan, as lines. Pure. */
-export function samePlanLines(p: SamePlan): string[] {
-  if (!p.earlier.length) return [`upload #${p.uploadId}: no earlier upload on file has the same text`];
-  return [
-    `upload #${p.uploadId}: the same text as ${p.earlier.map((e) => `#${e.id} ${e.fileName}`).join(", ")}`,
-    `${p.readingsOff.length} readings of ${p.earlier.length === 1 ? "it" : "them"} to mark taken off`,
-    `${p.listingsOff.length} listings no live reading holds after that, to mark taken off:`, ...p.listingsOff.map((l) => `  #${l.id} ${l.address}`),
-    `${p.valuesOff.length} values only those readings stated, to take off:`, ...p.valuesOff.map((v) => `  #${v.listingId} ${v.address} ${v.field} = ${String(v.value)}`),
-    `${p.valuesSet.length} values from those readings that the live readings state otherwise, to set to the newest live reading's:`,
-    ...p.valuesSet.map((v) => `  #${v.listingId} ${v.address} ${v.field} ${String(v.from)} -> ${String(v.to)}`),
-  ];
-}
+
 
 /** The plan, written through the stores in one transaction, each change on its line. Returns what was written; throws a refusal. */
 export async function applySame(businessId: number, p: SamePlan): Promise<{ readings: number; listings: number; values: number }> {

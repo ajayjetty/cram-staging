@@ -22,7 +22,7 @@ import { fact } from "../facts";
 import { entityStore } from "../store";
 
 /** active (it stands), archived (forgotten, or corrected by a newer version), deleted (his own delete: its words erased, the bare row kept). */
-export const NOTE_STATUSES = ["active", "archived", "deleted"] as const;
+const NOTE_STATUSES = ["active", "archived", "deleted"] as const;
 /** How a knowledge entry came in (0130). */
 export const KNOWLEDGE_MEDIA = ["text", "voice", "photo"] as const;
 /** Who may see a knowledge entry (0130): private (his own chat only), internal (the default), publishable (on his yes). */
@@ -129,7 +129,7 @@ export const NOTE_PAGE = defineEntity({
 export const NOTE_PAGE_STORE = entityStore(NOTE_PAGE);
 
 /** Which page: its kind (its status in the table), what it is about and its key. */
-export type PageKey = { status: string; subjectType: string; subjectKey: string };
+type PageKey = { status: string; subjectType: string; subjectKey: string };
 
 /**
  * A KEPT PAGE'S ONE DOOR (G3.15): its words written over the page on file of that kind and key, through NOTE_PAGE_STORE,

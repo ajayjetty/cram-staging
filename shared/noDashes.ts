@@ -15,7 +15,7 @@
  * path wrote the reply. Only our own prefixes: "[Retail · CBRE]" and "[Open](url)" stay.
  */
 const LOG_LINE = /^\s*\[(?:OneLayer|ChatRouter|LLM|Orchestrator|Chat|Scheduler|documents|Documents|requirement|asked)\]/;
-export function withoutLogLines(text: string): string {
+function withoutLogLines(text: string): string {
   if (!text || !text.includes("[")) return text; // parse-only: a bracket character, before the log-line check
   const lines = text.split("\n");
   const kept = lines.filter((l) => !LOG_LINE.test(l)); // parse-only: our own server log prefixes

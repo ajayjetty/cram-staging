@@ -7,7 +7,7 @@ import type { ContactType } from "./contactType";
 
 /** One line: its words, a line under them, a word at the right, the deal it opens, the page it opens, a word that needs his eye. */
 export type CardLine = { text: string; detail?: string; right?: string; dealId?: number; url?: string; flag?: string };
-export type CardSectionKey = "who" | "permission" | "requirements" | "deals" | "tasks" | "documents" | "history";
+type CardSectionKey = "who" | "permission" | "requirements" | "deals" | "tasks" | "documents" | "history";
 export type CardSection = { key: CardSectionKey; title: string; lines: CardLine[] };
 /** asks: what he can ask about them (asksOf), chosen on the server so the web and the phone offer the same. */
 export type ContactCard = { id: number; name: string; type: ContactType | null; subtitle: string; sections: CardSection[]; asks: string[] };

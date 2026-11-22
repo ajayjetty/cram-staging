@@ -19,13 +19,13 @@ import { defineEntity, type EntityContract } from "../defineEntity";
 import { fact } from "../facts";
 
 /** Where a review was left: the review sites the product reads or asks for. A stored value outside the list is named as not of its type. */
-export const REVIEW_SOURCES = ["google", "yelp", "facebook", "tripadvisor", "healthgrades", "bbb", "avvo", "zillow"] as const;
+const REVIEW_SOURCES = ["google", "yelp", "facebook", "tripadvisor", "healthgrades", "bbb", "avvo", "zillow"] as const;
 /** A reply's state, as the database's own enum keeps it. */
-export const REPLY_STATUSES = reviewResponseStatusEnum.enumValues;
+const REPLY_STATUSES = reviewResponseStatusEnum.enumValues;
 /** A review site a request asks for, as the database's own enum keeps it. */
-export const REQUEST_PLATFORMS = reviewRequestPlatformEnum.enumValues;
+const REQUEST_PLATFORMS = reviewRequestPlatformEnum.enumValues;
 /** A request's state, as the database's own enum keeps it. */
-export const REQUEST_STATUSES = reviewRequestStatusEnum.enumValues;
+const REQUEST_STATUSES = reviewRequestStatusEnum.enumValues;
 
 /** No cap on words a customer or the crew wrote (rule 1): the column takes any length; this is only the form's bound. */
 const ANY_LENGTH = 1_000_000;

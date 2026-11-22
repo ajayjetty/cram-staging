@@ -21,7 +21,7 @@ import { observationsFor } from "./observations";
 import { marketPositionFor } from "./marketPosition";
 import { soft } from "./_core/soft";
 
-export type GoalSuggestion = {
+type GoalSuggestion = {
   /** The DemoPlan key this recommends. */
   key: string;
   /** The goal title shown; the goal is created by its plan key (createGoal's preset). */
@@ -56,7 +56,7 @@ const DEFAULT_LAPSE_DAYS = 90;
  * recommendation, and reading the customer list alone keeps the picker fast. It can only
  * under-count, never over-count, which is the safe direction for a claim we put on screen.
  */
-export function countLapsed(
+function countLapsed(
   customers: Array<{ lastVisitDate?: Date | string | null }>,
   lapseDays: number,
   now = Date.now(),
@@ -77,7 +77,7 @@ export function countLapsed(
  * ("Rank on SEO" after the preset was renamed), and a title equal to a plan's title is not the plan. A goal made with no key
  * is a custom goal and holds back no suggestion.
  */
-export function rankSuggestions(
+function rankSuggestions(
   found: GoalSuggestion[],
   activePlanKeys: Array<string | null | undefined>,
   /** Every suggestion unless a caller asks for fewer. */

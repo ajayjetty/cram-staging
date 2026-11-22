@@ -91,7 +91,7 @@ function extraCell(e: ExtraValue | undefined): SheetCell {
   return withRaw(words(e.value), raw);
 }
 /** An extra's key as a heading: its words, the first capitalised ("parkingStalls" and "parking_stalls" are "Parking stalls"). Pure. */
-export function extraHeading(key: string): string {
+function extraHeading(key: string): string {
   const s = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim().toLowerCase(); // parse-only: a key's spelling into words
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : key;
 }

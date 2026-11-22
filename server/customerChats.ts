@@ -115,7 +115,7 @@ export async function noteContact(businessId: number, conversationId: number, c:
 
 // ── The owner's side ─────────────────────────────────────────────────────────────
 
-export type ChatRow = {
+type ChatRow = {
   id: number; channel: string; who: string; status: string; last: string; lastFrom: string;
   at: string; unread: boolean;
 };

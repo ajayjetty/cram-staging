@@ -9,7 +9,7 @@
  *
  * Shared code: it names no trade.
  */
-export type HoldNote = (businessId: number, args: Record<string, unknown>, said?: string) => Promise<string>;
+type HoldNote = (businessId: number, args: Record<string, unknown>, said?: string) => Promise<string>;
 
 const notes = new Map<string, HoldNote>();
 const wholeNotes = new Set<string>();
@@ -46,7 +46,7 @@ export async function holdNoteFor(tool: string, businessId: number, args: Record
  * after a second search (so it saved other businesses). A tool may register what its
  * arguments point at, and the step is saved with it: the yes runs on exactly what he was shown.
  */
-export type HoldArgs = (businessId: number, args: Record<string, unknown>, said?: string) => Record<string, unknown> | Promise<Record<string, unknown>>;
+type HoldArgs = (businessId: number, args: Record<string, unknown>, said?: string) => Record<string, unknown> | Promise<Record<string, unknown>>;
 
 const fixers = new Map<string, HoldArgs>();
 
@@ -61,7 +61,7 @@ export function registerHoldArgs(tool: string, fix: HoldArgs): void {
  * records, that says why it cannot run at all; then nothing is held and that is said. A check that
  * cannot read holds as before (the run says what it finds).
  */
-export type HoldRefusal = (businessId: number, args: Record<string, unknown>, said?: string) => Promise<string | null>;
+type HoldRefusal = (businessId: number, args: Record<string, unknown>, said?: string) => Promise<string | null>;
 /** Each tool's checks by their key, in the order registered; the same key registered again replaces its check. */
 const refusals = new Map<string, Map<string, HoldRefusal>>();
 export function registerHoldRefusal(tool: string, check: HoldRefusal, key = ""): void {
@@ -100,7 +100,7 @@ export async function holdRefusalFor(tool: string, businessId: number, args: Rec
  * with no address and one with it). A tool may register what its saved hold settles in the records,
  * such as an earlier hold of its own that this one replaces. Returns a line for Claude, or "".
  */
-export type HoldSaved = (businessId: number, args: Record<string, unknown>, savedId: number) => Promise<string | null>;
+type HoldSaved = (businessId: number, args: Record<string, unknown>, savedId: number) => Promise<string | null>;
 const afterSave = new Map<string, HoldSaved>();
 export function registerHoldSaved(tool: string, fn: HoldSaved): void {
   afterSave.set(tool, fn);

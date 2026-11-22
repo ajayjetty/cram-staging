@@ -68,7 +68,7 @@ export type ColumnMap = { [K in ColumnName]?: string } & {
   custom?: CustomColumn[];
 };
 
-export const COLUMNS_TITLE = "Listing columns";
+const COLUMNS_TITLE = "Listing columns";
 
 
 /**

@@ -27,15 +27,15 @@ type Biz = { id: number; name: string };
 export const PACKAGE_KIND = "listing_package";
 
 /** Where one fact came from, as Claude read it. The printed word is the owner's own label. */
-export const FACT_SOURCES = ["on_record", "landlord_provided", "seller_provided", "unverified", "unresolved"] as const;
-export type FactSource = (typeof FACT_SOURCES)[number];
+const FACT_SOURCES = ["on_record", "landlord_provided", "seller_provided", "unverified", "unresolved"] as const;
+type FactSource = (typeof FACT_SOURCES)[number];
 export const SOURCE_WORD: Record<FactSource, string> = {
   on_record: "On record", landlord_provided: "Landlord provided", seller_provided: "Seller provided",
   unverified: "Unverified", unresolved: "Unresolved",
 };
 
-export type PackageFact = { label: string | null; value: string | null; source: FactSource; note: string | null };
-export type PackageSection = { heading: string; facts: PackageFact[] };
+type PackageFact = { label: string | null; value: string | null; source: FactSource; note: string | null };
+type PackageSection = { heading: string; facts: PackageFact[] };
 export type PackageSections = {
   title: string;
   listing: string;
@@ -49,7 +49,7 @@ export const PACKAGE_HELD = "A marketing package is shown only to you until you 
 const plain = (x: unknown): string | null => (typeof x === "string" && x.trim() ? withoutEmDashes(x.trim()) : null);
 
 /** The typed args, checked for shape only; every word kept whole as passed. Pure. */
-export function packageArg(args: Record<string, unknown>): { draftLabel: string | null; title: string | null; sections: PackageSection[] } | { bad: string } {
+function packageArg(args: Record<string, unknown>): { draftLabel: string | null; title: string | null; sections: PackageSection[] } | { bad: string } {
   const raw = Array.isArray(args.sections) ? args.sections : null;
   if (!raw || !raw.length) return { bad: "sections came empty: pass each section with its heading and its facts" };
   const sections: PackageSection[] = [];
@@ -83,7 +83,7 @@ const factLine = (f: PackageFact): string =>
   `${f.label ? `${f.label}: ` : ""}${f.value ?? ""}`.trim().replace(/:$/, "") + ` (${SOURCE_WORD[f.source]})${f.note ? `. ${f.note}` : ""}`;
 
 /** Every line the package prints, in order. Pure. */
-export function packagePrintedLines(s: PackageSections, businessName: string | null): string[] {
+function packagePrintedLines(s: PackageSections, businessName: string | null): string[] {
   return [
     ...(s.draftLabel ? [s.draftLabel] : []),
     s.title,
@@ -95,17 +95,17 @@ export function packagePrintedLines(s: PackageSections, businessName: string | n
 }
 
 /** The page facts: its layout, sections in order and the count by source. Pure. */
-export function packagePageFacts(s: PackageSections): string {
+function packagePageFacts(s: PackageSections): string {
   const counts = FACT_SOURCES.map((k) => [k, s.sections.reduce((n, x) => n + x.facts.filter((f) => f.source === k).length, 0)] as const).filter(([, n]) => n);
   return `a Letter page that runs onto more pages as its lines need; its printed page count is not measured. Top: ${s.draftLabel ? "the draft label in a band, then " : "no draft label, "}the title and the listing. Sections in order: ${s.sections.map((x) => `${x.heading} (${x.facts.length})`).join("; ")}. Facts by source: ${counts.map(([k, n]) => `${SOURCE_WORD[k].toLowerCase()} ${n}`).join(", ")}. Each fact prints its source beside it; an unresolved fact with no value prints its label and Unresolved. Placeholders: none.`;
 }
 
 /** For Claude: what it prints and how it is changed. */
-export function packageReviewForClaude(s: PackageSections, businessName: string | null): string {
+function packageReviewForClaude(s: PackageSections, businessName: string | null): string {
   return resultLine({ printedLines: packagePrintedLines(s, businessName), page: packagePageFacts(s) });
 }
 
-export const PACKAGE_REDO = resultLine({ changedBy: "whole_package_again", earlierKept: true }, [{ job: "fill_document", kind: "listing_package" }]);
+const PACKAGE_REDO = resultLine({ changedBy: "whole_package_again", earlierKept: true }, [{ job: "fill_document", kind: "listing_package" }]);
 
 /** The private page. Pure. */
 export function renderListingPackage(s: PackageSections, opts: { businessName: string; accent?: string }): string {

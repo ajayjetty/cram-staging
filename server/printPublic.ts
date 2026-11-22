@@ -30,7 +30,7 @@ function shade(hex: string, amt: number): string {
  * beside the next of his pictures (alternating sides), and a back page with how to reach him.
  * Pure: the asset's parts in, the pages out.
  */
-export function brochureSheet(p: {
+function brochureSheet(p: {
   headline: string; subhead?: string | null; ctaText?: string | null; hero: string;
   body: Array<{ heading?: string; text: string; image?: string }>;
   eyebrow: string; nap: string; qrBlock: string;

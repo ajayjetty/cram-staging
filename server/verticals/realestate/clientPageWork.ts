@@ -100,13 +100,13 @@ type PageRow = { id: number; kind: string; status: string; title: string; slug: 
  * first: that one is updated in place. `live` is one he has already published: it is never
  * changed here, because a client page is shown to him before it goes live. Pure.
  */
-export function pagesOfClient(docs: PageRow[], searchId: number): { held: PageRow | null; live: PageRow | null } {
+function pagesOfClient(docs: PageRow[], searchId: number): { held: PageRow | null; live: PageRow | null } {
   const mine = docs.filter((d) => d.kind === "client_page" && d.searchId != null && d.searchId === searchId).sort((x, y) => y.id - x.id);
   return { held: mine.find((d) => d.status === "needs_owner") ?? null, live: mine.find((d) => d.status === "ready") ?? null };
 }
 
 /** What a page made again changed, by address: said in the reply so he is not left to compare two pages. Pure. */
-export function pageChanges(before: string[], after: string[]): string {
+function pageChanges(before: string[], after: string[]): string {
   const key = (a: string) => a.trim().toLowerCase();
   const was = new Set(before.map(key)), now = new Set(after.map(key));
   const added = after.filter((a) => !was.has(key(a))), gone = before.filter((a) => !now.has(key(a)));
@@ -120,7 +120,7 @@ type Unit = "month" | "year" | null;
 type Point = { lat: number; lon: number };
 
 /** A survey as it is stored: the search it was made for and its needs then, the export it was made from, and its properties. */
-export type StoredSurvey = {
+type StoredSurvey = {
   searchId?: number | null; requirement?: RequirementFacts | null; source?: string | null; createdAt?: Date | string | null;
   properties: Array<{
     address?: string; listingId?: unknown;
@@ -164,7 +164,7 @@ export function surveyIn(docs: SurveyDoc[], searchId: number, needs?: Requiremen
 }
 
 /** A survey on file as surveyIn reads it: its row's columns and its own values (documentValues.ts). */
-export type SurveyDoc = { id: number; kind: string; status: string; searchId: number | null; createdAt?: unknown; values?: DocumentValues };
+type SurveyDoc = { id: number; kind: string; status: string; searchId: number | null; createdAt?: unknown; values?: DocumentValues };
 
 /** The surveys among these documents with their own values (places as shown, the needs they were made for), read typed. */
 export async function withSurveyValues<D extends { id: number; kind: string; status: string; searchId: number | null; createdAt?: unknown }>(businessId: number, docs: D[]): Promise<Array<D & SurveyDoc>> {

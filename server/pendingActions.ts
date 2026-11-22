@@ -18,7 +18,7 @@ import { soft } from "./_core/soft";
 import { namePossessive } from "../shared/possessive";
 import { starred } from "../shared/reviewWords";
 
-export type PendingActionItem = { key: string; icon: string; label: string; link: string };
+type PendingActionItem = { key: string; icon: string; label: string; link: string };
 
 /**
  * The one thing worth doing first, named concretely.
@@ -37,7 +37,7 @@ export type PendingActionItem = { key: string; icon: string; label: string; link
  * replies waiting, then things ready to publish, then drafts), this only makes the winner
  * legible. Nothing is hidden: `restCount` says exactly what is being held back.
  */
-export type TopPick = {
+type TopPick = {
   key: string;
   /** Names the real thing, "Lena left you 3 stars on 24 August", not "1 unhappy review". */
   headline: string;
@@ -47,7 +47,7 @@ export type TopPick = {
   link: string;
 };
 
-export type PendingActions = {
+type PendingActions = {
   items: PendingActionItem[];
   count: number;
   /** Null when there is genuinely nothing waiting. */
@@ -99,7 +99,7 @@ const day = (d: unknown): string => {
     : ` on ${t.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
 };
 
-export function pickOne(
+function pickOne(
   reviews: Array<{ id: number; rating: number | null; reviewerName?: string | null; createdAt?: Date | string | null }>,
   responses: Array<{ reviewId: number; status: string }>,
   respondedIds: Set<number>,

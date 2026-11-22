@@ -71,7 +71,7 @@ import { heldBecause, heldUntilSentNow, legalFlagsOf } from "./docWork";
  *
  * Exported so a script can render a file without a server; public.ts calls it.
  */
-export async function docxToLetterHtml(bytes: Buffer, title: string): Promise<string | null> {
+async function docxToLetterHtml(bytes: Buffer, title: string): Promise<string | null> {
   const mammoth = (await import("mammoth")).default as typeof import("mammoth");
   const PizZip = (await import("pizzip")).default;
   const zip = new PizZip(bytes);
@@ -281,7 +281,7 @@ export async function surveyPdfForSend(businessId: number, documentId: number): 
   return html ? await htmlToPdf(html) : null;
 }
 
-export function withHeldBanner(html: string, why = "", kind = "", replacedBy?: unknown): string {
+function withHeldBanner(html: string, why = "", kind = "", replacedBy?: unknown): string {
   // parse-only: HTML/JSON escaping
   const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
   const banner = replacedBy != null
@@ -318,7 +318,7 @@ const notFound = (res: Response) =>
  * own: the page his own signed-in view shows while the document is held (never a PDF, which can be
  * attached to an email). Only that copy carries what he and his client said (Improvement 91).
  */
-export async function buildDeliverableHtml(doc: any, opts: { public?: boolean; own?: boolean } = {}): Promise<string | null> {
+async function buildDeliverableHtml(doc: any, opts: { public?: boolean; own?: boolean } = {}): Promise<string | null> {
   if (!doc || doc.status !== "ready" || !doc.sections) return null;
   const biz = await getBusinessById(doc.businessId);
   const contactLine = [biz?.name, (biz as any)?.phone, (biz as any)?.email].filter(Boolean).join(" · ");

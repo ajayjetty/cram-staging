@@ -25,7 +25,7 @@ export type Competitor = {
   reviewCount: number | null;
 };
 
-export type MarketInput = {
+type MarketInput = {
   self: {
     name: string;
     rating: number | null;
@@ -37,7 +37,7 @@ export type MarketInput = {
   peerLabel: string;
 };
 
-export type MarketFinding = {
+type MarketFinding = {
   key: string;
   /** The measurement, stated with the numbers that produced it. */
   finding: string;

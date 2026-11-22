@@ -55,7 +55,7 @@ import { starsSaid } from "../shared/reviewWords";
 
 /* ── The stored words ──────────────────────────────────────────────────────── */
 
-export const SOCIAL_KEYS = ["instagram", "facebook", "linkedin", "x", "youtube", "tiktok", "yelp", "google"] as const;
+const SOCIAL_KEYS = ["instagram", "facebook", "linkedin", "x", "youtube", "tiktok", "yelp", "google"] as const;
 type SocialKey = (typeof SOCIAL_KEYS)[number];
 
 export type SiteContent = {
@@ -79,11 +79,11 @@ export type SiteContent = {
 };
 
 /** The standing parts of the page that can carry a photo. */
-export const PHOTO_BLOCKS = ["about", "services", "whyUs"] as const;
-export type PhotoBlock = (typeof PHOTO_BLOCKS)[number];
+const PHOTO_BLOCKS = ["about", "services", "whyUs"] as const;
+type PhotoBlock = (typeof PHOTO_BLOCKS)[number];
 const BLOCK_NAME: Record<PhotoBlock, string> = { about: "About", services: "What we do", whyUs: "Why us" };
 
-export type SiteStore = {
+type SiteStore = {
   draft?: SiteContent | null;
   live?: SiteContent | null;
   draftAt?: string | null;
@@ -164,7 +164,7 @@ const str = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim
 const httpUrl = (v: unknown) => (typeof v === "string" && /^https:\/\/[^\s"'<>\\]+$/i.test(v.trim()) ? v.trim() : ""); // parse-only: URL syntax
 
 /** Coerce whatever the model returned into the shape, dropping anything off-shape. */
-export function cleanContent(raw: unknown): SiteContent {
+function cleanContent(raw: unknown): SiteContent {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const list = (v: unknown): Array<Record<string, unknown>> => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
   const social: Partial<Record<SocialKey, string>> = {};
@@ -264,7 +264,7 @@ const ONLY_CHANGES = [
 const CHANGEABLE = ["headline", "tagline", "about", "services", "whyUs", "praise", "sections", "heroPhoto", "cta", "social"] as const;
 
 /** The site with a change applied: the fields the change names replace theirs, the rest stay. */
-export function applyChange(current: SiteContent, change: unknown): SiteContent {
+function applyChange(current: SiteContent, change: unknown): SiteContent {
   const o = (change && typeof change === "object" ? change : {}) as Record<string, unknown>;
   const picked: Record<string, unknown> = {};
   for (const k of CHANGEABLE) if (k in o) picked[k] = o[k];
@@ -320,7 +320,7 @@ export async function buildSiteDraft(
 }
 
 /** Their social links and their own photos from what was found: the top photo, then the gallery. */
-export function withFoundMedia(c: SiteContent, sources: SiteSources | null | undefined): SiteContent {
+function withFoundMedia(c: SiteContent, sources: SiteSources | null | undefined): SiteContent {
   const social = { ...(c.social ?? {}) };
   for (const [k, v] of Object.entries(sources?.social ?? {})) {
     const url = httpUrl(v);
@@ -486,7 +486,7 @@ export function describeChange(before: SiteContent | null | undefined, after: Si
 
 /* ── The facts that move on their own ───────────────────────────────────────── */
 
-export type SiteView = {
+type SiteView = {
   rating: { average: number; count: number; sources: Array<{ name: string; rating: number; count: number }> } | null;
   quotes: Array<{ name: string; rating: number; text: string; source: string }>;
   offers: Array<{ title: string; description: string; until: string }>;

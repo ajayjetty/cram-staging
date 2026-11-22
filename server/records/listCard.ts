@@ -21,7 +21,7 @@ const DAY = (ms: number, tz: string, nowMs = Date.now()) => new Date(ms).toLocal
 /** A deal's own kind opens the record it is given, whatever its #id; a part of a deal opens its deal. */
 const STAND_IN = 2 ** 31 - 1;
 /** One record a list card shows, typed (CardAbout): its kind, its #id, the deal it is part of. Pure. */
-export function aboutRecord(kind: RecordKind, f: Fact & { id: number }): CardAbout["records"][number] {
+function aboutRecord(kind: RecordKind, f: Fact & { id: number }): CardAbout["records"][number] {
   const row = (id: number) => ({ id, label: String(f.label ?? ""), fields: f as Record<string, unknown> });
   const deal = kind.opens?.(row(f.id))?.deal;
   const isDeal = kind.opens?.(row(STAND_IN))?.deal === STAND_IN;

@@ -22,7 +22,7 @@ import { isTurnCard, type TurnCard } from "../shared/cards";
 import { anyCapability } from "./capabilities/registry";
 
 /** A row the client's CrewWork panel renders, see client/src/components/CrewWork.tsx. */
-export type ReportStep = {
+type ReportStep = {
   n: number;
   title: string;
   /** "now" = done, "owner" = needs the owner, "next" = never reached. */
@@ -46,7 +46,7 @@ export type ReportStep = {
   card?: TurnCard;
 };
 
-export type RunReport = { prose: string; steps: ReportStep[] };
+type RunReport = { prose: string; steps: ReportStep[] };
 
 /** Map a move's status to the badge the crew panel shows. */
 function stateFor(status: string): ReportStep["state"] {
@@ -236,7 +236,7 @@ RULES:
 }
 
 /** Strip the shapes the prompt forbids but a model produces anyway. */
-export function cleanReport(raw: string): string {
+function cleanReport(raw: string): string {
   let t = (raw ?? "").trim();
   if (!t) return "";
   t = t.replace(/^#{1,6}\s*/gm, ""); // parse-only: markdown syntax

@@ -36,7 +36,7 @@
  */
 
 /** The three he named first; said first, in this order. Any other expense he names is kept too (below). */
-export const NNN_CATEGORIES = ["taxes", "insurance", "utilities"] as const;
+const NNN_CATEGORIES = ["taxes", "insurance", "utilities"] as const;
 /**
  * AN EXPENSE OF ANY KIND HE NAMES (the realtor's account, 10-12, #3523: his common area maintenance ($30,000) and
  * landscaping ($6,000) for 1200 Broadway were not saved, the records took three kinds only). A category is his name for
@@ -72,7 +72,7 @@ export function fmtUsd(n: number): string {
 /** One recorded figure and the words that make it traceable. */
 export type Sourced = { amount: number; source: string };
 
-export type NnnInput = {
+type NnnInput = {
   propertyLabel: string;
   /** The owner's own word for the period, "2026". Never computed. */
   periodLabel: string;
@@ -93,7 +93,7 @@ export type NnnInput = {
 // A unit kept as written ("Tenant A") and one kept squashed before 10-16 ("TENANTA") are one key.
 export const tenantKey = (t: { unit: string | null; label: string | null }): string => (t.unit ? `unit:${t.unit.replace(/\s+/g, "").toUpperCase()}` : `name:${String(t.label ?? "").trim().toLowerCase()}`); // parse-only: a unit label's key form
 
-export type CategoryLine = {
+type CategoryLine = {
   category: NnnCategory;
   estimatedMonthly: number | null;
   estimatedAnnual: number | null;

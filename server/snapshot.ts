@@ -18,7 +18,7 @@ import { appointmentRows } from "./appointmentBook";
 import { soft } from "./_core/soft";
 import { averageStars } from "../shared/reviewWords";
 
-export type SnapshotRange = "7d" | "30d" | "all";
+type SnapshotRange = "7d" | "30d" | "all";
 
 export async function snapshotForBusiness(businessId: number, range: SnapshotRange) {
   const now = Date.now();

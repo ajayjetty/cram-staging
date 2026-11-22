@@ -6,7 +6,7 @@
 export type RunningWork = { id: number; label: string };
 
 /** The running work to show under a reply: all of it. */
-export function runningToShow<T extends RunningWork>(agents: readonly T[] | undefined): T[] {
+function runningToShow<T extends RunningWork>(agents: readonly T[] | undefined): T[] {
   return [...(agents ?? [])];
 }
 

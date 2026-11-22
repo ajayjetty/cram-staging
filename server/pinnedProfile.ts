@@ -25,7 +25,7 @@ import { keepPage, NOTE_PAGE_KINDS } from "./entities/horizontal/note";
 
 const SUBJECT_TYPE = "profile";
 const KEY = "business";
-export const PROFILE_STATUS = NOTE_PAGE_KINDS.profile;
+const PROFILE_STATUS = NOTE_PAGE_KINDS.profile;
 /** About 1,500 tokens at this prompt's 2.5 to 3 characters a token: the size past which a profile is warned of, never cut. */
 export const PROFILE_MAX = 4000;
 

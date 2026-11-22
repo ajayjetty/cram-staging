@@ -13,7 +13,7 @@
  */
 import { z } from "zod";
 
-export type ToolSchema = { parameters: Record<string, unknown>; strict: boolean };
+type ToolSchema = { parameters: Record<string, unknown>; strict: boolean };
 
 /**
  * THE SAME SCHEMA, IN FEWER CHARACTERS (Cost, 09-30). A field that is "a string or a number or nothing" was written as three
@@ -21,7 +21,7 @@ export type ToolSchema = { parameters: Record<string, unknown>; strict: boolean 
  * among plain types is written as one list of types, which means exactly the same. Anything richer (an array with items,
  * an enum, an object) is left as it is.
  */
-export function compactSchema<T>(node: T): T {
+function compactSchema<T>(node: T): T {
   if (Array.isArray(node)) return node.map((x) => compactSchema(x)) as unknown as T;
   if (!node || typeof node !== "object") return node;
   const n: Record<string, unknown> = {};
@@ -62,7 +62,7 @@ function nullable(node: Record<string, unknown>): Record<string, unknown> {
  * and `additionalProperties: false` at every level, an optional property a nullable required one. An open map (its
  * additionalProperties a schema, or true) has no strict form: null, the sign to send the tool without strict. Pure.
  */
-export function strictify(schema: Record<string, unknown>): Record<string, unknown> | null {
+function strictify(schema: Record<string, unknown>): Record<string, unknown> | null {
   const walk = (node: unknown): unknown | null => {
     if (!node || typeof node !== "object") return node;
     const n = { ...(node as Record<string, unknown>) };
@@ -97,7 +97,7 @@ export function strictify(schema: Record<string, unknown>): Record<string, unkno
 }
 
 /** A zod form's JSON Schema, its input side, without the $schema key (meaningful to a validator, noise to a tool API). */
-export function jsonSchemaOf(form: z.ZodTypeAny): Record<string, unknown> {
+function jsonSchemaOf(form: z.ZodTypeAny): Record<string, unknown> {
   const { $schema: _drop, ...json } = z.toJSONSchema(form, { io: "input", unrepresentable: "any" }) as Record<string, unknown>;
   return json;
 }

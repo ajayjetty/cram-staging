@@ -27,7 +27,7 @@ import { addTurnCard } from "../_core/turnPayload";
 import { extractJsonObject } from "../businessContext";
 import type { ListCard } from "../../shared/cards";
 
-export type KeywordBiz = {
+type KeywordBiz = {
   id: number;
   name: string;
   industry?: string | null;
@@ -55,7 +55,7 @@ export type KeywordMap = {
 export const MIN_CORPUS_CHARS = 40;
 
 /** The business's own text, the only source a service or area may come from. */
-export function keywordCorpus(biz: KeywordBiz): string {
+function keywordCorpus(biz: KeywordBiz): string {
   // The site this app hosts for him says what he offers in his own words (the test lane's H1, 10-12: "your profile
   // doesn't name what you offer" while his live site named his services).
   const store = readStore(biz as never);
@@ -77,7 +77,7 @@ export function engineQuestions(geoQueries: readonly GeoQuery[]): string[] {
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 
 /** Pure: the phrase list from services × areas. Exported for tests. */
-export function buildPhrases(services: string[], areas: string[]): KeywordMap["phrases"] {
+function buildPhrases(services: string[], areas: string[]): KeywordMap["phrases"] {
   const out: KeywordMap["phrases"] = [];
   for (const service of services) {
     for (const area of areas) out.push({ service, area, phrase: `${service} in ${area}` });
@@ -87,7 +87,7 @@ export function buildPhrases(services: string[], areas: string[]): KeywordMap["p
 }
 
 /** Pure: the card and the step result. Exported for tests. */
-export function keywordCard(biz: { name: string }, map: KeywordMap): { card: ListCard; result: string } {
+function keywordCard(biz: { name: string }, map: KeywordMap): { card: ListCard; result: string } {
   const n = map.phrases.length;
   const withArea = map.phrases.filter((p) => p.area);
   const rows = [...withArea, ...map.phrases.filter((p) => !p.area)].map((p) => ({
@@ -166,7 +166,7 @@ Return STRICT JSON only, copying this example's shape: {"services":["teeth white
 }
 
 /** Pure assembly from verified parts. Exported for tests. */
-export function assembleKeywordMap(
+function assembleKeywordMap(
   corpus: string,
   candidates: { services: string[]; areas: string[] },
   /** The address's city, as the extractor read it. */

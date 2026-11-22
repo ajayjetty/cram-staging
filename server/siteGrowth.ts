@@ -57,12 +57,12 @@ import { namePossessive } from "../shared/possessive";
 // ─── Flags ───────────────────────────────────────────────────────────────────
 
 /** Opt-in, deliberately: OFF means this module is a boolean check and nothing else. */
-export function siteGrowthEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+function siteGrowthEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return (env.SITE_GROWTH ?? "off").toLowerCase() === "on";
 }
 
 /** The fence. Empty = every active business; set = ONLY the listed ids are touched. */
-export function siteGrowthAllowed(businessId: number, env: NodeJS.ProcessEnv = process.env): boolean {
+function siteGrowthAllowed(businessId: number, env: NodeJS.ProcessEnv = process.env): boolean {
   const raw = (env.SITE_GROWTH_ONLY_BIZ ?? "").trim();
   if (!raw) return true;
   // parse-only: business id in an env list
@@ -72,11 +72,11 @@ export function siteGrowthAllowed(businessId: number, env: NodeJS.ProcessEnv = p
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 /** The templateType of THE business site (vs. event/seasonal landing pages). */
-export const HOME_TEMPLATE = "home";
+const HOME_TEMPLATE = "home";
 /** One growth pass per site per ~day. Under 24h so it lands at drifting times. */
-export const GROWTH_INTERVAL_MS = 20 * 60 * 60 * 1000;
+const GROWTH_INTERVAL_MS = 20 * 60 * 60 * 1000;
 /** Bounded per tick, like every other scheduler job here. */
-export const SITE_GROWTH_BUSINESSES_PER_TICK = 2;
+const SITE_GROWTH_BUSINESSES_PER_TICK = 2;
 const ANSWERS_HEADING = "Questions people ask";
 
 // ─── Growth state (the home site's own bookkeeping, typed) ───
@@ -89,9 +89,9 @@ const ANSWERS_HEADING = "Questions people ask";
 // (entities/horizontal/page.ts), answers and all.
 
 export type AnswerSourceKind = "hours" | "contact" | "offer" | "review" | "note";
-export type AnswerSource = { kind: AnswerSourceKind; ids?: number[] };
+type AnswerSource = { kind: AnswerSourceKind; ids?: number[] };
 /** One answer on the page, with the record it is traceable to. */
-export type SiteAnswer = { q: string; a: string; source: AnswerSource };
+type SiteAnswer = { q: string; a: string; source: AnswerSource };
 
 export type GrowthEvent = {
   at: string; // ISO
@@ -110,7 +110,7 @@ export type SiteGrowthState = {
   history: GrowthEvent[];
 };
 
-export const emptyGrowthState = (): SiteGrowthState => ({
+const emptyGrowthState = (): SiteGrowthState => ({
   paused: false, lastRunAt: null, lastScore: null, answers: [], history: [],
 });
 
@@ -130,7 +130,7 @@ export function pushHistory(state: SiteGrowthState, kind: GrowthEvent["kind"], s
 /** Kinds that must name their rows. `hours`/`contact` come off the business row itself. */
 const ROW_KINDS = new Set<string>(["offer", "review", "note"]);
 
-export function isSourced(raw: unknown): boolean {
+function isSourced(raw: unknown): boolean {
   if (!isObj(raw)) return false;
   const q = raw.q, a = raw.a, s = raw.source;
   if (typeof q !== "string" || !q.trim() || typeof a !== "string" || !a.trim()) return false;
@@ -147,7 +147,7 @@ export function isSourced(raw: unknown): boolean {
 // parse-only: whitespace and character cleanup for display
 const clean = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim();
 
-export type AnswerMaterial = {
+type AnswerMaterial = {
   offers: Array<{ id: number; title?: string | null; value?: string | null; description?: string | null }>;
   reviews: Array<{ id: number; rating: number | null; reviewText?: string | null; reviewerName?: string | null }>;
 };
@@ -158,7 +158,7 @@ export type AnswerMaterial = {
  * values and stamped with the rows it came from. Thin account → few (or no) candidates -
  * an honestly thin page.
  */
-export function buildAnswerCandidates(
+function buildAnswerCandidates(
   biz: { name?: string | null; address?: string | null; phone?: string | null; email?: string | null; openingHours?: string[] },
   material: AnswerMaterial,
 ): SiteAnswer[] {
@@ -217,7 +217,7 @@ export function buildAnswerCandidates(
 // parse-only: case and punctuation folded for exact dedupe of our own questions
 const qKey = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-export type GrowResult = {
+type GrowResult = {
   sections: MicrositeSection[];
   answers: SiteAnswer[];
   added: SiteAnswer[];
@@ -240,7 +240,7 @@ export type GrowResult = {
  * owner published them) are foreign: they are kept, ahead of ours, untouched. Band 2
  * means enrichment only, this function is structurally unable to rewrite approved copy.
  */
-export function growPage(
+function growPage(
   sections: MicrositeSection[],
   state: SiteGrowthState,
   candidates: unknown[],
@@ -288,7 +288,7 @@ export function growPage(
 }
 
 /** Growth passes only run on a live, unpaused site that hasn't run in ~a day. */
-export function shouldRunGrowth(state: SiteGrowthState, now = Date.now()): boolean {
+function shouldRunGrowth(state: SiteGrowthState, now = Date.now()): boolean {
   if (state.paused) return false;
   if (!state.lastRunAt) return true;
   const t = Date.parse(state.lastRunAt);
@@ -305,7 +305,7 @@ const KIND_PHRASE: Record<AnswerSourceKind, string> = {
   note: "your own notes",
 };
 
-export function sourcePhrase(kinds: AnswerSourceKind[]): string {
+function sourcePhrase(kinds: AnswerSourceKind[]): string {
   const uniq = kinds.filter((k, i) => kinds.indexOf(k) === i).map((k) => KIND_PHRASE[k]).filter(Boolean);
   if (!uniq.length) return "your own records";
   if (uniq.length === 1) return uniq[0];
@@ -317,7 +317,7 @@ export function sourcePhrase(kinds: AnswerSourceKind[]): string {
  * a real scan (geoScoreUpdatedAt) is the ONLY thing that may put a number here,
  * and movement is only claimed between two recorded scans. No scan = no claim.
  */
-export function growthFeedLine(input: {
+function growthFeedLine(input: {
   added: number;
   refreshed: number;
   removed: number;
@@ -348,14 +348,14 @@ export function growthFeedLine(input: {
   return `🌱 Your site ${what}.${visibility}`;
 }
 
-export function draftFeedLine(bizName: string): string {
+function draftFeedLine(bizName: string): string {
   return `🌐 Your website is drafted, built from ${namePossessive(bizName)} real details, and not public yet. Look it over and say yes, and it goes live and keeps growing from there.`;
 }
 
 // ─── Birth facts ─────────────────────────────────────────────────────────────
 
 /** Enough of first-run to draft honestly: a name, a trade, an area. Nothing else. */
-export function hasBirthFacts(biz: { name?: string | null; address?: string | null; vertical?: string | null; industry?: string | null }): boolean {
+function hasBirthFacts(biz: { name?: string | null; address?: string | null; vertical?: string | null; industry?: string | null }): boolean {
   const name = (biz.name ?? "").trim();
   const area = (biz.address ?? "").trim();
   const industry = (biz.industry ?? "").trim().toLowerCase();
@@ -428,7 +428,7 @@ export async function ensureSiteDraft(biz: BizRow): Promise<{ created: boolean; 
   return { created: true, siteId: (site as { id: number }).id };
 }
 
-export type GrowthRunOutcome =
+type GrowthRunOutcome =
   | { kind: "drafted"; siteId: number }
   | { kind: "grown"; siteId: number; added: number; refreshed: number; removed: number }
   | { kind: "skipped"; why: "no-facts" | "awaiting-yes" | "paused" | "not-due" | "unchanged" | "draft-not-allowed" };
@@ -437,7 +437,7 @@ export type GrowthRunOutcome =
  * One business through the loop: draft when missing, grow when published + due.
  * `allowDraft` lets the tick bound LLM spend to one fresh draft per pass.
  */
-export async function runSiteGrowthForBusiness(biz: BizRow, opts: { allowDraft?: boolean; now?: number } = {}): Promise<GrowthRunOutcome> {
+async function runSiteGrowthForBusiness(biz: BizRow, opts: { allowDraft?: boolean; now?: number } = {}): Promise<GrowthRunOutcome> {
   const now = opts.now ?? Date.now();
   const sites = await pageRows(biz.id);
   const home = findHomeSite(sites);
@@ -549,7 +549,7 @@ const dayLabel = (iso: string) => {
 };
 
 /** What changed on the site by itself, from the recorded history. Pure. */
-export function describeSiteChanges(state: SiteGrowthState, siteTitle: string): string {
+function describeSiteChanges(state: SiteGrowthState, siteTitle: string): string {
   if (!state.history.length) {
     return `I haven't changed "${siteTitle}" yet${state.paused ? " (site updates are paused)" : ""}. When I do, every change lands here and in your feed, and it can be undone.`;
   }
@@ -564,7 +564,7 @@ export function describeSiteChanges(state: SiteGrowthState, siteTitle: string): 
 }
 
 /** Flip the pause flag. Returns the site's title, or null when there is no site yet. */
-export async function setSiteGrowthPaused(businessId: number, paused: boolean): Promise<{ title: string; already: boolean } | null> {
+async function setSiteGrowthPaused(businessId: number, paused: boolean): Promise<{ title: string; already: boolean } | null> {
   const sites = await pageRows(businessId);
   const home = findHomeSite(sites);
   if (!home) return null;
@@ -584,7 +584,7 @@ export async function setSiteGrowthPaused(businessId: number, paused: boolean): 
  * One action restores the previous version: the last automatic update's line on the record of changes, undone (its
  * sections and the answers they replaced put back, entities/horizontal/page.ts). Returns what happened, for the reply.
  */
-export async function revertLastSiteGrowth(businessId: number): Promise<{ title: string; reverted: boolean; changedSince?: boolean } | null> {
+async function revertLastSiteGrowth(businessId: number): Promise<{ title: string; reverted: boolean; changedSince?: boolean } | null> {
   const sites = await pageRows(businessId);
   const home = findHomeSite(sites);
   if (!home) return null;

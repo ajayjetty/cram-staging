@@ -134,7 +134,7 @@ export function recordsTouched(steps: Array<{ args?: Record<string, unknown> | n
 }
 
 /** Why a step that names no record is not shown on a turn that worked on one; counted on the trace by this. */
-export const NO_RECORD = "names no record, on a turn that worked on one";
+const NO_RECORD = "names no record, on a turn that worked on one";
 
 /** For the trace, by turn: how many steps were not shown, and for which of the two reasons. Pure. */
 export function hiddenCount(dropped: Checked["dropped"]): { noRecord: number; otherRecord: number } {
@@ -268,7 +268,7 @@ export async function noteClick(businessId: number, message: string): Promise<Ne
  * What an owner usually does next, from his own turns in order: for each tool run in at least
  * three turns that another turn followed, the tool he most often ran in that next turn. Pure.
  */
-export function usualNext(turns: string[][], atLeast = 3): Array<{ after: string; next: string; times: number; of: number }> {
+function usualNext(turns: string[][], atLeast = 3): Array<{ after: string; next: string; times: number; of: number }> {
   const followed = new Map<string, number>();
   const pairs = new Map<string, Map<string, number>>();
   for (let i = 0; i + 1 < turns.length; i++) {
@@ -294,7 +294,7 @@ export function usualNext(turns: string[][], atLeast = 3): Array<{ after: string
 }
 
 /** How often each tool's step was shown, pressed, and failed after a press. Pure. */
-export function shownAndClicked(rows: Array<{ action: string; details: string | null }>): Array<{ tool: string; shown: number; clicked: number; failed: number }> {
+function shownAndClicked(rows: Array<{ action: string; details: string | null }>): Array<{ tool: string; shown: number; clicked: number; failed: number }> {
   const by = new Map<string, { shown: number; clicked: number; failed: number }>();
   const at = (tool: string) => { const c = by.get(tool) ?? { shown: 0, clicked: 0, failed: 0 }; by.set(tool, c); return c; };
   for (const r of rows) {
@@ -370,7 +370,7 @@ export async function recordFailed(businessId: number, step: NextStep, why: stri
 }
 
 /** The steps that failed in the last fourteen days, by stepKey. Read at most once in five minutes. */
-export async function failedSteps(businessId: number, now = Date.now()): Promise<Set<string>> {
+async function failedSteps(businessId: number, now = Date.now()): Promise<Set<string>> {
   const hit = failedKept.get(businessId);
   if (hit && now - hit.at < 5 * 60_000) return hit.keys;
   // What failed since this server started is known without the log (a read can lose a race with its own write).
@@ -392,7 +392,7 @@ export async function failedSteps(businessId: number, now = Date.now()): Promise
 }
 
 /** Which of these steps are about a record that is closed or gone, by onKey. `isOpen` answers for one record; null means it cannot say, and the step stays. */
-export async function goneRecords(steps: NextStep[], isOpen: (type: string, id: number) => Promise<boolean | null>): Promise<Set<string>> {
+async function goneRecords(steps: NextStep[], isOpen: (type: string, id: number) => Promise<boolean | null>): Promise<Set<string>> {
   const gone = new Set<string>();
   const seen = new Set<string>();
   for (const s of steps) {
@@ -411,7 +411,7 @@ export async function goneRecords(steps: NextStep[], isOpen: (type: string, id: 
 // ── The next step, everywhere, from the book (second version) ────────────────────
 
 /** Cut at a word, with a mark, never in the middle of one. Pure. */
-export function wholeWords(s: string, max: number): string {
+function wholeWords(s: string, max: number): string {
   const t = text(s);
   if (t.length <= max) return t;
   const cut = t.slice(0, max - 1);
@@ -423,7 +423,7 @@ export function wholeWords(s: string, max: number): string {
  * what it is, then as many whole names as fit, then "and more". Never cut inside a name or a
  * figure: half a dollar amount is a wrong amount. Pure.
  */
-export function gapReason(g: Pick<Gap, "said" | "names">, max = 160): string {
+function gapReason(g: Pick<Gap, "said" | "names">, max = 160): string {
   const said = g.said.trim();
   const colon = said.indexOf(":");
   // parse-only: our own gap line's colon, a format of our text
@@ -443,7 +443,7 @@ export function gapReason(g: Pick<Gap, "said" | "names">, max = 160): string {
 }
 
 /** A gap as a button: the move that closes it, with the gap's own counted sentence as the reason. Pure. */
-export function stepsFromGaps(gaps: Gap[]): NextStep[] {
+function stepsFromGaps(gaps: Gap[]): NextStep[] {
   const out: NextStep[] = [];
   for (const g of gaps) {
     const tool = g.next.pressTool ?? g.next.tool;
@@ -458,7 +458,7 @@ export function stepsFromGaps(gaps: Gap[]): NextStep[] {
  * where every one of those turns only READ (nothing was written or sent by it). His words,
  * not ours. Most often first. Pure.
  */
-export function ownQuestions(turns: Array<{ message: string; tools: string[] }>, isRead: (tool: string) => boolean, atLeast = 3): Array<{ say: string; times: number; tool: string }> {
+function ownQuestions(turns: Array<{ message: string; tools: string[] }>, isRead: (tool: string) => boolean, atLeast = 3): Array<{ say: string; times: number; tool: string }> {
   const by = new Map<string, { say: string; times: number; readsOnly: boolean; tool: string }>();
   for (const t of turns) {
     const say = text(t.message);
@@ -480,7 +480,7 @@ export function ownQuestions(turns: Array<{ message: string; tools: string[] }>,
 }
 
 /** A tool he has never run, as its own example question. Only once he has a history. Pure. */
-export function neverUsedSteps(tryIt: Record<string, string>, used: ReadonlySet<string>): NextStep[] {
+function neverUsedSteps(tryIt: Record<string, string>, used: ReadonlySet<string>): NextStep[] {
   if (used.size < 3) return [];
   return Object.entries(tryIt).filter(([tool, say]) => !used.has(tool) && !!text(say))
     .map(([tool, say]) => ({ label: wholeWords(say, 48), say: text(say), why: "Not used in the last 60 days", tool }));
@@ -490,14 +490,14 @@ export function neverUsedSteps(tryIt: Record<string, string>, used: ReadonlySet<
  * The same move twice: the same tool on the same record, or the same tool when either names no
  * record (Improvement 129: two deals each waiting on their counter both show). Pure.
  */
-export function sameMove(a: Pick<NextStep, "tool" | "on">, b: Pick<NextStep, "tool" | "on">): boolean {
+function sameMove(a: Pick<NextStep, "tool" | "on">, b: Pick<NextStep, "tool" | "on">): boolean {
   if (a.tool !== b.tool) return false;
   if (!a.on || !b.on) return true;
   return a.on.type === b.on.type && a.on.id === b.on.id;
 }
 
 /** Several lists as one, in order, without the same sentence or the same move twice. Pure. */
-export function mergeSteps(lists: NextStep[][], max: number, skip: { failed?: ReadonlySet<string>; gone?: ReadonlySet<string> } = {}): NextStep[] {
+function mergeSteps(lists: NextStep[][], max: number, skip: { failed?: ReadonlySet<string>; gone?: ReadonlySet<string> } = {}): NextStep[] {
   const out: NextStep[] = [];
   for (const s of lists.flat()) {
     if (out.length >= max) break;

@@ -28,9 +28,9 @@ export function oldCallsNow(): string[] {
 }
 
 /** Every old call any upload_v2 job made in this process, by function, for the route report. */
-export const OLD_CALLS = new Map<string, number>();
+const OLD_CALLS = new Map<string, number>();
 
-export class OldUploadPathCalled extends Error {
+class OldUploadPathCalled extends Error {
   constructor(readonly fn: string) {
     super(`old upload path called: ${fn}. The upload has one route (extract, validate, save); this function belongs to the old one.`);
     this.name = "OldUploadPathCalled";

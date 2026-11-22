@@ -19,7 +19,7 @@
 
 export type TurnState = "running" | "finished" | "unknown";
 
-export type DeliveryDeps = {
+type DeliveryDeps = {
   /** Send the message. Resolves with the reply; rejects on any failure. */
   send: (signal: AbortSignal) => Promise<unknown>;
   /** Where the message stands on the server. Rejects when the server cannot be reached. */
@@ -45,18 +45,18 @@ export type DeliveryDeps = {
  *  the conversation, read it from there. gave-up: nothing for ten minutes. */
 export type Delivery = { outcome: "replied"; reply: unknown } | { outcome: "refused"; error: unknown } | { outcome: "finished" } | { outcome: "gave-up" };
 
-export const RESTART_NOTE = "The app is restarting. I will answer this as soon as it is back.";
+const RESTART_NOTE = "The app is restarting. I will answer this as soon as it is back.";
 /** Nothing answers at all: his connection, not a restart. The screen goes on trying by itself, so it is not told to him as lost. */
-export const NOT_SENT_NOTE = "This could not be sent: the app cannot be reached just now. It will be sent as soon as it can be.";
+const NOT_SENT_NOTE = "This could not be sent: the app cannot be reached just now. It will be sent as soon as it can be.";
 /** The connection broke but the server is up and still on it: a long turn, not a restart (Bug 17). */
-export const SLOW_NOTE = "Still working on this. The answer will appear here when it is done.";
+const SLOW_NOTE = "Still working on this. The answer will appear here when it is done.";
 export const GAVE_UP_NOTE = "The app is not answering right now. Your message is back in the box; send it again in a minute.";
 
 /** A reply slower than this: start asking where it stands. Most turns take under 25s. */
-export const ASK_AFTER_MS = 30_000;
-export const ASK_EVERY_MS = 5_000;
+const ASK_AFTER_MS = 30_000;
+const ASK_EVERY_MS = 5_000;
 export const GIVE_UP_MS = 10 * 60_000;
-export const MAX_SENDS = 3;
+const MAX_SENDS = 3;
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 

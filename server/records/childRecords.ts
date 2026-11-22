@@ -16,8 +16,8 @@ import { inArray } from "drizzle-orm";
 import type { EntityContract } from "../entities/defineEntity";
 
 /** A record a part refers to, by its #id and label, with the records its contract declares it is always linked to. */
-export type RefRecord = { id: number; kind: string; label: string; links?: Record<string, { id: number; kind: string; label: string }> };
-export type PartRecord = { id: number; label: string; fields: Record<string, unknown>; refs?: Record<string, RefRecord>; parts?: Part[] };
+type RefRecord = { id: number; kind: string; label: string; links?: Record<string, { id: number; kind: string; label: string }> };
+type PartRecord = { id: number; label: string; fields: Record<string, unknown>; refs?: Record<string, RefRecord>; parts?: Part[] };
 export type Part = { kind: string; label: string; records: PartRecord[]; takenOff?: number };
 
 /** How deep parts are read: a record's parts and theirs (a survey's places and each place's spaces). */

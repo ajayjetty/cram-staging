@@ -18,10 +18,10 @@ import { getDb } from "./db";
 type Media = { id: number; businessId: number; kind: string; url: string; storageKey?: string | null; mime?: string | null; privateAt?: Date | string | null; publicUrl?: string | null };
 
 /** How long a link to one of his private files opens it, in seconds (as his knowledge's private photos: 10 minutes). */
-export const PRIVATE_LINK_SECONDS = 600;
+const PRIVATE_LINK_SECONDS = 600;
 
 /** Is its file private (in the private bucket)? Pure. */
-export const isPrivate = (m: Pick<Media, "privateAt">): boolean => m.privateAt != null;
+const isPrivate = (m: Pick<Media, "privateAt">): boolean => m.privateAt != null;
 
 /** One of his photos or videos stored private: its key ("bucket/path") and an empty address (a private file has none to hand out). */
 export async function storePrivate(path: string, bytes: Buffer, mime: string): Promise<{ key: string; url: string; privateAt: Date }> {

@@ -526,21 +526,4 @@ export const DOCUMENT_VIEWS: Record<string, ViewSpec> = {
   },
 };
 
-/**
- * WHERE THE DEAL'S LETTER STANDS (the owner's order BUILD-1030, F4): the one answer to "what about the letter", by code (letterStanding:
- * sent or not, signed or not, which version it is, each term against the deal's terms now), on the deal's newest letter. Null: the deal
- * has no letter on file.
- */
-export async function openLetterOfDeal(businessId: number, input: { dealId: number }, tz: string): Promise<{ dealId: number; documentId: number; lines: string[] } | null> {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  const { deliverables } = await import("../../../../drizzle/schema");
-  const { and, eq, desc, inArray, notInArray } = await import("drizzle-orm");
-  const [l] = await db.select({ id: deliverables.id, kind: deliverables.kind, createdAt: deliverables.createdAt }).from(deliverables)
-    .where(and(eq(deliverables.businessId, businessId), eq(deliverables.dealId, input.dealId), inArray(deliverables.kind, Array.from(LETTER_KINDS)), notInArray(deliverables.status, ["withdrawn", "failed"])))
-    .orderBy(desc(deliverables.id)).limit(1);
-  if (!l) return null;
-  const { dealRec } = await import("./dealWrites");
-  const deal = await dealRec(businessId, input.dealId);
-  return { dealId: input.dealId, documentId: l.id, lines: await letterStanding(businessId, { id: l.id, kind: String(l.kind), dealId: input.dealId, dealKind: deal?.kind ?? null, createdAt: l.createdAt }, tz) };
-}
+

@@ -925,7 +925,7 @@ function SinceLastDraft({ id, slug }: { id?: number; slug?: string }) {
  */
 /** The search's other matches under the ones the answer is about, on a tap (shared/cards.ts ListCard.rest). */
 /** A row's state word (#89): with a tone, coloured by it, a moving dot while it works and a check when it is good; else quiet. */
-export type RowTone = "working" | "good" | "gap";
+type RowTone = "working" | "good" | "gap";
 function RowRight({ right, tone }: { right: string; tone?: RowTone }) {
   if (!tone) return <div className="shrink-0 text-[12px] opacity-75">{right}</div>;
   const color = `var(--state-${tone})`;

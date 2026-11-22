@@ -26,21 +26,21 @@ import { agentTypeFor } from "../../../shared/workOwners";
 import { isDocSlug } from "./docSlug";
 import { linkSecret } from "../../_core/settings";
 
-export const ownerToken = (slug: string): string =>
+const ownerToken = (slug: string): string =>
   createHmac("sha256", linkSecret(ENV.jwtSecret)).update(`owner-review:${slug}`).digest("base64url").slice(0, 32);
 
 export const ownerReviewPath = (slug: string) => `/d/${slug}/review/${ownerToken(slug)}`;
 
-export function tokenMatches(slug: string, token: string): boolean {
+function tokenMatches(slug: string, token: string): boolean {
   const want = Buffer.from(ownerToken(slug));
   const got = Buffer.from(String(token ?? ""));
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
-export type OwnerDecision = "approve" | "changes";
+type OwnerDecision = "approve" | "changes";
 
 /** What the broker reads on the To read card. Their words, not a status code. */
-export function ownerAnswerLine(decision: OwnerDecision, name: string | null, comment: string | null): string {
+function ownerAnswerLine(decision: OwnerDecision, name: string | null, comment: string | null): string {
   const who = name?.trim() || "The owner";
   const head = decision === "approve" ? `${who} approved it.` : `${who} asked for changes.`;
   return comment?.trim() ? `${head} “${comment.trim()}”` : head;

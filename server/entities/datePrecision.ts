@@ -16,7 +16,7 @@ import { noteNotDated, type HisDay } from "./hisDay";
  * write goes on, the day said stays empty, and the call's answer names it once (the desk's ruling 11-02); never a UTC day.
  */
 /** The day of a write in his time zone, or why it has none (his zone is not on file). */
-export type WriteDay = HisDay;
+type WriteDay = HisDay;
 const WRITE_DAY = new AsyncLocalStorage<WriteDay>();
 export const withWriteDay = <T>(day: WriteDay, run: () => T): T => WRITE_DAY.run(day, run);
 export const inWriteDay = (): boolean => WRITE_DAY.getStore() !== undefined;
@@ -78,15 +78,15 @@ export function periodEndSql(dayCol: string, precisionCol: string): string {
 /** What the model is told for such a day: only a day he said; a period is passed as the period, typed; never a day he did not give. */
 export const PERIOD_DAY_RULE = "Only a day he said. When he said a month, season, quarter or year (\"next June\", \"by March 2027\", \"by spring\", \"Q3\"), pass the period itself, typed ({year, month, precision month}); never a day he did not give, never the period's last day. Said with no year and no way to tell which: ask.";
 
-export const SEASONS = ["spring", "summer", "fall", "winter"] as const;
-export const THIRDS = ["early", "mid", "late"] as const;
+const SEASONS = ["spring", "summer", "fall", "winter"] as const;
+const THIRDS = ["early", "mid", "late"] as const;
 /**
  * A DAY OR A PERIOD AS CLAUDE TYPES IT (the owner's order BUILD-1030, F3: "by March 2027" was passed as 2027-03-31 and kept as that day,
  * and "by June 2027" as June 30, on search #1738 and deal #411). The model passes what he said, typed: its year, its month, season,
  * quarter, half or third, and how exact it was; a day of the month only with precision day. Code makes the day kept from it (the period's
  * first day, as before). Each precision takes its own part and no other.
  */
-export type PeriodInput = { year: number; precision: DatePrecision; month?: number; day?: number; season?: (typeof SEASONS)[number]; quarter?: number; half?: number; third?: (typeof THIRDS)[number] };
+type PeriodInput = { year: number; precision: DatePrecision; month?: number; day?: number; season?: (typeof SEASONS)[number]; quarter?: number; half?: number; third?: (typeof THIRDS)[number] };
 const PART_OF: Record<DatePrecision, Array<keyof PeriodInput>> = { day: ["month", "day"], month: ["month"], season: ["season"], quarter: ["quarter"], half: ["half"], third: ["third"], year: [] };
 const PARTS: Array<keyof PeriodInput> = ["month", "day", "season", "quarter", "half", "third"];
 /** The day kept and its precision, from a typed period; or what is wrong with it, in plain words. Pure. */

@@ -52,7 +52,7 @@ export async function completePlayForAction(businessId: number, action: string):
 }
 
 // ─── Industry label map ─────────────────────────────────────────────────────
-export const INDUSTRY_LABELS: Record<string, string> = {
+const INDUSTRY_LABELS: Record<string, string> = {
   dental: "dental practice",
   legal: "law firm",
   medical: "medical practice",
@@ -84,7 +84,7 @@ export function locationHint(address?: string | null): string {
 // Formats the saved business profile into a block injected into every AI prompt
 // so agents reference the owner's REAL details instead of inventing placeholders
 // like "[Your Phone Number]". Only includes fields that are actually present.
-export type BusinessLike = {
+type BusinessLike = {
   name: string;
   industry: string;
   /** Free-form trade from Google Places / onboarding ("coworking space"). The

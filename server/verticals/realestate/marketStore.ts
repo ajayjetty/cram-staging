@@ -46,13 +46,13 @@ export const listingValuesAtTop = (f: Record<string, unknown>): ListingValues =>
 const dateOf = (v: unknown): Date => (v instanceof Date ? v : new Date(String(v ?? "")));
 
 /** A reading's projection as its row, its reading put together from its typed facts and its cells (step 6). Pure. */
-export function rowOfSnapshot(p: Projection, cells?: import("./entities/marketListing").ReadingCells): MarketRow {
+function rowOfSnapshot(p: Projection, cells?: import("./entities/marketListing").ReadingCells): MarketRow {
   const f = p.facts as { propertyKey: string; documentId: number | null; fileName: string | null; source?: string | null; observedAt: string; listingId: number | null; sourceKind?: "report" | "broker_flyer" | null };
   return { id: String(p.id), historyId: p.id, documentId: f.documentId ?? null, fileName: f.fileName ?? null, source: f.source === "chat" ? "chat" : "file", observedAt: dateOf(f.observedAt), fields: readingOf(p.facts, cells) as ListingFields, propertyKey: f.propertyKey, listingId: f.listingId ?? null, sourceKind: f.sourceKind ?? null };
 }
 
 /** A listing's projection as its row, its reading put together from its typed facts and its cells (step 6). Pure. */
-export function rowOfListing(p: Projection, cells?: import("./entities/marketListing").ReadingCells): MarketListingRow {
+function rowOfListing(p: Projection, cells?: import("./entities/marketListing").ReadingCells): MarketListingRow {
   const f = p.facts as Record<string, unknown>;
   return {
     ...listingValuesAtTop(f),
@@ -138,7 +138,7 @@ export async function sameAsMarks(businessId: number): Promise<Map<number, numbe
  * whole with its cells, 1.45 MB on a test account, to count it): per upload its live readings, the listings they are of, how many
  * name their file and that file's name on the newest of them. One grouped read; an upload with none is not in the map.
  */
-export type ReadingCount = { readings: number; listings: number; named: number; fileName: string | null };
+type ReadingCount = { readings: number; listings: number; named: number; fileName: string | null };
 export async function readingCounts(businessId: number, documentIds: number[]): Promise<Map<number, ReadingCount>> {
   const out = new Map<number, ReadingCount>();
   if (!documentIds.length) return out;

@@ -15,7 +15,7 @@ import { chatTraces } from "../drizzle/schema";
 import { getDb } from "./db";
 import type { FlowStart, FlowTip } from "../shared/flowTip";
 
-export const SHARED_FLOWS: FlowTip[] = [
+const SHARED_FLOWS: FlowTip[] = [
   { flow: "Front of house: reviews", say: "Ask my customers from last month for a Google review", tool: "draft" },
   { flow: "Front of house: campaigns", say: "Draft an email to customers I have not heard from in 90 days", tool: "create_campaign" },
   { flow: "Front of house: search", say: "How do I show up when people ask ChatGPT or Google about my kind of business?", tool: "run_geo_analysis" },
@@ -27,7 +27,7 @@ export const SHARED_FLOWS: FlowTip[] = [
 const DAY_MS = 86_400_000;
 
 /** Every business's ways to start something new on a new chat, after its trade's own (Improvement 127). */
-export const SHARED_STARTS: FlowStart[] = [
+const SHARED_STARTS: FlowStart[] = [
   { label: "A campaign", say: "Draft a campaign to my customers" },
   { label: "Ask for reviews", say: "Ask my recent customers for a review" },
   { label: "Find new people", say: "Find new people to write to about my business" },

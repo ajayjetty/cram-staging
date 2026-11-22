@@ -18,7 +18,7 @@ const P = PROPERTY as unknown as EntityContract;
 const RENT_QUOTE_UNITS = ["usd_per_sf_per_month", "usd_per_sf_per_year", "usd_per_month", "usd_per_year"] as const;
 const DAY_PRECISIONS = ["day", "month", "quarter", "year"] as const;
 
-export const SUITE_SHEET: ViewSheet = {
+const SUITE_SHEET: ViewSheet = {
   view: "v_suites",
   rows: "one row per suite (space) on the market; a suite marked the same space as another, taken off, or leased or no longer available (0127; query_records market_listing with includeClosed lists those), or read only from an upload he took off (0143), is not in it; how many of each upload's suites it shows and how many it leaves out, by why, are v_reports' counts",
   columns: [
@@ -78,7 +78,7 @@ export const SUITE_SHEET: ViewSheet = {
   ],
 };
 
-export const PROPERTY_SHEET: ViewSheet = {
+const PROPERTY_SHEET: ViewSheet = {
   view: "v_properties",
   rows: "one row per building on file; a building taken off is not in it",
   columns: [
@@ -130,7 +130,7 @@ export const PROPERTY_SHEET: ViewSheet = {
  * suites it leaves out by why; one row for what no upload gave (the buildings of no report's suite, by where they come from); one row
  * for the whole account.
  */
-export const REPORT_SHEET: ViewSheet = {
+const REPORT_SHEET: ViewSheet = {
   view: "v_reports",
   rows: "one row per upload on file (row_is report), one row for what comes from no upload (row_is no_report), and one row for the whole account (row_is all)",
   columns: [
@@ -158,7 +158,7 @@ export const REPORT_SHEET: ViewSheet = {
 };
 
 /** His tenancies (0118, L43+): a rent roll, totals owed and lease values are SUM / GROUP BY here. */
-export const TENANCY_SHEET: ViewSheet = {
+const TENANCY_SHEET: ViewSheet = {
   view: "v_tenancies",
   rows: "one row per tenancy of his buildings (current, past or future by status)",
   columns: [
@@ -187,7 +187,7 @@ export const TENANCY_SHEET: ViewSheet = {
  * landlord on another, owner of a building and tenant in a suite at once. A count of roles is COUNT / GROUP BY role here: a company's
  * person on its deal reads role contact (for_role the company's role), so each role is counted once.
  */
-export const CONTACT_ROLES_SHEET: ViewSheet = {
+const CONTACT_ROLES_SHEET: ViewSheet = {
   view: "v_contact_roles",
   rows: "one row per role a contact holds: on a deal, as a building's owner now or before, as a tenant, as a person of a company",
   columns: [

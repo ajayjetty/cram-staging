@@ -29,7 +29,7 @@ import { backgroundWriteFailed, optionalRead } from "../../notRead";
 import { outsideTransaction } from "../../tenant";
 import { REVIEW_LINE } from "../../../shared/uploadReview";
 
-export const REPORT_BATCH_JOB = "report_batch";
+const REPORT_BATCH_JOB = "report_batch";
 
 export type FileReadState = "waiting" | "reading" | "done" | "failed";
 /**
@@ -80,7 +80,7 @@ export type FileRead = { documentId: number; fileName: string; state: FileReadSt
   noBroker?: { of: number; company: number; contact: number; phone: number; /** Spaces with no email (L69); absent on a count made before. */ email?: number;
     /** The numbered listings with a space missing what other spaces of the report carry, in the report's order (every one). */
     listings?: string[] } };
-export type ReportBatchView = { since: number; files: FileRead[]; finished: boolean; listings: number; line: string;
+type ReportBatchView = { since: number; files: FileRead[]; finished: boolean; listings: number; line: string;
   /**
    * This is what the panel last had, not where the files stand now: the look just made failed. Only ever true;
    * absent on a view read whole. The web says so in a line; a phone that does not know the field shows what it had.
@@ -142,7 +142,7 @@ export function notesOf(result: Record<string, unknown> | null | undefined, stor
  * reader writes it for those notes, is taken out (they are said as notes about the whole report instead). When
  * some of its notes do name listings, only the entries that do not are taken out. Compared as whole strings.
  */
-export function countWithoutWholeNotes(count: string, n: ReturnType<typeof notesOf>): string {
+function countWithoutWholeNotes(count: string, n: ReturnType<typeof notesOf>): string {
   if (!n.whole.length) return count;
   const entry = (u: { listing: string; why: string }) => `listing ${u.listing}${u.why ? ` (${u.why})` : ""}`;
   // parse-only: membership in a typed list of ids, keys or enum values
@@ -163,7 +163,7 @@ export function countWithoutWholeNotes(count: string, n: ReturnType<typeof notes
  * listings): where some spaces carry a thing and others do not, the numbered listings without it, every one.
  * A thing no space of the report carries names no listing: it is every one. Pure.
  */
-export function brokerGaps(rows: Array<Record<string, string>>): FileRead["noBroker"] | null {
+function brokerGaps(rows: Array<Record<string, string>>): FileRead["noBroker"] | null {
   const spaces = rows.filter((r) => !r.whole);
   if (!spaces.length) return null;
   const has = (r: Record<string, string>, k: string) => !!(r[k] ?? "").trim();
@@ -180,7 +180,7 @@ export function brokerGaps(rows: Array<Record<string, string>>): FileRead["noBro
  * read as an error over files whose every space has a broker name, phone and email and that name no company): what every space carries,
  * then what some carry, then what none does, said as the file not naming it. Counted from the stored rows. Pure.
  */
-export function brokerOnFileSaid(b: NonNullable<FileRead["noBroker"]>): string {
+function brokerOnFileSaid(b: NonNullable<FileRead["noBroker"]>): string {
   const parts = [["contact", "broker name"], ["phone", "phone"], ["email", "email"], ["company", "leasing company"]] as const;
   const missing = (k: (typeof parts)[number][0]) => (k === "email" ? b.email : b[k]);
   const all = parts.filter(([k]) => missing(k) === 0).map(([, w]) => w);
@@ -230,7 +230,7 @@ export class LookNotRead extends Error {
 }
 const notRead = (what: string) => (e: unknown): never => { throw new LookNotRead(what, e); };
 /** The reads a look rests on, by the words each failure is said in. */
-export const LOOK_READS = { files: "The files sent", rows: "Where each report's read stands", stored: "What a finished report's read stored", batch: "Which files were sent last", live: "Which reports are being read now" } as const;
+const LOOK_READS = { files: "The files sent", rows: "Where each report's read stands", stored: "What a finished report's read stored", batch: "Which files were sent last", live: "Which reports are being read now" } as const;
 /** For tests: one of the look's reads fails as the database would, until set back to null. */
 let failing: keyof typeof LOOK_READS | null = null;
 /** One read of the look: its failure, or a test's switch, is thrown as LookNotRead and never softened. */
@@ -349,7 +349,7 @@ export async function readsOfFiles(businessId: number, ids: number[]): Promise<{
 const spacesWord = (k: number) => `${count(k)} ${k === 1 ? "space" : "spaces"}`;
 
 /** The line at the top of the panel: the report being read, how far, and how many wait; or what was read. Pure. */
-export function batchLine(all: FileRead[], finished: boolean): string {
+function batchLine(all: FileRead[], finished: boolean): string {
   const files = all;
   if (!files.length) return "";
   // Reports that are all in, or have all failed, say what is in while the batch is still open (its one message
@@ -405,7 +405,7 @@ function reportsLine(files: FileRead[], finished: boolean): string {
  * lack (counted from the stored rows), the reader's notes on the whole report and the listings worth his check, by the
  * report's own numbers. Anything else he asked about the files is a question for the chat. Pure.
  */
-export function batchMessage(all: FileRead[], stillOpen: FileRead[] = [], /** Read again on his ask. */ again = false): string {
+function batchMessage(all: FileRead[], stillOpen: FileRead[] = [], /** Read again on his ask. */ again = false): string {
   // SAVED FOR REVIEW (L102b): such a report is said by its one line (REVIEW_LINE), never in the counts or the table; a batch of only
   // such reports is that line alone.
   const held = all.filter((f) => f.review);
@@ -468,7 +468,7 @@ function stillNaming(seen: { unnamed: number[]; named: number[] }, started: numb
  * Of these uploads, those whose newest read or import row had ended (done or failed) before `at`, by the row's own
  * finish time. One with no row, or still running, is not among them.
  */
-export async function endedBefore(businessId: number, ids: number[], at: number): Promise<number[]> {
+async function endedBefore(businessId: number, ids: number[], at: number): Promise<number[]> {
   const db = await getDb();
   if (!db || !ids.length) return [];
   const { jobKey } = await import("../../jobs");

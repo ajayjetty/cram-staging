@@ -12,7 +12,7 @@ import { OPEN_WORD, type OpenThing } from "../shared/openThing";
 import { getDb } from "./db";
 
 /** The line, from what is open. Pure. */
-export function openLine(open: OpenThing | null | undefined): string | null {
+function openLine(open: OpenThing | null | undefined): string | null {
   if (!open || !OPEN_WORD[open.type]) return null;
   // parse-only: whitespace and character cleanup for display
   const label = String(open.label ?? "").replace(/\s+/g, " ").trim().slice(0, 160);

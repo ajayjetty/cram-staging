@@ -47,7 +47,7 @@ type Waiting = { taskId: number; issue: string; address: string; amount: number;
  * every task on the platform), and a quote recorded again has another key, so an answer to an
  * older one is not an answer to this one.
  */
-export const quoteKey = (slug: string, w: Pick<Waiting, "taskId" | "at">): string =>
+const quoteKey = (slug: string, w: Pick<Waiting, "taskId" | "at">): string =>
   createHash("sha256").update(`${slug}:${w.taskId}:${w.at}`).digest("hex").slice(0, 20);
 
 /**
@@ -70,12 +70,12 @@ const byAddress = makeLimiter(30, 60 * 60_000);
 const byPage = makeLimiter(20, 60 * 60_000);
 /** Wrong addresses from one caller, before the database is asked at all. */
 const misses = makeLimiter(30, 60 * 60_000);
-export function answerAllowed(ip: string, now = Date.now()): boolean { return byAddress.allow(ip, now); }
+function answerAllowed(ip: string, now = Date.now()): boolean { return byAddress.allow(ip, now); }
 /** The owner's own words, as plain text that cannot pass for ours (outsideWords.ts). */
 export const cleanNote = (v: unknown): string | null => outsideWords(v, NOTE_MAX);
 
 /** The page. Only this owner's buildings; every value from outside is escaped. Pure. */
-export function renderOwnerPage(owner: { name: string }, biz: { name: string; phone?: string | null }, theirs: BuildingFacts[], waiting: Waiting[], slug: string, today: string, nowMs: number, zone: string): string {
+function renderOwnerPage(owner: { name: string }, biz: { name: string; phone?: string | null }, theirs: BuildingFacts[], waiting: Waiting[], slug: string, today: string, nowMs: number, zone: string): string {
   const year = Number(today.slice(0, 4));
   const blocks = theirs.map((b) => {
     const s = summarise(b, today, nowMs, zone);
@@ -113,7 +113,7 @@ fetch("/o/"+slug+"/answer",{method:"POST",headers:{"content-type":"application/j
  * The write goes through the repair's store only if the repair is still at the version read, so a
  * double tap, or Approve and Decline sent together, records one answer and refuses the other.
  */
-export async function recordOwnerAnswer(businessId: number, contactId: number, ownerName: string, repairId: number, answer: "approve" | "decline", note: string | null, by: "page" | "manager" = "page", shown?: number): Promise<{ ok: true; line: string } | { ok: false; why: string }> {
+async function recordOwnerAnswer(businessId: number, contactId: number, ownerName: string, repairId: number, answer: "approve" | "decline", note: string | null, by: "page" | "manager" = "page", shown?: number): Promise<{ ok: true; line: string } | { ok: false; why: string }> {
   // Unreadable is said, never "not waiting on you" (G8, 10-17); nothing is written.
   let hit: Awaited<ReturnType<typeof repairTaskRow>>;
   try { hit = await repairTaskRow(businessId, repairId); } catch (e) {

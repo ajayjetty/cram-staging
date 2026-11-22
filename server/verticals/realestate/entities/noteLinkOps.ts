@@ -76,7 +76,7 @@ async function tie(businessId: number, row: RecordRow | null, patch: Patch, unti
   };
 }
 
-export const NOTE_LINK_OPS: Record<string, OpSpec> = {
+const NOTE_LINK_OPS: Record<string, OpSpec> = {
   link: {
     effect: "internal", form: TIES,
     describe: "tie a note he keeps to a deal, a client search, a tenant or a building (each by #id): it shows wherever that record is read",

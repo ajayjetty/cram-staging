@@ -16,7 +16,7 @@ export function addressOf(req: Pick<Request, "headers" | "ip">): string {
   return one(req.headers["x-real-ip"]) || one(req.headers["x-forwarded-for"]) || req.ip || "unknown";
 }
 
-export type Limiter = {
+type Limiter = {
   /** True when this key may act now; the act is counted when it may. */
   allow: (key: string, now?: number) => boolean;
   /** True when this key has used its allowance. Counts nothing. */

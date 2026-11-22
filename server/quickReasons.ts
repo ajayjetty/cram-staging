@@ -16,11 +16,11 @@
 import type { RecordKind } from "./records/types";
 import type { QuickRow } from "./quickQuestions";
 
-export type Workflow = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+type Workflow = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
 /** A blank he fills before the button runs: words, typed by him. */
 export type Blank = { key: string; label: string };
 
-export type SearchButton = { id: string; type: "search"; workflow: Workflow; label: string; blanks: Blank[]; sourceTypes: string[] };
+type SearchButton = { id: string; type: "search"; workflow: Workflow; label: string; blanks: Blank[]; sourceTypes: string[] };
 
 /** What the reason button reads first, printed by code. */
 type FactPart =
@@ -29,7 +29,7 @@ type FactPart =
   | { rounds: true }
   | { sameTown: true }
   | { passages: true };
-export type ReasonButton = {
+type ReasonButton = {
   id: string; type: "reason"; workflow: Workflow; label: string;
   subject?: "client" | "deal" | "space" | "document"; blanks?: Blank[];
   /** The fixed question the model answers, from the facts only. */ ask: string;
@@ -83,7 +83,7 @@ export const REASON_BUTTONS: ReasonButton[] = [
 /** The contract each subject is read from. */
 const SUBJECT_CONTRACT: Record<NonNullable<ReasonButton["subject"]>, string> = { client: "client_search", deal: "deal", space: "market_listing", document: "upload" };
 
-export type ButtonAnswer = { title: string; rows: QuickRow[]; text?: string; said?: string };
+type ButtonAnswer = { title: string; rows: QuickRow[]; text?: string; said?: string };
 
 /** One printed value: words, numbers, days, lists; a typed value with its unit. Pure. */
 export function printValue(v: unknown): string | null {
@@ -131,7 +131,7 @@ async function printRead(businessId: number, kinds: RecordKind[], tz: string, ar
 }
 
 /** THE FACTS A REASON BUTTON READS, PRINTED BY CODE, in the order declared. */
-export async function reasonFacts(businessId: number, b: ReasonButton, kinds: RecordKind[], tz: string, subject?: number): Promise<QuickRow[]> {
+async function reasonFacts(businessId: number, b: ReasonButton, kinds: RecordKind[], tz: string, subject?: number): Promise<QuickRow[]> {
   if (b.subject && !(Number.isInteger(subject) && subject! > 0)) throw new Error(`pick a ${b.subject} first`);
   const rows: QuickRow[] = [];
   for (const part of b.facts) {
@@ -167,7 +167,7 @@ export function factsText(rows: QuickRow[]): string {
 }
 
 /** The fixed instruction every reason button carries. */
-export const REASON_RULES = [
+const REASON_RULES = [
   "You answer one fixed question for a commercial real estate broker, from the facts below only.",
   "The facts were read from the broker's records by code. Use no figure, name, date or place that is not in them; when something the question needs is not in them, say it is not on file.",
   "You add judgment: compare, weigh, advise or draft. You save nothing and send nothing.",

@@ -1,11 +1,7 @@
 // Open a feed item's link. Most are routes; the sentinel "oj:gameplan" instead opens
 // the Game Plan morph (owned by the top-bar island) via a global event, since the plan
 // isn't a standalone page anymore.
-export function openFeedLink(link: string | null | undefined, navigate: (to: string) => void) {
-  if (!link) return;
-  if (link === "oj:gameplan") { window.dispatchEvent(new Event("oj:open-gameplan")); return; }
-  navigate(link);
-}
+
 
 // Warm the target list's cache the moment a feed deep-link is clicked (or hovered), so the
 // page has its rows ready, or already in flight, on mount, instead of only starting the

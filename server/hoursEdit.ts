@@ -44,7 +44,7 @@ function dayFromWord(w: string): Day | null {
  * Settings screen files these beside the seven day lines, and one that names a day inside
  * it ("Closed Thu...") must not be read as Thursday's hours. Read by the leading word.
  */
-export function isClosureLine(line: string): boolean {
+function isClosureLine(line: string): boolean {
   // parse-only: the stored hours format: a closure line the Settings screen writes starts "Closed"
   return /^closed\b/i.test(line.trim());
 }
@@ -137,7 +137,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "9", "9am", "9:30 pm", "17:00" → minutes since midnight, or null. `defaultPm` decides a
  *  bare "5" in a closing position (5 PM, not 5 AM). */
-export function parseClock(s: string, defaultPm = false): number | null {
+function parseClock(s: string, defaultPm = false): number | null {
   // parse-only: number and money formatting
   const m = s.trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/);
   if (!m) return null;
@@ -171,10 +171,10 @@ function parseRange(text: string): { open: number; close: number } | null {
   return open != null && close != null ? { open, close } : null;
 }
 
-export type HoursChange = { day: Day; before: string; after: string };
+type HoursChange = { day: Day; before: string; after: string };
 
 /** One day as Claude typed it in `hoursSet`: open and close as "HH:MM", or closed. */
-export type TypedDay = { open?: unknown; close?: unknown; closed?: unknown } | string | boolean | null;
+type TypedDay = { open?: unknown; close?: unknown; closed?: unknown } | string | boolean | null;
 
 // parse-only: coercing a typed boolean-ish arg
 const yes = (v: unknown) => v === true || (typeof v === "string" && /^(true|yes)$/i.test(v.trim()));

@@ -28,7 +28,7 @@ const kept = (p: Projection) => p.facts.removedAt == null;
 const byPosition = (a: Projection, b: Projection) => Number(a.facts.position) - Number(b.facts.position) || a.id - b.id;
 
 /** One exchange: what passed, the terms it was about, when it was kept. */
-export type ClientTalkEntry = { said: string; terms?: Record<string, string>; at: number };
+type ClientTalkEntry = { said: string; terms?: Record<string, string>; at: number };
 
 /** The deal's record with its exchanges oldest first and each one's terms; null when nothing is kept. A failed read throws. */
 async function keptFor(businessId: number, dealId: number): Promise<{ id: number; entries: ClientTalkEntry[] } | null> {
@@ -48,7 +48,7 @@ async function keptFor(businessId: number, dealId: number): Promise<{ id: number
 }
 
 /** One exchange as a line: what passed and the terms it was about. Pure. */
-export function clientTalkLine(e: ClientTalkEntry): string {
+function clientTalkLine(e: ClientTalkEntry): string {
   const terms = Object.entries(e.terms ?? {}).map(([k, v]) => `${k}: ${v}`).join("; ");
   return `"${e.said}"${terms ? ` (about ${terms})` : ""}`;
 }
@@ -113,7 +113,7 @@ async function onDeal(businessId: number, args: Record<string, unknown>): Promis
   return { text: [`Between you and your client on ${deal.title} (internal, never shown to the other side):`, ...kept_.entries.map((e) => `- ${clientTalkLine(e)}`)].join("\n") };
 }
 
-export const CLIENT_TALK_OPS: Record<string, OpSpec> = {
+const CLIENT_TALK_OPS: Record<string, OpSpec> = {
   record: {
     effect: "internal", creates: true, fields: [],
     form: {
@@ -130,7 +130,7 @@ export const CLIENT_TALK_OPS: Record<string, OpSpec> = {
   },
 };
 
-export const CLIENT_TALK_VIEWS: Record<string, ViewSpec> = {
+const CLIENT_TALK_VIEWS: Record<string, ViewSpec> = {
   on_deal: {
     describe: "what he and his own client said on one deal, oldest first (internal)", one: false,
     form: { dealId: z.number().int().positive().describe("The deal's #id.") },

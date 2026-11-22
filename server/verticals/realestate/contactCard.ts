@@ -24,7 +24,7 @@ import { dealOpen } from "./entities/deal";
 export type { CardLine, CardSection, ContactCard };
 
 /** What the card is made from: typed facts read from his records (contactCardParts), nothing worded. */
-export type CardParts = {
+type CardParts = {
   id: number; name: string; contactType: string | null; company: string | null;
   /** His labels on them, as he wrote them, each once whatever its case (customers.tagList); never removed from the record. */
   tags: string[];
@@ -139,7 +139,7 @@ export function cardOf(p: CardParts, tz: string): ContactCard {
 
 type Row = Record<string, unknown>;
 /** His tags, each once: two that differ only in case are one, said as he first wrote it ("Past Client", "past client"). Pure. */
-export function tagsOnce(v: unknown): string[] {
+function tagsOnce(v: unknown): string[] {
   const seen = new Set<string>();
   return (Array.isArray(v) ? v : []).map((t) => String(t).trim()).filter((t) => t && !seen.has(t.toLowerCase()) && !!seen.add(t.toLowerCase()));
 }
@@ -163,7 +163,7 @@ const read = async (name: string, businessId: number, filter: Record<string, unk
   (await import("../../entities/store")).rowsOf<Row>(await contract(name), businessId, filter, { where });
 
 /** One row of the roles view (answers.v_contact_roles, migration 0181): one role a contact holds, on the relationship it is of. */
-export type ViewRole = {
+type ViewRole = {
   contact_id: number; contact_name: string; role: string; for_role: string | null; for_contact_id: number | null; for_contact_name: string | null;
   on_kind: "deal" | "building" | "tenancy" | "company"; on_id: number; on_label: string | null; is_primary: boolean | null;
   deal_kind: string | null; deal_stage: string | null; deal_archived: boolean | null; tenancy_status: string | null; started_at: string | null; ended_at: string | null;
@@ -192,7 +192,7 @@ async function viewRoles(businessId: number, where: string): Promise<ViewRole[]>
   }
 }
 /** A role of the view as the type rule reads it: a company's contact on its deal holds the company's role there. Pure. */
-export function roleFactOf(r: ViewRole, clientRole: Record<string, string>): RoleFact | null {
+function roleFactOf(r: ViewRole, clientRole: Record<string, string>): RoleFact | null {
   if (r.on_kind === "deal") return r.deal_archived ? null : { on: "deal", role: r.for_role ?? r.role, clientRole: clientRole[String(r.deal_kind)] ?? null, ended: isEndedStage(r.deal_stage) };
   if (r.on_kind === "building") return r.role === "owner" ? { on: "building" } : null;
   if (r.on_kind === "tenancy") return { on: "tenancy" };
@@ -200,7 +200,7 @@ export function roleFactOf(r: ViewRole, clientRole: Record<string, string>): Rol
 }
 
 /** The card's parts, read from his records through each record's store, by the person's #id. */
-export async function contactCardParts(businessId: number, contactId: number): Promise<CardParts | null> {
+async function contactCardParts(businessId: number, contactId: number): Promise<CardParts | null> {
   const store = await import("../../entities/store");
   const c = await store.rowOf<Row>(await contract("contact"), businessId, contactId);
   if (!c || c.deletedAt || c.mergedIntoId) return null;

@@ -55,7 +55,7 @@ export const DOCUMENT_LINK = defineEntity({
   put: { on: ["deliverableId", "role", "position"] },
 });
 
-export const DOCUMENT_ACKNOWLEDGMENT = defineEntity({
+const DOCUMENT_ACKNOWLEDGMENT = defineEntity({
   name: "documentAcknowledgment", label: "name typed at an off-market link", plural: "names typed at an off-market link", owner: "realestate",
   table: deliverableAcknowledgments, idColumn: deliverableAcknowledgments.id, tenantColumn: deliverableAcknowledgments.businessId,
   changeKind: "document_acknowledgment", labelField: "name", identity: ["name"],
@@ -139,7 +139,7 @@ export const DOCUMENT_MEMORANDUM = defineEntity({
   update: { forbidden: { deliverableId: ON_ITS_DOCUMENT } },
 });
 
-export const DOCUMENT_MEMORANDUM_TENANT = defineEntity({
+const DOCUMENT_MEMORANDUM_TENANT = defineEntity({
   name: "documentMemorandumTenant", label: "tenant on a memorandum", plural: "tenants on a memorandum", owner: "realestate",
   table: deliverableMemorandumTenants, idColumn: deliverableMemorandumTenants.id, tenantColumn: deliverableMemorandumTenants.businessId,
   changeKind: "document_memorandum_tenant", labelField: "name", identity: ["name"],
@@ -158,7 +158,7 @@ export const DOCUMENT_MEMORANDUM_TENANT = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_CAPITAL_WORK = defineEntity({
+const DOCUMENT_CAPITAL_WORK = defineEntity({
   name: "documentCapitalWork", label: "capital work on a memorandum", plural: "capital works on a memorandum", owner: "realestate",
   table: deliverableCapitalWorks, idColumn: deliverableCapitalWorks.id, tenantColumn: deliverableCapitalWorks.businessId,
   changeKind: "document_capital_work", labelField: "title", identity: ["title"],
@@ -225,7 +225,7 @@ export const DOCUMENT_VALUATION = defineEntity({
   search: { exclude: { capRates: "the cap rates an opinion shows, read with it, never a filter" } },
 });
 
-export const DOCUMENT_VALUATION_COMP = defineEntity({
+const DOCUMENT_VALUATION_COMP = defineEntity({
   name: "documentValuationComp", label: "comparable on an opinion of value", plural: "comparables on an opinion of value", owner: "realestate",
   table: deliverableValuationComps, idColumn: deliverableValuationComps.id, tenantColumn: deliverableValuationComps.businessId,
   changeKind: "document_valuation_comp", labelField: "address", identity: ["address"],
@@ -274,7 +274,7 @@ export const DOCUMENT_FLYER = defineEntity({
   update: { forbidden: { deliverableId: ON_ITS_DOCUMENT } },
 });
 
-export const DOCUMENT_FLYER_HIGHLIGHT = defineEntity({
+const DOCUMENT_FLYER_HIGHLIGHT = defineEntity({
   name: "documentFlyerHighlight", label: "flyer's sidebar fact", plural: "flyer's sidebar facts", owner: "realestate",
   table: deliverableFlyerHighlights, idColumn: deliverableFlyerHighlights.id, tenantColumn: deliverableFlyerHighlights.businessId,
   changeKind: "document_flyer_highlight", labelField: "label", identity: ["label"],
@@ -323,7 +323,7 @@ export const DOCUMENT_STATEMENT = defineEntity({
   update: { forbidden: { deliverableId: ON_ITS_DOCUMENT } },
 });
 
-export const DOCUMENT_STATEMENT_UNIT = defineEntity({
+const DOCUMENT_STATEMENT_UNIT = defineEntity({
   name: "documentStatementUnit", label: "unit on a statement", plural: "units on a statement", owner: "realestate",
   table: deliverableStatementUnits, idColumn: deliverableStatementUnits.id, tenantColumn: deliverableStatementUnits.businessId,
   changeKind: "document_statement_unit", labelField: "unit", identity: ["unit"],
@@ -343,7 +343,7 @@ export const DOCUMENT_STATEMENT_UNIT = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_STATEMENT_LINE = defineEntity({
+const DOCUMENT_STATEMENT_LINE = defineEntity({
   name: "documentStatementLine", label: "line of money on a statement", plural: "lines of money on a statement", owner: "realestate",
   table: deliverableStatementLines, idColumn: deliverableStatementLines.id, tenantColumn: deliverableStatementLines.businessId,
   changeKind: "document_statement_line", labelField: "label", identity: ["label"],
@@ -362,7 +362,7 @@ export const DOCUMENT_STATEMENT_LINE = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_STATEMENT_REPAIR = defineEntity({
+const DOCUMENT_STATEMENT_REPAIR = defineEntity({
   name: "documentStatementRepair", label: "repair on a statement", plural: "repairs on a statement", owner: "realestate",
   table: deliverableStatementRepairs, idColumn: deliverableStatementRepairs.id, tenantColumn: deliverableStatementRepairs.businessId,
   changeKind: "document_statement_repair", labelField: "description", identity: [],
@@ -380,7 +380,7 @@ export const DOCUMENT_STATEMENT_REPAIR = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_STATEMENT_MAINTENANCE = defineEntity({
+const DOCUMENT_STATEMENT_MAINTENANCE = defineEntity({
   name: "documentStatementMaintenance", label: "maintenance on a statement", plural: "maintenance on a statement", owner: "realestate",
   table: deliverableStatementMaintenance, idColumn: deliverableStatementMaintenance.id, tenantColumn: deliverableStatementMaintenance.businessId,
   changeKind: "document_statement_maintenance", labelField: "description", identity: [],
@@ -444,7 +444,7 @@ export const DOCUMENT_SURVEY_ROW = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_SURVEY_SPACE = defineEntity({
+const DOCUMENT_SURVEY_SPACE = defineEntity({
   name: "documentSurveySpace", label: "space on a survey", plural: "spaces on a survey", owner: "realestate",
   table: deliverableSurveySpaces, idColumn: deliverableSurveySpaces.id, tenantColumn: deliverableSurveySpaces.businessId,
   changeKind: "document_survey_space", labelField: "label", identity: ["label"],
@@ -489,7 +489,7 @@ export const DOCUMENT_CLIENT_PAGE = defineEntity({
   update: { forbidden: { deliverableId: ON_ITS_DOCUMENT } },
 });
 
-export const DOCUMENT_CLIENT_PAGE_ROW = defineEntity({
+const DOCUMENT_CLIENT_PAGE_ROW = defineEntity({
   name: "documentClientPageRow", label: "place on a client page", plural: "places on a client page", owner: "realestate",
   table: deliverableClientPageRows, idColumn: deliverableClientPageRows.id, tenantColumn: deliverableClientPageRows.businessId,
   changeKind: "document_client_page_row", labelField: "address", identity: ["address"],
@@ -539,7 +539,7 @@ export const DOCUMENT_CLIENT_PAGE_ROW = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_CLIENT_PAGE_CHECK = defineEntity({
+const DOCUMENT_CLIENT_PAGE_CHECK = defineEntity({
   name: "documentClientPageCheck", label: "check on a client page", plural: "checks on a client page", owner: "realestate",
   table: deliverableClientPageChecks, idColumn: deliverableClientPageChecks.id, tenantColumn: deliverableClientPageChecks.businessId,
   changeKind: "document_client_page_check", labelField: "label", identity: ["label"],
@@ -624,7 +624,7 @@ export const DOCUMENT_REQUIREMENT = defineEntity({
   },
 });
 
-export const DOCUMENT_REQUIREMENT_PLACE_RULE = defineEntity({
+const DOCUMENT_REQUIREMENT_PLACE_RULE = defineEntity({
   name: "documentRequirementPlaceRule", label: "place rule of a document's needs", plural: "place rules of a document's needs", owner: "realestate",
   table: deliverableRequirementPlaceRules, idColumn: deliverableRequirementPlaceRules.id, tenantColumn: deliverableRequirementPlaceRules.businessId,
   changeKind: "document_requirement_place_rule", labelField: "of", identity: ["of"],
@@ -643,7 +643,7 @@ export const DOCUMENT_REQUIREMENT_PLACE_RULE = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_REQUIREMENT_FEATURE = defineEntity({
+const DOCUMENT_REQUIREMENT_FEATURE = defineEntity({
   name: "documentRequirementFeature", label: "named need of a document's needs", plural: "named needs of a document's needs", owner: "realestate",
   table: deliverableRequirementFeatures, idColumn: deliverableRequirementFeatures.id, tenantColumn: deliverableRequirementFeatures.businessId,
   changeKind: "document_requirement_feature", labelField: "label", identity: ["label"],
@@ -669,7 +669,7 @@ export const DOCUMENT_REQUIREMENT_FEATURE = defineEntity({
   update: {},
 });
 
-export const DOCUMENT_CARRY_ITEM = defineEntity({
+const DOCUMENT_CARRY_ITEM = defineEntity({
   name: "documentCarryItem", label: "item to carry into the lease", plural: "items to carry into the lease", owner: "realestate",
   table: deliverableCarryItems, idColumn: deliverableCarryItems.id, tenantColumn: deliverableCarryItems.businessId,
   changeKind: "document_carry_item", labelField: "item", identity: [],
@@ -717,7 +717,7 @@ export const OM_CLAIM_FIGURES = {
 export type OmFigureName = keyof typeof OM_CLAIM_FIGURES;
 export const OM_FIGURE_NAMES = Object.keys(OM_CLAIM_FIGURES) as [OmFigureName, ...OmFigureName[]];
 
-export const DOCUMENT_OM_CLAIM = defineEntity({
+const DOCUMENT_OM_CLAIM = defineEntity({
   name: "documentOmClaim", label: "figure a memorandum claims", plural: "figures a memorandum claims", owner: "realestate",
   table: deliverableOmClaims, idColumn: deliverableOmClaims.id, tenantColumn: deliverableOmClaims.businessId,
   changeKind: "document_om_claim", labelField: "figure", identity: [],

@@ -466,7 +466,7 @@ async function openGated(businessId: number, patch: Patch, ctx: ApplyCtx, kind: 
 }
 
 /** A deal's own figures as stored, figures first ("6,000 SF", "asking $2.60/SF/mo NNN"), for the reply that opened it (L63). Pure. */
-export function keptOnDeal(d: { spaceSf?: number | null; askingValue?: number | string | null; askingUnit?: string | null; askingBasis?: string | null; askingWords?: string | null; availableOn?: string | Date | null } | null): string[] {
+function keptOnDeal(d: { spaceSf?: number | null; askingValue?: number | string | null; askingUnit?: string | null; askingBasis?: string | null; askingWords?: string | null; availableOn?: string | Date | null } | null): string[] {
   if (!d) return [];
   const out: string[] = [];
   if (typeof d.spaceSf === "number" && d.spaceSf > 0) out.push(`${Math.round(d.spaceSf).toLocaleString("en-US")} SF`);
@@ -770,7 +770,7 @@ const TRACK_FORM = {
   status: z.string().trim().min(1).optional().describe("His status for the deal, VERBATIM; kept with a step or alone."),
 };
 
-export type TrackMove =
+type TrackMove =
   | { ok: true; title: string; from: string | null; to: string; next: string | null; same: boolean; place: string; pipeline?: { from: string; to: string } }
   | { ok: false; words: string };
 
@@ -1810,7 +1810,7 @@ const TERMS_SAID = `each term as <term> (his words VERBATIM) with <term>Value, <
  * change_record's any more. save_round's patch is checked against this form and recorded by newRound (roundFromTool); a round from a
  * letter's or a redline's terms takes the same form (roundAtDoor).
  */
-export const ROUND_PROPOSE_SPEC: OpSpec = {
+const ROUND_PROPOSE_SPEC: OpSpec = {
     effect: "internal", creates: true, fields: [...ROUND_NEW_FIELDS, "status"], form: ROUND_FORM, notOnCard: ROUND_WORKING, fieldsSaid: `dealId, authoredBy, status, note, drop[], ourCommission, companyId, then; ${TERMS_SAID}`,
     describe: "record a new round on a deal (dealId): a counter, an ask or an offer, each term his words VERBATIM with its figure (a listing broker's new asking for the space, with no offer to his client, is the listing's asking: listing_check op record with rateAmount, never a round); terms not said carry from the round before; authoredBy us or them; on a listing companyId puts a company's round on its own deal; new terms on a deal marked lost reopen it; ourCommission keeps his own fee privately (no round); then letter, signed or addendum for what he asked next",
     example: { say: "they came back at 1.85 NNN, five years", patch: { dealId: 41, authoredBy: "them", baseRate: "1.85 NNN", baseRateValue: 1.85, baseRateUnit: "usd_per_sf_month", baseRateBasis: "nnn", term: "five years", termValue: 5, termUnit: "years" } },
@@ -2119,7 +2119,7 @@ export async function roundOnItsDoor(businessId: number, dealId: number, terms: 
 }
 
 /** What a round recorded at a door is: its words, and the round written (its number and the terms that moved), or the refusal. */
-export type RoundAtDoor = { ok: true; words: string; version: number; changed: Applied["changed"];
+type RoundAtDoor = { ok: true; words: string; version: number; changed: Applied["changed"];
   /** Each term given, read back from the round as stored once the change is made (termsReadBack); null when no round was written or it could not be read. */
   back: TermReadBack | null } | { ok: false; words: string };
 

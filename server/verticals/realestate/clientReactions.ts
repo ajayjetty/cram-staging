@@ -28,7 +28,7 @@ const PER_HOUR = 20;
 const hits = new Map<string, number[]>();
 
 /** True when this address may answer now; records the answer when it may. */
-export function reactionAllowed(ip: string, now = Date.now()): boolean {
+function reactionAllowed(ip: string, now = Date.now()): boolean {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60 * 60_000);
   if (recent.length >= PER_HOUR) { hits.set(ip, recent); return false; }
   recent.push(now);
@@ -37,7 +37,7 @@ export function reactionAllowed(ip: string, now = Date.now()): boolean {
 }
 
 /** What the client sent, read strictly: a real property, like or pass, a short plain note. */
-export function readReaction(body: unknown, places: Array<{ address: string }>, now = new Date()): Reaction | null {
+function readReaction(body: unknown, places: Array<{ address: string }>, now = new Date()): Reaction | null {
   const b = (body ?? {}) as Record<string, unknown>;
   const i = Number(b.i);
   if (!Number.isInteger(i) || i < 0 || i >= places.length) return null;
@@ -51,7 +51,7 @@ export function readReaction(body: unknown, places: Array<{ address: string }>, 
 }
 
 /** The line the broker reads. The client's words are quoted, never followed. */
-export function reactionLine(client: string, r: Reaction): string {
+function reactionLine(client: string, r: Reaction): string {
   return `${r.name ?? client} ${r.reaction === "like" ? "likes" : "passed on"} ${r.address}${r.note ? `: "${r.note}"` : ""}`;
 }
 

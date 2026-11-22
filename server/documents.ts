@@ -71,7 +71,7 @@ export async function extractWordText(buffer: Buffer): Promise<string> {
 }
 
 /** Schedules, statements and data exports arrive as spreadsheets, not prose. */
-export function isSpreadsheet(fileName: string, mimeType?: string): boolean {
+function isSpreadsheet(fileName: string, mimeType?: string): boolean {
   const ext = extOf(fileName);
   return (
     ext === "xlsx" || ext === "xlsm" || ext === "xls" ||
@@ -86,7 +86,7 @@ export function isSpreadsheet(fileName: string, mimeType?: string): boolean {
  * layout, and a model reads that layout better from the raw grid than from any
  * structure we would impose on it here.
  */
-export async function extractSpreadsheetText(buffer: Buffer): Promise<string> {
+async function extractSpreadsheetText(buffer: Buffer): Promise<string> {
   const out: string[] = [];
   for (const sheet of await workbookRows(buffer)) {
     const rows: string[] = [];
@@ -314,11 +314,11 @@ export async function buildDocumentsContext(businessId: number): Promise<string>
  *   there the next time the file is opened: the caller is told "reading", so it never says
  *   the end was not kept while the end is on its way.
  */
-export const REREAD_WAIT_MS = 20_000;
+const REREAD_WAIT_MS = 20_000;
 type Reread = { text: string; whole: number };
 /** For tests: the wait, shortened. */
 let rereadWait = REREAD_WAIT_MS;
-export function setRereadWait(ms: number): void { rereadWait = ms; }
+
 const rereadTried = new Map<number, number>();
 const rereadNow = new Map<number, Promise<Reread | null>>();
 export async function rereadStoredDocument(doc: {
@@ -366,5 +366,4 @@ async function rereadOnce(doc: Parameters<typeof rereadStoredDocument>[0], index
     return null;
   }
 }
-/** For tests: forget which files were tried. */
-export function forgetRereads(): void { rereadTried.clear(); rereadNow.clear(); rereadWait = REREAD_WAIT_MS; }
+

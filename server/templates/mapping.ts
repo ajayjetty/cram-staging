@@ -74,7 +74,7 @@ export type DateNeeds = (typeof DATE_NEEDS)[number];
 
 /** The three ways a place on a form is filled (L174). */
 export const FILL_KINDS = ["deal", "by_hand", "signing"] as const;
-export type FillKind = (typeof FILL_KINDS)[number];
+type FillKind = (typeof FILL_KINDS)[number];
 /** How a place is filled, its typed kind or, for a map from before 0180, read from its field as before (rule 18). Pure. */
 export const fillKindOf = (p: { field: string | null; fillKind?: FillKind }): FillKind =>
   p.fillKind ?? (p.field && p.field !== OPTIONAL_BLANK ? "deal" : "by_hand");
@@ -207,7 +207,7 @@ export function applyBlankMap(
 // parse-only: how a form writes a blank (its marks, never its words)
 const BLANK_RUN = /_{3,}|-{2,}|[\u2013\u2014]|\[\[[^\]\n]*\]\]|<<[^>\n]*>>|\{\{[^}\n]*\}\}|\([^()\n]*\)|\[[^\]\n]*\]/g;
 /** Every run of a blank mark in a text, as written. Pure. */
-export const blankRunsIn = (text: string): string[] => Array.from(String(text ?? "").matchAll(BLANK_RUN), (m) => m[0]); // parse-only: the form's own blank marks
+const blankRunsIn = (text: string): string[] => Array.from(String(text ?? "").matchAll(BLANK_RUN), (m) => m[0]); // parse-only: the form's own blank marks
 
 /**
  * WHAT IS WRONG WITH A BLANK MAP, BEFORE IT IS SHOWN, KEPT OR CONFIRMED (the owner's order BUILD-1030, F1: on his form 52 the Re line's

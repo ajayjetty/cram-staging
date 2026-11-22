@@ -37,7 +37,7 @@ import type { Widening } from "../capabilities/registry";
  * done with this file, the offers that can (the realtor's RetailReport.pdf, 10-04: offered scoring
  * and a shortlist, then said no listings could be read out of it).
  */
-export type DocumentSaid = string | { said: string; offers?: string[] } | null;
+type DocumentSaid = string | { said: string; offers?: string[] } | null;
 
 export type BlanksToFill = { id: string; what: string; blanks: Array<{ name: string; wants: string | null }>; fillSay: string; at: Date };
 

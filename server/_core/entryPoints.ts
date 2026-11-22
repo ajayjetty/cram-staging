@@ -15,7 +15,7 @@
 import { outsideScope } from "../tenant";
 
 /** Under /api: each prefix, and why it starts with no account. */
-export const API_ENTRY_POINTS: ReadonlyArray<readonly [prefix: string, why: string]> = [
+const API_ENTRY_POINTS: ReadonlyArray<readonly [prefix: string, why: string]> = [
   ["/api/auth", "sign-in, sign-up and our staff's account pages: the login is looked up before any account is known"],
   ["/api/join", "a person joins an account by a link: the link is looked up across accounts"],
   ["/api/health", "asks the database only whether it answers"],
