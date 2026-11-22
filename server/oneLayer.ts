@@ -1,5 +1,5 @@
 /**
- * One model layer (Improvement 23; docs/ARCHITECTURE.md step 6).
+ * One model layer (Improvement 23; ARCHITECTURE.md).
  *
  * A turn used to make 4 to 9 model calls: a small model rewrote the sentence, up to four
  * checking models and a picker read the answer, Sonnet rewrote a tool turn's answer, and a

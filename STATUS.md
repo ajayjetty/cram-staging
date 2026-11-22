@@ -13,7 +13,20 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
 
-V1 gate items waiting on the owner: a model key and budget for evals; the file-reading limits decision; his name list through the name guard; a hosting account for task 26; a named maintainer; his read; publishing.
+## Owner list for V1
+
+Only the owner can do these. Nothing here is approved or done yet.
+
+| Item | What it unlocks |
+|---|---|
+| A model key and a budget for one paid eval run | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases |
+| His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
+| Walk `MANUAL_TEST.md` by hand | The hand test |
+| A hosting account to try the deploy button | Task 26 |
+| A named maintainer | L6 |
+| His read of `KNOWN_ISSUES.md` against the private issue list | N3 |
+| Key rotation, the final tag, and publishing | The release |
 
 ## What this is
 

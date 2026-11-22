@@ -25,6 +25,11 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | F4 | Part | `tests/lifecycle/no-send-without-yes.test.ts`, `who-may-approve.test.ts`, `opt-outs-are-kept.test.ts`, `a-yes-releases-one-step.test.ts` | 6, 1, 1 and 1 tests pass. A yes runs the one step it names, once, never another account's |
 | F3 | Pass | `tests/lifecycle/unlisted-tool-refused.test.ts` | 1 test passes: both calls come back to the model as `not_offered`; no row changes |
 | F5 | Pass | `tests/lifecycle/same-message-once.test.ts` | 1 test passes |
+| A1, L1, L5 | Pass, Pass, Part | `node scripts/check-docs.mjs` | every relative link opens; ARCHITECTURE.md's paths exist; 13 README bullets each have a proof row |
+| F2 | Pass | `pnpm run tools:risk` | 136 tools rated from code; every one that leaves waits for a yes |
+| F6 | Pass | `tests/lifecycle/model-query-role.test.ts` | 1 test passes |
+| J3 | Part | `pnpm run perf -- 30`, see `PERFORMANCE.md` | chat turn median 366 to 531 ms without the model |
+| K2, K5 | Pass | `UPGRADING.md`, `CHANGELOG.md`, `pnpm run upgrade:check` | as K1 |
 | H1 | Pass | The `secret scan` job of CI run `44958632558` | success |
 | H2 | Pass | `git ls-files \| grep -E '(^\|/)\.env($\|\.)' \| grep -v example \| wc -l` | `0` |
 | H6 | Part | `tests/lifecycle/erase-reaches-everywhere.test.ts` | 1 test passes, for a knowledge entry. Uploaded files are not erased |
@@ -34,7 +39,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | J1 | Pass | `tests/lifecycle/change-log-and-undo.test.ts` | 3 tests pass |
 | J2 | Part | `pnpm run model:calls -- 5` against a local demo database with two planted rows | Both rows printed with account, feature, model, tokens (in 5400, out 310; in 1200, cached 800, out 90), cost (0.020950 and 0.004310 USD) and a total. With no rows it says none is on record |
 | J4 | Part | `tests/lifecycle/spend-cap.test.ts` | 1 test passes: the cap is a setting, the user is told |
-| J5 | Part | The `docker` workflow, run `44944280379` | `GET /api/health` answers ready with the database reached; the container becomes healthy |
+| J5 | Pass | The `docker` workflow, run `44944280379`; `tests/lifecycle/hung-model-call.test.ts` | health answers ready with the database reached; 2 tests pass: a hung call ends and is aborted |
 | K1 | Part | `pnpm run upgrade:check` | `PASS from v0.1.0-rc1: 117 rows and 4022 columns kept, 237 wall rules, 4022 columns of a new database all present. nothing was changed.` |
 | K3 | Pass, with a note | `node scripts/check-row-deletes.mjs` | `15 row delete(s) in 12 place(s), each on the reviewed list` (`quality/row-deletes.json`) |
 | K3 | Part (the proven half) | `tests/lifecycle/contacts-marked-not-deleted.test.ts` | 3 tests pass |

@@ -114,3 +114,5 @@ scripts/check-failed-read-count.mjs
 scripts/check-module-imports.mjs
 scripts/check-settings-list.mjs
 scripts/check-row-deletes.mjs
+scripts/tool-risks.ts
+scripts/check-docs.mjs

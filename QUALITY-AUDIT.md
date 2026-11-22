@@ -45,7 +45,7 @@ Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
 
 | Id | State | Note |
 |---|---|---|
-| A1 | **Fail** | No `ARCHITECTURE.md` at the root. `docs/ARCHITECTURE.md` predates the rebuild of the data core |
+| A1 | **Pass** | `ARCHITECTURE.md` at the root; `scripts/check-docs.mjs` fails on a path in it that does not exist |
 | A3 | **Part** | No file is unreachable (checked by an import walk; 4 exceptions listed with reasons). Unused exports are not checked |
 | A7 | **Part** | Every setting is on one list and a check holds it. Files default to this machine's disk, which a strict reading of "no state on its own disk" does not allow; the hosted storage option exists |
 | B2 | **Pass** | Recorded: 478 lines. To be recorded again each release |
@@ -61,21 +61,24 @@ Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
 | E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
 | E5 | **Not proven** | |
-| F1, F2, F6, F7 | **Not proven** | |
+| F2 | **Pass** | `pnpm run tools:risk` prints all tools with their risk from the code; a build check fails if one that reaches outside does not wait for a yes |
+| F6 | **Pass** | `model-query-role.test.ts`: as the reader role, a write and a table read are refused by the database, and another account's row is not visible. The in-process test database does not enforce the time limit, so the setting is what is proven |
+| F1, F7 | **Not proven** | Each needs an eval case on a real model |
 | G1 | **Pass** | |
 | G2 | **Pass, with a note** | A read outside any scope gets zero rows, and a write is refused, by default (tested). Note: sign-in, timed jobs, public pages and webhooks are declared as crossing accounts as a group, listed in `server/_core/entryPoints.ts`; a missing scope inside one of those still reads every account. Moving each into its account's scope is level 3 work (G3) |
 | H1 | **Pass** | Secret scan in CI over the whole history of this repo |
 | H4 | **Part** | Check exists; the owner's sweep with his list is not done |
 | I1 | **Pass, with one listed** | 0 critical, 1 high, listed in KNOWN_ISSUES.md with the reason |
 | I2 | **Pass** | |
-| J3 | **Fail** | No `PERFORMANCE.md`. Nothing was measured from this repo |
-| J5 | **Part** | Health address proven in the Docker workflow. No test of a hung model call |
-| K2, K5 | **Fail** | No `UPGRADING.md`, no rollback note |
-| L1 | **Part** | `quality/CLAIMS.md` maps each README claim; no check fails the build on an unmapped claim yet |
+| J3 | **Part** | `PERFORMANCE.md`: dated figures for the app without the model, with the command. Model time and cost per turn are not measured (needs a key) |
+| J5 | **Pass** | Health address proven in the Docker workflow. `hung-model-call.test.ts`: a call that never answers ends at its limit and is aborted. Logs are plain lines, not a structured format; recorded here as a limit |
+| K2 | **Pass** | `UPGRADING.md`; the CI job `upgrade` runs its steps from the oldest release |
+| K5 | **Pass** | Each `CHANGELOG.md` release names its rollback target. No deploy log exists because nothing is deployed |
+| L1 | **Pass** | `quality/CLAIMS.md` maps each claim; `scripts/check-docs.mjs` fails on a README use-case bullet with no row |
 | L2 | **Part** | Claims without proof were reworded or marked in this audit |
 | L3 | **Pass** | The Docker workflow and a fresh-clone run |
 | L4 | **Pass** | `scripts/check-settings-list.mjs` |
-| L5 | **Not run** | |
+| L5 | **Part** | Every relative link is checked in the build. Outside links have not been fetched |
 | L6 | **Part** | All files present after this audit added `CHANGELOG.md`. No named maintainer yet: that is the owner's to add |
 | M1 | **Not run** | |
 | N1 | **Part** | KNOWN_ISSUES.md lists every failing check in this audit. The private tracker has not been reconciled line by line |

@@ -1,5 +1,5 @@
 /**
- * No regex deciding (Improvement 24; docs/ARCHITECTURE.md step 7).
+ * No regex deciding (Improvement 24; ARCHITECTURE.md).
  *
  * Code patterns (regex) that decided what the owner meant, before or around Claude, are turned
  * off: the day and recap words that forced a read, the trade's must-call list, the "then" that

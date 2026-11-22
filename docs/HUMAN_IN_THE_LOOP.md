@@ -1,7 +1,7 @@
 # Human-in-the-Loop (HITL), Approvals & Escalations Spec
 
 > Living spec. When you add an AI action, decide its HITL path here first.
-> Companion to [PROJECT_PLAN.md](../PROJECT_PLAN.md) and [ARCHITECTURE.md](./ARCHITECTURE.md).
+> Companion to [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Core principle
 

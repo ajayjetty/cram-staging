@@ -111,8 +111,8 @@ You want an AI-first CRM you own, or a base to build an industry product on.
 
 - **Own your CRM.** No licence fee and no lock-in. Sign in to the demo, press **Show my contacts**, then **Add a sample contact**. That is a typed record in your own Postgres, with a change log line saying who asked.
 - **Build an industry product.** The real estate module is the worked example: 54 record kinds and 42 tools in one folder (`server/verticals/realestate/`), added through one module object. Copy its shape for your own trade. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
-- **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall and cost tracking per model call are already here. The account wall, the approval gate, undo and the change log are held by tests in this repo; the send-once ledger and cost tracking are in the code without tests of their own yet.
-- **Example (needs a model key):** ask `Which spaces fit Wrenfield Coffee?` The demo client needs 2,500 to 3,500 square feet of retail in San Carlos, and the answer names the demo spaces that fit, from records only.
+- **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall and cost tracking per model call are already here. The account wall, the approval gate, the send-once ledger, undo and the change log are held by tests in this repo. Cost tracking has a command (`pnpm run model:calls`) and has not yet been run against a real model.
+- **Example, not yet proven with a real model (needs a key):** ask `Which spaces fit Wrenfield Coffee?` The demo client needs 2,500 to 3,500 square feet of retail in San Carlos, and the answer names the demo spaces that fit, from records only.
 
 ### For enterprises
 
@@ -122,7 +122,7 @@ You want a pattern you can run on your own servers and defend in a review.
 - **Nothing leaves without approval.** Every email and text to a contact needs a typed approval, an automatic reply is never an approval, and a server not marked live sends only to your own inbox.
 - **An audit trail.** Every change is logged with before, after, who asked and the sentence that asked for it, and can be undone.
 - **Your own keys and your own data.** One model vendor today, with your key and a spend cap per account. Files stay on your disk by default.
-- **Example:** fill your own Word form from records with no model in the loop. See [docs/examples/form-filling.md](docs/examples/form-filling.md).
+- **Example, not yet proven end to end:** fill your own Word form from records with no model in the loop. See [docs/examples/form-filling.md](docs/examples/form-filling.md).
 
 ### For agencies and IT providers
 

@@ -29,6 +29,26 @@ Every claim the README makes about what Cram does, with the test or command that
 | 21 | No dependency is GPL, AGPL or LGPL only | `pnpm run licences:check` | Proven |
 | 22 | A read-only connector for outside assistants | Code only | Removed from the README until it has a test |
 
+## README use-case bullets
+
+`scripts/check-docs.mjs` fails the build if a bullet has no row here.
+
+| Bullet | Proof | State |
+|---|---|---|
+| README: Own your CRM | `tests/lifecycle/stand-in-model.test.ts`, `tests/lifecycle/change-log-and-undo.test.ts` | Proven |
+| README: Build an industry product | Claim 15; `scripts/check-module-imports.mjs` | Counted. No second module has been built with it |
+| README: Skip the hard parts | `wall-accounts`, `no-send-without-yes`, `same-message-once`, `change-log-and-undo` tests; `pnpm run model:calls` | Proven, except cost tracking on a real model |
+| README: Example, not yet proven with a real model (needs a key) | None yet | **Not proven** |
+| README: Isolation you can test | `tests/lifecycle/wall-accounts.test.ts`, `forgotten-scope-sees-nothing.test.ts` | Proven |
+| README: Nothing leaves without approval | `no-send-without-yes.test.ts`, `a-yes-releases-one-step.test.ts`. The non-live rule is claim 9 | Proven, except claim 9 |
+| README: An audit trail | `tests/lifecycle/change-log-and-undo.test.ts` | Proven for a contact, a building, a task |
+| README: Your own keys and your own data | `spend-cap.test.ts`, `local-files.test.ts` | Proven |
+| README: Example, not yet proven end to end | Claim 17 | **Not proven** |
+| README: One install, many client accounts | `tests/lifecycle/wall-accounts.test.ts` | Proven for two accounts |
+| README: Switch modules per install | `tests/lifecycle/local-files.test.ts` | Proven |
+| README: Hand over safely | `tests/lifecycle/wall-accounts.test.ts`; staff access is in `server/_core/trpc.ts` | Proven for an account's login |
+| README: Not there yet: | Stated as not built | Not built |
+
 ## What this table says plainly
 
 Everything proven here is proven without a model. The three things a reader most wants to know about an AI CRM (does it read my files correctly, does it fill my forms, does it answer truthfully) are claims 16, 17 and 18, and none of them has a real-model run behind it in this repo. That is the first gap to close, and it needs a model key and a small budget.

@@ -2,7 +2,19 @@
 
 Every release and what changed in it. Newest first. Nothing has been published yet; these are private release candidates.
 
+## Unreleased
+
+Rollback target: `v0.1.0-rc2`. No migration since it.
+
+- The model decides meaning and code acts on its typed result. The stand-in runs four typed demo buttons and reads no words. A trade is a typed key. The appraisal check and the reply check are a typed model reading.
+- A query that names no account reads nothing and cannot write.
+- The core no longer imports an industry module.
+- A switched-off module's no-login procedures answer "not found".
+- New commands: `pnpm run model:calls`, `pnpm run tools:risk`, `pnpm run upgrade:check`, `pnpm run perf`.
+
 ## 0.1.0-rc2 (2026-11-21, private)
+
+Rollback target: `v0.1.0-rc1`. No migration between them.
 
 Quality pass against the OpenJetty quality standard. See `QUALITY-AUDIT.md`.
 
@@ -17,6 +29,8 @@ Quality pass against the OpenJetty quality standard. See `QUALITY-AUDIT.md`.
 - README claims without proof were reworded; `quality/CLAIMS.md` maps each claim to its proof.
 
 ## 0.1.0-rc1 (2026-11-21, private)
+
+Rollback target: none, first release.
 
 First cleaned copy of the engine.
 

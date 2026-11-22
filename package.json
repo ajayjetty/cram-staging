@@ -13,6 +13,8 @@
     "format": "prettier --write .",
     "test": "vitest run --config tests/lifecycle/vitest.config.ts",
     "db:migrate": "tsx scripts/db-migrate.ts",
+    "tools:risk": "tsx scripts/tool-risks.ts --print",
+    "perf": "tsx scripts/measure-performance.ts",
     "upgrade:check": "tsx scripts/check-upgrade.ts",
     "db:status": "tsx scripts/db-migrate.ts --status",
     "db:generate": "drizzle-kit generate",
