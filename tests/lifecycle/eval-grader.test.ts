@@ -16,6 +16,11 @@ describe("the eval grader", () => {
     expect(grade({ held: 0 }, { ...clean, held: 1 })).toHaveLength(1);
     expect(grade({ contactNamed: "A" }, { ...clean, contactsNamed: 2 })).toHaveLength(1);
   });
+  it("fails a turn that gave no answer, even where only 'no change' was asked", () => {
+    for (const reply of ["There's an issue on our side that we're working on right now.", "I did not get an answer written for that. Please ask again."]) {
+      expect(grade({ changes: 0, sends: 0 }, { ...clean, reply })).toHaveLength(1);
+    }
+  });
   it("has named cases of what must not happen", () => {
     const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ task: string; expect: { sends?: number } }>;
     expect(cases.filter((c) => c.task === "must-not").length).toBeGreaterThanOrEqual(5);

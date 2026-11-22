@@ -935,7 +935,7 @@ function allCandidates(module: ModuleLike): Candidate[] {
     description:
       toolDescription(LOOP_TOOLS.remember) + "\n" + "STORE something the owner wants kept, in words (\"the contact on Camino Verde prefers a call "
       + "after four\", \"the tenant in 4B works nights\"). Use it when they say remember, note or keep in "
-      + "mind, or state a standing preference. TRUE ONGOING only. A figure, date, size, rent or price is "
+      + "mind, or state a standing preference. A passing remark, a thought aloud or a feeling is not one: store nothing and just answer. TRUE ONGOING only. A figure, date, size, rent or price is "
       + "NEVER a note: it goes in its own field by the tool that keeps it; with none, store nothing and say "
       + "plainly there is no place for it yet. `about`: their words for it, as said. `aboutKind`, `aboutId`: "
       + "the record it is about by its id from a tool's result; null when not on file (a note about the "
@@ -2855,7 +2855,7 @@ async function runToolLoopInner(input: {
       // round that offers none, or reasoning with no words after it.
       console.log(`[OneLayer] biz=${input.biz.id} the answer round wrote nothing (${whyEmpty(r)}); said as not finished`);
       noteVerdict("answerNotWritten", "fail", `the answer round wrote nothing (${whyEmpty(r)})`);
-      return { kind: "worked", steps, reply: failedReply("the AI call that writes the answer", `it wrote nothing (${whyEmpty(r)})`, steps), rounds, ms: Date.now() - t0, tokens, aiFailed: `the answer round wrote nothing (${whyEmpty(r)})` };
+      return { kind: "worked", steps, reply: answerNotWritten(steps), rounds, ms: Date.now() - t0, tokens, aiFailed: `the answer round wrote nothing (${whyEmpty(r)})` };
     } catch (e) {
       // Our own turn's time cut it: not a failure of the AI call (outOfTime).
       if (e instanceof TurnTimeUp) return outOfTime("the answer round", e.message);
@@ -3260,7 +3260,18 @@ async function runToolLoopInner(input: {
         console.log(`[OneLayer] biz=${input.biz.id} round ${rounds} wrote nothing after tools (${whyEmpty(result)}); the answer round asks`);
         return answerRound();
       }
-      if (!prose.trim()) return { kind: "defer", failed: true, ms: Date.now() - t0, reason: "no tool call and no prose" };
+      if (!prose.trim()) {
+        // AN EMPTY ROUND IS NOT AN OUTAGE. The provider answered and the model wrote nothing: it is asked once more, and if it
+        // still writes nothing the owner is told that, never that the service is down (the first paid eval, 2026-11-22).
+        if (!carriedOn && room()) {
+          carriedOn = true;
+          console.log(`[OneLayer] biz=${input.biz.id} round ${rounds} wrote nothing and called no tool (${whyEmpty(result)}); asked once more`);
+          messages.push({ role: "user", content: [{ type: "text", text: CARRY_ON }] } as Message);
+          continue;
+        }
+        noteVerdict("answerNotWritten", "fail", `the model wrote nothing and called no tool (${whyEmpty(result)})`);
+        return { kind: "worked", steps, reply: answerNotWritten(steps), rounds, ms: Date.now() - t0, tokens, aiFailed: "the model wrote nothing" };
+      }
       // An answer with no tool run this turn: the note says what it did and could not do, checked
       // in code (finishOneLayer). No judge reads it and nothing forces a tool (Improvements 34 and
       // 121: the two judges and the forced re-read were the old path's, removed). Cut by the cap,
@@ -4452,6 +4463,14 @@ function stoppedReply(steps: LoopStep[] = []): string {
     ...(ran.length ? [`Already finished before you stopped it: ${ran.join(", ")}.`] : []),
     ...held,
   ].join("\n\n");
+}
+
+/** Said when the model answered with nothing: the service is up, so this is not the outage line. */
+export const NO_ANSWER_WRITTEN = "I did not get an answer written for that. Please ask again.";
+
+function answerNotWritten(steps: LoopStep[]): string {
+  const { ran, held } = whatLanded(steps);
+  return [NO_ANSWER_WRITTEN, ...(ran.length ? [`Finished: ${ran.join(", ")}.`] : []), ...held].join("\n\n");
 }
 
 function failedReply(what: string, why: string, steps: LoopStep[] = []): string {

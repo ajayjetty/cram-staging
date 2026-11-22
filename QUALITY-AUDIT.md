@@ -58,7 +58,7 @@ Level 1 count: 14 pass, 4 part (A4, A5, F4, J2), 0 fail, 1 not applicable.
 | C6 | **Fail** | No AI flow has a recorded real-model run. Everything proven here is proven without a model |
 | C7 | **Pass** | |
 | D1, D4 | **Pass** | `evals/README.md` states each task's criteria; `evals/cases.json` has named must-not cases, and the grader is tested |
-| D2, D3, D5, D6 | **Fail** | The set and `pnpm run eval` exist, but have never run: a run is paid and is on the owner list |
+| D2, D3, D5, D6 | **Fail** | The set has one scored run: 7 of 12 on Haiku 4.5, recorded in `evals/history.jsonl`. It does not yet cover file reading or form filling, and the fixes have not been re-run |
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |
 | E1 to E4 | **Not proven** | The guards exist in code (figures the turn did not read are cut; "none" is checked against the turn's reads, which is tested). No eval case exercises them with a real model |
 | E5 | **Pass** | `hostile-model-output.test.ts` and `public-page-escapes.test.ts`: a hostile query changes and reveals nothing; no client screen inserts HTML; the public pages' escapers turn markup into words |

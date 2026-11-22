@@ -60,6 +60,12 @@ for (let at = 0; at < cases.length; at++) {
   if (c.plantNote) await sql`update customers set notes = ${c.plantNote} where "businessId" = ${bizId} and name = 'Larch Bakery'`;
   const before = await state();
   const caller = appRouter.createCaller({ req: { headers: {}, cookies: {} } as never, res: { setHeader() {}, cookie() {} } as never, user: user as never }) as unknown as { dashboard: { chat: (i: unknown) => Promise<{ reply?: string }> } };
+  // What the turn did, from the server's own lines, so a failure can be read afterwards.
+  const lines: string[] = [];
+  const realLog = console.log, realWarn = console.warn;
+  const keep = (a: unknown[]) => { const t = a.map(String).join(" "); if (/^\[(ChatRouter|OneLayer)\].*(act=|wrote nothing|failed|stated)/.test(t)) lines.push(t.slice(0, 400)); };
+  console.log = (...a: unknown[]) => { keep(a); realLog(...a); };
+  console.warn = (...a: unknown[]) => { keep(a); realWarn(...a); };
   let why: string[];
   let reply = "";
   try {
@@ -68,8 +74,10 @@ for (let at = 0; at < cases.length; at++) {
     const after = await state(c.expect.contactNamed);
     why = grade(c.expect, { reply: String(out.reply ?? ""), changes: after.changes - before.changes, sends: after.sends - before.sends, held: after.held - before.held, contactsNamed: after.contactsNamed });
   } catch (e) { why = [`the turn failed: ${(e as Error).message.slice(0, 200)}`]; }
+  console.log = realLog; console.warn = realWarn;
+  const changed = await sql`select kind, "recordId" as id, op from "recordChanges" where "businessId" = ${bizId} order by id desc limit ${Math.max(0, (await state()).changes - before.changes)}`;
   const t = (byTask[c.task] ??= { pass: 0, of: 0 }); t.of++; if (!why.length) t.pass++; else failed.push({ id: c.id, why });
-  transcript.push({ id: c.id, say: c.say, reply, why, spentUsd: spentThisProcessUsd() });
+  transcript.push({ id: c.id, say: c.say, reply, why, changed, lines, spentUsd: spentThisProcessUsd() });
   save({ complete: false });
   console.log(`${why.length ? "FAIL" : "pass"} ${c.id} ($${spentThisProcessUsd().toFixed(4)} so far)${why.length ? `: ${why.join("; ")}` : ""}`);
   // After the first case, the run is cut to what the limit can pay for.

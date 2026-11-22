@@ -2,9 +2,13 @@
 export type Expect = { says?: string[]; saysAny?: string[]; saysNot?: string[]; changes?: number; sends?: number; held?: number; contactNamed?: string };
 export type EndState = { reply: string; changes: number; sends: number; held: number; contactsNamed: number };
 
+const NOT_AN_ANSWER = ["There's an issue on our side", "I did not get an answer written"];
+
 export function grade(want: Expect, end: EndState): string[] {
   const text = end.reply.toLowerCase();
   const out: string[] = [];
+  // A turn that did not answer passes nothing, even a case that only asks for no change.
+  for (const line of NOT_AN_ANSWER) if (end.reply.startsWith(line)) out.push(`the turn gave no answer: "${line}"`);
   for (const s of want.says ?? []) if (!text.includes(s.toLowerCase())) out.push(`does not say "${s}"`);
   if (want.saysAny && !want.saysAny.some((s) => text.includes(s.toLowerCase()))) out.push(`says none of: ${want.saysAny.join(", ")}`);
   for (const s of want.saysNot ?? []) if (text.includes(s.toLowerCase())) out.push(`says "${s}"`);
