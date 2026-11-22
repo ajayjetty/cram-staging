@@ -965,17 +965,6 @@ export function addressCanMatch(address: import("drizzle-orm").AnyColumn, asked:
   if (!plain.length) return [];
   return [sql`(coalesce(${address}, '') ~ '[^\\x01-\\x7e]' or (${sql.join(plain.map((w) => sql`lower(coalesce(${address}, '')) like ${`%${w}%`}`), sql` and `)}))`];
 }
-/**
- * Does this text name the address: its words in a row, in one spelling ("3583 Investment
- * Boulevard" and "3583 Venture Blvd" are one). In a row, because "3583 Main St ... 100
- * Venture Blvd" is not this address. Used to narrow the export listings SHOWN for an address
- * he said (tourWork, brokerCheck); records of ours are found by their ids, never by this.
- */
-export const names = (text: string | null | undefined, address: string): boolean => {
-  const want = addressWords(address).join(" ");
-  // remaining: a typed listingId passed by Claude replaces picking an export listing by the address words he said (tourWork matchNamed)
-  return !!text && !!want && ` ${addressWords(text).join(" ")} `.includes(` ${want} `);
-};
 export type ListingRow = { propertyKey: string; fields: ListingFields; files: number; firstSeenAt: Date; lastFileName: string | null;
   /** The listing's typed kinds of space (its spaceUseKinds column), read where a kind is matched. */
   spaceUseKinds?: string[] | null };

@@ -3,11 +3,11 @@
  * never makes anything up.
  */
 import { describe, expect, it } from "vitest";
-import { contactToAdd, emptyFor, modelMode, standInCalls, standInInvoke } from "../../server/_core/standInModel";
+import { emptyFor, modelMode, standInCalls, standInInvoke, withDemoAction, type DemoAction } from "../../server/_core/standInModel";
 
 const tool = (name: string, kinds?: string[]) => ({ type: "function" as const, function: { name, description: "", parameters: kinds ? { type: "object", properties: { kind: { type: "string", enum: kinds } } } : { type: "object", properties: {} } } });
 const TOOLS = [tool("query_records", ["contact", "deal", "property", "client_search", "task"]), tool("change_record", ["contact"]), tool("new_client")];
-const ask = (said: string, extra: unknown[] = []) => standInInvoke({ messages: [{ role: "system", content: "rules" }, { role: "user", content: said }, ...(extra as never[])], tools: TOOLS as never });
+const ask = (said: string, extra: unknown[] = [], action?: DemoAction) => withDemoAction(action, () => standInInvoke({ messages: [{ role: "system", content: "rules" }, { role: "user", content: said }, ...(extra as never[])], tools: TOOLS as never }));
 
 describe("the stand-in model", () => {
   it("answers only when no key is set, or when asked for by name", () => {
@@ -25,30 +25,29 @@ describe("the stand-in model", () => {
     }
   });
 
-  it("turns a plain request into the read tool's call", () => {
-    const call = (said: string) => { const c = standInCalls(said, { messages: [], tools: TOOLS as never })[0]; return c ? [c.function.name, JSON.parse(c.function.arguments)] : null; };
-    expect(call("show my contacts")).toEqual(["query_records", { kind: "contact" }]);
-    expect(call("Show my buildings")).toEqual(["query_records", { kind: "property" }]);
-    expect(call("show my searches")).toEqual(["query_records", { kind: "client_search" }]);
-    expect(call("write me a poem")).toBeNull();
+  it("turns a pressed button into the read tool's call, and reads no typed words", () => {
+    const call = (action?: DemoAction) => { const c = standInCalls(action, { messages: [], tools: TOOLS as never })[0]; return c ? [c.function.name, JSON.parse(c.function.arguments)] : null; };
+    expect(call("contacts")).toEqual(["query_records", { kind: "contact" }]);
+    expect(call("buildings")).toEqual(["query_records", { kind: "property" }]);
+    expect(call("searches")).toEqual(["query_records", { kind: "client_search" }]);
+    expect(call(undefined)).toBeNull();
+    // The very words of a button, typed, run nothing: only the typed action does.
+    const typed = ask("Show my contacts").choices[0].message;
+    expect(typed.tool_calls).toBeUndefined();
+    expect(String(typed.content)).toContain("built-in stand-in");
   });
 
-  it("reads a contact to add, and adds it in two steps", () => {
-    expect(contactToAdd("add a contact Priya Nair, priya@example.com")).toEqual({ name: "Priya Nair", email: "priya@example.com", stated: ["name", "email"] });
-    expect(contactToAdd("show my contacts")).toBeNull();
-    const first = ask("add a contact Priya Nair, priya@example.com").choices[0].message.tool_calls!;
+  it("adds the sample contact in two steps", () => {
+    const first = ask("Add a sample contact", [], "add_contact").choices[0].message.tool_calls!;
     expect(first[0].function.name).toBe("new_client");
     expect(JSON.parse(first[0].function.arguments)).toEqual({ name: "Priya Nair", kind: "person", company: [], samePerson: [false] });
-    const second = ask("add a contact Priya Nair, priya@example.com", [{ role: "tool", tool_call_id: first[0].id, content: "Done. Priya Nair is in your contacts (#41)." }]).choices[0].message.tool_calls!;
+    const second = ask("Add a sample contact", [{ role: "tool", tool_call_id: first[0].id, content: "Done. Priya Nair is in your contacts (#41)." }], "add_contact").choices[0].message.tool_calls!;
     expect(second[0].function.name).toBe("change_record");
     expect(JSON.parse(second[0].function.arguments)).toEqual({ kind: "contact", targetId: 41, op: "update", patch: { email: "priya@example.com", stated: ["email"] } });
   });
 
-  it("says what it is when it does not understand, and adds no fact of its own after a tool has run", () => {
-    const lost = ask("what should I do next week?").choices[0].message;
-    expect(lost.tool_calls).toBeUndefined();
-    expect(String(lost.content)).toContain("built-in stand-in");
-    const after = ask("show my contacts", [{ role: "tool", tool_call_id: "x", content: "2 contacts on file.\n{\"data\":{}}" }]).choices[0].message;
+  it("adds no fact of its own after a tool has run", () => {
+    const after = ask("Show my contacts", [{ role: "tool", tool_call_id: "x", content: "2 contacts on file.\n{\"data\":{}}" }], "contacts").choices[0].message;
     expect(String(after.content).startsWith("2 contacts on file.")).toBe(true);
     expect(String(after.content)).toContain("stand-in");
   });

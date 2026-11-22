@@ -69,19 +69,19 @@ const YEAR = /^(19|20)\d{2}$/;
 
 function distinctiveFigures(text: string): string[] {
   const out = new Set<string>();
-  // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+  // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
   for (const raw of (text ?? "").match(FIGURE) ?? []) {
-    // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+    // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
     const clean = raw.replace(/\s/g, "");
-    // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+    // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
     const bare = clean.replace(/[$,]/g, "");
     // A year on its own is not a secret. With a currency mark or a separator in front of
     // it, it is a sum of money and stays in.
-    // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+    // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
     if (YEAR.test(bare) && !/[$,]/.test(clean)) continue;
     // Round thousands are how people talk about size and asking price. "$1,200,000.00"
     // stays; "12,000" does not, because half the warehouses in the county are 12,000 feet.
-    // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+    // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
     if (!/[.$]/.test(clean) && Number(bare) % 1000 === 0) continue;
     out.add(clean);
   }
@@ -115,7 +115,7 @@ function partyNames(names: string[] | undefined): string[] {
 function publicFigures(text: string): Set<string> {
   // A comma is a thousands separator only before exactly three digits: in "15237,2.45" it
   // separates two CSV cells.
-  // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+  // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
   return new Set((text.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d+(?:\.\d+)?/g) ?? []).map(f => asAmount(f.replace(/,/g, ""))));
 }
 
@@ -141,7 +141,7 @@ export function findLeaks(
 
   const leaks: Leak[] = [];
   const seen = new Set<string>();
-  // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+  // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
   const inOutward = new Set(distinctiveFigures(text).map(f => asAmount(f.replace(/[$,]/g, ""))));
   const inPublic = publicText ? publicFigures(publicText) : new Set<string>();
 
@@ -149,7 +149,7 @@ export function findLeaks(
     if (!isConfidentialKind(src.kind) && !src.unnamed) continue;
 
     for (const fig of distinctiveFigures(src.text)) {
-      // owner-held: the confidential-figures guard (holds a document repeating a confidential file's figures); the owner decides
+      // exact-value: the confidential-figures guard (holds a document repeating a confidential file's figures)
       const bare = asAmount(fig.replace(/[$,]/g, ""));
       if (!inOutward.has(bare)) continue;
       if (inPublic.has(bare)) continue;
@@ -164,9 +164,9 @@ export function findLeaks(
     }
 
     for (const name of partyNames(parties)) {
-      // owner-held: the confidential guard's party-name check; the owner decides
+      // exact-value: the confidential guard's party-name check
       if (!text.includes(name) || !src.text.includes(name)) continue;
-      // owner-held: the confidential guard's party-name check; the owner decides
+      // exact-value: the confidential guard's party-name check
       if (publicText && publicText.includes(name)) continue;
       const key = `${src.fileName}|${name}`;
       if (seen.has(key)) continue;

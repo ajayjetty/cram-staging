@@ -67,7 +67,7 @@ From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 - About 50 older standalone pages are still routed beside the main shell, some at "-old" addresses. They are not maintained.
 - The screens of a switched-off module are hidden and their addresses go to the app. The pages themselves are still in the code and have not been maintained.
 - The real estate module is imported by the web client in a few shared places, so the shell assumes it is on.
-- The stand-in model answers four kinds of request only (contacts, buildings, searches, add a contact). Asked for deals or tasks it says so and does nothing.
+- The stand-in model has four demo buttons only (contacts, buildings, searches, add a sample contact) and reads no typed words. Asked for deals or tasks it says so and does nothing.
 - There is no phone app in this repository.
 
 ## Tests

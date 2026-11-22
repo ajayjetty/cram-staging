@@ -113,35 +113,37 @@ export const BOV_DISCLAIMER_PARAGRAPHS = [
 export const BOV_DISCLAIMER = BOV_DISCLAIMER_PARAGRAPHS.join("\n\n");
 
 /**
- * The word a California broker may not use about his own opinion of value.
- * Checked against generated prose only, the disclaimer above uses "appraisal"
- * precisely to DENY being one, which is the lawful use and must be allowed.
- *
- * Kept under Improvement 34 (no word list judges the model's words): this is a legal
- * guard, the statute's own condition on the broker's licence, not a reading of meaning.
+ * THE SENTENCES THAT CALL THIS AN APPRAISAL, FLAGGED. A broker's opinion of value may not be called an appraisal
+ * (California B&P 11302(b)), while a sentence saying it is NOT one is the lawful use. Telling them apart is meaning, so
+ * the model reads the draft and answers in typed fields. If it did not read it (no model, a failed call), the draft is
+ * held all the same: an unchecked document is never treated as a clean one.
  */
-const APPRAISAL_WORDS = /\b(appraisal|appraised value|appraises?|appraiser'?s? opinion|market value opinion)\b/i;
+const APPRAISAL_CHECK_SCHEMA = { name: "appraisal_check", strict: true, schema: {
+  type: "object", additionalProperties: false, required: ["checked", "sentences"],
+  properties: {
+    checked: { type: "boolean", description: "true once you have read every sentence" },
+    sentences: { type: "array", items: { type: "string" }, description: "Each sentence, word for word, that presents this document as an appraisal. Leave out a sentence that says it is not one." },
+  },
+} };
 
-export function mentionsAppraisal(text: string): boolean {
-  // owner-held: the legal guard against calling a BOV an appraisal; the owner decides
-  return APPRAISAL_WORDS.test(text ?? "");
-}
+const appraisalFinding = (match: string, why: string): Finding => ({
+  severity: "block", match: match.trim().slice(0, 240), category: "not_an_appraisal", why, suggestion: "Call it an opinion of value.",
+});
 
-/**
- * THE SENTENCES THAT CALL THIS AN APPRAISAL, FLAGGED (Improvement 34, the owner's decision
- * through the desk 09-30). They were cut out of the prose; now each is flagged beside the draft
- * and the document is held for the owner (the publish gate), and the words stay as written.
- * Kept on purpose: a legal rule (§ 11302(b)), not a reading of meaning.
- */
-export function appraisalFlags(prose: string): Finding[] {
-  if (!prose) return [];
-  return prose.split(/(?<=[.!?])\s+/).filter((s) => mentionsAppraisal(s)).map((s) => ({
-    severity: "block" as const,
-    match: s.trim().slice(0, 240),
-    category: "not_an_appraisal",
-    why: "A broker's opinion of value may not be called an appraisal (California B&P § 11302(b)).",
-    suggestion: "Call it an opinion of value.",
-  }));
+export async function appraisalFlags(prose: string): Promise<Finding[]> {
+  if (!prose.trim()) return [];
+  const notRead = appraisalFinding(prose, "This draft could not be checked for being called an appraisal, so it is held for you to read (California B&P 11302(b)).");
+  try {
+    const res = await invokeLLM({ factsOnly: true, outputSchema: APPRAISAL_CHECK_SCHEMA,
+      messages: [{ role: "system", content: "You check a broker's opinion of value. List each sentence that presents the document as an appraisal. A sentence stating that it is not an appraisal is allowed and is not listed." }, { role: "user", content: prose }],
+    } as never);
+    const said = JSON.parse(String((res as { choices?: Array<{ message?: { content?: unknown } }> }).choices?.[0]?.message?.content ?? "")) as { checked?: unknown; sentences?: unknown }; // parse-only: the typed answer
+    if (said.checked !== true || !Array.isArray(said.sentences)) return [notRead];
+    return said.sentences.map((x) => appraisalFinding(String(x), "A broker's opinion of value may not be called an appraisal (California B&P 11302(b))."));
+  } catch (e) {
+    console.warn(`[bov] the appraisal check could not run: ${(e as Error)?.message}`);
+    return [notRead];
+  }
 }
 
 /** Which income stream was capitalised. Unlabelled NOI is the most criticised
@@ -308,7 +310,7 @@ export async function composeBov(
   // The prose as Claude wrote it (the owner, 10-05: no figure is checked by reading words); the BOV is his to read before it goes.
   const summary = prose.summary;
   const positioning = prose.positioning;
-  const legalFlags = [...appraisalFlags(summary), ...appraisalFlags(positioning)];
+  const legalFlags = [...(await appraisalFlags(summary)), ...(await appraisalFlags(positioning))];
 
   // The narrative only: the disclaimer is required text we must not flag.
   const checkText = [summary, positioning].filter(Boolean).join("\n\n");

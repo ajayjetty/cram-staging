@@ -250,44 +250,11 @@ type BizLike = { industry?: string | null; vertical?: string | null; name?: stri
 
 /** Resolve a vertical from the same signals the client uses. */
 export function resolveVertical(biz: BizLike): VerticalProfile {
-  /**
-   * WHAT HE CHOSE COMES BEFORE WHAT THE NAME SOUNDS LIKE (Bug 271, the desk's decision 10-02).
-   * An account set up as real estate and named "Sound Realty Group" or "Venue Commercial Real
-   * Estate" resolved to music or venue from its name, and lost every real-estate tool. Now the
-   * kind of business he typed (vertical) is read first, then the industry he picked, and the
-   * name only when neither says anything.
-   */
-  const chosen = detect(String(biz?.vertical ?? "").toLowerCase());
-  if (chosen) return chosen;
-  const byIndustry: Partial<Record<string, VerticalProfile>> = {
-    dental: PROFILES.dental, medical: PROFILES.medical, legal: PROFILES.legal,
-    realestate: PROFILES.realestate, restaurant: PROFILES.restaurant, retail: PROFILES.retail,
-  };
-  const fromEnum = biz?.industry ? byIndustry[biz.industry] : undefined;
-  if (fromEnum) return fromEnum;
-  return detect(String(biz?.name ?? "").toLowerCase()) ?? PROFILES.generic;
-}
-
-/**
- * The trade a piece of text names, or null. Order matters and mirrors `industryProfile()` on
- * the client: coworking BEFORE music ("Sound Urrow Work"), venue before music, and
- * dispensary/fitness before the retail words they would otherwise fall into.
- */
-function detect(hay: string): VerticalProfile | null {
-  if (!hay.trim()) return null;
-  const has = (re: RegExp) => re.test(hay); // owner-held: resolveVertical/detect trade words; removing could switch tools off for live accounts
-  if (has(/cowork|co-work|shared (office|workspace)|flex(ible)? (office|workspace)|hot desk|desk space/)) return PROFILES.coworking;
-  if (has(/venue|concert|live music|night ?club|event space|theatre|theater|amphitheat|ballroom/)) return PROFILES.venue;
-  if (has(/music|sound|studio|record|instrument|guitar|drums|piano|violin|vinyl|\bband\b|\bdj\b|karaoke|rehears|audio/)) return PROFILES.music;
-  if (has(/dispensary|cannabis|weed|marijuana|budtender|\bthc\b|\bcbd\b/)) return PROFILES.dispensary;
-  if (has(/\bgym\b|fitness|crossfit|yoga|pilates|martial arts|climbing/)) return PROFILES.fitness;
-  if (has(/dental|dentist|orthodon/)) return PROFILES.dental;
-  if (has(/clinic|medical|doctor|physician|health|therapy|chiro/)) return PROFILES.medical;
-  if (has(/\blaw\b|legal|attorney|solicitor/)) return PROFILES.legal;
-  if (has(/real estate|realtor|realty|property|mortgage/)) return PROFILES.realestate;
-  if (has(/restaurant|cafe|coffee|bistro|eatery|kitchen|grill|pizz/)) return PROFILES.restaurant;
-  if (has(/retail|store|shop|boutique|salon|spa/)) return PROFILES.retail;
-  return null;
+  // The trade is a typed key: the kind chosen, else the industry picked. A business's name or free text never picks it.
+  const chosen = String(biz?.vertical ?? "").trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(PROFILES, chosen)) return PROFILES[chosen as VerticalKey];
+  const industry = String(biz?.industry ?? "");
+  return Object.prototype.hasOwnProperty.call(PROFILES, industry) ? PROFILES[industry as VerticalKey] : PROFILES.generic;
 }
 
 /** Convenience: just the key. */

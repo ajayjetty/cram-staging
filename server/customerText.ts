@@ -42,7 +42,7 @@ export function phoneKey(phone: string | null | undefined): string {
 }
 
 /** Is a text a stop word, as carriers read them? A format, not his meaning. Pure. */
-// owner-held: carrier STOP keyword, a carrier format the owner decides on
+// carrier-keyword: the exact opt-out words carriers define; they must work with no model (the owner's ruling on A4)
 export const isStop = (body: string): boolean => /^\s*(stop|stopall|unsubscribe|cancel|end|quit)\s*[.!]?\s*$/i.test(body);
 
 export function isLive(): boolean {

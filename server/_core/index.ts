@@ -1,6 +1,7 @@
 import { registerLocalFiles } from "./localFiles";
 import { moduleGate, modulesOn } from "./modules";
 import { entryPointGate } from "./entryPoints";
+import { DEMO_ACTIONS, modelMode } from "./standInModel";
 import "./utcFirst";
 import "dotenv/config";
 import express from "express";
@@ -115,7 +116,7 @@ async function startServer() {
   // visible on Google Maps, and partner cards render before any session-scoped fetch.
   registerPlacePhotoRoute(app);
   // Which modules are on, for the web app to hide the screens of the ones that are off. No secret in it.
-  app.get("/api/modules", (_req: Request, res: Response) => { res.json({ on: Array.from(modulesOn()) }); });
+  app.get("/api/modules", (_req: Request, res: Response) => { res.json({ on: Array.from(modulesOn()), demoActions: modelMode() === "stand-in" ? DEMO_ACTIONS : [] }); });
   registerLocalFiles(app);
   registerAuthRoutes(app);
   // The health path an uptime check reads, and Railway's deploy webhook (Improvement 41).

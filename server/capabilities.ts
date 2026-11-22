@@ -24,35 +24,17 @@ export const BASE_CAPABILITIES: Capability[] = [
   "receptionist", "appointments", "social", "geo", "coMarketing", "analytics",
 ];
 
-// Each vertical capability declares how to detect the businesses it applies to.
-// Matched against a lowercased "vertical industry" string.
-const VERTICAL_RULES: Array<{ cap: Capability; match: (industry: string, vertical: string) => boolean }> = [
-  {
-    cap: "loyalty",
-    match: (ind, v) => {
-      // owner-held: which trades get loyalty, read from the free-text vertical; removing it could switch tools off for live accounts
-      if (["dental", "legal", "medical", "realestate"].includes(ind)) return false;
-      // owner-held: which trades get loyalty, read from the free-text industry; owner decides
-      if (["restaurant", "retail"].includes(ind)) return true;
-      // owner-held: loyalty switched on by trade words in the free-text vertical; needs a typed trade key (migration), owner decides
-      return /caf|coffee|restaurant|bar|brew|taproom|pub|tavern|winery|distiller|ice cream|dessert|bakery|salon|spa|barber|nail|gym|fitness|studio|smoothie|juice|boba|tea|pizza|deli|grill|eatery|food|dispensary|cannabis|music venue/.test(v);
-    },
-  },
-  {
-    cap: "auto",
-    // owner-held: auto tools switched on by trade words in the free-text vertical; needs a typed trade key (migration), owner decides
-    match: (ind, v) => /\bauto\b|automotive|car (repair|wash|dealer|detail)|mechanic|body shop|collision|tire|brake|transmission|oil change|lube|muffler|dealership|vehicle|garage|smog|detailing|windshield|auto glass/.test(`${v} ${ind}`),
-  },
-];
+/** The capabilities a trade adds, by its typed key. Free text never switches a tool on. */
+const TRADE_CAPABILITIES: Readonly<Record<string, readonly Capability[]>> = {
+  restaurant: ["loyalty"], retail: ["loyalty"], fitness: ["loyalty"], dispensary: ["loyalty"], music: ["loyalty"], venue: ["loyalty"],
+  auto: ["auto"],
+};
 
-/** All capabilities a business gets (base + any unlocked verticals). */
+/** All capabilities a business gets: the base, and those of its typed trade (the kind chosen, else the industry picked). */
 export function capabilitiesFor(industry?: string | null, vertical?: string | null): Capability[] {
-  const ind = (industry ?? "").toLowerCase();
-  const v = (vertical ?? "").toLowerCase();
-  const out = [...BASE_CAPABILITIES];
-  // owner-held: runs the trade word rules above
-  for (const r of VERTICAL_RULES) if (r.match(ind, v)) out.push(r.cap);
-  return out;
+  const keys = [(vertical ?? "").trim().toLowerCase(), (industry ?? "").trim().toLowerCase()];
+  const key = keys.find((k) => Object.prototype.hasOwnProperty.call(TRADE_CAPABILITIES, k));
+  return [...BASE_CAPABILITIES, ...(key ? TRADE_CAPABILITIES[key] : [])];
 }
 
 export function hasCapability(cap: Capability, industry?: string | null, vertical?: string | null): boolean {

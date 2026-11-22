@@ -44,7 +44,6 @@ import { listingIdsOf } from "./listingForms";
 import { nameOfSearch } from "./clientSearch";
 import { heldDraftsBlock, type HeldDraft } from "./heldSend";
 import { byTask, heldRowsOf, insertHeldTask, type HeldRow } from "./heldSendStore";
-import { names } from "./listingsTable";
 import { pickRequirement } from "./scoreWork";
 import { needsNote } from "./typedArgs";
 import { forClaude } from "../../whichOne";
@@ -236,7 +235,7 @@ export function brokerMessage(
 export const clientNames = (client: string, label: string): string[] =>
   Array.from(new Set([client, ...label.split(" - ")].map((x) => x.trim()).filter((x) => x.length >= 3 && low(x) !== "this client")));
 /** Does this text carry the client's name? Pure. */
-export const namesClient = (t: string, clients: string[]): boolean => clients.some((c) => low(t).includes(low(c))); // owner-held: namesClient: the client's name never reaches a listing broker (privacy guard)
+export const namesClient = (t: string, clients: string[]): boolean => clients.some((c) => low(t).includes(low(c))); // exact-value: namesClient: the client's name never reaches a listing broker (privacy guard)
 
 // ── The checks on file ───────────────────────────────────────────────────────────
 

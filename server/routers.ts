@@ -1,3 +1,4 @@
+import { DEMO_ACTION_IDS, withDemoAction, type DemoAction } from "./_core/standInModel";
 import { safeZone } from "./timezone";
 import { isDuplicateRow } from "./_core/dbError";
 import { zoneOf } from "./zone";
@@ -4449,6 +4450,8 @@ const dashboardRouter = router({
       // owner's chat ("[{\"code\":\"too_small\"...}]"). An empty or whitespace-only message
       // is answered like a person would answer it, by the guard at the top of the handler.
       message: z.string(), timezone: z.string().optional(), runId: z.string().optional(),
+      // A demo button pressed (no model key): a typed action, so the stand-in reads no words.
+      demoAction: z.enum(DEMO_ACTION_IDS).optional(),
       // Committing to a piece of work, sent alongside the message that starts it.
       //
       // Passed structurally rather than parsed back out of the prompt: the strategy card
@@ -4539,6 +4542,7 @@ const dashboardRouter = router({
     // The reply as returned carries no em dash either: the thread's copy was already
     // clean, and the returned one was what a reader of the response saw.
     // Around the turn: when it ends, the next message he sent while it ran goes (queuedTurns.ts).
+    .use(({ input, next }) => withDemoAction((input as { demoAction?: DemoAction }).demoAction, () => next()))
     .mutation(async ({ ctx, input }) => chatTurnAround(async (began) => withoutEmDashesIn(await watchTurn(ctx.user.id, input, async () => {
       // HIS MESSAGE KEEPS THE TIME HE SENT IT (the test lane, 10-15: sent 10:37, shown 10:42 PM): it is written
       // lazily, once the turn has something to say, so its row is stamped with when it arrived here, not then.

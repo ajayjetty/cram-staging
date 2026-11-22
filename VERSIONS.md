@@ -14,7 +14,7 @@ Each passed version is tagged in git (`v1`, `v2`, `v3`, `v4`). Progress by versi
 
 **After V1 a user can:**
 - Clone the repo and run the demo with one command, with no keys, no database to install and no Docker.
-- Sign in, ask for contacts, buildings and searches in plain words, add a contact, and see every change in a log they can undo.
+- Sign in, press the demo buttons for contacts, buildings and searches, add a sample contact, and see every change in a log they can undo.
 - Trust that one account cannot read another, that nothing is sent to a contact without a typed yes, and that a failed read is said, not shown as empty.
 - Read a README where every claim points to a test, and a list of known issues that hides nothing.
 
@@ -27,7 +27,6 @@ Gate items that need the owner or a key. These block the gate; they are not skip
 | Item | Needs | Checks it holds up |
 |---|---|---|
 | A model key and a small budget for an eval set with recorded real-model runs | Owner | C6, D1 to D6, E1 to E5 |
-| The decision on the stand-in model: keep it as a marked exception, or replace it with fixed demo buttons | Owner | A4 |
 | The decision on the hard limits in file reading | Owner | J4 |
 | The owner's own name list run through the name guard | Owner | C5, H4 |
 | A hosting account to try the deploy button (task 26) | Owner | Task 26 |

@@ -20,13 +20,13 @@ const MANY_DEALS = new Set(["listing_report"]);
 
 export type DealMarks = { title: string; names: string[]; addresses: string[] };
 
-const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `; // owner-held: wrongDealIn's own key, a safety guard against sending another deal's document
+const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `; // exact-value: wrongDealIn's own key, a safety guard against sending another deal's document
 /** A name or address worth matching: two words or more, or one long word. Pure. */
 const usable = (s: string | null | undefined): s is string => {
   const t = (s ?? "").trim();
   return t.length >= 6 || t.split(/\s+/).length >= 2;
 };
-const inText = (text: string, mark: string) => text.includes(norm(mark)); // owner-held: wrongDealIn: another deal's name or address in the document holds the send
+const inText = (text: string, mark: string) => text.includes(norm(mark)); // exact-value: wrongDealIn: another deal's name or address in the document holds the send
 
 /**
  * Why this document must not go with this deal's email, or null. A mark (a person or an address)

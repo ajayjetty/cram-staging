@@ -114,10 +114,10 @@ export const isOpen = (p: Prospect): boolean => p.stage !== "signed" && p.stage 
  */
 const ENDING_WORDS = ["llc", "inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "lp", "llp", "pllc", "pc"];
 const enquirerWords = (s: string | null | undefined): string[] => {
-  // remaining: a typed contactId on each vacancy prospect (task JSON, group A) replaces comparing an enquirer's name to a deal's company
+  // parse-only: a stored name put in one form (case, punctuation, its legal ending) so two copies compare equal
   const all = String(s ?? "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
   const words = [...all];
-  // remaining: a typed contactId on each vacancy prospect (task JSON, group A) replaces comparing an enquirer's name to a deal's company
+  // parse-only: a stored name put in one form (case, punctuation, its legal ending) so two copies compare equal
   while (words.length > 1 && ENDING_WORDS.includes(words[words.length - 1])) words.pop();
   if (words.length > 1 && words[0] === "the") words.shift();
   return words;
@@ -125,11 +125,7 @@ const enquirerWords = (s: string | null | undefined): string[] => {
 export function enquirerIsCompany(enquirer: string | null | undefined, company: string | null | undefined): boolean {
   const [x, y] = [enquirerWords(enquirer), enquirerWords(company)];
   if (!x.length || !y.length) return false;
-  if (x.length === y.length) return x.every((w, i) => y[i] === w);
-  const [short, long] = x.length < y.length ? [x, y] : [y, x];
-  if (short.length < 2) return false;
-  for (let i = 0; i + short.length <= long.length; i++) if (short.every((w, k) => long[i + k] === w)) return true;
-  return false;
+  return x.length === y.length && x.every((w, i) => y[i] === w);
 }
 
 /** A day ("2026-10-01") in a time zone, from an instant. */
@@ -660,7 +656,7 @@ export async function reopenOthers(biz: Biz, l: OpenLeasing, unsigned: Prospect,
   // What went is the held rows marked sent (heldSendStore.ts). A failed read is thrown to the caller, which says it.
   const sentOn = new Set((await heldRowsOf(biz.id, { status: ["sent"] })).map((r) => r.taskId));
   const went = all.filter((t) => t.status === "done"
-    // remaining: a typed reopened flag on the task (our own marker is read)
+    // parse-only: our own constant marker, written by this file
     && sentOn.has(t.id) && !(t.description ?? "").includes(REOPENED));
   for (const t of went) await addToLog(biz.id, t, `${REOPENED}${sayDay(dayIn(Date.now(), tz))}.`).catch((e) => backgroundWriteFailed("marking the sent notice as reopened", e));
   const out: string[] = [];

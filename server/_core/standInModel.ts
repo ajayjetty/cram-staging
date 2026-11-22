@@ -4,16 +4,16 @@
  * With no key set (or MODEL_MODE=stand-in), every model call is answered here, on this machine, by plain code. It is not
  * a model and does not pretend to be one. It exists so a fresh install can be tried end to end before any key is bought:
  *
- *  - In the chat it understands a small set of plain requests (show the contacts, the buildings, the searches; add a
- *    contact) and turns each into the same tool call a real model would make. The tools, the records, the
- *    account wall, the approvals and the printed cards are all the real ones. Anything else gets a short line saying what
- *    the stand-in can do.
+ *  - It reads no words. The chat shows four demo buttons, each a typed action (DEMO_ACTIONS), and each becomes the same
+ *    tool call a real model would make. The tools, the records, the account wall, the approvals and the printed cards are
+ *    all the real ones. Anything typed gets one line saying that a model key is needed to understand it.
  *  - Every other model call in the app (a summary, a draft, a job's message) gets an empty, well-formed answer, so nothing
  *    made up is ever written to a record.
  *
  * It never reads a file with judgment, never drafts a letter and never decides anything. For that, the builder puts their
  * own model key in `.env`, and this file is no longer used.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { InvokeParams, InvokeResult, Message, ToolCall } from "./llm";
 
 export type ModelMode = "live" | "stand-in";
@@ -28,15 +28,24 @@ export function modelMode(): ModelMode {
 
 export const STAND_IN_NAME = "stand-in (no model key)";
 export const STAND_IN_NOTE = "This answer came from the built-in stand-in, which only runs simple lookups. Put your own model key in .env for real answers.";
-const HELP = [
-  "I am the built-in stand-in, so I only understand a few plain requests. Try one of these:",
-  "- show my contacts",
-  "- show my buildings",
-  "- show my searches",
-  "- add a contact Priya Nair, priya@example.com",
-  "",
-  "Put your own model key in .env and restart to talk to Cram for real.",
-].join("\n");
+const HELP = "I am the built-in stand-in, not a model, so I cannot read what you type. Press one of the demo buttons above the message box, or put your own model key in .env and restart to talk to Cram for real.";
+
+/** The demo's buttons: a typed action each, with the words shown in the chat. */
+export const DEMO_ACTIONS = [
+  { id: "contacts", label: "Show my contacts" },
+  { id: "buildings", label: "Show my buildings" },
+  { id: "searches", label: "Show my searches" },
+  { id: "add_contact", label: "Add a sample contact" },
+] as const;
+export type DemoAction = (typeof DEMO_ACTIONS)[number]["id"];
+export const DEMO_ACTION_IDS = DEMO_ACTIONS.map((a) => a.id) as [DemoAction, ...DemoAction[]];
+
+/** The made-up person the "add" button adds. */
+export const SAMPLE_CONTACT = { name: "Priya Nair", email: "priya@example.com" } as const;
+
+const pressed = new AsyncLocalStorage<DemoAction | undefined>();
+/** One chat turn, with the button that started it (none when words were typed). */
+export function withDemoAction<T>(action: DemoAction | undefined, fn: () => T): T { return pressed.run(action, fn); }
 
 const textOf = (m: Message | undefined): string => {
   const c = m?.content;
@@ -50,7 +59,7 @@ export function emptyFor(schema: Record<string, unknown> | undefined): unknown {
   if (!schema) return {};
   if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
   const type = Array.isArray(schema.type) ? (schema.type as string[]).find((t) => t !== "null") : (schema.type as string | undefined);
-  if (Array.isArray(schema.type) && (schema.type as string[]).includes("null")) return null; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
+  if (Array.isArray(schema.type) && (schema.type as string[]).includes("null")) return null; // parse-only: a JSON schema's type list
   switch (type) {
     case "object": {
       const out: Record<string, unknown> = {};
@@ -74,48 +83,16 @@ function kindsOffered(params: InvokeParams, tool: string): Set<string> {
   return new Set(kind);
 }
 
-/** What a plain request asks to see, as the read tool's kind. Small and literal on purpose. */
-const READS: Array<[RegExp, string[]]> = [
-  [/\b(search|searches|requirements?|looking for)\b/, ["client_search"]], // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-  // The spaces for lease are read one building or one search at a time by the real tools, so the stand-in shows the buildings.
-  [/\b(propert(y|ies)|buildings?|listings?|spaces?)\b/, ["property"]], // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-  [/\b(contacts?|people|person|clients?|customers?|who)\b/, ["contact"]], // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-];
+const READ_KIND: Partial<Record<DemoAction, string>> = { contacts: "contact", buildings: "property", searches: "client_search" };
 
-/** "add a contact Priya Nair, priya@example.com, 650-555-0142" read into the contact form's fields. Null when it is not that. */
-export function contactToAdd(said: string): { name: string; email?: string; phone?: string; stated: string[] } | null {
-  const m = said.match(/\b(?:add|new|create|save)\b(?:\s+(?:a|an|the|new))*\s+(?:contact|person|client|customer)\s*[:,]?\s*(?:named|called)?\s*(.+)$/i); // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-  if (!m) return null;
-  let rest = m[1].trim();
-  const email = rest.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0]; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-  if (email) rest = rest.replace(email, " ");
-  const phone = rest.match(/\+?\d[\d\s().-]{8,}\d/)?.[0]?.trim(); // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-  if (phone) rest = rest.replace(phone, " ");
-  const name = rest.split(/[,;]/)[0].replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim(); // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-  if (!name || name.length > 120) return null;
-  const stated = ["name", ...(email ? ["email"] : []), ...(phone ? ["phone"] : [])];
-  return { name, ...(email ? { email } : {}), ...(phone ? { phone } : {}), stated };
-}
-
-/** The tool calls a plain request becomes; none when the stand-in does not understand it. */
-export function standInCalls(said: string, params: InvokeParams): ToolCall[] {
+/** The tool call a pressed button becomes; none when no button was pressed or the tool is not offered. */
+export function standInCalls(action: DemoAction | undefined, params: InvokeParams): ToolCall[] {
+  if (!action) return [];
   const tools = new Set((params.tools ?? []).map((t) => t.function?.name));
   const call = (name: string, args: Record<string, unknown>): ToolCall => ({ id: `standin_${Math.random().toString(36).slice(2, 10)}`, type: "function", function: { name, arguments: JSON.stringify(args) } });
-  const text = said.toLowerCase();
-  // A new contact is made by its own tool, as someone new (the owner said "add"); its email and number follow in a second
-  // step, once the tool has answered with the contact's record number (standInInvoke).
-  if (tools.has("new_client")) {
-    const c = contactToAdd(said);
-    if (c) return [call("new_client", { name: c.name, kind: "person", company: [], samePerson: [false] })];
-  }
-  if (!tools.has("query_records")) return [];
-  const offered = kindsOffered(params, "query_records");
-  for (const [words, kinds] of READS) {
-    if (!words.test(text)) continue; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-    const kind = kinds.find((k) => offered.has(k));
-    if (kind) return [call("query_records", { kind })];
-  }
-  return [];
+  if (action === "add_contact") return tools.has("new_client") ? [call("new_client", { name: SAMPLE_CONTACT.name, kind: "person", company: [], samePerson: [false] })] : [];
+  const kind = READ_KIND[action];
+  return kind && tools.has("query_records") && kindsOffered(params, "query_records").has(kind) ? [call("query_records", { kind })] : [];
 }
 
 function reply(content: string, calls: ToolCall[] = []): InvokeResult {
@@ -164,17 +141,15 @@ export function standInInvoke(params: InvokeParams): InvokeResult {
   }
   let lastUser = -1;
   for (let i = params.messages.length - 1; i >= 0; i--) if (params.messages[i].role === "user") { lastUser = i; break; }
-  const said = textOf(params.messages[lastUser]);
+  const action = pressed.getStore();
   const after = params.messages.slice(lastUser + 1);
   const results = after.filter((m) => m.role === "tool").map(textOf);
   if (results.length) {
-    // A contact just added with an email or a number: the second step, on the record number the tool answered with.
-    const adding = contactToAdd(said);
-    const facts: Record<string, string> = { ...(adding?.email ? { email: adding.email } : {}), ...(adding?.phone ? { phone: adding.phone } : {}) };
-    const id = results.length === 1 ? results[0].match(/in your contacts \(#(\d+)\)/)?.[1] : undefined; // remaining: the stand-in decides by the words of a request, which quality check A4 does not allow; it runs only when no model key is set, and its future is the owner's decision
-    if (adding && id && Object.keys(facts).length && (params.tools ?? []).some((t) => t.function?.name === "change_record")) {
+    // The sample contact just added: its email follows, on the record number the tool answered with.
+    const id = action === "add_contact" && results.length === 1 ? results[0].match(/in your contacts \(#(\d+)\)/)?.[1] : undefined; // parse-only: the record number in our own tool's fixed answer
+    if (id && (params.tools ?? []).some((t) => t.function?.name === "change_record")) {
       return say("", [{ id: `standin_${Math.random().toString(36).slice(2, 10)}`, type: "function",
-        function: { name: "change_record", arguments: JSON.stringify({ kind: "contact", targetId: Number(id), op: "update", patch: { ...facts, stated: Object.keys(facts) } }) } }]);
+        function: { name: "change_record", arguments: JSON.stringify({ kind: "contact", targetId: Number(id), op: "update", patch: { email: SAMPLE_CONTACT.email, stated: ["email"] } }) } }]);
     }
     // The tools have run. What they answered is said as it is: the stand-in adds no fact of its own.
     const last = results[results.length - 1].split("\n{")[0].trim();
@@ -182,7 +157,7 @@ export function standInInvoke(params: InvokeParams): InvokeResult {
     const shown = !last || last.startsWith("{") || last.startsWith("[") ? "The tool could not do that as asked." : last;
     return say(`${shown}\n\n${STAND_IN_NOTE}`);
   }
-  const calls = standInCalls(said, params);
+  const calls = standInCalls(action, params);
   if (calls.length) return say("", calls);
   return say(HELP);
 }

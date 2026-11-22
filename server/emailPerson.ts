@@ -97,7 +97,7 @@ export function recipientFor(to: string, people: Person[], contactId?: unknown):
 export function addressBacked(email: string, people: Person[], said: string | null | undefined): boolean {
   const low = email.trim().toLowerCase();
   if (!low) return false;
-  // owner-held: an outbound send guard that reads his sentence for the address (the sweep of 10-05 kept it for his word)
+  // exact-value: an outbound send guard that reads his sentence for the address
   return people.some((p) => (p.email ?? "").trim().toLowerCase() === low) || (said ?? "").toLowerCase().includes(low);
 }
 
@@ -181,9 +181,9 @@ export async function settleRecipient(businessId: number, args: EmailPersonArgs,
       return { ...args, to: "", toName: null, toAsked: to, toProblem: `I could not read your records just now to check the address ${to}, so it is not held.` };
     }
   }
-  // owner-held: the address guard (an address must be his words or on file); EMAIL_RE is the address's format
+  // exact-value: the address guard (an address must be his words or on file); EMAIL_RE is the address's format
   if (EMAIL_RE.test(to) && !onRecord && !addressBacked(to, people, `${said ?? ""}\n${earlier}\n${inNotes}`)) {
-    // owner-held: the refusal of that send guard, kept for his word (the sweep of 10-05)
+    // exact-value: the refusal of that send guard
     return { ...args, to: "", toName: null, toProblem: `The address ${to} is not in what you said and not on file.` };
   }
   const { toProblem: _gone, toStanding: _was, toMissing: _none, ...rest } = args;

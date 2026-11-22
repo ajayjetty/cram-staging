@@ -19,6 +19,17 @@ export function useModulesOn(): string[] | null {
   return on;
 }
 
+/** The demo's typed buttons: empty once a model key is set, or until the server has answered. */
+export function useDemoActions(): Array<{ id: string; label: string }> {
+  const [actions, setActions] = useState<Array<{ id: string; label: string }>>([]);
+  useEffect(() => {
+    let live = true;
+    void fetch("/api/modules").then((r) => (r.ok ? r.json() : null)).then((j) => { if (live && Array.isArray(j?.demoActions)) setActions(j.demoActions); }).catch((e) => console.warn("The demo buttons could not be read:", e));
+    return () => { live = false; };
+  }, []);
+  return actions;
+}
+
 /** The screens that belong to a module, by the start of their address. (Front of house has no screens of its own in this release.) */
 const SCREENS: Array<[string, string]> = [
   ["/receptionist", "phone-answering"],

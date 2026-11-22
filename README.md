@@ -33,7 +33,7 @@ Nothing leaves your machine. Stop it with Ctrl-C. Delete the `data` folder to st
 
 ### What the demo can and cannot do
 
-With no model key, a small built-in stand-in answers the chat. It is plain code, not a model. It understands a few requests ("show my contacts", "show my buildings", "show my searches", "add a contact Priya Nair, priya@example.com") and runs them through the real tools, the real records and the real account wall. It cannot read a file with judgment, draft a letter or decide anything. Put your own model key in `.env` for that.
+With no model key, a small built-in stand-in answers the chat. It is plain code, not a model. It reads no words. The chat shows four demo buttons (show my contacts, show my buildings, show my searches, add a sample contact), and each runs through the real tools, the real records and the real account wall. It cannot read a file with judgment, draft a letter or decide anything. Put your own model key in `.env` for that.
 
 ### With Docker
 

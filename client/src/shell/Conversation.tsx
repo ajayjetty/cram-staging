@@ -20,6 +20,7 @@
  * 720px and centred, whatever the window does. Text that runs the width of a 27 inch
  * monitor is unreadable, and the fix is not a narrower window.
  */
+import { useDemoActions } from "./modulesOn";
 import { echoAfterSettle, echoStored } from "./chatEcho";
 import { placeUnderItsTurn } from "@shared/feedPlace";
 import { waitingShown } from "./waitingShown";
@@ -363,6 +364,9 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
   const busyRef = useRef(false);
   /** The microphone wrote into the box since the last send. */
   const spokeRef = useRef(false);
+  /** The demo button behind the message being sent (no model key). */
+  const demoPressed = useRef<string | null>(null);
+  const demoActions = useDemoActions();
 
   // `sentAt` is the moment he pressed Send (the owner's test, 10-19: with a file the seconds counted while it was kept,
   // then began again when the message went). The seconds count from there until the answer, through every step.
@@ -372,6 +376,8 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
     busyRef.current = true;
     setNotice(null);
     setFailed(null);
+    const demo = demoPressed.current;
+    demoPressed.current = null;
     const runId = newRunId();
     setWorking({ runId, since: sentAt, afterId: newestId.current });
     if (target === "new" && starting.current) {
@@ -389,7 +395,7 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
     const out = await deliverTurn({
       send: (signal) => utils.client.dashboard.chat.mutate({
         // What is open goes with the message, and whether a reply opened it or he did (panelFollows.ts stillByReply).
-        message, timezone, runId, threadId, ...(carried ? { carry: carried } : {}), ...((sentWith ? sentWith.open : open) ? { open: (sentWith ? sentWith.byReply : stillByReply(replyOpened.current, open)) ? { ...(sentWith ? sentWith.open : open)!, byReply: true } : (sentWith ? sentWith.open : open)! } : {}),
+        message, timezone, runId, threadId, ...(demo ? { demoAction: demo as never } : {}), ...(carried ? { carry: carried } : {}), ...((sentWith ? sentWith.open : open) ? { open: (sentWith ? sentWith.byReply : stillByReply(replyOpened.current, open)) ? { ...(sentWith ? sentWith.open : open)!, byReply: true } : (sentWith ? sentWith.open : open)! } : {}),
         ...(files?.attachmentIds.length ? { attachmentIds: files.attachmentIds } : {}), ...(files?.photoIds.length ? { photoIds: files.photoIds, photoNames: files.photoNames } : {}),
         ...(spoken ? { spoken: true } : {}),
       }, { signal }),
@@ -1090,6 +1096,14 @@ export function Conversation({ railOpen, onToggleRail, asking, onAsked, onOpenPa
         )}
       </div>
 
+      {demoActions.length > 0 && (
+        <div className="flex shrink-0 flex-wrap gap-2 px-6 pb-2" aria-label="Demo actions">
+          {demoActions.map((d) => (
+            <button key={d.id} disabled={busy} onClick={() => { demoPressed.current = d.id; send(d.label); }}
+              className="rounded-full border border-[var(--shell-line)] px-3 py-1.5 text-[13px] transition hover:bg-[var(--shell-hover)] disabled:opacity-50">{d.label}</button>
+          ))}
+        </div>
+      )}
       <Composer value={draft} onChange={setDraft} onSend={() => send()} onSpoke={() => { spokeRef.current = true; }} busy={busy} onFiles={attach} uploading={uploader.busy}
         held={held} onUnhold={(i) => setHeld((h) => h.filter((_f, j) => j !== i))} />
       <ConfirmSendModal

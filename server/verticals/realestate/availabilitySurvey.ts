@@ -90,12 +90,12 @@ export type SurveyInputs = {
 
 /** Whether this text names any of these clients, as a whole name. */
 export function namesAnother(text: string, others: string[]): boolean {
-  // owner-held: the guard that keeps another client's name out of a survey's cover note; the owner decides
+  // exact-value: the guard that keeps another client's name out of a survey's cover note
   const t = ` ${(text ?? "").toLowerCase().replace(/[^a-z0-9&']+/g, " ")} `;
   return others.some((o) => {
-    // owner-held: the guard that keeps another client's name out of a survey's cover note; the owner decides
+    // exact-value: the guard that keeps another client's name out of a survey's cover note
     const n = o.toLowerCase().replace(/[^a-z0-9&']+/g, " ").trim();
-    // owner-held: the guard that keeps another client's name out of a survey's cover note; the owner decides
+    // exact-value: the guard that keeps another client's name out of a survey's cover note
     return n.length >= 4 && t.includes(` ${n} `);
   });
 }
@@ -103,7 +103,7 @@ export function namesAnother(text: string, others: string[]): boolean {
 /** The cover note without any sentence that names another client (Bug 60). */
 export function withoutOtherClients(note: string, others: string[]): string {
   if (!others.length || !namesAnother(note, others)) return note;
-  // owner-held: the guard that keeps another client's name out of a survey's cover note; the owner decides
+  // exact-value: the guard that keeps another client's name out of a survey's cover note
   return (note.match(/[^.!?]+[.!?]*\s*/g) ?? [note]).filter((sen) => !namesAnother(sen, others)).join("").trim();
 }
 
@@ -326,7 +326,7 @@ export async function composeAvailabilitySurvey(
   // signer's name, and the owner reads the note before the survey is sent. The one cut is a
   // sentence naming ANOTHER client, a confidentiality guard matched on the names on file
   // (Bug 60), never on words.
-  // owner-held: the guard that keeps another client's name out of a survey's cover note; the owner decides (the fence strip is format)
+  // exact-value: the guard that keeps another client's name out of a survey's cover note
   const coverNote = withoutOtherClients(raw.replace(/^```.*$/gm, "").trim(), others);
 
   // The cover note plus every space description the broker supplied: his own words

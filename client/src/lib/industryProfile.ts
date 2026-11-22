@@ -142,36 +142,13 @@ function specificLabel(vertical?: string | null): string | null {
  *  then a keyword sweep for verticals that collapsed to "other", else generic. The
  *  badge label prefers the specific Maps `vertical` when we have one. */
 export function industryProfile(biz: BizLike): IndustryProfile {
-  // What he chose comes before what the name sounds like (Bug 271): the kind of business he
-  // typed, then the industry he picked, then the name. Mirrors resolveVertical on the server.
-  const detect = (hay: string): IndustryProfile | null => {
-    if (!hay.trim()) return null;
-    // owner-held: the client mirror of verticals.ts resolveVertical/detect; switching it changes what live accounts are shown
-    const has = (re: RegExp) => re.test(hay);
-    // Coworking must be checked BEFORE music, otherwise "Sound Urrow Work" (whose
-    // name contains "sound") wrongly lands on the music profile.
-    if (has(/cowork|co-work|shared (office|workspace)|flex(ible)? (office|workspace)|coworking/)) return PROFILES.coworking;
-    if (has(/music|sound|studio|record|instrument|guitar|drums|piano|violin|vinyl|\bband\b|\bdj\b|karaoke|rehears|audio/)) return PROFILES.music;
-    // Dispensary must beat the "retail" words, so check it first.
-    if (has(/dispensary|cannabis|weed|marijuana|budtender|\bthc\b|\bcbd\b/)) return PROFILES.dispensary;
-    if (has(/dental|dentist|orthodon/)) return PROFILES.dental;
-    if (has(/clinic|medical|doctor|physician|health|therapy|chiro/)) return PROFILES.medical;
-    if (has(/\blaw\b|legal|attorney|solicitor/)) return PROFILES.legal;
-    if (has(/real estate|realtor|realty|property|mortgage/)) return PROFILES.realestate;
-    if (has(/restaurant|cafe|coffee|bistro|eatery|kitchen|grill|pizz/)) return PROFILES.restaurant;
-    if (has(/retail|store|shop|boutique|salon|spa|gym|fitness/)) return PROFILES.retail;
-    return null;
-  };
-
+  // The trade is a typed key: the kind chosen, else the industry picked. Mirrors resolveVertical on the server.
   const pick = (): IndustryProfile => {
-    const chosen = detect(String(biz?.vertical ?? "").toLowerCase());
-    if (chosen) return chosen;
-    const byIndustry: Record<string, IndustryProfile> = {
-      dental: PROFILES.dental, medical: PROFILES.medical, legal: PROFILES.legal,
-      realestate: PROFILES.realestate, restaurant: PROFILES.restaurant, retail: PROFILES.retail,
-    };
-    if (biz?.industry && byIndustry[biz.industry]) return byIndustry[biz.industry];
-    return detect(String(biz?.name ?? "").toLowerCase()) ?? PROFILES.generic;
+    const own = (k: string) => Object.prototype.hasOwnProperty.call(PROFILES, k);
+    const chosen = String(biz?.vertical ?? "").trim().toLowerCase();
+    if (own(chosen)) return PROFILES[chosen as keyof typeof PROFILES];
+    const industry = String(biz?.industry ?? "");
+    return own(industry) ? PROFILES[industry as keyof typeof PROFILES] : PROFILES.generic;
   };
 
   const base = pick();
