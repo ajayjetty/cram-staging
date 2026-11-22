@@ -200,7 +200,7 @@ export const retentionRouter = router({
     // WHAT EACH IS TO HIM, IN PLAIN WORDS (Stable 1.0 item 1, 10-28): from their typed roles (contactCard.ts contactTypes), an added
     // field the list shows and filters by. Unread, it is named in `notRead` ("type"), never shown as no type.
     let typesRead = true;
-    const types = await (await import("../contactCard")).contactTypes(biz.id).catch((e: unknown) => {
+    const types = await (await import("../verticals/registry")).tradeHook("contactTypes")(biz.id).catch((e: unknown) => {
       typesRead = false;
       console.error(`[contacts] biz=${biz.id} what each contact is could not be read: ${(e as Error)?.message ?? String(e)}`);
       return new Map<number, null>();
@@ -216,7 +216,7 @@ export const retentionRouter = router({
   contactCard: protectedProcedure.input(z.object({ contactId: z.number().int().positive() })).query(async ({ ctx, input }) => {
     const biz = await getBusinessByUserId(ctx.user.id);
     if (!biz) throw new TRPCError({ code: "NOT_FOUND" });
-    const card = await (await import("../contactCard")).contactCard(biz.id, input.contactId, safeZone(biz.timezone || undefined));
+    const card = await (await import("../verticals/registry")).tradeHook("contactCard")(biz.id, input.contactId, safeZone(biz.timezone || undefined));
     if (!card) throw new TRPCError({ code: "NOT_FOUND", message: "That person is not on file." });
     return card;
   }),

@@ -133,7 +133,7 @@ const LINKS: Record<string, (businessId: number, id: number) => Promise<string |
     const { storeFor } = await import("./entities/store");
     const p = await storeFor("document")?.get(businessId, id);
     const slug = (p?.facts as { slug?: string | null } | undefined)?.slug;
-    return slug ? (await import("./verticals/realestate/cardText")).absoluteUrl(`/d/${slug}`) : null;
+    return slug ? (await import("./_core/absoluteUrl")).absoluteUrl(`/d/${slug}`) : null;
   },
   page: async (businessId, id) => {
     const { storeFor } = await import("./entities/store");
@@ -157,7 +157,7 @@ const LINKS: Record<string, (businessId: number, id: number) => Promise<string |
  */
 export async function ownLinks(businessId: number, text: string): Promise<{ text: string; links: string[] }> {
   const { storeFor } = await import("./entities/store");
-  const { absoluteUrl } = await import("./verticals/realestate/cardText");
+  const { absoluteUrl } = await import("./_core/absoluteUrl");
   const bySlug = async (entity: string, slug: string): Promise<number | null> => {
     const rows = await storeFor(entity)?.find(businessId, { slug: [slug] });
     return Array.isArray(rows) && rows.length === 1 ? rows[0].id : null;

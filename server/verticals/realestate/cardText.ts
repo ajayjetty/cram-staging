@@ -23,7 +23,7 @@
  * What the call site still owns is the words: what happened and the facts worth saying out
  * loud. The card stays exactly as it was for the web, this is additive.
  */
-import { ENV } from "../../_core/env";
+import { absoluteUrl } from "../../_core/absoluteUrl";
 import { addTurnCard } from "../../_core/turnPayload";
 import type { TurnCard } from "../../../shared/cards";
 
@@ -49,12 +49,7 @@ export function cardLinks(card: TurnCard): CardLink[] {
  * Several cards store a rooted path ("/api/review-file/91") because the web client is
  * already on the right origin. Text is read somewhere else, so it gets the whole address.
  */
-export function absoluteUrl(url: string): string {
-  // parse-only: URL syntax
-  if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return url;
-  // parse-only: URL syntax
-  return `${ENV.appUrl.replace(/\/+$/, "")}${url.startsWith("/") ? "" : "/"}${url}`;
-}
+export { absoluteUrl };
 
 /**
  * The distinct DOCUMENTS a card's links point at, each url with its query removed.

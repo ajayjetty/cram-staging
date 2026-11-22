@@ -6,8 +6,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 
 | Id | State | Command or run | Output |
 |---|---|---|---|
-| A2 | Part | `node scripts/check-module-imports.mjs` | `3 module file(s), none imports an industry folder or another module; 6 core file(s) still import an industry folder directly (the list may only shrink)` |
-| A2 | Part (the failing half) | `cat quality/core-imports-industry.json` | 6 files: `_core/index.ts`, `chatRouter.ts`, `contactCard.ts`, `nameMarkers.ts`, `quickQuestions.ts`, `readFile.ts` |
+| A2 | Pass | `node scripts/check-module-imports.mjs` | `3 module file(s), none imports an industry folder or another module; 0 core file(s) still import an industry folder directly` |
 | A3 | Part | An import walk from the server start file, the web start file, every script in `package.json` and `scripts/checks.txt`, and every test | 4 files reachable from nothing, each kept on purpose: two type declaration files, `client/public/widget.js` (a public asset of the inbox module), `scripts/strip-tracker-refs.mjs` (a maintenance tool) |
 | A4 | Part | `node scripts/no-word-code.mjs`; `tests/lifecycle/stand-in-model.test.ts`; `tests/design/none-is-checked.test.ts`; `scripts/check-reply-check-1102.ts` | `every regex marked; 20 exact-value compares; 1 carrier opt-out line`. The retired marks now fail the build. Typed claims are checked against labels with a scripted reading; no real-model run yet |
 | A6 | Pass | `pnpm run checks` (includes the one-writer, one-resolver, send-door and model-call checks) | `116 of 116 checks passed` |
@@ -22,8 +21,8 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 | C4 | Pass | Three deliberate breaks, each run against one test, then restored | 1. Wall off unless set (`server/tenant.ts`): `wall-accounts.test.ts` 2 failed. 2. Empty approval accepted (`server/sendDoor.ts`): `no-send-without-yes.test.ts` 3 failed. 3. Session not tied to its password (`server/_core/auth.ts`): `password-ends-sessions.test.ts` 1 failed |
 | C5 | Part | `tests/lifecycle/demo-data.test.ts`; `NAME_GUARD_TERMS="<a planted name>" node scripts/check-name-guard.mjs` | 4 tests pass; the guard fails on a planted term and passes with none. The owner's list has not been run |
 | C7, G1 | Pass | `tests/lifecycle/wall-accounts.test.ts` | 3 tests pass, with default settings |
-| G2 | Part | `tests/lifecycle/forgotten-scope-sees-nothing.test.ts`; a demo server run for 90 seconds on default settings with `TENANT_UNSCOPED_LOG` set | 3 tests pass: with nothing said, 0 rows of 2 come back and an insert is refused with a row-level security error; in one account's scope 1 row; declared as crossing, 2 rows. The log file stayed empty: no caller ran unscoped |
-| F4 | Part | `tests/lifecycle/no-send-without-yes.test.ts`, `who-may-approve.test.ts`, `opt-outs-are-kept.test.ts` | 6, 1 and 1 tests pass |
+| G2 | Pass, with a note | `tests/lifecycle/forgotten-scope-sees-nothing.test.ts`; a demo server run for 90 seconds on default settings with `TENANT_UNSCOPED_LOG` set | 3 tests pass: with nothing said, 0 rows of 2 come back and an insert is refused with a row-level security error; in one account's scope 1 row; declared as crossing, 2 rows. The log file stayed empty: no caller ran unscoped |
+| F4 | Part | `tests/lifecycle/no-send-without-yes.test.ts`, `who-may-approve.test.ts`, `opt-outs-are-kept.test.ts`, `a-yes-releases-one-step.test.ts` | 6, 1, 1 and 1 tests pass. A yes runs the one step it names, once, never another account's |
 | F3 | Pass | `tests/lifecycle/unlisted-tool-refused.test.ts` | 1 test passes: both calls come back to the model as `not_offered`; no row changes |
 | F5 | Pass | `tests/lifecycle/same-message-once.test.ts` | 1 test passes |
 | H1 | Pass | The `secret scan` job of CI run `44958632558` | success |

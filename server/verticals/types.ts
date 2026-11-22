@@ -45,6 +45,19 @@ import type { FlowTip } from "../../shared/flowTip";
 import type { OpenThing } from "../../shared/openThing";
 export type { FlowTip };
 
+/** The questions shared code puts to a trade. */
+export type TradeHooks = {
+  contactCard: (businessId: number, contactId: number, tz: string) => Promise<import("../../shared/contactCard").ContactCard | null>;
+  contactTypes: (businessId: number) => Promise<Map<number, import("../../shared/contactType").ContactType | null>>;
+  /** A form on file, for reading its whole text. */
+  formForReading: (businessId: number, id: number) => Promise<{ id: number; name: string; fileName: string; fileKey: string } | undefined>;
+  searchFieldNames: (businessId: number) => Promise<string[]>;
+  reportsStillReading: (businessId: number, documentIds: number[]) => Promise<number[]>;
+  letterKinds: () => Promise<string[]>;
+  /** The condition on the deals table for a deal still in play. */
+  openDealsWhere: () => import("drizzle-orm").SQL;
+};
+
 export type VerticalModule = {
   /** Matches the business's vertical key. The switch in verticalModule.ts uses this. */
   id: string;
@@ -546,6 +559,9 @@ export type VerticalModule = {
   connections?: (businessId: number) => Promise<import("../../shared/connections").Connection[]>;
 
   /** Unauthenticated routes, e.g. a shareable document link behind an unguessable slug. */
+  /** What shared code asks of this trade. Shared code never imports the trade's files: it calls these (registry.ts tradeHook). */
+  hooks?: TradeHooks;
+
   registerRoutes?: (app: Express) => void;
 
   /** HIS SITE'S PAGES THIS TRADE SERVES (a brokerage: his listings on his site, website item 1): each address and when it last changed,

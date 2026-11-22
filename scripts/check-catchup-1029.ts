@@ -1,6 +1,6 @@
 /**
  * CATCH ME UP ON A CLIENT (the owner's order 10-29, item 1), KEPT IN THE BUILD. A build check ($0, no database, no model): fails with what
- * it found. The client's card (retention.contactCard, server/contactCard.ts):
+ * it found. The client's card (retention.contactCard, server/verticals/realestate/contactCard.ts):
  *  1 says the client's use in their requirements: as said (searches.useWords), with its typed kind of space (searches.kindKeys, the one
  *    typed field, filled by the bug lane's match-1029); no second field;
  *  2 flags a document out of date by the app's own judge (documentSources.ts outOfDateChecked), a survey as a letter, not only by the
@@ -11,7 +11,7 @@
  */
 import { readFileSync } from "node:fs";
 const fails: string[] = [];
-const v = readFileSync("server/contactCard.ts", "utf8");
+const v = readFileSync("server/verticals/realestate/contactCard.ts", "utf8");
 if (v.indexOf("uses: listOf(s.typed?.uses), kinds: listOf(s.typed?.kinds) });") < 0 || v.indexOf("text: `Use: ${s.uses.length") < 0) fails.push("1: the card's requirements do not say the client's use");
 if (/kindKeys|useWords/.test(readFileSync("drizzle/schema.ts", "utf8").split("export const searches = pgTable")[1]?.split("});")[0] ?? "") === false) fails.push("1: the search's use columns are not on file"); // parse-only: our own schema
 if (v.indexOf("const judged = await outOfDateChecked(businessId, documents.map((d) => Number(d.id)));") < 0 || v.indexOf('stale: !judged.checked ? "unchecked" as const : judged.stale.get(Number(d.id))?.why ?? null') < 0) fails.push("2: a document is not flagged by the app's own out-of-date judge");

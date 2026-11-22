@@ -25,7 +25,7 @@ if (src("server/capabilities/define.ts").indexOf("afterReports?: true;") < 0) fa
 
 // 2. Only this message's files.
 const router = src("server/chatRouter.ts");
-if (router.indexOf("const sentNow = [...(input.filesSent ?? []), ...(input.filesInHand ?? [])];") < 0 || router.indexOf("runningReadingsOf(input.biz.id, sentNow)") < 0) fails.push("2: the pick does not wait on this message's own files only");
+if (router.indexOf("const sentNow = [...(input.filesSent ?? []), ...(input.filesInHand ?? [])];") < 0 || router.indexOf("tradeHook(\"reportsStillReading\")(input.biz.id, sentNow)") < 0) fails.push("2: the pick does not wait on this message's own files only");
 const reader = src("server/verticals/realestate/marketReportReader.ts");
 // 2b. The chat is chatNumber() (the desk's 1ei-a): 0 is the first chat and waits; no chat known (null) never waits nor queues into chat 0.
 if (router.indexOf("const chat = chatNumber();") < 0 || router.indexOf("if (waitsOnReports && sentNow.length && chat != null && turnUserId() != null) {") < 0 || /const chat = (threadColumn|currentThread)\(\)/.test(router)) fails.push("2b: the chat is not chatNumber(): the first chat (0) must wait, and a turn with no chat known must not"); // parse-only: our own source

@@ -14,7 +14,6 @@ import { announceTenantMode } from "../tenant";
 import { registerConnectorRoutes } from "./connectorRoutes";
 import { registerMcpRoutes } from "../mcp";
 import { registerReviewFileRoute } from "../reviewFileRoute";
-import { registerUploadWorkbookRoute } from "../verticals/realestate/uploadWorkbookRoute";
 import { registerMicrositeRoutes } from "../micrositePublic";
 import { registerLivePageRoutes } from "../livePagePublic";
 import { registerBlogRoutes } from "../blogPages";
@@ -127,7 +126,6 @@ async function startServer() {
   // Private files behind review items (filled contracts): signs a fresh link per click.
   registerReviewFileRoute(app);
   // An upload's table as a spreadsheet to save (the right panel's workbook, phase 9).
-  registerUploadWorkbookRoute(app);
   app.get("/api/auth/google/callback", handleGmbCallback);
 
   // Social connectors (generic OAuth connect/callback for all platforms)

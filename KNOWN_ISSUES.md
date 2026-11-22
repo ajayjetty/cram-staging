@@ -19,7 +19,6 @@ From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 of the quality standard.
 
 - **Nothing here has been run with a real model.** There is no eval set and no recorded real-model run. File reading, form filling and answering are untested in this repo with a model. Open.
 - **Ten optional reads log a failure but still show an empty answer.** Three more places are counted by the check and listed in the audit. Open.
-- **Shared code imports the real estate folder directly in 6 files.** A check stops a seventh. Open.
 - **The stand-in model decides by matching words**, which the project's own rule forbids for product code. It runs only with no model key. Open, the owner's decision.
 - **File reading stops a read after a fixed number of fix rounds and minutes.** That cuts a user's work mid-task. Open, the owner's decision.
 - **One high advisory remains in a dependency**: `zod` 3.25.76, pulled in by the headless browser used only to make PDFs. There is no patched 3.x release. It parses the browser's own protocol messages, not user input. Open.
@@ -113,3 +112,4 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - Row deletes in server code were unreviewed. All 15 are now on a reviewed list with reasons, held by `scripts/check-row-deletes.mjs`.
 - A query that named no account read every account's rows. It now reads none and cannot write, by default (`tests/lifecycle/forgotten-scope-sees-nothing.test.ts`).
 - A switched-off module's no-login procedures could still be called under `/api/trpc`. The module switch now stops them too (`tests/lifecycle/local-files.test.ts`).
+- Shared code imported the real estate folder in six files. It now asks the module through typed hooks, and a check holds it at none.

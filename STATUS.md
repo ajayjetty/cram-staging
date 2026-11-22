@@ -8,7 +8,7 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 
 | Version | Tasks | Ticked and counted | Gate | State |
 |---|---|---|---|---|
-| **V1** runs, honest, safe | 1 to 30 | 29 of 30 (26 needs a hosting account) | Quality level 2 | **Current. Gate not passed.** Level 1: 10 of 19 pass. G2 (level 2) moved from fail to part. See `QUALITY-AUDIT.md` |
+| **V1** runs, honest, safe | 1 to 30 | 29 of 30 (26 needs a hosting account) | Quality level 2 | **Current. Gate not passed.** Level 1: 11 of 19 pass, 7 part, none fail. G2 (level 2) moved from fail to part. See `QUALITY-AUDIT.md` |
 | V2 trusted core, real inputs | 31 to 80 | 0 of 50 (13 done early, to re-verify) | Level 2 on real inputs | Not started |
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
@@ -78,11 +78,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Quality level
 
-Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (10 of 19 level 1 checks pass with evidence; A4 is part: the ruling is applied and needs a real-model run). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
+Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (11 of 19 level 1 checks pass with evidence; A4 is part: the ruling is applied and needs a real-model run). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the rest of B5, then A2.
+The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the rest of B5, A5 and F4.
 
 ## Next
 

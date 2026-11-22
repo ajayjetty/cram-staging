@@ -332,7 +332,7 @@ export async function answerQuick(businessId: number, id: string, kinds: RecordK
   if (q.subject && !(Number.isInteger(subject) && subject! > 0)) throw new Error(`pick a ${q.subject} first`);
   const { execQueryRecordsTyped } = await import("./records/queryRecords");
   const { listCardOf, besideOf } = await import("./records/listCard");
-  const days: Days = { ...daysOf(tz), ...(q.subject ? { subject } : {}), ...(fill ? { fill } : {}), letterKinds: Array.from((await import("./verticals/realestate/documentKinds")).LETTER_KINDS) };
+  const days: Days = { ...daysOf(tz), ...(q.subject ? { subject } : {}), ...(fill ? { fill } : {}), letterKinds: await (await import("./verticals/registry")).tradeHook("letterKinds")() };
   const rows: QuickRow[] = [];
   const top = q.fields?.some((f) => f.name === "n") && typeof fill?.n === "number" && fill.n > 0 ? Math.floor(fill.n) : null;
   for (let pi = 0; pi < q.parts.length; pi++) {

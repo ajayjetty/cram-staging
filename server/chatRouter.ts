@@ -82,7 +82,7 @@ import { historyWholeTokens, tokensOfChars } from "./documentLimits";
 import { conversationLength, earlierBlock, LONG_AFTER, readSummary, saveSummary } from "./conversationSummary";
 import { isMemoryOwnRow, PROFILE_MAX as PROFILE_MAX_CHARS, profileAsk, readProfile, saveProfile } from "./pinnedProfile";
 import { nowForClaude } from "./timezone";
-import { dealOpenWhere } from "./verticals/realestate/entities/deal";
+import { tradeHook } from "./verticals/registry";
 import { costOf } from "./_core/usage";
 import { inSpan, withTurnTally } from "./_core/otel";
 import { chatNumber, threadColumn } from "./_core/threadScope";
@@ -515,7 +515,7 @@ export async function readOpenDeals(businessId: number): Promise<BrainState["ope
     .select({ id: deals.id, title: deals.title, stage: deals.stage, kind: deals.kind })
     .from(deals)
     // In play: not won, lost or ended (the one stage, L29, shared/dealStage.ts), not archived (its own mark, or "withdrawn" before 0119).
-    .where(and(eq(deals.businessId, businessId), dealOpenWhere()))
+    .where(and(eq(deals.businessId, businessId), tradeHook("openDealsWhere")()))
     // Every open deal: it was the newest eight, the rest unsaid.
     .orderBy(desc(deals.updatedAt));
   if (!rows.length) return [];
@@ -2454,8 +2454,7 @@ async function runToolLoopInner(input: {
   // THE FIELDS A NAMED NEED CAN TIE TO ARE THIS ACCOUNT'S (the plan 11-02, step 4; the desk's ruling Q1 (a)): save_search's field goes as
   // the account's own enum, read each request (searchTools.ts searchFieldEnum). A failed read is thrown, as every read the turn needs.
   if (specs.some((sp) => sp.function.name === "save_search")) {
-    const { searchFieldEnum } = await import("./verticals/realestate/capabilities/searchTools");
-    specs = withFieldEnum(specs, "save_search", ["namedNeeds", "field"], await timed("searchFields", searchFieldEnum(input.biz.id)));
+    specs = withFieldEnum(specs, "save_search", ["namedNeeds", "field"], await timed("searchFields", tradeHook("searchFieldNames")(input.biz.id)));
   }
   // THE TOOLS, ONE FLAT LIST: every round offers the core jobs, the same list byte for
   // byte. A headless turn naming its own tools (onlyTools) sends those.
@@ -3289,7 +3288,7 @@ async function runToolLoopInner(input: {
       // The chat by its own number, the first chat (0) included, or null when no chat is known (threadScope.ts chatNumber, 1ei-a).
       const chat = chatNumber();
       if (waitsOnReports && sentNow.length && chat != null && turnUserId() != null) {
-        const readings = await (await import("./verticals/realestate/marketReportReader")).runningReadingsOf(input.biz.id, sentNow);
+        const readings = await tradeHook("reportsStillReading")(input.biz.id, sentNow);
         if (readings.length) {
           const done = steps.filter((st) => st.wrote).map((st) => ({ tool: st.tool, args: st.args }));
           await (await import("./queuedTurns")).queueTurn(input.biz.id, turnUserId()!, { message: input.message, ...(input.tz ? { timezone: input.tz } : {}), threadId: chat,

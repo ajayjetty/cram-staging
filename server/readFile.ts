@@ -20,6 +20,7 @@
  * name, never by a number, and never to ask him to send again what is on file.
  * No word list and no reading of his sentence: Claude names the file, this finds it.
  */
+import type { TradeHooks } from "./verticals/types";
 import { namedExactly } from "./resolver";
 import { summarizeSheets } from "./sheetSummary";
 import { getBusinessById, getBusinessDocumentList, getBusinessDocumentOf } from "./db";
@@ -177,11 +178,10 @@ async function readTemplate(businessId: number, rawId: unknown): Promise<string>
   // parse-only: our own #id format
   const id = Number(String(rawId).trim().replace(/^\D+/, ""));
   // A failed read is never "no form has that #id".
-  let tpl: import("./verticals/realestate/entities/template").TemplateRow | undefined;
+  let tpl: Awaited<ReturnType<TradeHooks["formForReading"]>>;
   if (Number.isInteger(id) && id > 0) {
     try {
-      const { templateRow } = await import("./verticals/realestate/entities/template");
-      tpl = await templateRow(businessId, id);
+      tpl = await (await import("./verticals/registry")).tradeHook("formForReading")(businessId, id);
     } catch (e) {
       console.error(`[read_file] biz=${businessId}: form #${id} could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
       return notDone(`Form #${id} could not be read just now.`);

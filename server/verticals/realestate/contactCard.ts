@@ -12,15 +12,15 @@
  * or "said no on <day>" where an opt-out is stored (customers.emailOptOutAt, smsOptOutAt).
  */
 import { sql, type SQL } from "drizzle-orm";
-import { dealKindSaid } from "../shared/dealWords";
-import { inList } from "./inList";
-import { getDb } from "./db";
-import { contactTypeOf, type ContactType, type RoleFact } from "../shared/contactType";
-import { isEndedStage } from "../shared/dealStage";
-import { nameWithoutDashes } from "../shared/noDashes";
+import { dealKindSaid } from "../../../shared/dealWords";
+import { inList } from "../../inList";
+import { getDb } from "../../db";
+import { contactTypeOf, type ContactType, type RoleFact } from "../../../shared/contactType";
+import { isEndedStage } from "../../../shared/dealStage";
+import { nameWithoutDashes } from "../../../shared/noDashes";
 
-import { asksOf, type CardLine, type CardSection, type ContactCard } from "../shared/contactCard";
-import { dealOpen } from "./verticals/realestate/entities/deal";
+import { asksOf, type CardLine, type CardSection, type ContactCard } from "../../../shared/contactCard";
+import { dealOpen } from "./entities/deal";
 export type { CardLine, CardSection, ContactCard };
 
 /** What the card is made from: typed facts read from his records (contactCardParts), nothing worded. */
@@ -148,19 +148,19 @@ const dateOf = (v: unknown): Date | null => (v ? new Date(v as string) : null);
 
 /** The client's role for each deal kind (vocabularies CLIENT_ROLE). */
 async function clientRoles(): Promise<Record<string, string>> {
-  return (await import("./verticals/realestate/entities/vocabularies")).CLIENT_ROLE as Record<string, string>;
+  return (await import("./entities/vocabularies")).CLIENT_ROLE as Record<string, string>;
 }
 /** A contract by its name, from the stores made (each read below goes through its record's own store). */
 async function contract(name: string) {
   // The stores are made as their modules load: the horizontal ones with the module registry, the trade's with its entities.
-  await import("./verticalModule");
-  await import("./verticals/realestate/entities");
-  const c = (await import("./entities/store")).contractNamed(name);
+  await import("../../verticalModule");
+  await import("./entities");
+  const c = (await import("../../entities/store")).contractNamed(name);
   if (!c) throw new Error(`the ${name} records could not be read: no store`);
   return c;
 }
 const read = async (name: string, businessId: number, filter: Record<string, unknown>, where: SQL[] = []): Promise<Row[]> =>
-  (await import("./entities/store")).rowsOf<Row>(await contract(name), businessId, filter, { where });
+  (await import("../../entities/store")).rowsOf<Row>(await contract(name), businessId, filter, { where });
 
 /** One row of the roles view (answers.v_contact_roles, migration 0181): one role a contact holds, on the relationship it is of. */
 export type ViewRole = {
@@ -174,7 +174,7 @@ export type ViewRole = {
  * contact so no person is cut; `where` is our own SQL over the view's typed columns with whole numbers only. A refusal or a failure throws.
  */
 async function viewRoles(businessId: number, where: string): Promise<ViewRole[]> {
-  const { execQuerySql } = await import("./answers/querySql");
+  const { execQuerySql } = await import("../../answers/querySql");
   const out: ViewRole[] = [];
   let after = 0;
   for (;;) {
@@ -201,25 +201,25 @@ export function roleFactOf(r: ViewRole, clientRole: Record<string, string>): Rol
 
 /** The card's parts, read from his records through each record's store, by the person's #id. */
 export async function contactCardParts(businessId: number, contactId: number): Promise<CardParts | null> {
-  const store = await import("./entities/store");
+  const store = await import("../../entities/store");
   const c = await store.rowOf<Row>(await contract("contact"), businessId, contactId);
   if (!c || c.deletedAt || c.mergedIntoId) return null;
   const roleOf = await clientRoles();
-  const { customers, deals, deliverables } = await import("../drizzle/schema");
+  const { customers, deals, deliverables } = await import("../../../drizzle/schema");
   const roles = await viewRoles(businessId, `contact_id = ${contactId} OR (on_kind = 'company' AND on_id = ${contactId})`);
   const mineRoles = roles.filter((r) => r.contact_id === contactId);
   const dealRolesOf = mineRoles.filter((r) => r.on_kind === "deal" && !r.deal_archived);
   const dealIds = Array.from(new Set(dealRolesOf.map((r) => Number(r.on_id))));
-  const { dealRowsOf } = await import("./verticals/realestate/deals");
+  const { dealRowsOf } = await import("./deals");
   // Each deal's own facts (its next step through the deal contract's read, the day the client needs it by), through its store.
   const dealRows = dealIds.length ? await dealRowsOf(businessId, {}, [inList(deals.id, dealIds)]) as unknown as Row[] : [];
   const leads = await read("lead", businessId, { contactId: [contactId] });
   const searches: CardParts["searches"] = [];
-  const { listSearchesStrict, readingOfSearch } = await import("./verticals/realestate/scoreWork");
+  const { listSearchesStrict, readingOfSearch } = await import("./scoreWork");
   const mine = (await listSearchesStrict(businessId)).filter((x) => (x as { clientContactId?: number | null }).clientContactId === contactId);
   if (mine.length) {
-    const { requirementRows } = await import("./verticals/realestate/requirement");
-    const { readKept } = await import("./verticals/realestate/rankingKept");
+    const { requirementRows } = await import("./requirement");
+    const { readKept } = await import("./rankingKept");
     for (const s of mine) {
       const kept = await readKept(businessId, s.id);
       searches.push({ id: s.id, open: (s as { status?: string }).status !== "archived", label: (s as { label?: string | null }).label ?? null,
@@ -245,7 +245,7 @@ export async function contactCardParts(businessId: number, contactId: number): P
   // held or booked, with its feedback as recorded) and each round of terms (whose, its base rate); and each booking of theirs or of
   // the people tied to them. Typed statuses, days and terms only.
   const told = await clientHistory(businessId, contactId, dealIds, roles.filter((r) => r.on_kind === "company" && r.on_id === contactId && r.contact_id !== contactId).map((r) => r.contact_id));
-  const { outOfDateChecked } = await import("./verticals/realestate/documentSources");
+  const { outOfDateChecked } = await import("./documentSources");
   const judged = await outOfDateChecked(businessId, documents.map((d) => Number(d.id)));
   const byId = new Map(dealRows.map((d) => [Number(d.id), d]));
   return {
@@ -281,12 +281,12 @@ const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => String
  */
 async function clientHistory(businessId: number, contactId: number, dealIds: number[], people: number[]): Promise<Array<{ at: Date; op: string; kind: string; text: string; seq?: number }>> {
   const out: Array<{ at: Date; op: string; kind: string; text: string; seq?: number }> = [];
-  const { dealRec, roundsOf } = await import("./verticals/realestate/entities/dealWrites");
-  const { readTrack } = await import("./verticals/realestate/dealStages");
-  const { termSaid } = await import("./verticals/realestate/entities/dealViews");
-  const { rowOfProjection } = await import("./records/doors");
-  const { TERMS_ROUND } = await import("./verticals/realestate/entities/termsRound");
-  const { roundWhose } = await import("./verticals/realestate/entities/vocabularies");
+  const { dealRec, roundsOf } = await import("./entities/dealWrites");
+  const { readTrack } = await import("./dealStages");
+  const { termSaid } = await import("./entities/dealViews");
+  const { rowOfProjection } = await import("../../records/doors");
+  const { TERMS_ROUND } = await import("./entities/termsRound");
+  const { roundWhose } = await import("./entities/vocabularies");
   const shown = new Set<number>();
   for (const id of dealIds) {
     const d = await dealRec(businessId, id);
@@ -321,12 +321,12 @@ export async function contactCard(businessId: number, contactId: number, tz: str
 /** Each person's type in plain words, for the list and its filter: one read of each kind of role, through each record's store. */
 export async function contactTypes(businessId: number): Promise<Map<number, ContactType | null>> {
   const roleOf = await clientRoles();
-  const store = await import("./entities/store");
+  const store = await import("../../entities/store");
   const people = await store.rowsOf<Row>(await contract("contact"), businessId, {});
   const roles = new Map<number, RoleFact[]>(people.map((p) => [Number(p.id), []]));
   const add = (id: unknown, r: RoleFact) => roles.get(Number(id))?.push(r);
   for (const r of await viewRoles(businessId, "true")) { const f = roleFactOf(r, roleOf); if (f) add(r.contact_id, f); }
-  const { listSearchesStrict } = await import("./verticals/realestate/scoreWork");
+  const { listSearchesStrict } = await import("./scoreWork");
   for (const s of await listSearchesStrict(businessId)) { const c = (s as { clientContactId?: number | null }).clientContactId; if (c != null) add(c, { on: "search", open: (s as { status?: string }).status !== "archived" }); }
   for (const l of await read("lead", businessId, {})) if (l.contactId != null) add(l.contactId, { on: "lead", open: l.step !== "signed" && l.step !== "lost" });
   return new Map(people.map((p) => [Number(p.id), contactTypeOf(roles.get(Number(p.id)) ?? [], str(p.contactType))]));

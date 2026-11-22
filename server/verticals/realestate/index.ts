@@ -8,6 +8,8 @@
  *
  * Built entirely from what the broker described on the call. Nothing here was imagined.
  */
+import { registerUploadWorkbookRoute } from "./uploadWorkbookRoute";
+import { dealOpenWhere } from "./entities/deal";
 import { optionalRead } from "../../notRead";
 import { setDocumentKindWords } from "../../entities/horizontal/documentKindWords";
 import { pluralFor, wordFor } from "./documentKinds";
@@ -637,7 +639,18 @@ export const REAL_ESTATE_MODULE: VerticalModule = {
     return l ? [{ label: "This space", url: await spaceUrlFor(base, businessId, l) }, ...(l.city ? [{ label: `Spaces in ${l.city}`, url: await townUrlFor(base, businessId, l.city) }] : [])] : [];
   },
 
+  // What shared code asks of this trade, each by its typed signature (types.ts TradeHooks).
+  hooks: {
+    contactCard: async (businessId, contactId, tz) => (await import("./contactCard")).contactCard(businessId, contactId, tz),
+    contactTypes: async (businessId) => (await import("./contactCard")).contactTypes(businessId),
+    formForReading: async (businessId, id) => (await import("./entities/template")).templateRow(businessId, id),
+    searchFieldNames: async (businessId) => (await import("./capabilities/searchTools")).searchFieldEnum(businessId),
+    reportsStillReading: async (businessId, documentIds) => (await import("./marketReportReader")).runningReadingsOf(businessId, documentIds),
+    letterKinds: async () => Array.from((await import("./documentKinds")).LETTER_KINDS),
+    openDealsWhere: () => dealOpenWhere(),
+  },
   registerRoutes: (app) => {
+    registerUploadWorkbookRoute(app);
     registerDeliverableRoutes(app);
     // His listings on his site, made on the server (website item 1).
     registerSitePageRoutes(app);

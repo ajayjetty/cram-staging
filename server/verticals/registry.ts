@@ -11,6 +11,7 @@
  * A module appears here only when a real customer in that trade has described their work.
  * The list is short because exactly one such call has happened.
  */
+import type { TradeHooks } from "./types";
 import type { VerticalModule } from "./types";
 import { REAL_ESTATE_MODULE, REAL_ESTATE_ROUTERS } from "./realestate";
 
@@ -42,3 +43,10 @@ export function moduleIds(): string[] {
 export const MODULE_ROUTERS = {
   ...REAL_ESTATE_ROUTERS,
 };
+
+/** One of the questions shared code puts to a trade. Throws when no trade answers it: that is never an empty answer. */
+export function tradeHook<K extends keyof TradeHooks>(name: K): TradeHooks[K] {
+  const hook = allModules().map((m) => m.hooks?.[name]).find(Boolean);
+  if (!hook) throw new Error(`No module on this server answers ${name}.`);
+  return hook as TradeHooks[K];
+}

@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 8 pass in part and none fails. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 11 of the 19 level 1 checks pass with evidence, 7 pass in part and none fails. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -19,7 +19,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 
 | Id | Check | State | Note |
 |---|---|---|---|
-| A2 | Module boundaries enforced by a check | **Part** | Enforced both ways by `scripts/check-module-imports.mjs`: a module may not import an industry or another module, and no new core file may import an industry folder. 6 core files still do; they are listed and the list may only shrink |
+| A2 | Module boundaries enforced by a check | **Pass** | `scripts/check-module-imports.mjs` runs in CI: no module imports an industry or another module, and no core file imports an industry folder. The six that did now ask the module through typed hooks (`server/verticals/types.ts` TradeHooks) |
 | A4 | No regex or word matching decides meaning | **Part** | The owner's ruling is applied: the model decides meaning and code acts on its typed result; the one exception is the exact carrier opt-out words, which work with no model. The stand-in runs typed buttons and reads no words. Trades are typed keys. The appraisal check and the reply check (found by a sweep; it hid behind a `parse-only` mark) are now a typed model reading compared with typed labels, and a reply that could not be read says so. Not proven: neither has run on a real model. The 1,900+ `parse-only` marks were swept for word-list regexes, not read one by one |
 | A5 | A new path deletes the old one | **Part** | The old duplicate screens are gone. The engine still carries guarded calls to older upload readers; not counted in this audit |
 | A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
@@ -28,7 +28,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | B5 | A failure is never shown as empty; nothing fails quietly | **Part** | No empty catch block is left. The places that turn an error into an empty answer went from 30 to 3: nine were parse guards and are marked, seven background writes now log their failure, two that showed a wrong state now fail the request. Ten optional reads now log the failure, but the user still sees the empty answer; that is what keeps this at part. The 3 left: two in the answer delivery poll, where the user is told, and one a build check pins by its exact text. The ten main reads are proven to say a failure |
 | C2 | The suite is green on the default branch | **Pass** | CI link in the evidence file |
 | F3 | A tool the model was not offered cannot run | **Pass** | A real chat turn with a scripted model asks for a made-up tool and for a real tool that is not on the list. Neither runs and the model is told |
-| F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. Posts, pages and payments belong to modules that are switched off and are not proven. That a yes is tied to the exact content and recipient is not tested |
+| F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. A yes runs only the step it names, once, as held, and never another account\'s (tested through the approve route with a held record change). Posts, pages and payments belong to modules that are switched off and are not proven |
 | F5 | The same message cannot go twice | **Pass** | The claim in the send ledger: a second claim is refused, one of six racing claims wins |
 | H2 | Secrets come from the environment only | **Pass** | |
 | I3 | One lockfile, committed, and installs use it | **Pass** | |
@@ -39,7 +39,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 10 pass, 8 part, 0 fail, 1 not applicable.
+Level 1 count: 11 pass, 7 part, 0 fail, 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -63,7 +63,7 @@ Level 1 count: 10 pass, 8 part, 0 fail, 1 not applicable.
 | E5 | **Not proven** | |
 | F1, F2, F6, F7 | **Not proven** | |
 | G1 | **Pass** | |
-| G2 | **Part** | A query that names no account and is not declared as crossing accounts now reads no rows, and its writes are refused by the database. That is the default and it is tested. What is left: sign-in, timed jobs, public pages and webhooks are declared as crossing accounts as a group (the list is in `server/_core/entryPoints.ts` and may only shrink). A missing scope inside one of those still sees every account |
+| G2 | **Pass, with a note** | A read outside any scope gets zero rows, and a write is refused, by default (tested). Note: sign-in, timed jobs, public pages and webhooks are declared as crossing accounts as a group, listed in `server/_core/entryPoints.ts`; a missing scope inside one of those still reads every account. Moving each into its account's scope is level 3 work (G3) |
 | H1 | **Pass** | Secret scan in CI over the whole history of this repo |
 | H4 | **Part** | Check exists; the owner's sweep with his list is not done |
 | I1 | **Pass, with one listed** | 0 critical, 1 high, listed in KNOWN_ISSUES.md with the reason |
@@ -95,7 +95,6 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 2. **B5, the rest.** Ten optional reads log a failure but still show an empty answer. Each needs its screen or reply to say what was not read.
 3. **A4.** Prove the model-read reply and appraisal checks on a real model (needs a key).
 4. **J2.** One real model run to finish it.
-5. **A2.** Move the 6 direct imports behind the module contract.
 6. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.
 7. **A1, K2, J3.** The three missing documents, each from measurement, not from memory.
 8. **More cuts.** The server is still about 215,000 lines. Front of house server code is switched off and has no screens; removing it is a product decision for the owner.
