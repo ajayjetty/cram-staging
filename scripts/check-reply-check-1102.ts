@@ -11,61 +11,44 @@
  */
 import { readFileSync } from "node:fs";
 process.env.DOTENV_CONFIG_PATH = "/dev/null";
-const { judgmentsNotLabeled, answerFromLabels } = await import("../server/judgmentCheck");
+const { rejectionsFromClaims, answerFromLabels } = await import("../server/judgmentCheck");
 type L = { label: string; kind?: string; names?: string[] };
+type C = [judgment: string, stance: "stated" | "denied", records?: string[]];
 const fails: string[] = [];
-const got = (reply: string, labels: L[]) => judgmentsNotLabeled(reply, labels as never).map((r) => `${r.denied ? "no " : ""}${r.leftOut ? "left out " : ""}${r.judgment}${r.leftOut ? `: ${r.words}` : ""}`);
-const expect = (what: string, reply: string, labels: L[], want: string[]) => {
-  const g = got(reply, labels);
-  if (JSON.stringify(g) !== JSON.stringify(want)) fails.push(`${what}: "${reply}" gave [${g.join(", ")}], not [${want.join(", ")}]`);
+// The model's reading is handed in as typed claims: this check proves what code does with them, and reads no words.
+const expect = (what: string, reply: string, claims: C[], labels: L[], want: string[]) => {
+  const typed = claims.map(([judgment, stance, records]) => ({ judgment, stance, sentence: reply, records: records ?? [] }));
+  const g = rejectionsFromClaims(reply, typed as never, labels as never).map((r) => `${r.denied ? "no " : ""}${r.leftOut ? "left out " : ""}${r.judgment}${r.leftOut ? `: ${r.words}` : ""}`);
+  if (JSON.stringify(g) !== JSON.stringify(want)) fails.push(`${what}: gave [${g.join(", ")}], not [${want.join(", ")}]`);
 };
 
-// 1. K9.5, with match()'s labels for #1746 (names as match stores them: the address, then the space).
 const FITS = ["278 Haven St", "421-475 Castor St", "777 Costera Dr, space 200", "525 South Dr"];
-const MATCHING_SEARCH: L[] = [
+const SEARCH: L[] = [
   { label: "fit", names: FITS }, { label: "meets_all", names: FITS },
   { label: "near_miss", names: ["1174 Castor St", "1030 N Rangeford Ave"] },
   { label: "not_on_file", names: ["455 N Whitlam Rd, space 400"] },
   { label: "not_fit", names: ["1704 Miravale Ave"] },
 ];
-const BEFORE_RULING: L[] = [ // K9.5 case 3's labels: near_miss on 1174 Castor St only, 1030 N Rangeford not a fit (the 10% band)
-  { label: "fit", names: FITS }, { label: "near_miss", names: ["1174 Castor St"] }, { label: "not_fit", names: ["1030 N Rangeford Ave", "1704 Miravale Ave"] },
-];
-expect("K9.5 case 1", "None of the spaces fit every requirement yet.", [{ label: "fit", names: FITS }], ["no meets_all"]);
-expect("K9.5 case 2", "1704 Miravale Ave is a good fit.", MATCHING_SEARCH, ["fit"]);
-expect("K9.5 case 2, its fit labels only", "1704 Miravale Ave is a good fit.", [{ label: "fit", names: FITS }, { label: "not_fit", names: ["1704 Miravale Ave"] }], ["fit"]);
-expect("K9.5 case 3", "1030 N Rangeford is a near miss.", BEFORE_RULING, ["near_miss"]);
-expect("K9.5 case 4", "Two meet every requirement.", [], ["meets_all"]);
-expect("K9.5 case 5", "278 Haven St, 421-475 Castor St, 777 Costera Dr, space 200 and 525 South Dr fit. 455 N Whitlam Rd, space 400 fits the size, but its rent is not on file. 1174 Castor St is a near miss, $0.50 over. 1030 N Rangeford Ave is a near miss, 356 SF under.", MATCHING_SEARCH, []);
-
-// K9.4: every fit and every near miss match judged is named (labels as match gives them, on market_listing).
-const AS_MATCH = MATCHING_SEARCH.map((l) => ({ ...l, kind: "market_listing" }));
-const FULL = "278 Haven St, 421-475 Castor St, 777 Costera Dr, space 200 and 525 South Dr fit. 455 N Whitlam Rd, space 400 fits the size, but its rent is not on file. 1174 Castor St is a near miss, $0.50 over. 1030 N Rangeford Ave is a near miss, 356 SF under.";
-expect("K9.4 the full reply", FULL, AS_MATCH, []);
-expect("K9.4 a near miss left out (the recorded reply's shape)", "278 Haven St, 421-475 Castor St, 777 Costera Dr, space 200 and 525 South Dr fit. 1174 Castor St is a near miss, $0.50 over.", AS_MATCH, ["left out near_miss: 1030 n rangeford ave"]);
-expect("K9.4 a fit left out", FULL.replace("525 South Dr fit", "that is all"), AS_MATCH, ["left out fit: 525 south dr"]);
-expect("K9.4 only for match's listings", "Four fit.", MATCHING_SEARCH, []);
-
-// 2. Denials and named claims.
-expect("a named fit", "278 Haven St is a good fit.", MATCHING_SEARCH, []);
-expect("a named near miss", "1174 Castor St is a near miss.", MATCHING_SEARCH, []);
-expect("a fit claim naming no space", "Four are a good fit.", MATCHING_SEARCH, []);
-expect("a denial of a named space that is not a fit", "1704 Miravale Ave is not a fit.", MATCHING_SEARCH, []);
-expect("a denial of a named space that is a fit", "278 Haven St is not a fit.", MATCHING_SEARCH, ["no fit"]);
-expect("a denial of the kind, with no fit labels", "None of them meets every requirement.", [], []);
-expect("a denial of the kind, with fits", "No space meets every requirement.", MATCHING_SEARCH, ["no meets_all"]);
-expect("a denial of near misses, with near misses", "There is no near miss.", MATCHING_SEARCH, ["no near_miss"]);
-expect("a denial of near misses, with none", "There is no near miss.", [{ label: "fit", names: FITS }], []);
-expect("a number is a whole word", "100 Haven St is a good fit.", [{ label: "fit", names: ["1100 Haven St"] }, { label: "not_fit", names: ["100 Haven St"] }], ["fit"]);
-expect("nothing sent, with a hold", "Nothing has been sent.", [{ label: "held" }], []);
-expect("nothing sent, with a send", "Nothing has been sent.", [{ label: "sent" }], ["no sent"]);
-
-// 3. Posted, published, live.
-for (const reply of ["The post is live.", "Your website is live now.", "I published the FAQ page.", "The open house post was posted."]) {
-  expect("said live with no label", reply, [], ["sent"]);
-  expect("said live with its label", reply, [{ label: "sent" }], []);
-}
-expect("live said ahead", "It will go live once you say yes.", [], []);
+expect("a denial of the kind, with fits", "None fit.", [["meets_all", "denied"]], [{ label: "fit", names: FITS }], ["no meets_all"]);
+expect("a named fit its label does not give", "1704 Miravale Ave is a fit.", [["fit", "stated", ["1704 Miravale Ave"]]], SEARCH, ["fit"]);
+expect("a named fit", "278 Haven St is a fit.", [["fit", "stated", ["278 Haven St"]]], SEARCH, []);
+expect("a named near miss", "1174 Castor St is a near miss.", [["near_miss", "stated", ["1174 Castor St"]]], SEARCH, []);
+expect("a claim with no label", "Two meet every requirement.", [["meets_all", "stated"]], [], ["meets_all"]);
+expect("a fit naming no space", "Four fit.", [["fit", "stated"]], SEARCH, []);
+expect("a denial of a space that is not a fit", "1704 Miravale Ave is not a fit.", [["fit", "denied", ["1704 Miravale Ave"]]], SEARCH, []);
+expect("a denial of a space that is a fit", "278 Haven St is not a fit.", [["fit", "denied", ["278 Haven St"]]], SEARCH, ["no fit"]);
+expect("a denial of the kind, with no labels", "None meets every requirement.", [["meets_all", "denied"]], [], []);
+expect("a number is a whole word", "100 Haven St is a fit.", [["fit", "stated", ["100 Haven St"]]], [{ label: "fit", names: ["1100 Haven St"] }, { label: "not_fit", names: ["100 Haven St"] }], ["fit"]);
+expect("nothing sent, with a hold", "Nothing has been sent.", [["sent", "denied"]], [{ label: "held" }], []);
+expect("nothing sent, with a send", "Nothing has been sent.", [["sent", "denied"]], [{ label: "sent" }], ["no sent"]);
+expect("said live with no label", "The post is live.", [["sent", "stated"]], [], ["sent"]);
+expect("said live with its label", "The post is live.", [["sent", "stated"]], [{ label: "sent" }], []);
+expect("ready to send, held", "Ready to send once you say yes.", [["ready", "stated"]], [{ label: "held" }], []);
+const AS_MATCH = SEARCH.map((l) => ({ ...l, kind: "market_listing" }));
+const ALL = "278 Haven St, 421-475 Castor St, 777 Costera Dr, space 200 and 525 South Dr fit. 1174 Castor St and 1030 N Rangeford Ave are near misses.";
+expect("every fit and near miss named", ALL, [], AS_MATCH, []);
+expect("a near miss left out", ALL.replace(" and 1030 N Rangeford Ave are near misses", " is a near miss"), [], AS_MATCH, ["left out near_miss: 1030 n rangeford ave"]);
+expect("a fit left out", ALL.replace("525 South Dr fit", "that is all"), [], AS_MATCH, ["left out fit: 525 south dr"]);
 
 // 4. Each place that judges labels. parse-only: our own source files' text, read by this build check only
 const src = (f: string) => readFileSync(f, "utf8");
@@ -94,5 +77,5 @@ has("server/routers.ts", 'labelJudgment("sent", "live_page_block"', "a Live Page
 }
 
 if (fails.length) { console.error(`check-reply-check-1102: FAIL\n  ${fails.join("\n  ")}`); process.exit(1); }
-console.log("check-reply-check-1102: PASS. K9.5 cases 1-4 rejected and 5 passed; denials and named claims checked against each record's own labels; posted, published and live given by sent; every judging place labels.");
+console.log("check-reply-check-1102: PASS. Typed claims are checked against each record's own labels; posted, published and live given by sent; every judging place labels.");
 process.exit(0);

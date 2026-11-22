@@ -13,7 +13,7 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
 
-V1 gate items waiting on the owner: a model key and budget for evals; the stand-in model decision; the file-reading limits decision; his name list through the name guard; a hosting account for task 26; a named maintainer; his read; publishing.
+V1 gate items waiting on the owner: a model key and budget for evals; the file-reading limits decision; his name list through the name guard; a hosting account for task 26; a named maintainer; his read; publishing.
 
 ## What this is
 
@@ -78,11 +78,11 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Quality level
 
-Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (10 of 19 level 1 checks pass with evidence; A4 fails and waits on the owner; K1 is not proven). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
+Audited against the quality standard on 2026-11-21: **level 1 is not held yet** (10 of 19 level 1 checks pass with evidence; A4 is part: the ruling is applied and needs a real-model run; K1 is not proven). See `QUALITY-AUDIT.md`, `quality/EVIDENCE.md` (command and output for each check) and `quality/CLAIMS.md` (each README claim and its proof).
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the rest of B5, K1, then A2. A4 waits on the owner.
+The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the rest of B5, K1, then A2.
 
 ## Next
 

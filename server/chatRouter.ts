@@ -111,7 +111,7 @@ import { directError, OUT_OF_TURN_TIME } from "./directError";
 import { RAISED as UNANSWERED_RAISED } from "./unanswered";
 import { notDone, withNotDone } from "./_core/notDone";
 import { withJudgmentLabels, type JudgmentLabel } from "./_core/judgmentLabels";
-import { judgmentsNotLabeled, rewriteAsk } from "./judgmentCheck";
+import { checkReply, NOT_CHECKED_LINE, rewriteAsk } from "./judgmentCheck";
 import { backingOf, gateFacts, sentencesLeftOutLine, withoutSentences } from "./replyFacts";
 export { directError, STOPPED_WITH_ERROR, OUT_OF_TURN_TIME } from "./directError";
 import type { OpenThing } from "../shared/openThing";
@@ -2849,7 +2849,7 @@ async function runToolLoopInner(input: {
         const cut = r.choices?.[0]?.finish_reason === "length";
         if (cut) noteVerdict("answerCut", "fail", `the answer hit the ${ANSWER_CAP}-token cap`);
         // The answer round's reply passes the reply check too (FIX4 item A); no round is left, so a rejected one is built from the records.
-        const checked = (judgmentGate(text, false) as { text: string }).text;
+        const checked = (await judgmentGate(text, false) as { text: string }).text;
         return finishOneLayer(withCutNotice(checked, cut, ANSWER_CAP), answerWasCut(checked, cut));
       }
       // WHY it wrote nothing, on the line: cut off at the cap, a tool asked for in a
@@ -3101,17 +3101,23 @@ async function runToolLoopInner(input: {
     return true;
   };
   /**
-   * A JUDGMENT IN THE ANSWER IS ONE A TOOL RESULT GAVE: the answer's
-   * judgment words against the turn's typed labels (judgmentCheck.ts). Rejected once, Claude writes it again from the results (one round,
+   * A JUDGMENT IN THE ANSWER IS ONE A TOOL RESULT GAVE: the model's typed reading of the
+   * answer against the turn's typed labels (judgmentCheck.ts). Rejected once, Claude writes it again from the results (one round,
    * its cost on the trace); rejected again, or with no room, the sentences rejected are left out alone and named, Claude's note
    * kept. Every rejection is on the trace (verdict "judgment check"); his screen says only what it is.
    */
   let judgmentRechecked = false; let spentBeforeRewrite = 0;
   // EVERY REPLY SHOWN PASSES IT (FIX4 item A): in the loop, a rejected reply is written again once; where no round is left (the answer
   // round, a full context), a rejected reply is built from the records at once.
-  const judgmentGate = (prose: string, mayRetry = true): { retry: true } | { text: string } => {
+  const judgmentGate = async (prose: string, mayRetry = true): Promise<{ retry: true } | { text: string }> => {
     const labels = steps.flatMap((x) => x.labels ?? []);
-    const rejected = judgmentsNotLabeled(readNote(prose).answer, labels);
+    const check = await checkReply(readNote(prose).answer, labels);
+    if (!check.checked) {
+      noteVerdict("judgment check", "fail", "the reply could not be read for its claims");
+      const end = prose.lastIndexOf("<note>");
+      return { text: end >= 0 ? `${prose.slice(0, end).trimEnd()}\n\n${NOT_CHECKED_LINE}\n\n${prose.slice(end)}` : `${prose}\n\n${NOT_CHECKED_LINE}` };
+    }
+    const rejected = check.rejected;
     const said = rejected.map((r) => `${r.judgment}: ${r.words}`).join("; ").slice(0, 600);
     if (judgmentRechecked) noteVerdict("judgment rewrite", rejected.length ? "fail" : "pass", `the rewrite round cost $${(spent - spentBeforeRewrite).toFixed(4)}${said ? `; still not given: ${said}` : ""}`);
     // Every reply it read is on the trace, passed or not (FIX4 item A: the recheck could not show the check ran on a reply it passed).
@@ -3234,9 +3240,9 @@ async function runToolLoopInner(input: {
         if (prose.trim()) {
           const cut = result.choices?.[0]?.finish_reason === "length";
           if (cut) noteVerdict("answerCut", "fail", `the answer hit the ${DECIDE_CAP}-token cap`);
-          if (result.choices?.[0]?.finish_reason === "context_window") { const full = judgmentGate(prose, false) as { text: string }; return finishOneLayer(`${full.text.trimEnd()}\n\n${CONTEXT_FULL}`, answerWasCut(full.text, true)); }
+          if (result.choices?.[0]?.finish_reason === "context_window") { const full = await judgmentGate(prose, false) as { text: string }; return finishOneLayer(`${full.text.trimEnd()}\n\n${CONTEXT_FULL}`, answerWasCut(full.text, true)); }
           if (!cut && failureRecheck(prose)) continue;
-          const gated = judgmentGate(prose);
+          const gated = await judgmentGate(prose);
           if ("retry" in gated) continue;
           return finishOneLayer(withCutNotice(gated.text, cut, DECIDE_CAP), answerWasCut(gated.text, cut));
         }
@@ -3262,7 +3268,7 @@ async function runToolLoopInner(input: {
       // it says so.
       const cut = result.choices?.[0]?.finish_reason === "length";
       if (cut) noteVerdict("answerCut", "fail", `the answer hit the ${DECIDE_CAP}-token cap`);
-      const gated = judgmentGate(prose);
+      const gated = await judgmentGate(prose);
       if ("retry" in gated) continue;
       return finishOneLayer(withCutNotice(gated.text, cut, DECIDE_CAP), answerWasCut(gated.text, cut));
     }

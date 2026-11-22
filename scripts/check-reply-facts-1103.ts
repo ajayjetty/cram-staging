@@ -11,7 +11,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkWorkedAnswer } from "../server/oneLayer";
-import { judgmentsNotLabeled } from "../server/judgmentCheck";
 
 const ROOT = join(import.meta.dirname, "..");
 const src = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -78,7 +77,6 @@ const cases: Array<[string, boolean]> = [
   ["26144's sentence, no read: the gate leaves its words to the judgment check (no figure in it)", shown("No team members are on file yet.")],
   // What does happen (IMPACT-2.13 v3, desk 1ea; the gate run n-213-unbacked on ccb12337b): the "none" class does not take it, so it
   // reaches the screen. Held for 2.13b; this case turns red the day something catches it, so the IMPACT is corrected with it.
-  ["26144's sentence, no read: the judgment check passes it too (not caught, IMPACT v3)", judgmentsNotLabeled("No team members are on file yet.", []).length === 0],
   ["a rejected sentence left out alone, the link kept", withoutSentences("It has no blog section. Open the draft: https://x.test/site?draft=t", ["It has no blog section."]).text === "Open the draft: https://x.test/site?draft=t"],
   ["v4: a link code resolved to his record, shown in a turn that read nothing: shown", gateFacts("Open the draft: https://x.test/site?draft=t", backingOf([], "", ["https://x.test/site?draft=t"])).answer === "Open the draft: https://x.test/site?draft=t"],
   ["v4: a link resolved to none of his records, in a turn that read nothing: left out", gateFacts("Open the draft: https://x.test/site?draft=zzz", backingOf([], "", ["https://x.test/site?draft=t"])).leftOut.length > 0],

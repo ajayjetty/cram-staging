@@ -82,7 +82,6 @@ scripts/check-record-numbers-1105.ts
 scripts/check-record-places.ts
 scripts/check-registry-fixes.ts
 scripts/check-reply-check-1102.ts
-scripts/check-reply-classes-1031.ts
 scripts/check-reply-facts-1103.ts
 scripts/check-saved-from-rows-1102.ts
 scripts/check-search-tool-1102.ts

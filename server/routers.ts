@@ -7379,12 +7379,16 @@ export async function capabilityJob(
     text = await writeJobMessage({ asked: o.label, done: true, facts });
     // ITS JUDGMENTS ARE THE WORK'S LABELS, checked as a chat answer is (chatRouter.ts judgmentGate):
     // a judgment no label gives is written again once from the facts; still there, the message is the labels' own lines.
-    const { judgmentsNotLabeled, rewriteAsk } = await import("./judgmentCheck");
-    const rejected = judgmentsNotLabeled(text, bgLabels);
+    const { checkReply, NOT_CHECKED_LINE, rewriteAsk } = await import("./judgmentCheck");
+    const first = await checkReply(text, bgLabels);
+    if (!first.checked) text = `${text}\n\n${NOT_CHECKED_LINE}`;
+    const rejected = first.rejected;
     if (rejected.length) {
       console.log(`[jobs] ${o.action}: its message stated ${rejected.length} judgment(s) no label of the work gave; it is written again: ${rejected.map((r) => `${r.judgment}: ${r.words}`).join("; ").slice(0, 400)}`);
       text = await writeJobMessage({ asked: o.label, done: true, facts: `${facts}\n\n${rewriteAsk(rejected, bgLabels)}` });
-      const still = judgmentsNotLabeled(text, bgLabels);
+      const again = await checkReply(text, bgLabels);
+      if (!again.checked) text = `${text}\n\n${NOT_CHECKED_LINE}`;
+      const still = again.rejected;
       if (still.length) {
         // ITEM 2.13: those sentences are left out alone and named; the message is never replaced.
         console.log(`[jobs] ${o.action}: its message still stated ${still.length} judgment(s) no label gave; those sentences are left out`);

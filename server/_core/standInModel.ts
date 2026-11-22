@@ -113,6 +113,7 @@ function reply(content: string, calls: ToolCall[] = []): InvokeResult {
 type Script = (params: InvokeParams) => InvokeResult | null;
 let script: Script | null = null;
 export function setModelScriptForTests(fn: Script | null): void { script = fn; }
+export const hasModelScript = (): boolean => script !== null;
 /** A model reply for a script: words, or tool calls by name and arguments. */
 export function scriptedReply(text: string, calls: Array<{ name: string; args: Record<string, unknown> }> = []): InvokeResult {
   return reply(text, calls.map((c, i) => ({ id: `scripted_${Date.now().toString(36)}_${i}`, type: "function" as const, function: { name: c.name, arguments: JSON.stringify(c.args) } })));

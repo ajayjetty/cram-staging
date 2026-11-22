@@ -2,7 +2,7 @@
 
 Audited on 2026-11-21 against the OpenJetty quality standard (84 checks, three levels). Evidence for every check marked pass is in [quality/EVIDENCE.md](quality/EVIDENCE.md): the command and its output, or the CI run. README claims are mapped to their proof in [quality/CLAIMS.md](quality/CLAIMS.md).
 
-**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 6 pass in part, 1 fails, and 1 is not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
+**Verdict: Cram does not hold level 1 yet.** 10 of the 19 level 1 checks pass with evidence, 7 pass in part, none fails, and 1 is not proven either way. It must not be described as a public release or as enterprise ready until the tables below say so.
 
 A check is "pass" only with evidence. "Part" means some of it is proven and the rest is named. "Fail" means it was checked and does not hold. "Not proven" means nobody has run a check that could show it either way.
 
@@ -20,7 +20,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | Id | Check | State | Note |
 |---|---|---|---|
 | A2 | Module boundaries enforced by a check | **Part** | Enforced both ways by `scripts/check-module-imports.mjs`: a module may not import an industry or another module, and no new core file may import an industry folder. 6 core files still do; they are listed and the list may only shrink |
-| A4 | No regex or word matching decides meaning | **Fail** | The engine's own check passes (every pattern is on a marked list). But the built-in stand-in model decides what to run by matching the user's words. It runs only when no model key is set. This is the owner's rule, so it is his call: keep the stand-in as a marked exception, or replace it with fixed demo buttons |
+| A4 | No regex or word matching decides meaning | **Part** | The owner's ruling is applied: the model decides meaning and code acts on its typed result; the one exception is the exact carrier opt-out words, which work with no model. The stand-in runs typed buttons and reads no words. Trades are typed keys. The appraisal check and the reply check (found by a sweep; it hid behind a `parse-only` mark) are now a typed model reading compared with typed labels, and a reply that could not be read says so. Not proven: neither has run on a real model. The 1,900+ `parse-only` marks were swept for word-list regexes, not read one by one |
 | A5 | A new path deletes the old one | **Part** | The old duplicate screens are gone. The engine still carries guarded calls to older upload readers; not counted in this audit |
 | A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
 | B1 | Type checker passes in strict mode | **Pass** | |
@@ -39,7 +39,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
 | M4 | Web and phone match | **Not applicable here** | The phone app is a separate repo and not part of this release. The web app was walked at phone width |
 
-Level 1 count: 10 pass, 6 part, 1 fail (A4), 1 not proven (K1), 1 not applicable.
+Level 1 count: 10 pass, 7 part, 0 fail, 1 not proven (K1), 1 not applicable.
 
 ## Level 2: public release (47 more checks)
 
@@ -93,7 +93,7 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 
 1. **G2, the rest.** Move each declared entry point to "find the account with one lookup, then enter its scope", starting with the timed jobs and the public share pages.
 2. **B5, the rest.** Ten optional reads log a failure but still show an empty answer. Each needs its screen or reply to say what was not read.
-3. **A4.** The owner's decision on the stand-in model.
+3. **A4.** Prove the model-read reply and appraisal checks on a real model (needs a key).
 4. **K1.** A CI job that migrates the previous release forward. J2 needs one real model run to finish.
 5. **A2.** Move the 6 direct imports behind the module contract.
 6. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.

@@ -1,32 +1,31 @@
 /**
- * A REPLY THAT SAYS "NONE" IS CHECKED AGAINST WHAT THE TURN'S READS FOUND (server/judgmentCheck.ts).
+ * A CLAIM OF "NONE" IS CHECKED AGAINST WHAT THE TURN'S READS FOUND (server/judgmentCheck.ts).
  *
- * "There are no deals" passes only when a read of this turn returned the typed label "none". When no read said so, the
- * reply is rejected, and the chat asks for it again from the results. Saying a thing is "not on file" is the unknown said
- * as unknown, and passes.
+ * The model reads a reply into typed claims. This test hands in those claims and proves what code does with them: a claim
+ * of none passes only when a read of the turn returned the typed label "none". Whether a real model reads a sentence into
+ * the right claim is not proven here; that needs the eval set and a model key.
  */
 import { describe, expect, it } from "vitest";
-import { judgmentsNotLabeled } from "../../server/judgmentCheck";
+import { rejectionsFromClaims, type ReplyClaim } from "../../server/judgmentCheck";
 
-describe("a reply that says none", () => {
+const none = (sentence: string, records: string[] = []): ReplyClaim => ({ judgment: "none", stance: "stated", sentence, records });
+
+describe("a claim of none", () => {
   it("is rejected when no read of the turn found none", () => {
-    for (const reply of ["There are no deals with this client.", "You have no contacts in Belmont.", "None of the spaces are available.", "No tours are booked."]) {
-      const rejected = judgmentsNotLabeled(reply, []);
-      expect(rejected.map((r) => r.judgment), reply).toContain("none");
-    }
+    expect(rejectionsFromClaims("There are no deals.", [none("There are no deals.")], []).map((r) => r.judgment)).toEqual(["none"]);
   });
-
   it("passes when a read of the turn returned the label none", () => {
-    expect(judgmentsNotLabeled("There are no deals with this client.", [{ label: "none" } as never])).toEqual([]);
+    expect(rejectionsFromClaims("There are no deals.", [none("There are no deals.")], [{ label: "none" } as never])).toEqual([]);
   });
-
-  it("passes when the unknown is said as unknown", () => {
-    for (const reply of ["There is no rent on file for that space.", "No parking count is stated in the report."]) {
-      expect(judgmentsNotLabeled(reply, []), reply).toEqual([]);
-    }
+  it("is rejected when the read found none of a different kind", () => {
+    expect(rejectionsFromClaims("No tours.", [none("No tours.", ["tours"])], [{ label: "none", names: ["deals"] } as never])).toHaveLength(1);
   });
-
-  it("does not trip on a plain answer that denies nothing", () => {
-    expect(judgmentsNotLabeled("Here are the three spaces in San Carlos.", [])).toEqual([]);
+  it("rejects a claim of sent when the turn's label is held, and passes it when the label is sent", () => {
+    const sent: ReplyClaim = { judgment: "sent", stance: "stated", sentence: "I sent it.", records: [] };
+    expect(rejectionsFromClaims("I sent it.", [sent], [{ label: "held" } as never])).toHaveLength(1);
+    expect(rejectionsFromClaims("I sent it.", [sent], [{ label: "sent" } as never])).toEqual([]);
+  });
+  it("passes a reply that claims nothing", () => {
+    expect(rejectionsFromClaims("Here are the three spaces.", [], [])).toEqual([]);
   });
 });

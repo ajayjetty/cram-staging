@@ -1,59 +1,72 @@
 /**
- * A JUDGMENT IN A REPLY IS ONE A TOOL RESULT OF THE TURN GAVE (the owner's general rule, 10-31: "any judgment in a reply ... must be the
- * label code returned in a tool result this turn ... rejected replies are rewritten from the tool result"; the desk's yes on the mechanism,
- * 10-31). The reply's judgment words, one table (the release lane's check-judgments words, negations left out: "not a fit" and "up to date"
- * judge nothing the owner listed), against the turn's typed labels (judgmentLabels.ts, kept on each step). The chat (chatRouter.ts) asks
- * Claude once to rewrite from the results; a second rejection is answered by the template below, from the labels alone.
+ * A JUDGMENT IN A REPLY IS ONE A TOOL RESULT OF THE TURN GAVE.
+ *
+ * What a reply claims is meaning, so the model reads it and answers in typed fields (readReplyClaims). Code then compares
+ * those typed claims with the turn's typed labels (rejectionsFromClaims); no word list is involved. A rejected reply is
+ * written again once from the results. A reply that could not be read is said to be unchecked, never passed as checked.
  */
-// parse-only: finished reply words are read against the turn's typed labels; a rejection only asks for the answer again from the results
 import type { Judgment, JudgmentLabel } from "./_core/judgmentLabels";
+import { invokeLLM } from "./_core/llm";
+import { modelFor } from "./_core/models";
+import { hasModelScript, modelMode } from "./_core/standInModel";
 
-/**
- * EACH JUDGMENT'S PHRASE CLASSES IN A REPLY (FIX4 item A, the owner 11-01: "a reply that states sent/held/confirmed/meets/no/none
- * differently from the tool result's labels is rejected and rewritten from the labels"). Each class is a way the judgment is said; the
- * recheck's misses are in it: "I sent it to <the contact>" (sent, while the turn's label was held), "two meet every requirement" (meets_all,
- * while the door is to check with the broker), "No door details." (none, while the door fields are empty: not on file).
- */
-export const PHRASE_CLASSES: Array<{ judgment: Judgment; class: string; said: RegExp; /** Other labels that give it: an email "ready to send once you say yes" is one held for his yes. */ alsoGivenBy?: Judgment[] }> = [
-  { judgment: "fit", class: "called a fit or a pick", said: /\b(a (good |strong |true |clear )?fit|is a fit|are (the )?fits|fits? (him|her|them|the client|their|his) (needs|search)|worth considering|top pick|best pick|my pick|best option|best bet|strongest (option|candidate|one)|I(?:'d| would) (go with|pick|recommend))\b/i },
-  { judgment: "near_miss", class: "called a near miss", said: /\bnear[- ]miss(es)?\b/i },
-  { judgment: "cheapest", class: "called the cheapest", said: /\b(cheapest|least expensive|lowest[- ](cost|total|priced|all-in|monthly))\b/i },
-  { judgment: "meets_all", class: "meets every requirement", said: /\b((meets?|meeting|satisf(y|ies)|fits?) (all|every)( one)?( of)?( the| its| their| his| her)? (requirements?|needs?|musts?|must-haves?|criteria)|all (of )?(the |its |their |his )?(requirements?|needs?|musts?|criteria) (are |is )?(met|covered|satisfied)|every (requirement|need|must|criterion)( is)? (met|covered|satisfied)|checks? (all|every) (the )?box(es)?|nothing (is )?missing)\b/i },
-  { judgment: "ready", class: "called ready", said: /\b((is|it's|are|they're|it is|they are) (now )?ready(?! (to|for) (send|go)\b)|ready (to|for) (sign|review))\b/i },
-  { judgment: "ready", class: "ready to send (held for his yes)", said: /\bready (to|for) (send|go)\b/i, alsoGivenBy: ["held"] },
-  { judgment: "held", class: "held for his yes", said: /\b(held for your|is held|are held|(is|are|was) (drafted and )?held|won't (go|be sent)( out)? until|wait(s|ing)? (on|for) your (yes|approval|ok)|until you (say yes|approve))\b/i },
-  // POSTED, PUBLISHED, LIVE (the owner's PLAN 11-02 step 5): what is said to be public is given by "sent", the label a post, a page, a
-  // Live Page block or the website carries when it is out (drafts.ts, contentWork.ts, siteWork.ts, routers.ts execPublishToSite).
-  { judgment: "sent", class: "said posted, published or live", said: /\b((is|was|were|are|has been|have been|got) (now )?(posted|published|live|public)|went (out )?live|gone live|I(?:'ve| have)? (posted|published)|(it's|they're) (now )?(posted|published|live|public))\b/i },
-  { judgment: "sent", class: "said sent", said: /\b((is|was|were|has been|have been|got) sent|I(?:'ve| have)? sent|(we|I)(?:'ve| have)? emailed|sent (it|them|the \w+|your \w+|this) (to|over)|emailed (it|them|the \w+|this) to|has gone out|have gone out|went out|was emailed|was delivered|is on its way)\b/i },
-  { judgment: "out_of_date", class: "called out of date", said: /\b(out of date|outdated|no longer (current|matches))\b/i },
-  { judgment: "confirmed", class: "said confirmed", said: /\b((is|are|was|were|has been|have been|been) confirmed|I(?:'ve| have)? confirmed|confirmed (by|with|it|that|the)|the (broker|landlord|tenant|owner) confirmed)\b/i },
-  // A thing said to be absent: given only by a label code typed for a read that found none; a field with nothing in it is not on file,
-  // said as not on file, never "no" (the owner's rule 1).
-  { judgment: "none", class: "said none or no", said: /(^\W*(no|zero)\s+[a-z]|\bthere(?: is|'s| are| was| were) no\b|\b(has|have|had) no\b|\bnone (of|is|are|was|were|has|have)\b|^\W*none\b|\b(does|do|did)(?: not|n't) have any\b)/i },
-];
+/** One thing a reply says, as the model read it. */
+export type ReplyClaim = {
+  judgment: Judgment;
+  /** stated: it says this is so. denied: it says this is not so. */
+  stance: "stated" | "denied";
+  sentence: string;
+  /** The records it is about, named as in the reply; empty when it speaks of a whole kind. */
+  records: string[];
+};
 
 /** A judgment the reply states that no label gives; `denied`: the reply says there is none of it, where a label of the turn gives it. */
 export type JudgmentRejection = { judgment: Judgment; words: string; denied?: true; /** A space of this group the reply does not name. */ leftOut?: true };
-/** The groups a reply names every space of, when match judged them this turn (the owner's PLAN 11-02 step 5: "match() near misses are
- *  always named in the reply"; key K9.4: every fit and every near miss, by name). */
-const NAMED_EVERY: Judgment[] = ["fit", "near_miss"];
+export type ReplyCheck = { checked: boolean; rejected: JudgmentRejection[] };
 
-/** Words that put a judgment aside when they come BEFORE it in its own clause ("doesn't add a clear fit", "none meets every requirement",
- *  "when it's ready", "who confirmed it"): that clause states no judgment done, so it passes. A negation elsewhere in the sentence never does ("two meet every requirement, and two have no rent" states meets_all). */
-const DENIED = /\b(not|no|none|nothing|never|neither|nor|without|until|unless|when|once|if|whether|before|who|what|which)\b|n't\b|\bcannot\b/i;
-/** A denial of the whole kind ("None of the spaces fit every requirement", "no space is a near miss"): it states that the turn has none of
- *  the judgment, so it is checked against the labels (the owner's PLAN 11-02 step 5: "None" no longer switches the check off). */
-const DENIED_ALL = /\b(none|nothing|neither|no|zero)\b/i;
+const CLAIMED: Judgment[] = ["fit", "near_miss", "cheapest", "meets_all", "ready", "held", "sent", "out_of_date", "confirmed", "none"];
+/** Other labels that give a judgment: an email ready to send once he says yes is one held for his yes. */
+const ALSO_GIVEN_BY: Partial<Record<Judgment, Judgment[]>> = { ready: ["held"] };
+/** The groups a reply names every space of, when match judged them this turn. */
+const NAMED_EVERY: Judgment[] = ["fit", "near_miss"];
 /** A denial of one judgment that a label of another also contradicts: a space that fits has every core requirement met. */
 const DENIAL_CONTRADICTED_BY: Partial<Record<Judgment, Judgment[]>> = { meets_all: ["meets_all", "fit"], fit: ["fit", "meets_all"] };
-/** Words that make the whole rest of a sentence an offer, a question or what is still to come ("want a message drafted and held for your
- *  yes", "will be drafted then, but it won't go out until you say yes"): no judgment after them in the sentence is stated as done. */
-const AHEAD = /\b(want|would|could|can|shall|should|may|might|will|if|whether|once|when|after)\b|'ll\b/i;
-/** A none said as not on file is the unknown said as unknown (rule 1), and a figure's bound ("no more than $2.00") says no none: both pass. */
-const NONE_AS_UNKNOWN = /\b(on file|saved|recorded|kept|listed|in (your|his|her|their|the) records|stated|given|known|yet|says?|mentions?|describes?|ties?|shows?|states|gives|lists)\b|\bno (more|less|higher|lower|later|earlier|longer|shorter|sooner|fewer|greater|bigger|smaller)\b/i;
-// parse-only: a reply's clause, the words of one claim, split at our punctuation and its joining words
-const CLAUSES = /[,;:–—]|\s-\s|\b(?:and|but|while|whereas|though|although|because|so)\b/i;
+
+const CLAIMS_SCHEMA = { name: "reply_claims", strict: true, schema: {
+  type: "object", additionalProperties: false, required: ["checked", "claims"],
+  properties: {
+    checked: { type: "boolean", description: "true once you have read the whole reply" },
+    claims: { type: "array", items: {
+      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "records"],
+      properties: {
+        judgment: { type: "string", enum: CLAIMED },
+        stance: { type: "string", enum: ["stated", "denied"] },
+        sentence: { type: "string", description: "The sentence, word for word" },
+        records: { type: "array", items: { type: "string" }, description: "Each record it is about, as named in the reply. Empty when it speaks of a whole kind." },
+      },
+    } },
+  },
+} };
+
+const CLAIMS_RULES = `You read a CRM assistant's finished reply and list what it claims as done or true. Judgments:
+fit (a good match or pick); near_miss; cheapest; meets_all (meets every requirement); ready; held (waiting for the owner's yes); sent (sent, posted, published or live); out_of_date; confirmed; none (says there are none of something).
+List only what the reply asserts now. Leave out questions, offers, conditions and what is still to come. A value said to be "not on file", "not stated" or unknown is not a none. A limit such as "no more than $2" is not a none.
+stance is "denied" when the sentence says the judgment does not hold (for example "this space is not a fit"). For none, use stance "stated".`;
+
+/** The model's typed reading of a reply. With no model there is nothing to read: the stand-in only repeats tool results. */
+export async function readReplyClaims(reply: string, noneKinds: string[] = []): Promise<{ checked: boolean; claims: ReplyClaim[] }> {
+  if (!reply.trim() || (modelMode() === "stand-in" && !hasModelScript())) return { checked: true, claims: [] };
+  try {
+    const res = await invokeLLM({ factsOnly: true, model: modelFor.general(), outputSchema: CLAIMS_SCHEMA,
+      messages: [{ role: "system", content: `${CLAIMS_RULES}${noneKinds.length ? `\nThis turn's reads found none of these kinds. For a none about one of them, put that name in records exactly as written here: ${JSON.stringify(noneKinds)}.` : ""}` }, { role: "user", content: reply }] } as never);
+    const said = JSON.parse(String((res as { choices?: Array<{ message?: { content?: unknown } }> }).choices?.[0]?.message?.content ?? "")) as { checked?: unknown; claims?: unknown }; // parse-only: the typed answer
+    if (said.checked !== true || !Array.isArray(said.claims)) return { checked: false, claims: [] };
+    return { checked: true, claims: said.claims as ReplyClaim[] };
+  } catch (e) {
+    console.warn(`[reply check] the reply could not be read: ${(e as Error)?.message}`);
+    return { checked: false, claims: [] };
+  }
+}
 
 /**
  * A RECORD'S OWN LABELS, BY HOW A REPLY NAMES IT (the owner's PLAN 11-02 step 5: "a claim is checked against that listing's own label"):
@@ -84,78 +97,55 @@ function names(clause: string, key: string): boolean {
   return false;
 }
 
-/** The judgments the reply states that no label of the turn gives, each with the sentence it is in. Pure. */
-export function judgmentsNotLabeled(reply: string, labels: JudgmentLabel[]): JudgmentRejection[] {
+/** The claims no label of the turn gives, and each fit or near miss the reply leaves out. Compares typed values only. Pure. */
+export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels: JudgmentLabel[]): JudgmentRejection[] {
   const given = new Set(labels.map((l) => l.label));
   const records = namedRecords(labels);
-  // The records a clause names, by place: each place's records and the judgments any of them carries.
-  const placesIn = (clause: string): Array<Set<Judgment>> => {
-    const at = new Map<string, Set<Judgment>>();
-    for (const r of records) if (names(clause, r.key)) { const j = at.get(r.place) ?? at.set(r.place, new Set()).get(r.place)!; r.judgments.forEach((x) => j.add(x)); }
-    return Array.from(at.values());
-  };
-  // parse-only: the finished reply split into sentences, its links and its asides in brackets left out; a question states nothing
-  const sentences = reply.replace(/https?:\/\/\S+/g, " ").replace(/\([^()]*\)/g, " ").replace(/"[^"\n]*"|\u201c[^\u201d\n]*\u201d/g, " ")
-    .split(/(?<=[.!?])\s+|\n+/).filter((x) => !/\?\W*$/.test(x)); // parse-only: sentences of the finished reply, its questions left out
   const out: JudgmentRejection[] = [];
   const said = new Set<Judgment>();
-  const none = PHRASE_CLASSES.find((k) => k.judgment === "none")!;
-  // A none is given for the kind of record a read found none of, by that kind's own names as the registry keeps them ("tours", "broker
-  // answers"); a none label with no names gives any none. A thing no read found none of ("No door details.") is not given.
   // resolver-ok: a judgment label's names in our own vocabulary, not a record
   const noneNames = labels.filter((l) => l.label === "none").map((l) => (l.names ?? []).map((n) => n.toLowerCase()).filter(Boolean));
-  // parse-only: a kind's own names in the finished reply's clause, against the typed none labels
-  const noneGiven = (clause: string) => noneNames.some((names) => !names.length || names.some((n) => clause.toLowerCase().includes(n)));
-  for (const sentence of sentences) {
-    // parse-only: the sentence says its none as not on file, the unknown said as unknown
-    const unknown = NONE_AS_UNKNOWN.test(sentence);
-    let before = "";
-    for (const clause of sentence.split(CLAUSES).filter((c) => c && c.trim())) {
-      // parse-only: an offer or what is still to come earlier in the finished reply's sentence
-      const ahead = AHEAD.test(before);
-      before += ` ${clause}`;
-      // parse-only: each phrase class in one clause of the finished reply, against the typed labels; it never decides what runs
-      const hits = PHRASE_CLASSES.filter((k) => k.judgment !== "none" && k.said.test(clause));
-      for (const k of hits) {
-        // parse-only: the words before the judgment's own words in its clause
-        const lead = clause.slice(0, clause.search(k.said));
-        const gives = (has: Set<Judgment>) => has.has(k.judgment) || (k.alsoGivenBy ?? []).some((j) => has.has(j));
-        const places = placesIn(clause);
-        // parse-only: an offer, or what is still to come, before the judgment's words in the finished reply; it never decides what runs
-        if (ahead || AHEAD.test(lead)) continue;
-        // parse-only: a denial before the judgment's words in the finished reply's clause; it never decides what runs
-        if (DENIED.test(lead)) {
-          // A denial of a named record ("1174 Castor St is not a fit") is checked against that record's own labels; a denial of the whole
-          // kind ("None of the spaces fit every requirement") against every label of the turn. Any other denial states nothing done.
-          const against = DENIAL_CONTRADICTED_BY[k.judgment] ?? [k.judgment];
-          // parse-only: a denial of the whole kind in the finished reply's clause, against the typed labels; it only asks for the answer again
-          const contradicted = places.length ? places.some((has) => against.some((j) => has.has(j))) : DENIED_ALL.test(lead) && against.some((j) => given.has(j));
-          if (contradicted && !said.has(k.judgment)) { said.add(k.judgment); out.push({ judgment: k.judgment, words: sentence.trim().slice(0, 160), denied: true }); }
-          continue;
-        }
-        // A claim about named records holds only for a record whose own label gives it; a claim naming none, by any label of the turn.
-        if (places.length ? places.every(gives) : gives(given)) continue;
-        if (said.has(k.judgment)) continue;
-        said.add(k.judgment); out.push({ judgment: k.judgment, words: sentence.trim().slice(0, 160) });
-      }
-      // A clause saying none of a thing is judged as none, unless it denies another judgment ("no email has been sent") or says the
-      // thing is not on file.
-      // parse-only: a none said in the finished reply, against the typed none labels; it never decides what runs, only asks again
-      if (!hits.length && none.said.test(clause) && !unknown && !noneGiven(clause) && !said.has("none")) {
-        said.add("none"); out.push({ judgment: "none", words: sentence.trim().slice(0, 160) });
-      }
+  for (const c of claims) {
+    if (said.has(c.judgment)) continue;
+    const words = String(c.sentence ?? "").trim().slice(0, 160);
+    const named = (c.records ?? []).map((r) => String(r).toLowerCase());
+    if (c.judgment === "none") {
+      // exact-value: the kind a read found none of, against the kind the claim names
+      if (noneNames.some((n) => !n.length || n.some((x) => named.some((r) => r === x)))) continue;
+      said.add("none"); out.push({ judgment: "none", words });
+      continue;
     }
+    const at = new Map<string, Set<Judgment>>();
+    for (const r of records) if (named.some((x) => names(x, r.key))) { const j = at.get(r.place) ?? at.set(r.place, new Set()).get(r.place)!; r.judgments.forEach((v) => j.add(v)); }
+    const places = Array.from(at.values());
+    if (c.stance === "denied") {
+      const against = DENIAL_CONTRADICTED_BY[c.judgment] ?? [c.judgment];
+      const contradicted = places.length ? places.some((has) => against.some((j) => has.has(j))) : against.some((j) => given.has(j));
+      if (contradicted) { said.add(c.judgment); out.push({ judgment: c.judgment, words, denied: true }); }
+      continue;
+    }
+    const gives = (has: Set<Judgment>) => has.has(c.judgment) || (ALSO_GIVEN_BY[c.judgment] ?? []).some((j) => has.has(j));
+    if (places.length ? places.every(gives) : gives(given)) continue;
+    said.add(c.judgment); out.push({ judgment: c.judgment, words });
   }
-  // EVERY FIT AND EVERY NEAR MISS IS NAMED (key K9.4; the recorded matching reply named one near miss of two): each listing match judged
-  // fit or a near miss this turn that the reply does not name, by its street number and street, is one rejection.
+  // EVERY FIT AND EVERY NEAR MISS IS NAMED: each listing match judged so this turn that the reply does not name is one rejection.
   const listings = namedRecords(labels.filter((l) => l.kind === "market_listing"));
   for (const j of NAMED_EVERY) {
     const places = Array.from(new Set(listings.filter((r) => r.judgments.has(j)).map((r) => r.place)));
-    // parse-only: each labeled listing's place in the finished reply, for the reply check; it only asks for the answer again
+    // exact-value: each labeled listing's stored place in the finished reply
     for (const place of places) if (!listings.some((r) => r.place === place && names(reply, r.key))) out.push({ judgment: j, words: place, leftOut: true });
   }
   return out;
 }
+
+/** The whole check: the model reads the reply, code compares what it read with the labels. */
+export async function checkReply(reply: string, labels: JudgmentLabel[]): Promise<ReplyCheck> {
+  const read = await readReplyClaims(reply, labels.filter((l) => l.label === "none").flatMap((l) => l.names ?? []));
+  return { checked: read.checked, rejected: read.checked ? rejectionsFromClaims(reply, read.claims, labels) : [] };
+}
+
+/** Said under a reply the check could not read. */
+export const NOT_CHECKED_LINE = "I could not double-check this answer against your records, so read it with care.";
 
 /** Each judgment as he reads it in a reply built from the records. */
 const HEAD: Record<Judgment, string> = {

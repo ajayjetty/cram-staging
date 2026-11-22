@@ -109,7 +109,7 @@ Each example below runs on the demo data, so you can try it after `pnpm demo`. T
 
 You want an AI-first CRM you own, or a base to build an industry product on.
 
-- **Own your CRM.** No licence fee and no lock-in. Sign in to the demo, type `show my contacts`, then `add a contact Priya Nair, priya@example.com`. That is a typed record in your own Postgres, with a change log line saying who asked and in what words.
+- **Own your CRM.** No licence fee and no lock-in. Sign in to the demo, press **Show my contacts**, then **Add a sample contact**. That is a typed record in your own Postgres, with a change log line saying who asked.
 - **Build an industry product.** The real estate module is the worked example: 54 record kinds and 42 tools in one folder (`server/verticals/realestate/`), added through one module object. Copy its shape for your own trade. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
 - **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall and cost tracking per model call are already here. The account wall, the approval gate, undo and the change log are held by tests in this repo; the send-once ledger and cost tracking are in the code without tests of their own yet.
 - **Example (needs a model key):** ask `Which spaces fit Wrenfield Coffee?` The demo client needs 2,500 to 3,500 square feet of retail in San Carlos, and the answer names the demo spaces that fit, from records only.

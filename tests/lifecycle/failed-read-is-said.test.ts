@@ -88,14 +88,15 @@ describe("a failed read is said as failed", () => {
 
   it("a read says none only when it found none, so a reply that says none can be checked against it", async () => {
     const { withJudgmentLabels } = await import("../../server/_core/judgmentLabels");
-    const { judgmentsNotLabeled } = await import("../../server/judgmentCheck");
+    const { rejectionsFromClaims } = await import("../../server/judgmentCheck");
+    const noneClaim = (sentence: string, records: string[] = []) => [{ judgment: "none" as const, stance: "stated" as const, sentence, records }];
     // Contacts are on file: the read gives no "none" label, and a reply that says there are none is rejected.
     const found = await withJudgmentLabels(() => tool(bizId, "query_records", { kind: "contact" }));
     expect(found.labels.some((l) => l.label === "none")).toBe(false);
-    expect(judgmentsNotLabeled("You have no contacts.", found.labels).map((r) => r.judgment)).toContain("none");
+    expect(rejectionsFromClaims("You have no contacts.", noneClaim("You have no contacts."), found.labels).map((r) => r.judgment)).toContain("none");
     // No deals are on file: the read gives the "none" label, and a reply that says so passes.
     const empty = await withJudgmentLabels(() => tool(bizId, "query_records", { kind: "deal" }));
     expect(empty.labels.some((l) => l.label === "none")).toBe(true);
-    expect(judgmentsNotLabeled("There are no deals.", empty.labels)).toEqual([]);
+    expect(rejectionsFromClaims("There are no deals.", noneClaim("There are no deals.", empty.labels.find((l) => l.label === "none")?.names ?? []), empty.labels)).toEqual([]);
   });
 });
