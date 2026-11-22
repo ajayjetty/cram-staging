@@ -1,8 +1,8 @@
 /**
  * MATCH AND COMPARE, AS CAPABILITIES (m-1030 M4 and M5, the owner's order 10-30): "which spaces fit" and "put these side by side" each
  * go through the one path in code (match.ts), never through the model judging rows itself. Claude names the search, the uploads and
- * the listings by their #ids; code judges each need from typed columns and works out each cost (spaceCosts.ts). Match keeps its fits
- * group as the client's shortlist (the owner's FIX2 rule 1, 10-31); compare reads only.
+ * the listings by their #ids; code judges each need from typed columns and works out each cost (spaceCosts.ts). Both only read: a
+ * shortlist is kept when the owner asks for it (change_record op shortlist).
  * Declared here; which turns offer them is the chat's own list (another lane's), not this file's.
  */
 import { printedResult, printSaid } from "../../../records/renderRecords";
@@ -28,7 +28,7 @@ const MATCH = defineCapability({
     inFiles: z.array(ref("upload")).min(1).optional(),
   },
   tier: "record",
-  why: "Reads his listings and the search, and keeps the spaces that fit as the client's shortlist",
+  why: "Reads his listings and the search. It changes nothing",
   run: async (ctx, input) => brokerageRun(ctx, input, async (biz) => {
     const { match, matchCardOf, matchCountsLine, matchOwnerLines } = await import("../match");
     const out = await match(biz.id, { searchId: input.searchId as number, inFiles: input.inFiles as number[] | undefined });

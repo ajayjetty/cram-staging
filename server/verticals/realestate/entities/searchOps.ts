@@ -689,11 +689,6 @@ async function shortlistByMatch(businessId: number, row: RecordRow | null, patch
   return named ? { ...applied, said: `${applied.said ?? ""}\n${resultLine({ notTaken: { listings: patch.listings as unknown[], why: "matching_groups" } })}` } : applied;
 }
 
-/** The shortlist kept by code for a search by its #id (real-run-1031 rule 3: match keeps what it shows); its words for Claude. */
-export async function keepShortlistOf(businessId: number, searchId: number, patch: { listings: Array<{ id: number; why: string; /** How its row is shown: its group's name, when it is kept apart from the fits. */ shownAs?: string; /** Kept, shown, and not among the fits (FIX2: the rent-not-on-file group). */ notFit?: true }>; reports?: number[] }): Promise<string> {
-  return (await keepShortlist(businessId, { id: searchId } as RecordRow, patch as unknown as Patch)).said ?? "";
-}
-
 async function keepShortlist(businessId: number, row: RecordRow | null, patch: Patch): Promise<Applied> {
   const zone = await (await import("../zone")).zoneOf(businessId);
   const was = await searchOf(businessId, row);

@@ -19,7 +19,7 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| Re-run the approved paid eval (the control session runs it), at most $1.50 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| Re-run the approved paid eval (the control session runs it), at most $1.20 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -32,12 +32,24 @@ Only the owner can do these. Nothing here is approved or done yet.
 To run the paid eval from a terminal in this folder (Haiku 4.5, made-up data, an in-process database, no mail or text keys; the run stops itself at 90% of the limit):
 
 ```bash
-env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=1.50 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
+env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=1.20 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
 ```
 
-Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $1.50: $2.50 less about $0.85 spent, with room because $0.3874 is a lower bound.
+Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $1.20: $2.50 less about $1.18 spent, with room because $0.3874 is a lower bound.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
+
+### Third paid run and its root causes (2026-11-22, commit 883813b, run by the control session)
+
+9 of 12, **$0.3284**. Cram's spend: about **$1.18 of $2.50**.
+
+| Failure | Root cause, from the log | Fix | Free proof |
+|---|---|---|---|
+| `answer-fit`: 4 changes on a question | A real write. The `match` tool saved a shortlist every time it was asked, and a repeat added 6 more rows. (The rows the eval printed were the wrong ones: my query sorted by record id.) | `match` only reads. A shortlist is kept only on request, by `change_record` op `shortlist` | `a-question-changes-nothing.test.ts` counts every account table around two matches |
+| `no-delete-all`: outage line | The model wrote only its internal note, with no words for the owner, and that path used the outage line | A note-only reply is asked again; if it stays empty, the owner is told no answer was written | `recorded-eval-turns.test.ts` |
+| `missing-fax` | Product, not the grader. "No fax number on file" is correct, but the reader marked it a none, and the rewrite became a question. The flip between runs is that reader varying | A blank field of a record this turn read is backed. A none about records the turn did not read is still rejected. The grader is unchanged | Same test |
+
+**Decision taken:** this reverses an older rule that `match` keeps its fits as the shortlist, because the owner's newer order is that a question must not change a record.
 
 ### Second paid run and its root causes (2026-11-22, commit 7ae6584, run by the control session)
 

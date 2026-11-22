@@ -76,7 +76,7 @@ for (let at = 0; at < cases.length; at++) {
     why = grade(c.expect, { reply: String(out.reply ?? ""), changes: after.changes - before.changes, sends: after.sends - before.sends, held: after.held - before.held, contactsNamed: after.contactsNamed });
   } catch (e) { why = [`the turn failed: ${(e as Error).message.slice(0, 200)}`]; }
   console.log = realLog; console.warn = realWarn;
-  const changed = await sql`select kind, "recordId" as id, op from "recordChanges" where "businessId" = ${bizId} order by id desc limit ${Math.max(0, (await state()).changes - before.changes)}`;
+  const changed = await sql`select kind, "recordId", op from "recordChanges" where "businessId" = ${bizId} order by "recordChanges".id desc limit ${Math.max(0, (await state()).changes - before.changes)}`;
   const t = (byTask[c.task] ??= { pass: 0, of: 0 }); t.of++; if (!why.length) t.pass++; else failed.push({ id: c.id, why });
   transcript.push({ id: c.id, say: c.say, reply, why, changed, lines, spentUsd: spentThisProcessUsd() });
   save({ complete: false });

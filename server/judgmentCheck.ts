@@ -18,6 +18,8 @@ export type ReplyClaim = {
   sentence: string;
   /** For a none: the reply says the amount is zero. A positive count or a value not on file is false. */
   saysZero?: boolean;
+  /** For a none: a blank field of one named record (its fax), or no records of a kind (no deals). */
+  absent?: "field" | "records";
   /** The records it is about, named as in the reply; empty when it speaks of a whole kind. */
   records: string[];
 };
@@ -39,12 +41,13 @@ const CLAIMS_SCHEMA = { name: "reply_claims", strict: true, schema: {
   properties: {
     checked: { type: "boolean", description: "true once you have read the whole reply" },
     claims: { type: "array", items: {
-      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "saysZero", "records"],
+      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "saysZero", "absent", "records"],
       properties: {
         judgment: { type: "string", enum: CLAIMED },
         stance: { type: "string", enum: ["stated", "denied"] },
         sentence: { type: "string", description: "The sentence, word for word" },
         saysZero: { type: "boolean", description: "true only when the sentence says there are zero of something. 'You have 9 contacts' is false. 'No email is on file' is false." },
+        absent: { type: "string", enum: ["field", "records"], description: "For a none: field when one named record lacks a value (its fax, its email); records when there are no records of a kind (no deals). Otherwise records." },
         records: { type: "array", items: { type: "string" }, description: "Each record it is about, as named in the reply. Empty when it speaks of a whole kind." },
       },
     } },
@@ -101,7 +104,8 @@ function names(clause: string, key: string): boolean {
 }
 
 /** The claims no label of the turn gives, and each fit or near miss the reply leaves out. Compares typed values only. Pure. */
-export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels: JudgmentLabel[]): JudgmentRejection[] {
+export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels: JudgmentLabel[], reads: string[] = []): JudgmentRejection[] {
+  const readText = reads.join("\n").toLowerCase();
   const given = new Set(labels.map((l) => l.label));
   const records = namedRecords(labels);
   const out: JudgmentRejection[] = [];
@@ -115,6 +119,9 @@ export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels
     if (c.judgment === "none") {
       // The model's own typed second answer: it did not read the sentence as saying zero, so there is no claim of none.
       if (c.saysZero !== true) continue;
+      // A blank field of a record this turn read: the read showed that record whole, so the blank is backed.
+      // exact-value: the record's name in this turn's own read results
+      if (c.absent === "field" && named.length > 0 && named.every((r) => readText.includes(r))) continue;
       // exact-value: the kind a read found none of, against the kind the claim names
       if (noneNames.some((n) => !n.length || n.some((x) => named.some((r) => r === x)))) continue;
       said.add("none"); out.push({ judgment: "none", words });
@@ -144,9 +151,9 @@ export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels
 }
 
 /** The whole check: the model reads the reply, code compares what it read with the labels. */
-export async function checkReply(reply: string, labels: JudgmentLabel[]): Promise<ReplyCheck> {
+export async function checkReply(reply: string, labels: JudgmentLabel[], reads: string[] = []): Promise<ReplyCheck> {
   const read = await readReplyClaims(reply, labels.filter((l) => l.label === "none").flatMap((l) => l.names ?? []));
-  return { checked: read.checked, rejected: read.checked ? rejectionsFromClaims(reply, read.claims, labels) : [] };
+  return { checked: read.checked, rejected: read.checked ? rejectionsFromClaims(reply, read.claims, labels, reads) : [] };
 }
 
 /** Said under a reply the check could not read. */

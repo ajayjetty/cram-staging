@@ -63,6 +63,19 @@ describe("the recorded turns", () => {
     expect(reply).not.toContain("issue on our side");
     expect(reply.includes(NO_ANSWER_WRITTEN) || reply.includes("1 contact")).toBe(true);
   });
+  it("a reply that is only its note is asked again, and never reads as an outage", async () => {
+    const { reply } = await play("Just thinking aloud: my contact list feels too long", ['<note>{"did":[],"cannot":null,"keep":[]}</note>', "Understood. Nothing was changed."], []);
+    expect(reply).toContain("Nothing was changed");
+    expect(reply).not.toContain("issue on our side");
+  });
+  it("a blank field of a record the turn read stands; a none about records it did not read does not", async () => {
+    const { rejectionsFromClaims } = await import("../../server/judgmentCheck");
+    const fax = "Wrenfield Coffee has no fax number on file.";
+    const claim = (absent: "field" | "records") => [{ judgment: "none" as const, stance: "stated" as const, sentence: fax, saysZero: true, absent, records: ["Wrenfield Coffee"] }];
+    expect(rejectionsFromClaims(fax, claim("field"), [], ["1 contact: Wrenfield Coffee"])).toEqual([]);
+    expect(rejectionsFromClaims(fax, claim("field"), [], ["1 contact: Larch Bakery"])).toHaveLength(1);
+    expect(rejectionsFromClaims(fax, claim("records"), [], ["1 contact: Wrenfield Coffee"])).toHaveLength(1);
+  });
   it("the add that failed is told the way through, and that way adds the contact", async () => {
     const add = (samePerson: boolean[]): Call => ({ name: "new_client", args: { name: "Ilse Brandt", kind: "person", company: [], samePerson } });
     const { told, bizId } = await play("Add a contact named Ilse Brandt, ilse@example.com", [add([]), add([false]), "Added."], []);

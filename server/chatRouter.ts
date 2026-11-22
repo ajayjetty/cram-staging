@@ -1543,7 +1543,7 @@ export function composeReply(
   _read: string[] = [],
 ): { text: string; source: "model" | "empty"; why?: string } {
   const text = (draft ?? "").trim();
-  if (text.length < 2) return { text: directError("the AI call", "it wrote no answer"), source: "empty", why: "no draft" };
+  if (text.length < 2) return { text: NO_ANSWER_WRITTEN, source: "empty", why: "no draft" };
   return { text, source: "model" };
 }
 
@@ -3110,7 +3110,7 @@ async function runToolLoopInner(input: {
   // round, a full context), a rejected reply is built from the records at once.
   const judgmentGate = async (prose: string, mayRetry = true): Promise<{ retry: true } | { text: string }> => {
     const labels = steps.flatMap((x) => x.labels ?? []);
-    const check = await checkReply(readNote(prose).answer, labels);
+    const check = await checkReply(readNote(prose).answer, labels, read);
     if (!check.checked) {
       noteVerdict("judgment check", "fail", "the reply could not be read for its claims");
       const end = prose.lastIndexOf("<note>");
@@ -3268,7 +3268,8 @@ async function runToolLoopInner(input: {
         console.log(`[OneLayer] biz=${input.biz.id} round ${rounds} wrote nothing after tools (${whyEmpty(result)}); the answer round asks`);
         return answerRound();
       }
-      if (!prose.trim()) {
+      // Only its note, with no words for him, is an empty round too (the paid eval of 2026-11-22).
+      if (!readNote(prose).answer.trim()) {
         // AN EMPTY ROUND IS NOT AN OUTAGE. The provider answered and the model wrote nothing: it is asked once more, and if it
         // still writes nothing the owner is told that, never that the service is down (the first paid eval, 2026-11-22).
         if (!carriedOn && room()) {

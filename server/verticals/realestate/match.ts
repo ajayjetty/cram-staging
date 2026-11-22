@@ -444,7 +444,7 @@ export function matchCountsLine(out: MatchResult): string {
     ...byNotOnFile(out.sizeFitsNoRent, rentNeed).map((g) => `${g.rows.length} more fit in size with no rent on file${g.notOnFile.length ? `, ${notSaid(g.notOnFile)} on file` : ""}`),
     ...byNotOnFile(out.notOnFile, undefined).map((g) => `${g.rows.length} more with ${notSaid(g.notOnFile)} on file`),
     ...(out.nearMiss.length ? [`${out.nearMiss.length} ${out.nearMiss.length === 1 ? "near miss" : "near misses"}`] : []),
-    `${kept.fits.length + kept.rentOnly.length} kept on the shortlist`,
+    `${kept.fits.length + kept.rentOnly.length} could go on the shortlist`,
   ].join(" · ");
 }
 
@@ -497,21 +497,17 @@ export async function matchFor(businessId: number, input: MatchInput): Promise<M
   return matchListings(search, listings);
 }
 
-/** WHICH SPACES FIT, and its shortlist kept (keptOf: the fits group, then the rent-not-on-file group), with the uploads matched in. */
+/**
+ * WHICH SPACES FIT, WITH THE UPLOADS MATCHED IN. A QUESTION CHANGES NOTHING (the owner, 2026-11-22, after the paid eval: asking which
+ * spaces fit wrote four rows): this only reads. The shortlist is kept when he asks for it, by change_record op shortlist.
+ */
 export async function match(businessId: number, input: MatchInput): Promise<MatchResult | { refused: string }> {
   const out = await matchFor(businessId, input);
   if ("refused" in out) return out;
-  const search = { id: out.searchId, label: out.searchLabel };
   const kept = keptOf(out);
-  if (!kept.length) out.lines.push("", `No space has every core requirement on file and met, or only its rent to check, so no shortlist is kept for ${search.label}.`);
-  else {
-    const { keepShortlistOf } = await import("./entities/searchOps");
-    try {
-      out.lines.push("", await keepShortlistOf(businessId, search.id, { listings: kept, ...(input.inFiles?.length ? { reports: input.inFiles } : {}) }));
-    } catch (e) {
-      out.lines.push("", `${search.label}'s shortlist could not be kept just now: ${(e as Error)?.message ?? e}`);
-    }
-  }
+  out.lines.push("", kept.length
+    ? `Nothing was saved. If the owner asks to keep these as ${out.searchLabel}'s shortlist: change_record {"kind":"client_search","targetId":${out.searchId},"op":"shortlist"}.`
+    : `No space has every core requirement on file and met, or only its rent to check. Nothing was saved.`);
   return out;
 }
 
