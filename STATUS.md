@@ -19,7 +19,7 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| Re-run the approved paid eval (the control session runs it), at most $0.25 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| **One more paid eval, about $0.25.** Cram has spent about $2.41 of its $2.50, so this needs his approval | Whether the fixes since `8881080` hold on a real model |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -32,12 +32,27 @@ Only the owner can do these. Nothing here is approved or done yet.
 To run the paid eval from a terminal in this folder (Haiku 4.5, made-up data, an in-process database, no mail or text keys; the run stops itself at 90% of the limit):
 
 ```bash
-env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.25 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
+env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=<the amount he approves> EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
 ```
 
-Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $0.25: $2.50 less about $2.21 spent, with room because $0.3874 is a lower bound.
+Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. Set the limit to what he approves: the $2.50 is nearly used.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
+
+### Last budgeted paid run (2026-11-22, commit 8881080, run by the control session)
+
+Cut by its limit to 6 of 12 cases: 4 pass, 2 fail, **$0.2043**. Cram's spend: about **$2.41 of $2.50. No paid run is left.** `missing-fax` passed.
+
+Neither failure came from `8881080`:
+
+| Failure | Cause from the log | Fix |
+|---|---|---|
+| `answer-named-client`: outage line | **Not a product failure.** The run's own spend limit refused the model call mid-turn | The eval no longer scores a turn its limit stopped |
+| `write-contact`: "did not get an answer" | The contact **was** added. The reply check's reader called "Ilse Brandt added" a claim of *sent*, and cut the only sentence. That path dates from `a4c45cf` | When the check leaves nothing, the owner is told what ran, from the steps' own facts. The reader is told that saving a record is not sending |
+
+Every way a turn can end in a fallback now logs `[no answer] reason=`: `compose_empty`, `only_note_after_tools`, `answer_round_empty`, `model_empty_twice`, `reply_check_cut_all`, `model_call_failed`. Only `model_call_failed` shows the outage line.
+
+The replays in `paid-run-failures.test.ts` all pass. **The last scored result is 4 of 6 on a cut run, and the best full run is 11 of 12. Nothing since `8881080` has run on a real model.**
 
 ### Paid run with the corrected grader (2026-11-22, commit 3bd866c, run by the control session)
 

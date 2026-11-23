@@ -17,7 +17,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 or level 2 of the quality standard; what is left is in `STATUS.md`, "Owner list for V1".
 
-- **The real-model eval is small: 12 chat cases on Haiku 4.5, run twice at the latest code, 11 of 12 both times with all must-not cases clean.** The twelfth was a grader wording fault, corrected but not re-run. File reading and form filling have not been run with a model. Open.
+- **The real-model eval is small: 12 chat cases on Haiku 4.5. The best full run is 11 of 12; the last was cut by its budget at 4 of 6.** The latest fixes are proven only by replays. Results vary between runs. File reading and form filling have not been run with a model. Open.
 - **Ten optional reads log a failure but still show an empty answer.** Three more places are counted by the check and listed in the audit. Open.
 - **The reply check and the appraisal check are a model's typed reading, and neither has run on a real model.** Without a key they do not run. If the reading fails, the reply says it was not checked and a valuation draft is held. Open.
 - **File reading has a limit on fix rounds and minutes.** Both are operator settings (`quality/LIMITS.md`). When reached, the best read so far is kept, held for review, and the user is told. The rest of that file may be unread until the read is run again. Open.

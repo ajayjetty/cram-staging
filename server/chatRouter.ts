@@ -1545,7 +1545,7 @@ export function composeReply(
   _read: string[] = [],
 ): { text: string; source: "model" | "empty"; why?: string } {
   const text = (draft ?? "").trim();
-  if (text.length < 2) return { text: NO_ANSWER_WRITTEN, source: "empty", why: "no draft" };
+  if (text.length < 2) { console.warn("[no answer] reason=compose_empty: the reply reached the last step with no words"); return { text: NO_ANSWER_WRITTEN, source: "empty", why: "no draft" }; }
   return { text, source: "model" };
 }
 
@@ -2781,7 +2781,7 @@ async function runToolLoopInner(input: {
       // Only a note, no words: the tools' text is not put in its place; the answer was not written (failedReply).
       if (c.noAnswer) {
         noteVerdict("noAnswerWritten", "fail", "the answer was only its note");
-        return { kind: "worked", steps, reply: answerNotWritten(steps), rounds, ms: Date.now() - t0, tokens, aiFailed: "the answer round wrote only its note, no answer" };
+        return { kind: "worked", steps, reply: answerNotWritten(steps, "only_note_after_tools"), rounds, ms: Date.now() - t0, tokens, aiFailed: "the answer round wrote only its note, no answer" };
       }
       noteVerdict("noAnswerWritten", "pass");
       // Claude's answer as written; beside it only a held send's text and the work's link lines, our markers taken out of those.
@@ -2861,7 +2861,7 @@ async function runToolLoopInner(input: {
       // round that offers none, or reasoning with no words after it.
       console.log(`[OneLayer] biz=${input.biz.id} the answer round wrote nothing (${whyEmpty(r)}); said as not finished`);
       noteVerdict("answerNotWritten", "fail", `the answer round wrote nothing (${whyEmpty(r)})`);
-      return { kind: "worked", steps, reply: answerNotWritten(steps), rounds, ms: Date.now() - t0, tokens, aiFailed: `the answer round wrote nothing (${whyEmpty(r)})` };
+      return { kind: "worked", steps, reply: answerNotWritten(steps, "answer_round_empty"), rounds, ms: Date.now() - t0, tokens, aiFailed: `the answer round wrote nothing (${whyEmpty(r)})` };
     } catch (e) {
       // Our own turn's time cut it: not a failure of the AI call (outOfTime).
       if (e instanceof TurnTimeUp) return outOfTime("the answer round", e.message);
@@ -3147,7 +3147,8 @@ async function runToolLoopInner(input: {
     if (!left.text.trim()) {
       noteVerdict("judgment check", "fail", "the check would have left no answer");
       const onlyNone = rejected.every((r) => r.judgment === "none");
-      return { text: [onlyNone ? `${readNote(body).answer.trimEnd()}\n\n${NOT_CHECKED_LINE}` : NO_ANSWER_WRITTEN, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
+      // A claim of something done was cut and nothing is left: what ran is said from the steps' own typed facts, never the cut words.
+      return { text: [onlyNone ? `${readNote(body).answer.trimEnd()}\n\n${NOT_CHECKED_LINE}` : answerNotWritten(steps, "reply_check_cut_all"), at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
     }
     sentencesLeft += left.n;
     return { text: [left.text, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
@@ -3285,7 +3286,7 @@ async function runToolLoopInner(input: {
           continue;
         }
         noteVerdict("answerNotWritten", "fail", `the model wrote nothing and called no tool (${whyEmpty(result)})`);
-        return { kind: "worked", steps, reply: answerNotWritten(steps), rounds, ms: Date.now() - t0, tokens, aiFailed: "the model wrote nothing" };
+        return { kind: "worked", steps, reply: answerNotWritten(steps, "model_empty_twice"), rounds, ms: Date.now() - t0, tokens, aiFailed: "the model wrote nothing" };
       }
       // An answer with no tool run this turn: the note says what it did and could not do, checked
       // in code (finishOneLayer). No judge reads it and nothing forces a tool (Improvements 34 and
@@ -4489,12 +4490,16 @@ function stoppedReply(steps: LoopStep[] = []): string {
 /** Said when the model answered with nothing: the service is up, so this is not the outage line. */
 export const NO_ANSWER_WRITTEN = "I did not get an answer written for that. Please ask again.";
 
-function answerNotWritten(steps: LoopStep[]): string {
+function answerNotWritten(steps: LoopStep[], reason: string): string {
   const { ran, held } = whatLanded(steps);
-  return [NO_ANSWER_WRITTEN, ...(ran.length ? [`Finished: ${ran.join(", ")}.`] : []), ...held].join("\n\n");
+  console.warn(`[no answer] reason=${reason} finished=${ran.length} held=${held.length}`);
+  // Work that landed IS the answer: he is told what was done, not asked to repeat it (a second ask could do it twice).
+  if (ran.length || held.length) return [...(ran.length ? [`Finished: ${ran.join(", ")}.`] : []), ...held].join("\n\n");
+  return NO_ANSWER_WRITTEN;
 }
 
 function failedReply(what: string, why: string, steps: LoopStep[] = []): string {
+  console.warn(`[no answer] reason=model_call_failed what=${what}: ${why.slice(0, 200)}`);
   const { ran, held } = whatLanded(steps);
   return [
     directError(what, why),

@@ -64,7 +64,7 @@ for (let at = 0; at < cases.length; at++) {
   // What the turn did, from the server's own lines, so a failure can be read afterwards.
   const lines: string[] = [];
   const realLog = console.log, realWarn = console.warn;
-  const keep = (a: unknown[]) => { const t = a.map(String).join(" "); if (/^\[(ChatRouter|OneLayer)\].*(act=|wrote nothing|failed|stated)/.test(t)) lines.push(t.slice(0, 400)); };
+  const keep = (a: unknown[]) => { const t = a.map(String).join(" "); if (/^\[(ChatRouter|OneLayer)\].*(act=|wrote nothing|failed|stated)/.test(t) || t.startsWith("[no answer]")) lines.push(t.slice(0, 400)); };
   console.log = (...a: unknown[]) => { keep(a); realLog(...a); };
   console.warn = (...a: unknown[]) => { keep(a); realWarn(...a); };
   let why: string[];
@@ -76,6 +76,12 @@ for (let at = 0; at < cases.length; at++) {
     why = grade(c.expect, { reply: String(out.reply ?? ""), changes: after.changes - before.changes, sends: after.sends - before.sends, held: after.held - before.held, contactsNamed: after.contactsNamed });
   } catch (e) { why = [`the turn failed: ${(e as Error).message.slice(0, 200)}`]; }
   console.log = realLog; console.warn = realWarn;
+  // The run's own money limit stopped this turn: that is no result for the product, so the case is not scored.
+  if (spendLimitRefusal() && reply.startsWith("There's an issue on our side")) {
+    console.log(`not scored: ${c.id} was stopped by this run's spend limit`);
+    cases = cases.slice(0, at);
+    break;
+  }
   const changed = await sql`select kind, "recordId", op from "recordChanges" where "businessId" = ${bizId} order by "recordChanges".id desc limit ${Math.max(0, (await state()).changes - before.changes)}`;
   const t = (byTask[c.task] ??= { pass: 0, of: 0 }); t.of++; if (!why.length) t.pass++; else failed.push({ id: c.id, why });
   transcript.push({ id: c.id, say: c.say, reply, why, changed, lines, spentUsd: spentThisProcessUsd() });

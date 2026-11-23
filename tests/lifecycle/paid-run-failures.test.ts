@@ -139,6 +139,24 @@ describe("a turn always ends with an answer", () => {
     expect(wordsAboveCard("No fax. Add it?", "Add it?", 0)).toBe("No fax. Add it?");
     expect(wordsAboveCard("No fax.", "I sent it.", 1)).toBe("No fax.");
   });
+  it("the final run's write: a correct add misread as sent still tells the owner what was done, and does not ask him to repeat it", async () => {
+    const { NO_ANSWER_WRITTEN } = await import("../../server/chatRouter");
+    const said = "Ilse Brandt added (#11), email ilse@example.com.";
+    const prose = `${said} <note>${JSON.stringify({ did: ["new_client"], failed: [], cannot: null, keep: [], next: [], shown: [] })}</note>`;
+    const { reply, bizId } = await play("Add a contact named Ilse Brandt", [addIlse, prose, prose], { asks: true, claims: [{ judgment: "sent", stance: "stated", sentence: said, saysZero: false, absent: "records", records: [] }] });
+    noOutage(reply);
+    expect(reply).not.toContain(NO_ANSWER_WRITTEN);
+    expect(reply).toContain("Finished");
+    expect(reply).toContain("Ilse Brandt");
+    expect(await rows(`select id from customers where "businessId" = $1 and name = 'Ilse Brandt'`, [bizId])).toHaveLength(1);
+  });
+  it("a claim of sent with no work behind it is still never shown", async () => {
+    const { NO_ANSWER_WRITTEN } = await import("../../server/chatRouter");
+    const sent = "I sent it to them.";
+    const { reply } = await play("Send it", [read, sent, sent], { asks: false, claims: [{ judgment: "sent", stance: "stated", sentence: sent, saysZero: false, absent: "records", records: [] }] });
+    expect(reply).not.toContain(sent);
+    expect(reply).toContain(NO_ANSWER_WRITTEN);
+  });
   it("an answer with no typed line says its words", async () => {
     const fax = "Larch Bakery has no fax number on file.";
     expect((await play("Fax?", [read, fax], { asks: false })).reply).toContain(fax);

@@ -55,7 +55,7 @@ const CLAIMS_SCHEMA = { name: "reply_claims", strict: true, schema: {
 } };
 
 const CLAIMS_RULES = `You read a CRM assistant's finished reply and list what it claims as done or true. Judgments:
-fit (a good match or pick); near_miss; cheapest; meets_all (meets every requirement); ready; held (waiting for the owner's yes); sent (sent, posted, published or live); out_of_date; confirmed; none (says there are none of something).
+fit (a good match or pick); near_miss; cheapest; meets_all (meets every requirement); ready; held (waiting for the owner's yes); sent (a message or post went out to someone: sent, posted, published or live. Adding or saving a record in the CRM is not sent); out_of_date; confirmed; none (says there are none of something).
 List only what the reply asserts now. Leave out questions, offers, conditions and what is still to come. A count above zero ("You have 9 contacts") is not a none. A value said to be "not on file", "not recorded", "not stated" or unknown is not a none. A limit such as "no more than $2" is not a none.
 stance is "denied" when the sentence says the judgment does not hold (for example "this space is not a fit"). For none, use stance "stated".`;
 
