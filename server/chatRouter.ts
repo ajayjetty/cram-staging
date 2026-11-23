@@ -74,7 +74,7 @@ import { customers, dealParties, deals, deliverables, properties } from "../driz
 import { ENV } from "./_core/env";
 import { invokeLLM, type ImageContent, type Message, type MessageContent, type SandboxFileContent, type Tool } from "./_core/llm";
 import { fixedPartMark, reuseMark } from "./_core/reuse";
-import { checkWorkedAnswer, CONTINUE_SAY, FAILURE_FROM_RESULTS, failuresNotInResults, NOTE_RULES, readNote } from "./oneLayer";
+import { checkWorkedAnswer, wordsAboveCard, CONTINUE_SAY, FAILURE_FROM_RESULTS, failuresNotInResults, NOTE_RULES, readNote } from "./oneLayer";
 import { ANSWER_CHANGES_FORM, HANDOFF_FORM, OPEN_FILES_FORM, READ_FILE_FORM, RECALL_FORM, REMEMBER_FORM, REMEMBER_REPLACES_LINE, RESOLVE_FORM } from "./loopForms";
 import { tellTeam, tellTeamOfOutage, tellTeamOfOwnTrouble } from "./modelCredit";
 import { tellsLive } from "./live";
@@ -2793,9 +2793,8 @@ async function runToolLoopInner(input: {
       const shown = (readTurnPayload().cards ?? []).length + (readTurnPayload().printed ?? []).filter((l) => l.lines.length).length;
       if (!steps.some((st) => strategy.has(st.tool)) && shown > 0) {
         const moved = printedIntoCards();
-        // No typed line: his answer is Claude's checked words, never only a card that does not say it (the paid eval of 2026-11-22:
-        // "what is the fax number" showed the contact and said nothing).
-        const line = note?.line?.text.trim() ? note.line.text : c.answer;
+        // His answer is Claude's checked words, never only a card or only the follow-up offer (oneLayer.ts wordsAboveCard).
+        const line = wordsAboveCard(c.answer, note?.line?.text ?? "", sentencesLeft);
         console.log(`[OneLayer] biz=${input.biz.id} record answer: line=${note?.line ? note.line.kind : "none"} lists into the card=${moved}`);
         return { kind: "worked", steps, rounds, ms: Date.now() - t0, tokens, reply: [forTheOwner(line), ...under, ...notKept].filter((x) => x.trim()).join("\n\n"), composed: { source: "model", ms: 0 } };
       }

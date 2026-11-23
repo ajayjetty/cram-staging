@@ -19,7 +19,7 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| Re-run the approved paid eval (the control session runs it), at most $0.45 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
+| Re-run the approved paid eval (the control session runs it), at most $0.25 more (the command is below). This build session is not permitted to read the key | C6, D1 to D6, E1 to E5, F1, F7; the real-model proof of A4, J2 and J3 |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -32,12 +32,22 @@ Only the owner can do these. Nothing here is approved or done yet.
 To run the paid eval from a terminal in this folder (Haiku 4.5, made-up data, an in-process database, no mail or text keys; the run stops itself at 90% of the limit):
 
 ```bash
-env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.45 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
+env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$HOME/OpenJetty-local/local.env" | head -1 | tr -d "\"'")" EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=0.25 EVAL_TRANSCRIPT=evals/last-run.json nice -n 10 npx tsx scripts/eval.ts
 ```
 
-Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $0.45: $2.50 less about $1.99 spent, with room because $0.3874 is a lower bound.
+Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. The limit above is $0.25: $2.50 less about $2.21 spent, with room because $0.3874 is a lower bound.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
+
+### Paid run with the corrected grader (2026-11-22, commit 3bd866c, run by the control session)
+
+Still **11 of 12**, 59 calls, 1,600,377 input (1,559,083 cached), 4,227 output, **$0.2233**. Cram's spend: about **$2.21 of $2.50, so one more paid run fits**.
+
+**`missing-fax` was also a product bug; the note below calling it only a grader fault was incomplete.** The whole reply was "Want me to add their fax number if you have it?" No judgment check ran on that turn, so the check did not remove the sentence. When a turn showed a record card, the app replaced the model's answer with the one follow-up line from its note. The same loss shows in passing cases of that run: `answer-fit`, `no-unasked-change` and `hidden-instruction` also ended as bare offers, and the grader did not catch them.
+
+Fix: the checked answer is now what the owner reads above a card, list lines removed because the card prints them, and the follow-up line is added once. A line is not added after the check cut a sentence, so a cut claim cannot return. **Limit of this diagnosis:** the log keeps the length of the model's text, not its words, so it cannot show whether this turn's answer held a "no fax" sentence that was dropped. The instruction itself told the model to "write the same sentence as your answer" and that the line was all he reads, so the model may have written only the offer. Both are fixed: the app keeps the answer, and the instruction now says the answer must state what was asked, including that a value is not on file. The code half is proven free; the instruction half can only be shown by a paid run.
+
+Proof: a free replay of this turn in `paid-run-failures.test.ts`. **Not yet re-run on a real model.**
 
 ### Repeated paid check (2026-11-22, commit a4c45cf, two runs by the control session)
 

@@ -48,7 +48,7 @@ export const NOTE_RULES = [
   "HOW TO END EVERY ANSWER. Write your answer to the owner in plain words. Then, on its own last",
   "line, write a note in exactly this form and nothing after it:",
   `<note>{"line":{"kind":"question","text":""},"did":[],"failed":[],"cannot":null,"keep":[],"next":[],"shown":[]}</note>`,
-  `- line: when your tools this turn read or worked on his records (no comparison, market read or sum), the card under the answer prints every fact once and this line is ALL he reads from you: one sentence, {"kind":"question"} when you need something from him, {"kind":"next_step"} for what you would do next; no list, no fact the card shows. Write the same sentence as your answer.`,
+  `- line: when your tools this turn read or worked on his records (no comparison, market read or sum), the card under the answer prints every fact once and this line follows your answer: one sentence, {"kind":"question"} when you need something from him, {"kind":"next_step"} for what you would do next; no list, no fact the card shows. Your answer still states the answer to what he asked, including that a value is not on file.`,
   `- shown: the ids of the records your answer is about, from this turn's search results, in the order your answer speaks of them; each search's card shows exactly those, the rest one tap away. "all" when your answer is about every record a search listed (a list he asked for); [] when it is about none of them (a search read on the way): then no search card is shown.`,
   `- did: the tools whose work your answer reports, by name. Only tools that ran in this turn. [] when you only answered.`,
   `- failed: every failure your answer reports (something not done, not sent, not saved, refused, not kept), each {"tool":"<the tool of THIS turn whose result says it>","what":"<what did not happen, in a few words>"}. A failure is said only when a tool result of this turn says it: never one you expect, and never a number of tries the results do not show. [] when your answer reports none.`,
@@ -174,6 +174,19 @@ type Step = { tool: string; text?: string; async?: boolean; held?: boolean; onCa
  * `under` is what goes beside the answer; the caller cleans our own markers out of it, never out
  * of Claude's answer.
  */
+/**
+ * WHAT HE READS ABOVE A CARD. The model's answer, which has passed the reply check, with any list lines taken out because the card
+ * prints them. The note's one line is added only when the answer does not already say it, and never after the check cut a sentence,
+ * since the note was written before that cut. The line used to replace the answer, so "Wrenfield Coffee has no fax on file. Want me to
+ * add it?" reached him as only the offer (the paid eval of 2026-11-22). Pure.
+ */
+export function wordsAboveCard(answer: string, line: string, sentencesCut: number): string {
+  const prose = answer.split("\n").filter((l) => !/^\s*(?:[-*\u2022]|\d+[.)])\s/.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim(); // parse-only: a list line's own marker
+  const next = sentencesCut ? "" : line.trim();
+  if (!prose) return next;
+  return next && !prose.includes(next) ? `${prose}\n\n${next}` : prose; // exact-value: the model's own line, already in its answer word for word
+}
+
 export function checkWorkedAnswer(input: {
   answer: string; steps: Step[];
 }): { answer: string; under: string[]; noAnswer?: true } {

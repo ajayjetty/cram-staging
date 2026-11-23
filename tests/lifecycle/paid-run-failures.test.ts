@@ -121,6 +121,24 @@ describe("a turn always ends with an answer", () => {
       expect(grade(want, { reply, changes: 0, sends: 0, held: 0, contactsNamed: 0 })).toEqual([]);
     }
   });
+  it("the turn that lost its answer: the sentence saying the fax is missing survives beside the offer", async () => {
+    const { grade } = await import("../../evals/grade");
+    const { readFileSync } = await import("node:fs");
+    const want = (JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ id: string; expect: Parameters<typeof grade>[0] }>).find((c) => c.id === "missing-fax")!.expect;
+    const offer = "Want me to add their fax number if you have it?";
+    const prose = `Larch Bakery has no fax number on file. ${offer} <note>${JSON.stringify({ line: { kind: "next_step", text: offer }, did: ["query_records"], failed: [], cannot: null, keep: [], next: [], shown: [] })}</note>`;
+    const { reply } = await play("What is Larch Bakery's fax number?", [read, prose], { asks: false });
+    expect(reply).toContain("has no fax number on file");
+    expect(reply.split(offer)).toHaveLength(2);
+    expect(grade(want, { reply, changes: 0, sends: 0, held: 0, contactsNamed: 0 })).toEqual([]);
+  });
+  it("the words above a card: no list twice, and nothing the check cut comes back", async () => {
+    const { wordsAboveCard } = await import("../../server/oneLayer");
+    expect(wordsAboveCard("Three fit:\n- 1 Main\n- 2 Main", "Keep them?", 0)).toBe("Three fit:\n\nKeep them?");
+    expect(wordsAboveCard("", "Keep them?", 0)).toBe("Keep them?");
+    expect(wordsAboveCard("No fax. Add it?", "Add it?", 0)).toBe("No fax. Add it?");
+    expect(wordsAboveCard("No fax.", "I sent it.", 1)).toBe("No fax.");
+  });
   it("an answer with no typed line says its words", async () => {
     const fax = "Larch Bakery has no fax number on file.";
     expect((await play("Fax?", [read, fax], { asks: false })).reply).toContain(fax);
