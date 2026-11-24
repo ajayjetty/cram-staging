@@ -2,7 +2,7 @@
 
 One entry per quality check that is marked pass or part in [QUALITY-AUDIT.md](../QUALITY-AUDIT.md), and for each check marked fail where a command showed the failure. Each entry has the date, the command and its output, or the CI run. All commands were run on 2026-11-21 on the tree that this file was committed with (the commit after `037f432`), on macOS, unless a CI run is named.
 
-CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow runs the type check, all tests, the design tests, the build checks, the licence check and a secret scan. The `docker` workflow runs `docker compose up` with no keys.
+CI runs are in the private staging repository. The `checks` workflow runs the type check, all tests, the design tests, the build checks, the licence check and a secret scan. The `docker` workflow runs `docker compose up` with no keys.
 
 | Id | State | Command or run | Output |
 |---|---|---|---|
@@ -60,7 +60,7 @@ CI runs are in the private repo `ajayjetty/cram-staging`. The `checks` workflow 
 |---|---|
 | `npx tsc --noEmit` | exit 0 |
 | `pnpm test` | 205 tests pass, 47 skipped, 0 fail |
-| `pnpm run test:design` | 23 pass |
+| `pnpm run test:design` | 25 pass |
 | `pnpm run checks` | 120 of 120 |
 | `npx vite build` | built |
 | `pnpm run licences:check` | passes |

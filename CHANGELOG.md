@@ -12,6 +12,7 @@ Rollback target: `v0.1.0-rc2`. No migration since it.
 - A switched-off module's no-login procedures answer "not found".
 - Docs: a new README, verified from a clean clone, with a demo screenshot; issue and pull request templates; a docs index.
 - A message that asks for no change cannot make one. A record answer keeps the model's words above its card. Every no-answer path logs its reason.
+- Release hygiene: run instructions no longer read a key from a folder on one machine, the evidence file no longer names the staging repository, and a test checks every tracked text file for both. The quickstart says how to enable PDFs.
 - New commands: `pnpm run model:calls`, `pnpm run tools:risk`, `pnpm run upgrade:check`, `pnpm run perf`, `pnpm run eval`.
 
 ## 0.1.0-rc2 (2026-11-21, private)

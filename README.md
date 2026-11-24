@@ -48,7 +48,9 @@ To use another port, run `PORT=3100 DEMO_DB_PORT=54330 pnpm demo`. Stop with Ctr
 
 **With no model key**, a built-in stand-in runs the chat. It is plain code and reads no words: four demo buttons run the real tools on the real records. Typing a question needs your own key.
 
-*Checked on 2026-11-23: a fresh `git clone` on macOS with Node 22.20 and pnpm 10.4, through sign-in and the button above. Packages came from the local pnpm cache.*
+**PDF links** need a browser that `pnpm install` does not fetch. Run `pnpm run browser:install` once. Until then the demo log warns at start that the browser is not found, and documents cannot be made as PDFs.
+
+*Checked again on 2026-11-24 from a fresh clone (the page answered 200, and the log showed the browser warning above). First checked on 2026-11-23: a fresh `git clone` on macOS with Node 22.20 and pnpm 10.4, through sign-in and the button above. Packages came from the local pnpm cache.*
 
 ### With Docker
 
