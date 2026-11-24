@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please do not open a public issue for a security problem. Use GitHub's private "Report a vulnerability" button on this repository's Security tab. Say what you found, how to reproduce it, and which version or commit you tested.
+Please do not open a public issue for a security problem. Use GitHub's private "Report a vulnerability" button on this repository's Security tab, or email hello@openjetty.ai. Say what you found, how to reproduce it, and which version or commit you tested.
 
 You will get an answer within 7 days. A fix or a plan follows as fast as the problem deserves. You will be credited unless you ask not to be.
 

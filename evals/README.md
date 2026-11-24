@@ -2,7 +2,7 @@
 
 What "working" means for each AI task, graded on the end state: what was stored, held or sent, and what the answer states.
 
-**Status: two runs in a row at commit a4c45cf scored 11 of 12 on Haiku 4.5, all 5 must-not cases clean both times.** A third run with a corrected grader also scored 11 of 12. The last budgeted run was cut by its limit at 6 of 12 cases (4 passed). The fixes since then have not run on a real model. Every run is in `history.jsonl`. It is a small chat-only set: file reading and form filling are not covered. A run costs money, so it needs the owner's key and his yes. Until then, no AI flow in this repo has a pass rate, and none is claimed. The grader itself is tested with scripted replies (`tests/lifecycle/eval-grader.test.ts`).
+**Status: the latest run (commit 5d5c19c) passed 12 of 12 on Haiku 4.5.** Earlier full runs scored 8 to 11, so results vary. Every run is in `history.jsonl`. It is a small chat-only set: file reading and form filling are not covered.
 
 ```bash
 EVAL_CONFIRM_PAID_RUN=yes EVAL_LIMIT_USD=<the approved amount> ANTHROPIC_API_KEY=<your key> pnpm run eval

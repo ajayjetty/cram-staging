@@ -2,8 +2,7 @@
 
 > The question this answers: *"Can we keep a shared base for everyone, go DEEP
 > into one industry, and reuse features across industries, without it turning
-> into spaghetti?"* Yes, if we hold to the three-layer model below. This doc is
-> the spec the Python backend should mirror.
+> into spaghetti?"* Yes, if we hold to the three-layer model below.
 
 ## The three layers
 

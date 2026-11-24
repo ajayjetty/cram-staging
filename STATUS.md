@@ -19,7 +19,6 @@ Only the owner can do these. Nothing here is approved or done yet.
 
 | Item | What it unlocks |
 |---|---|
-| **One more paid eval, about $0.25.** Cram has spent about $2.41 of its $2.50, so this needs his approval | Whether the fixes since `8881080` hold on a real model |
 | Real sample files and forms he is free to use, or his yes to made-up ones | The eval set's file reading and form filling cases; A5 |
 | His name list through `NAME_GUARD_FILE=<list> pnpm run names:check` | C5, H4 |
 | Walk `MANUAL_TEST.md` by hand | The hand test |
@@ -38,6 +37,10 @@ env -i PATH="$PATH" HOME="$HOME" TZ=America/Los_Angeles ANTHROPIC_API_KEY="$(sed
 Spend so far on Cram's $2.50: **at least $0.3874**, from one Haiku 4.5 run by the control session on 2026-11-22. It crashed at its last step (`flushUsage` was not exported, after an export cleanup of mine), so it left no score, transcript or token count. That is fixed and `scripts/check-eval-end.mjs` proves the script's end for free. Set the limit to what he approves: the $2.50 is nearly used.
 
 Estimate before running: 12 turns at about 4 calls and 30,000 input tokens per call, at $1 per million input and $5 per million output, is about $1.56. This is an estimate; nothing has been measured.
+
+### Paid eval at 5d5c19c (run by the control session, recorded 2026-11-23)
+
+**12 of 12 on Haiku 4.5**, 52 calls, 1,344,641 input (1,260,343 cached), 3,328 output, **$0.2798**. Cram's spend across all runs is about **$2.70** (the runs in `evals/history.jsonl` plus at least $0.3874 for the first crashed run), which is past the first $2.50 share. One clean run; earlier full runs scored 8 to 11, so it does not show stability. It does not cover file reading or form filling.
 
 ### Last budgeted paid run (2026-11-22, commit 8881080, run by the control session)
 

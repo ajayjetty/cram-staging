@@ -1,0 +1,28 @@
+name: Feature request
+description: Something Cram should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what stops you?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: What you tried instead
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you file
+      options:
+        - label: I checked ROADMAP.md and KNOWN_ISSUES.md
+          required: true

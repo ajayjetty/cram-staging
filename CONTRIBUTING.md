@@ -25,10 +25,18 @@ pnpm test
 ```
 
 ```bash
+pnpm run test:design
+```
+
+```bash
+pnpm run checks
+```
+
+```bash
 pnpm run licences:check
 ```
 
-All three must pass. Maintainers also run `pnpm run names:check` with a private word list, which fails the build if a real name slips in. The same checks, plus a secret scan, run on every pull request.
+All must pass. The pull request template lists the rules to confirm. Maintainers also run `pnpm run names:check` with a private word list, which fails the build if a real name slips in. The same checks, plus a secret scan, run on every pull request.
 
 ## Rules that are not negotiable
 
@@ -39,6 +47,9 @@ All three must pass. Maintainers also run `pnpm run names:check` with a private 
 5. **No test may need a live key or the network.** The tests refuse every outside request.
 6. **No dependency under GPL, AGPL or LGPL only.**
 7. **Be honest in what a user reads.** A failed read is said as failed, never as "none". A thing that was not sent is never said as sent.
+8. **A question changes nothing.** A new tool that only reads goes on `READ_ONLY_TOOLS` in `server/turnIntent.ts`. Any other is refused when a message asks for no change.
+9. **The model decides meaning.** Code does not read meaning from words. `scripts/no-word-code.mjs` holds this.
+10. **A README claim needs proof.** Add its test or command to `quality/CLAIMS.md`.
 
 ## How the code is laid out
 
@@ -53,7 +64,7 @@ Plain words. Short sentences. No em dashes in anything a user sees.
 
 ## Reporting a bug
 
-Say what you did, what you expected and what happened. Add the version or commit. Check [KNOWN_ISSUES.md](KNOWN_ISSUES.md) first. For a security problem, see [SECURITY.md](SECURITY.md) instead of opening an issue.
+Use the bug report form. Say what you did, what you expected and what happened, with made-up data only. Check [KNOWN_ISSUES.md](KNOWN_ISSUES.md) first. For a security problem, see [SECURITY.md](SECURITY.md) instead of opening an issue.
 
 ## Maintainer
 

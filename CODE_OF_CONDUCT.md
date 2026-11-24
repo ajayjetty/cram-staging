@@ -9,4 +9,4 @@ Be kind, be direct, and assume good faith.
 
 This applies in issues, pull requests, discussions and anywhere else the project is talked about.
 
-If someone breaks these rules, report it privately through the repository's Security tab ("Report a vulnerability"), which reaches the maintainer directly. The maintainer may remove comments, close threads, or block an account.
+If someone breaks these rules, report it privately through the repository's Security tab ("Report a vulnerability"), which reaches the maintainer directly, or email hello@openjetty.ai. The maintainer may remove comments, close threads, or block an account.

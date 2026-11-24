@@ -58,7 +58,7 @@ Level 1 count: 14 pass, 4 part (A4, A5, F4, J2), 0 fail, 1 not applicable.
 | C6 | **Part** | Chat flows have recorded real-model runs (`evals/history.jsonl`). File reading and form filling have none |
 | C7 | **Pass** | |
 | D1, D4 | **Pass** | `evals/README.md` states each task's criteria; `evals/cases.json` has named must-not cases, and the grader is tested |
-| D2 | **Part** | Best full run: 11 of 12 on Haiku 4.5, three times, all 5 must-not cases clean. The last run was cut by its budget (4 of 6). Later fixes are proven by replays only. File reading and form filling are not covered |
+| D2 | **Part** | Latest run 12 of 12 on Haiku 4.5, earlier full runs 8 to 11, all in `evals/history.jsonl`. File reading and form filling are not covered |
 | D3 | **Part** | Each failure of the four paid runs has a regression test. No release run yet |
 | D5, D6 | **Fail** | No release-to-release comparison, and no person has spot-read the grader |
 | D7 | **Part** | The tool list is printed by a command and held inside the provider's limits by a build check. Descriptions are not reviewed against eval transcripts, because there are none |

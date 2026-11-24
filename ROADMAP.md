@@ -2,7 +2,7 @@
 
 The goal: the most complete open-source CRM you talk to. Messy files in, typed records, relationships, search, answers from stored facts, actions with approval, and analysis over time, all MIT, all runnable with one command.
 
-**Every month below is a target, not a promise.** The owner changes this file as he goes. Nothing is published without his yes. The work to reach each month is in [TASKS.md](TASKS.md), 200 numbered tasks. The reasons for the order are in [docs/STATE-OF-THE-ART.md](docs/STATE-OF-THE-ART.md).
+**Every month below is a target, not a promise.** The maintainer updates this file as priorities change. The work to reach each month is in [TASKS.md](TASKS.md), 200 numbered tasks. The reasons for the order are in [docs/STATE-OF-THE-ART.md](docs/STATE-OF-THE-ART.md).
 
 "Proof" means what a person can run or see. A green test alone is not proof for a user-facing outcome; a walk through the hand test is.
 
@@ -31,6 +31,6 @@ The goal: the most complete open-source CRM you talk to. Messy files in, typed r
 
 ## What is not on this roadmap
 
-- A hosted service. That is a business decision for the owner.
+- A hosted service.
 - Market listing feeds that need local agreements.
 - Clinical or regulated uses.

@@ -23,7 +23,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | 15 | The real estate module has 54 record kinds and 42 tools | Counted from the module object on 2026-11-21 (the command is in quality/EVIDENCE.md) | Proven by a count |
 | 16 | Messy files become typed rows with unit, source words and page | `tests/lifecycle/b-two-reports.test.ts` and others run with a scripted reader | **Not proven with a real model** |
 | 17 | Your own Word form is filled from records with no model call after linking | Engine build checks | **No end-to-end test in this repo, and not run with a real model** |
-| 18 | Answers come from stored facts with the source named | Guards in code; `tests/design/none-is-checked.test.ts` covers one guard | **Not proven with a real model** |
+| 18 | Answers come from stored facts with the source named | Guards in code; `tests/design/none-is-checked.test.ts`; 12 chat cases on Haiku 4.5 in `evals/history.jsonl` | **Small chat eval only** |
 | 19 | "Proven with realtors" | Could not be shown from this repo | Removed from the README, the home page and the launch draft |
 | 20 | Inbox, phone answering and front of house are off and not proven | They answer 404 while off (claim 10) | Stated as not proven |
 | 21 | No dependency is GPL, AGPL or LGPL only | `pnpm run licences:check` | Proven |
@@ -37,8 +37,8 @@ Every claim the README makes about what Cram does, with the test or command that
 |---|---|---|
 | README: Own your CRM | `tests/lifecycle/stand-in-model.test.ts`, `tests/lifecycle/change-log-and-undo.test.ts` | Proven |
 | README: Build an industry product | Claim 15; `scripts/check-module-imports.mjs` | Counted. No second module has been built with it |
-| README: Skip the hard parts | `wall-accounts`, `no-send-without-yes`, `same-message-once`, `change-log-and-undo` tests; `pnpm run model:calls` | Proven, except cost tracking on a real model |
-| README: Example, not yet proven with a real model (needs a key) | None yet | **Not proven** |
+| README: Skip the hard parts | `wall-accounts`, `no-send-without-yes`, `same-message-once`, `change-log-and-undo` tests; `pnpm run model:calls`; token and cost rows from the paid runs in `evals/history.jsonl` | Proven |
+| README: Example (needs a model key) | The `answer-fit` case in `evals/cases.json`, recorded in `evals/history.jsonl` | Run on Haiku 4.5; results have varied between runs |
 | README: Isolation you can test | `tests/lifecycle/wall-accounts.test.ts`, `forgotten-scope-sees-nothing.test.ts` | Proven |
 | README: Nothing leaves without approval | `no-send-without-yes.test.ts`, `a-yes-releases-one-step.test.ts`. The non-live rule is claim 9 | Proven, except claim 9 |
 | README: An audit trail | `tests/lifecycle/change-log-and-undo.test.ts` | Proven for a contact, a building, a task |
@@ -51,4 +51,4 @@ Every claim the README makes about what Cram does, with the test or command that
 
 ## What this table says plainly
 
-Everything proven here is proven without a model. The three things a reader most wants to know about an AI CRM (does it read my files correctly, does it fill my forms, does it answer truthfully) are claims 16, 17 and 18, and none of them has a real-model run behind it in this repo. That is the first gap to close, and it needs a model key and a small budget.
+The latest real-model eval passed 12 of 12 chat cases on Claude Haiku 4.5, after earlier full runs scored 8 to 11. That is one small set on one small model. File reading and form filling (claims 16 and 17) still have no real-model run from this repo, and they are the first gaps to close.
