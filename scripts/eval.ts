@@ -17,10 +17,11 @@ else if (process.env.EVAL_CONFIRM_PAID_RUN !== "yes" || !(process.env.ANTHROPIC_
 // The hard stop is in the model call itself; it stops short of the limit so the last call cannot pass it.
 process.env.MODEL_SPEND_LIMIT_USD = String(limit * 0.9);
 process.env.MODEL_SPEND_RESERVE_USD = "0.05";
-// The small model for every call; nothing in these cases should reach a dearer one.
-process.env.GENERAL_MODEL = "claude-haiku-4-5";
-process.env.CHAT_ROUTER_MODEL = "claude-haiku-4-5";
-process.env.ORCHESTRATOR_MODEL = "claude-haiku-4-5";
+// One model for every call: EVAL_MODEL, else the small one.
+const evalModel = (process.env.EVAL_MODEL ?? "").trim() || "claude-haiku-4-5";
+process.env.GENERAL_MODEL = evalModel;
+process.env.CHAT_ROUTER_MODEL = evalModel;
+process.env.ORCHESTRATOR_MODEL = evalModel;
 for (const k of ["RESEND_API_KEY", "SENDGRID_API_KEY", "TWILIO_AUTH_TOKEN", "TWILIO_ACCOUNT_SID"]) delete process.env[k];
 const dir = mkdtempSync(join(tmpdir(), "cram-eval-"));
 const pg = await startLocalDatabase({ dataDir: join(dir, "pg") });
@@ -104,7 +105,7 @@ try {
   console.log(`cost: ${totals.costUsd.toFixed(4)} USD`);
   save({ complete: true, ...totals });
   // A stand-in run is no result: it never enters the history.
-  if (!free) appendFileSync("evals/history.jsonl", `${JSON.stringify({ at: new Date().toISOString(), model: "claude-haiku-4-5", byTask, failed, ...totals })}\n`);
+  if (!free && process.env.EVAL_HISTORY !== "no") appendFileSync("evals/history.jsonl", `${JSON.stringify({ at: new Date().toISOString(), model: evalModel, byTask, failed, ...totals })}\n`);
 } catch (e) {
   code = 3;
   console.error(`eval: the end of the run failed: ${(e as Error).message}`);

@@ -13,6 +13,18 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
 
+## For the desk: the broad real-model run
+
+Run from the Cram folder, with the key from your own secret store. It costs at most $15:
+
+```bash
+EVAL_CONFIRM_PAID_RUN=yes ANTHROPIC_API_KEY=<key> nice -n 10 pnpm run eval:broad -- --models claude-haiku-4-5,claude-sonnet-5-5,claude-opus-5-5 --passes 5 --limit 15
+```
+
+It runs all 12 eval cases five times on Haiku 4.5, Sonnet 5.5 and Opus 5.5, each pass on a new made-up database. Commit the `evals/broad-*.json` it saves. The whole script was proven with the free stand-in; it has not run on a real model. It does not cover file reading or form filling, which still need sample files.
+
+The owner's 15-minute hand test is [HAND-TEST.md](HAND-TEST.md).
+
 ## Owner list for V1
 
 Only the owner can do these. Nothing here is approved or done yet.

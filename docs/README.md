@@ -13,6 +13,7 @@ Start with the [README](../README.md).
 | Upgrade or roll back | [UPGRADING.md](../UPGRADING.md) |
 | Read measured speed and cost | [PERFORMANCE.md](../PERFORMANCE.md) |
 | Run or read the model evals | [evals/README.md](../evals/README.md) |
+| Run the 15-minute hand test | [HAND-TEST.md](../HAND-TEST.md) |
 | See open problems | [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
 | See the quality audit and its evidence | [QUALITY-AUDIT.md](../QUALITY-AUDIT.md), [quality/EVIDENCE.md](../quality/EVIDENCE.md), [quality/CLAIMS.md](../quality/CLAIMS.md) |
 | See the plan | [ROADMAP.md](../ROADMAP.md), [VERSIONS.md](../VERSIONS.md), [TASKS.md](../TASKS.md) |
