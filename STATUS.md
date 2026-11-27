@@ -276,6 +276,7 @@ Ticked in `TASKS.md`: 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 
 ## Rules for whoever continues
 
 - Private only. Never create or push a public repo. Publishing is the owner's yes.
+- Commit and push to the private repo after every step, so no work is ever lost (the owner, 2026-11-27). Keep this file current so another account can pick the work up.
 - Never touch the live app or its database. Made-up data only.
 - No real names anywhere. No em dashes in anything a user reads.
 - One job at a time on the laptop, at low priority.
