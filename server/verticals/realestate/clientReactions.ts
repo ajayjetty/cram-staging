@@ -1,5 +1,5 @@
 /**
- * CLIENT REACTIONS COME BACK (New feature 39; Next Phase - Planning Phase/
+ * CLIENT REACTIONS COME BACK (New feature 39
  * PLAN-new-feature-39-client-reactions.md).
  *
  * On his published page the client taps "I like it" or "Not for us" under a property, with a

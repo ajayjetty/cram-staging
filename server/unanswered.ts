@@ -1,6 +1,6 @@
 import { safeZone } from "./timezone";
 /**
- * A MESSAGE WHOSE AI CALL FAILED IS NOT FORGOTTEN (Bug 435; the realtor, 10-07 and 10-08).
+ * A MESSAGE WHOSE AI CALL FAILED IS NOT FORGOTTEN (Bug 435; a user, 10-07 and 10-08).
  *
  * He sent his preliminary title report with a full instruction to review it and connect it to its deal. The AI
  * call failed in under two seconds (the provider refused it), he was shown a line that there was an issue on
@@ -16,7 +16,7 @@ import { safeZone } from "./timezone";
  *     writes a sentence for him.
  *
  * WHICH MESSAGES: read from the conversation itself, not from a mark on the trace (the owner, 10-08: reach back
- * to the two the realtor is owed, both older than any mark). A message of his is unanswered when what stands
+ * to the two a user is owed, both older than any mark). A message of his is unanswered when what stands
  * after it in the conversation is our own line in place of an answer (directError.ts insteadOfAnAnswer).
  * RAISED ONCE: the turn that gives them to Claude and is answered writes their ids on its own trace (the
  * verdict "unansweredRaised"); a message on that list is not given again.

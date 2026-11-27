@@ -411,7 +411,7 @@ export function formatLetterDate(d: Date, timeZone?: string | null): string {
  * A field with nothing behind it is simply absent from the result, which leaves the
  * placeholder visible on the page. That is deliberate and it is the whole safety story:
  * an empty rent line that looks finished is far worse than "(Base Rent)" sitting there
- * where the realtor will see it before the client does.
+ * where a user will see it before the client does.
  */
 export function buildValues(
   placeholders: MappedPlaceholder[],
@@ -583,7 +583,7 @@ type GeneratedLetter = FillResult & {
   /**
    * Every blank in the template, what went into it, and where that came from.
    *
-   * The realtor's ten-second read before this leaves the building. Anything untraceable
+   * A user's ten-second read before this leaves the building. Anything untraceable
    * or still blank sorts to the top, because a list that opens with correct fields
    * teaches the eye to skim past the one that is wrong.
    */
@@ -692,7 +692,7 @@ export function termsForLetter(terms: Terms, figures: TermFigures): Terms {
 }
 
 /**
- * THE TERMS A LETTER PRINTS AS THEIR FIGURE WHERE THE DEAL RECORDS MORE WORDS (the desk, 10-10: the realtor's deposit
+ * THE TERMS A LETTER PRINTS AS THEIR FIGURE WHERE THE DEAL RECORDS MORE WORDS (the desk, 10-10: a user's deposit
  * was recorded "due within three business days of opening escrow", the page carried its dollar figure on a line of
  * the form that says "upon the opening of escrow", and nothing told him before he sent it). Each with the words as
  * recorded and the figure as printed (termsForLetter's dollar totals and counts of days; a rate is printed with its
@@ -857,7 +857,7 @@ export async function generateLetter(
     if (!own || !onFile) return { key: "", streetWith: onFile, streetBare: onFile };
     return { key: own.toLowerCase(), streetWith: `${onFile}, ${own}`, streetBare: onFile };
   })();
-  // THE LETTER IS ADDRESSED TO A PERSON (the realtor's #3749, 10-15: "Dear ___" while the other side's company had its
+  // THE LETTER IS ADDRESSED TO A PERSON (a user's #3749, 10-15: "Dear ___" while the other side's company had its
   // contact person tied to it). The person tied to the other side's company on the deal (the contact door's op tie, read as
   // the deal's status view reads them), by the one rule; with none, as before. By the ties kept on the records, never by a name.
   const tiedPerson = await import("../../contactEntities").then(async ({ tiesOf }) => {
@@ -883,7 +883,7 @@ export async function generateLetter(
     ...(listing ?? {}),
     $clientName: clientRecord?.isCompany ? clientRecord.name : clientRole ? nameOf(clientRole) : undefined,
     $clientCompany: leadCompany,
-    // THE OTHER SIDE'S PRINCIPAL, ON EVERY DEAL (the realtor's purchase offer, 10-09; the desk's word, 10-10). It was
+    // THE OTHER SIDE'S PRINCIPAL, ON EVERY DEAL (a user's purchase offer, 10-09; the desk's word, 10-10). It was
     // filled only on a listing, so a blank Claude placed on it for a buyer's or a tenant's deal (his form's
     // addressee, the seller) stayed blank with the seller on the deal. On a listing it is as it was; on a buyer's
     // deal it is the seller, on a tenant's the landlord: the one role across the table from his client's
@@ -931,7 +931,7 @@ export async function generateLetter(
   // leasing company; otherwise none, and its blank prints as a line. The Brokers line ($otherAgency) is unchanged.
   if (listingBroker && context.$recipientName === listingBroker) context.$recipientCompany = String(onListing?.leasingCompany ?? "").trim() || undefined;
 
-  // THE SIDE OF "OUR CLIENT" IS PER LETTER (the realtor's #3750, 10-15: the side asked of his form was kept on the form for
+  // THE SIDE OF "OUR CLIENT" IS PER LETTER (a user's #3750, 10-15: the side asked of his form was kept on the form for
   // every later letter, and was refused for that). Claude types this letter's side from the deal; the form's blanks stay.
   if (input.clientSide) context.$clientName = input.clientSide === "landlord" ? context.$landlordName : context.$tenantName;
   // An override named like a context field ("$clientName") replaces what the deal's records
@@ -1146,7 +1146,7 @@ export async function generateLetter(
       }
     }
   }
-  // AN AGREED TERM WITH NO LINE IS NEVER LEFT OFF (a tester's lease run, 10-07; the realtor's #3750, 10-15: free rent and
+  // AN AGREED TERM WITH NO LINE IS NEVER LEFT OFF (a tester's lease run, 10-07; a user's #3750, 10-15: free rent and
   // the annual bumps had no line on his form). With no Other to hold them, they go on an "Additional terms" line after the
   // form's last term row, in that row's own layout, and the reply says so. It waited for his yes (addTerms) before.
   // His own additional terms (fill_letter, the desk's ruling 11-02), each as he said it, on the same "Additional terms" line.
@@ -1194,7 +1194,7 @@ export async function generateLetter(
   // Said as added only when the line was written into the file.
   const addedTerms = extra && filled.added ? notOnLetter.filter((l) => homes.homeless.includes(l)) : []; // parse-only: a list of our own term lines
 
-  // What the realtor reads before this goes anywhere: every blank, what went in it, and
+  // What a user reads before this goes anywhere: every blank, what went in it, and
   // where that came from. Without it they have to check the whole document against their
   // notes each time, and after twice they may as well have typed it themselves.
   // A VALUE THE FILE DID NOT TAKE IS NOT ON THE LETTER (the bridge, 10-08: every blank of a form stood in the
@@ -1300,7 +1300,7 @@ export function termsPrintedByParts(
 /**
  * AN AGREED TERM WITH NO LINE IN THE FIRM'S TEMPLATE STILL REACHES THE LETTER.
  *
- * Two months free rent was on the agreed round, the realtor's template has no free rent
+ * Two months free rent was on the agreed round, a user's template has no free rent
  * line, and the letter went out without it, with nothing on the "Still blank" list to say
  * so. Such a term goes under the template's own "Other" blank when it has one and nothing
  * else filled it; otherwise it is named, so the reply can say it is not on the letter.
@@ -1469,7 +1469,7 @@ function lettersOf(p: MappedPlaceholder, templateText: string): Array<[number, n
 }
 
 /**
- * A PLACE NAMED AGAIN IS ONE BLANK, NOT TWO (the realtor's purchase offer, 10-09: drafted three times on his own form,
+ * A PLACE NAMED AGAIN IS ONE BLANK, NOT TWO (a user's purchase offer, 10-09: drafted three times on his own form,
  * the second draft listed more blanks than the first and the third as many, among them the buyer, the deposit, the
  * addressee and the closing day, all on the deal). A call's names are laid over the names kept on the form by their
  * text alone, and no kept name came off: a place named again with other words of its line was a second blank on the
@@ -1531,7 +1531,7 @@ function namedByLine(placeholders: MappedPlaceholder[], templateText: string): M
 }
 
 /**
- * WHAT A FINISHED DRAFT SAYS OF ITSELF, COUNTED FROM ITS OWN ROWS (the realtor's purchase offer, 10-09: he asked
+ * WHAT A FINISHED DRAFT SAYS OF ITSELF, COUNTED FROM ITS OWN ROWS (a user's purchase offer, 10-09: he asked
  * twice for the finished draft to be checked, and the one message about it never said what was filled and what was
  * not). `fields` is every row of the draft's check, `blanks` the rows still blank, each by the name kept with the
  * document (its blanks, documentValues.ts). The drafting tool hands this line to the message of its finished work to be stated as
@@ -1561,7 +1561,7 @@ function addressOnFile(p: { address?: string | null; city?: string | null; state
 }
 
 /**
- * WHAT CLAUDE IS TOLD WHEN A NAME IT PASSED AS A BLANK MATCHED NOTHING ON THE FORM (the realtor's purchase offer,
+ * WHAT CLAUDE IS TOLD WHEN A NAME IT PASSED AS A BLANK MATCHED NOTHING ON THE FORM (a user's purchase offer,
  * 10-09: his second call named a "# days" the form does not hold; the line it was meant for stayed as the form
  * writes it, and nothing in the offer's answer said so). A letter's answer always said it; the purchase offer's
  * says it now, in the same words. Never said to him. None when every name matched.

@@ -1,5 +1,5 @@
 /**
- * ONE CLIENT, SEVERAL COMPANIES OR ENTITIES (the realtor's own words, 10-12, #3527: "some clients have multiple business
+ * ONE CLIENT, SEVERAL COMPANIES OR ENTITIES (a user's own words, 10-12, #3527: "some clients have multiple business
  * or entities associated with them. limited here when I wanted to update a client profile with additional information";
  * one person, two companies, a phone each, and the second number went into a note). The owner's line: we never say no
  * to a feature a customer asks for. Horizontal: every business's contacts.

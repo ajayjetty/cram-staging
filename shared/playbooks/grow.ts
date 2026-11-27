@@ -1,6 +1,6 @@
 /**
  * GOAL 1 · GROW CUSTOMERS, tactics 1-99, transcribed 1:1 from
- * "Next Phase - Planning Phase/PLAYBOOK-CATALOG.md". Wording is the doc's, not ours;
+ * Wording is the doc's, not ours;
  * drift.test.ts holds the two together. [A]→action, [O]→owner, [R]→recurring, with
  * exactly two overrides to "ops" (16, 17, flagged inline, per the cost model).
  */

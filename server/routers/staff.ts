@@ -1,5 +1,5 @@
 /**
- * THE STAFF VIEWS (New feature 33, with New feature 30; Next Phase - Planning Phase/PLAN-staff.md).
+ * THE STAFF VIEWS (New feature 33, with New feature 30
  *
  * Our team's own tool, on the web. A superadmin sees every account; an account manager (the
  * `admin` role, not a superadmin) sees only the accounts assigned to it

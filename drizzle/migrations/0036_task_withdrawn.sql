@@ -1,4 +1,4 @@
--- A task withdrawn by his word (the realtor's #3762, the desk, 10-15): it no longer applies. Kept, shown as Withdrawn on
+-- A task withdrawn by his word (a user's #3762, the desk, 10-15): it no longer applies. Kept, shown as Withdrawn on
 -- Done and the task list, never counted done, never deleted. PARKED until the owner runs it:
 --   npx tsx scripts/db-migrate.ts
 --

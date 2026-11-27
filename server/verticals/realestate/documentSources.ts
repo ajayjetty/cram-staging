@@ -1,5 +1,5 @@
 /**
- * DOCUMENTS KNOW THEIR SOURCES (Improvement 6, the owner; Next Phase - Planning Phase/
+ * DOCUMENTS KNOW THEIR SOURCES (Improvement 6, the owner
  * PLAN-improvement-6-document-sources.md).
  *
  * A document is made from records, and the records move on. A letter already knew when the

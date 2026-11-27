@@ -1,4 +1,4 @@
--- A duplicate task folded into the one that stays (the realtor's #3551: "consolidate duplicate tasks ... preserving
+-- A duplicate task folded into the one that stays (a user's #3551: "consolidate duplicate tasks ... preserving
 -- their history. Do not mark unfinished work completed"). A new status, never done, never deleted; no list or count shows
 -- it (server/records/horizontal.ts, task merge). The owner ran it on live on 10-12 ("Done: merged added"):
 --   npx tsx scripts/db-migrate.ts

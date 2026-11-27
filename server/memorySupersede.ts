@@ -26,7 +26,7 @@ export function namedNotes(
   replaces: string, notes: NoteLike[],
   opts: { exclude?: number; isOwnRecord?: (subjectKey: string) => boolean } = {},
 ): NoteLike[] {
-  // ONLY BY ITS TYPED ID (the realtor's #3739, rule 5): a note replaces another only when Claude names that note's #id; words
+  // ONLY BY ITS TYPED ID (a user's #3739, rule 5): a note replaces another only when Claude names that note's #id; words
   // that resemble an earlier note never archive it. Notes on the same thing otherwise sit beside each other with their day.
   const id = Number(String(replaces ?? "").trim().replace(/^note\s*/i, "").replace(/^#/, "")); // parse-only: our own "note #12" id form
   if (!Number.isInteger(id) || id <= 0) return [];

@@ -1,4 +1,4 @@
--- Customer conversations (New feature 36, website chat first; Next Phase - Planning Phase/
+-- Customer conversations (New feature 36, website chat first
 -- PLAN-customer-support.md). A business's customer chatting on its website: the conversation
 -- is kept, and reaches the owner in Cram, who can answer it there. Kept apart from the
 -- owner's own chat: a customer's words must never read as the owner's instructions.

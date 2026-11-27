@@ -1,5 +1,5 @@
 /**
- * Today in four tabs (Next Phase - Planning Phase/PLAN-today-tasks.md, New feature 1).
+ * Today in four tabs New feature 1).
  *
  *   Tasks             the owner's open tasks, each with a priority and a kind, by priority
  *                     then due date

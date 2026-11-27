@@ -167,7 +167,7 @@ const book: ViewSpec = {
 
 /** The contact door's named views (records/horizontal.ts puts them on the contact contract's door). */
 /**
- * THEIR COMPANIES OR ENTITIES, OR THE PEOPLE A COMPANY BELONGS TO (the realtor's #3527): the contact's ties, read from their
+ * THEIR COMPANIES OR ENTITIES, OR THE PEOPLE A COMPANY BELONGS TO (a user's #3527): the contact's ties, read from their
  * own rows (step 6, contactTies; they were a list on the contact's row, shown with its facts), each with its role, number
  * and email. A read, nothing moves.
  */

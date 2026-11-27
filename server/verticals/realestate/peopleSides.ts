@@ -1,5 +1,5 @@
 /**
- * PEOPLE AND SIDES (Improvement 7, the owner; Next Phase - Planning Phase/
+ * PEOPLE AND SIDES (Improvement 7, the owner
  * PLAN-improvement-7-people-and-sides.md).
  *
  * WHO SOMEONE IS. An email or a phone number decides: the contact that has it is the person,

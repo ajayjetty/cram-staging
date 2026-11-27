@@ -1,7 +1,7 @@
 /**
  * EVERYTHING WE KNOW ABOUT ONE PROPERTY, WITH WHERE EACH FACT CAME FROM (New feature 46).
  *
- * The realtor, 09-30: "Tell me everything Cram currently knows about 3583 Venture Blvd
+ * A user, 09-30: "Tell me everything Cram currently knows about 3583 Venture Blvd
  * in Hayward ... what information appears reliable, what we're still missing, and anything I
  * should verify before presenting this property to a client."
  *

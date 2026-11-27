@@ -34,7 +34,7 @@ import type { Widening } from "../capabilities/registry";
 /** A drafted paper still waiting on values from the owner (New feature 32). */
 /**
  * What a trade says of a document as it lands: its words, and, when what the reading offered cannot be
- * done with this file, the offers that can (the realtor's RetailReport.pdf, 10-04: offered scoring
+ * done with this file, the offers that can (a user's RetailReport.pdf, 10-04: offered scoring
  * and a shortlist, then said no listings could be read out of it).
  */
 type DocumentSaid = string | { said: string; offers?: string[] } | null;
@@ -409,14 +409,14 @@ export type VerticalModule = {
   filesMatched?: (businessId: number, uploadIds: number[]) => Promise<Array<{ id: number; name: string; saved: boolean; suites: number; matched: number; addresses: number }>>;
 
   /**
-   * A TASK ON ONE OF THIS TRADE'S DEALS THAT IS ALREADY ITS OWN STEP (the realtor's #3526: "call Michael on Oct 14" was a
+   * A TASK ON ONE OF THIS TRADE'S DEALS THAT IS ALREADY ITS OWN STEP (a user's #3526: "call Michael on Oct 14" was a
    * lead's next step and a Today task, listed twice). Given the deal's id and the task's day (YYYY-MM-DD) and time
    * (HH:MM, or none): when that deal's own step falls that day, it becomes that step and the answer says so; null when
    * it is not, and the task is filed as before.
    */
   taskOnDeal?: (businessId: number, dealId: number, task: { title: string; day: string; at?: string }, tz: string) => Promise<string | null>;
   /**
-   * WHAT A TASK CAN WAIT ON IN THIS TRADE (tasks that close themselves, the realtor's #3551/#3552; server/taskTies.ts): the
+   * WHAT A TASK CAN WAIT ON IN THIS TRADE (tasks that close themselves, a user's #3551/#3552; server/taskTies.ts): the
    * record Claude tied by its #id, found in this business and still open, said as he reads it ("Broadway Coffee's rent at
    * 1200 Pier Ave"); else why it cannot be tied. Absent: this trade has nothing a task can wait on.
    */

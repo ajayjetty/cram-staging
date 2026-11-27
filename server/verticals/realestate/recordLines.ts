@@ -24,7 +24,7 @@ import { nameOfSearch } from "./clientSearch";
 
 
 export async function realEstateRecordLines(businessId: number): Promise<string[]> {
-  // The market reports still being read into his listings (the realtor's seven reports, 10-05: his
+  // The market reports still being read into his listings (a user's seven reports, 10-05: his
   // answers rested on listings half read, and nothing told Claude so). Facts from the job rows.
   // A part that could not be read is written in as that, never as no clients or no reads under way.
   const [searches, reads] = await Promise.all([

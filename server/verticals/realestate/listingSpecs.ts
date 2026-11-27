@@ -1,5 +1,5 @@
 /**
- * A LISTING'S SPECS, AS HE STATED THEM (the realtor's live turn #3742, 10-15: asking for a flyer he gave the space's
+ * A LISTING'S SPECS, AS HE STATED THEM (a user's live turn #3742, 10-15: asking for a flyer he gave the space's
  * kind, 16 ft clear, one grade-level roll-up door, eight parking spaces, 200 amps 120/208V three-phase, one private
  * restroom, about 600 SF office and 2,600 SF warehouse; no write ran, so they were kept nowhere). Claude passes each as
  * a typed fact on the deal's update op (entities/listing.ts LISTING_SPEC_FACTS); each is its own typed column on the listing

@@ -178,7 +178,7 @@ async function leaseRead(businessId: number, row: RecordRow | null) {
   const b = (await buildingsOf(businessId)).find((x) => x.id === t.propertyId);
   const head = `${t.tenantName} at ${b?.address ?? "their building"}${t.unit ? `, ${sayUnit(t.unit)}` : ""}: lease ${t.leaseStartOn ? `from ${sayDay(t.leaseStartOn)}` : "start not on file"}, ${t.leaseEndOn ? `to ${sayDay(t.leaseEndOn)}` : "end not on file"}; rent ${t.rentMonthly != null ? `${usd(Number(t.rentMonthly))} a month` : tenancyRentShown(t) || "not on file"}${kindFacts(t)}.`; // rule4-ok: names a building whose address is not on file in our line
   const kept = (t.terms ?? null) as { terms?: Record<string, unknown>; readOn?: string; amendments?: number[]; proposed?: unknown[] } | null;
-  // THE NOTES HE KEPT ON THIS TENANT, said with the lease (the old lease read's, the realtor's #3762); unread, that is said.
+  // THE NOTES HE KEPT ON THIS TENANT, said with the lease (the old lease read's, a user's #3762); unread, that is said.
   const { linkedNotes } = await import("../noteLinks");
   const notes = await linkedNotes(businessId, { tenancyId: t.id }).catch((e: unknown) => {
     console.error(`[lease view] biz=${businessId}: the notes on tenancy ${t.id} could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);

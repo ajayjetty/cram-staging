@@ -1,5 +1,5 @@
 /**
- * Recurrence, E3 of the backlog plan (Next Phase - Planning Phase/PLAN-build-the-backlog.md).
+ * Recurrence, E3 of the backlog plan
  *
  * The blocker was structural: `runDueScheduledActions` re-armed a scheduled task only when
  * `rec.freq === "weekly"`, so every monthly and quarterly row in the catalog (the newsletter,

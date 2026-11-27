@@ -105,7 +105,7 @@ export const BANDS: Record<string, BandRow> = {
   // Reading. Nothing moves.
 
   // Writing, but only inside the firm. Reversible, and nobody outside sees it.
-  // Unlisted, it fell to band 3 and was held for a yes with no words (the realtor's account, 10-12, #65): a company tied
+  // Unlisted, it fell to band 3 and was held for a yes with no words (a user's account, 10-12, #65): a company tied
   // to a client in his own contacts, from what he said. Nothing is sent.
   update_knowledge_base: { band: 1, why: "What the product knows about them. Internal" },
   update_record: { band: 1, why: "Correcting a record they already own, and it says what changed" },

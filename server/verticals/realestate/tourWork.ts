@@ -1,5 +1,5 @@
 /**
- * TOUR DAY (New feature 40; Next Phase - Planning Phase/PLAN-new-feature-40-tour-day.md).
+ * TOUR DAY (New feature 40
  *
  * "Plan a tour of the top three Thursday": the stops in the order that drives shortest (from
  * his office when the profile has its address), a time at each, the drive between them
@@ -260,7 +260,7 @@ export async function execPlanTour(biz: Biz, args: Record<string, unknown>, said
   // The stay at each stop is Claude's (the audit, 10-05: it was 30 minutes when none was passed).
   // One stop needs none; more than one is a note to Claude, and nothing is planned yet.
   // A time for each stop, as he said them ("10 and 11:30"), YYYY-MM-DDTHH:MM in order: those times,
-  // in that order, map or no map (the realtor's run, 10-05: the second time was left open).
+  // in that order, map or no map (a user's run, 10-05: the second time was left open).
   const timesArg = (Array.isArray(args?.times) ? args.times : typeof args?.times === "string" ? String(args.times).split(",") : []).map((t) => String(t ?? "").trim()).filter(Boolean);
   const times = timesArg.map((t) => isoLocalTime(t, tz));
   if (timesArg.length && (times.some((t) => !t) || times.length !== chosen.length)) {

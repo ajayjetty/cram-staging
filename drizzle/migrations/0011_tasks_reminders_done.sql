@@ -1,4 +1,4 @@
--- Today in four tabs (Next Phase - Planning Phase/PLAN-today-tasks.md, blocks 1, 2 and 4).
+-- Today in four tabs blocks 1, 2 and 4).
 -- Additive and idempotent: new nullable columns and one new table. Nothing existing reads them,
 -- and every statement is IF NOT EXISTS, so it can run twice.
 --

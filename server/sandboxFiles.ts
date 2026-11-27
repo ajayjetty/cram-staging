@@ -17,7 +17,7 @@
  *   container_upload   in the sandbox, to open with code: every spreadsheet, CSV, Word file, text,
  *                      and a PDF with text in it
  *   file_document      a scan (a PDF with almost no text), which Claude reads by sight, AND the same file in the
- *                      sandbox too (the realtor's brochure, 10-11: the photos in a scan could not be placed by code)
+ *                      sandbox too (a user's brochure, 10-11: the photos in a scan could not be placed by code)
  */
 import { noteFileOpened } from "./turnFiles";
 import type { SandboxFileContent } from "./_core/llm";
@@ -92,7 +92,7 @@ const MIME: Record<string, string> = {
 const extOf = (name: string) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase();
 
 /**
- * THE NAME A FILE GOES TO THE FILES API UNDER (the realtor's "Corvane-10:4.pdf", 10-06: every
+ * THE NAME A FILE GOES TO THE FILES API UNDER (a user's "Corvane-10:4.pdf", 10-06: every
  * upload of it was refused, 400 "filename: includes a forbidden character", and its read kept 0).
  * parse-only: a character-set rule on a file name's format, never a reading of what it means. Every
  * character outside letters, digits, space, dot, dash, underscore and parentheses becomes "-", the
@@ -241,7 +241,7 @@ async function fileIdOf(doc: { id: number; fileName: string; mimeType?: string |
 export const SANDBOX_FILES_AT_ONCE = 16;
 
 /**
- * THE PHOTOS HE SENT WITH A MESSAGE, IN THE SANDBOX TOO (the realtor's second try, 10-11 evening: eleven photos for a
+ * THE PHOTOS HE SENT WITH A MESSAGE, IN THE SANDBOX TOO (a user's second try, 10-11 evening: eleven photos for a
  * brochure went to his library, only the first five were shown as pictures, and none could be opened by code). Each
  * photo is sent to the Files API once, from its stored bytes, and put in the sandbox by its id; its id is kept in the
  * same record as the uploads', as a photo's (sandboxFiles.fileKind), so a photo's id and an upload's never cross. Counted against what
@@ -322,7 +322,7 @@ export async function openForSandbox(businessId: number, uploadIds: number[],
       notOpened.push(`${name} (it could not be opened. The error: ${why})`);
       continue;
     }
-    // A SCAN GOES BOTH WAYS WITH THE ONE ID (the realtor's turn, 10-11: a brochure from a scanned PDF of photos; the scan was
+    // A SCAN GOES BOTH WAYS WITH THE ONE ID (a user's turn, 10-11: a brochure from a scanned PDF of photos; the scan was
     // only shown as pages, so code could not pull its photos out). Shown as pages to read, and in the sandbox for code; one
     // file, counted once against what the sandbox takes at once. Nothing new is uploaded or stored.
     const inBox = sandboxNameOf(doc.fileName, kept[keyOf("upload", doc.id)]);

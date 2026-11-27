@@ -5,7 +5,6 @@
  * a signing's release of the others and its undoing, the held message to a prospect, and a showing following its calendar
  * entry. EVERY PROSPECT, FROM FIRST ENQUIRY TO SIGNED LEASE, AND THEIR SHOWINGS
  * (New features 47 and 48; the plan is
- * Next Phase - Planning Phase/PLAN-new-features-47-48-leasing-a-vacancy.md).
  *
  * One task per vacancy ("Leasing: Suite B, 1290 Raywood"), the way a move-in is kept: it sits
  * on Today, on the web and the phone, until the suite is leased. The vacancy, its prospects, their

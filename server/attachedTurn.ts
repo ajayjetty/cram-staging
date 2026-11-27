@@ -38,7 +38,7 @@ export function attachedTurn(words: string, photos: AttachedPhoto[], documents: 
     // once, in its own words. Whether one is a newer version of a file already on file is Claude's to
     // judge from reading both, never a rule on names or dates.
     const again = documents.filter((d) => d.onFileSince && now.getTime() - new Date(d.onFileSince).getTime() > SENT_AGAIN_AFTER_MS);
-    // THE SAME FILE SENT AGAIN WHILE IT IS STILL BEING READ (the realtor's hour, 10-07: one signed
+    // THE SAME FILE SENT AGAIN WHILE IT IS STILL BEING READ (a user's hour, 10-07: one signed
     // agreement sent three times in 30 seconds got three full readings and three near-identical replies).
     const inHand = documents.filter((d) => d.beingHandled);
     // NAMED IN THIS TURN (the owner, 10-19: no separate naming pass, which cost about two minutes before a file's listings
@@ -52,7 +52,7 @@ export function attachedTurn(words: string, photos: AttachedPhoto[], documents: 
       "If one is a newer version of a file he already has, read both, say what changed, and keep both.",
       // The line that it is kept is the app's own, under the answer (answerFooter.ts, the one footer), read back from the stored rows.
       "The app says under your answer that it is kept in his files; do not say it yourself.",
-      // A FILE SENT WITH A QUESTION IS ANSWERED ABOUT THAT FILE (the realtor's #3640 and #3641, 10-13: "identify any
+      // A FILE SENT WITH A QUESTION IS ANSWERED ABOUT THAT FILE (a user's #3640 and #3641, 10-13: "identify any
       // potential problems with this lease" was answered "this isn't Broadway Coffee's lease", tied to an open task he never
       // named). The one line of model text the owner allowed for it.
       "Answer what he asked, about this file, from the file itself. Tie it to a client, deal, building or task only when he names one or the file itself names that party; otherwise, at most one line at the end may ask whether it belongs somewhere.]",
@@ -79,7 +79,7 @@ const IN_HAND_MS = 5 * 60 * 1000;
 const inHand = new Map<string, number>();
 
 /**
- * THE FILES A TURN TAKES IN HAND (the realtor's hour, 10-07). A file sent in a conversation is held by
+ * THE FILES A TURN TAKES IN HAND (a user's hour, 10-07). A file sent in a conversation is held by
  * the turn it came with until that turn ends (`release`) or IN_HAND_MS passes. A later message in the
  * same conversation bringing the same file (the same upload is the same file id: business.addDocument
  * finds it by its hash) gets it back in `already`, and its turn tells Claude it is still being handled.

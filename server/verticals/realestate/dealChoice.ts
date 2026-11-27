@@ -144,7 +144,7 @@ export async function documentChoices(
     const kindWord = String(d.kind) === "listing_report" ? "activity report"
       : paper && deal ? (isPurchaseKind(deal.kind) ? "purchase offer" : "letter of intent")
       : String(d.kind).replace(/_/g, " "); // parse-only: our own enum key shown as words
-    // A replaced document is said as replaced, by the newer one's #id (the realtor's #3539).
+    // A replaced document is said as replaced, by the newer one's #id (a user's #3539).
     const state = String(d.status) === "superseded" ? `replaced by #${String(d.supersededBy ?? "").trim() || "?"}` : d.status ? String(d.status) : "";
     return `- #${d.id} ${d.title} (${kindWord}${state ? `, ${state}` : ""})${on}`;
   });

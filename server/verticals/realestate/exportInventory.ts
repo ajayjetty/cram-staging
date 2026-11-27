@@ -1,7 +1,7 @@
 /**
  * EVERY EXPORT ON FILE, AS ONE INVENTORY (New feature 37, the owner 09-29).
  *
- * The realtor uploaded six exports at once (Retail, Office, Medical, Industrial, Flex,
+ * A user uploaded six exports at once (Retail, Office, Medical, Industrial, Flex,
  * Coworking) and asked what he had, how many listings each held, which fields each carried,
  * whether they could be searched together, and which properties were in several of them. He
  * was told the search read one file at a time and that there was no list of his reports.

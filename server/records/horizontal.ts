@@ -361,7 +361,7 @@ const taskDoor: DoorOverlay = {
       example: { say: "snooze that an hour (it is 2026-10-05 15:12 now)", patch: { dueAt: "2026-10-05T16:12" } },
     },
     reopen: { effect: "internal", describe: "put a task back on the list", internal: true },
-    // DUPLICATES FOLDED TOGETHER, HISTORY KEPT, NEVER DONE (the realtor's #3551: "consolidate duplicate tasks ... preserving
+    // DUPLICATES FOLDED TOGETHER, HISTORY KEPT, NEVER DONE (a user's #3551: "consolidate duplicate tasks ... preserving
     // their history. Do not mark unfinished work completed"). The target is the duplicate; it is kept as "merged".
     merge: {
       effect: "internal", describe: "fold a duplicate task into the one kept (patch.into, its #id)", fields: ["into"], undo: "unmerge",
@@ -443,7 +443,7 @@ const taskDoor: DoorOverlay = {
         completedAt: t.completedAt as Date | null,
         // WHO IT IS FOR, on the list as on Today (the test lane on #3527, 10-13: the list did not say it).
         forWho: forOf(t as Pick<Task, "contactId" | "contactName">)?.name ?? null,
-        // WHAT IT WAS MADE FROM, on the list (the realtor's #3759: which record made each task could not be told).
+        // WHAT IT WAS MADE FROM, on the list (a user's #3759: which record made each task could not be told).
         madeFrom: madeFromOf(t as Pick<Task, "madeFromKind" | "madeFromId" | "madeFromTerm" | "madeFromSaid">)?.said ?? null,
       })),
     dimensions: {

@@ -590,7 +590,7 @@ function previewLoop(p: Loose, onAsk: (s: string) => void): Pick<PanelContent, "
     }, onAsk);
   }
   if (kind === "microsite") {
-    // By the page's own status (the realtor, 10-12): a draft publishes, a live page comes down; a turn made before it
+    // By the page's own status (a user, 10-12): a draft publishes, a live page comes down; a turn made before it
     // carried a status offers only the change.
     const status = str(p.status);
     return draftLoop({

@@ -108,7 +108,7 @@ function flyerInputsFrom(input: {
 }
 
 /**
- * EVERY LINE THE FLYER PRINTS, said for Claude (the realtor's #3742: Claude said it had not seen whether lines showed and
+ * EVERY LINE THE FLYER PRINTS, said for Claude (a user's #3742: Claude said it had not seen whether lines showed and
  * asked him to check). Read from what composeFlyer made and what the layout adds around it, so nothing is guessed. Pure.
  */
 /** `reach`: the business's phone and email on file, which the designed page's contact falls back to (designedPages.ts). */
@@ -257,7 +257,7 @@ export async function execMakeFlyerFromFile(biz: Biz, args: MakeFlyerArgs & { fa
 type FlyerSource = { kind: "deal"; id: number; title: string; /** A listing's own deal: it has an asking price to print. */ listing: boolean } | { kind: "file"; id: number; title: string; fileName: string };
 
 /**
- * THE PAGE FACTS OF A FLYER (the realtor's #3743: "review the flyer" had nothing to read back, so Claude built a file of
+ * THE PAGE FACTS OF A FLYER (a user's #3743: "review the flyer" had nothing to read back, so Claude built a file of
  * its own). The page count, the sections in order and the placeholders, read from what was composed and stored and from
  * what the layout does with it (render.ts renderFlyer, designedPages.ts renderFlyerDesigned). Pure.
  */
@@ -317,7 +317,7 @@ async function makeAndFile(biz: Biz, business: Awaited<ReturnType<typeof getBusi
   catch { return "I could not read your documents just now, so no flyer was made. That is a fault on our side. Try again in a moment."; }
   const before = all.filter((d) => d.kind === "flyer" && sameSource(d)).sort((a, b) => b.id - a.id);
   const earlier = before[0] ?? null;
-  // A CHANGE TO A FLYER IS THE FLYER MADE AGAIN FROM WHAT IT STORED (the realtor's #3743): what this call does not pass
+  // A CHANGE TO A FLYER IS THE FLYER MADE AGAIN FROM WHAT IT STORED (a user's #3743): what this call does not pass
   // (his photos, his line, the bullets left off) is the earlier one's; what the record holds is read fresh.
   const was = (earlier ? flyers.get(earlier.id) ?? {} : {}) as { photoAssetIds?: unknown; notes?: unknown; leaveOff?: unknown };
   if (!inputs.notes && typeof was.notes === "string" && was.notes.trim()) inputs.notes = was.notes.trim();

@@ -474,7 +474,7 @@ async function wordUploads(businessId: number, all: TemplateRow[]): Promise<Arra
 }
 
 /**
- * AN UPLOADED WORD FILE CLAUDE SAYS IS HIS FORM, FILED AS HIS TEMPLATE (the realtor's run, 10-05).
+ * AN UPLOADED WORD FILE CLAUDE SAYS IS HIS FORM, FILED AS HIS TEMPLATE (a user's run, 10-05).
  * He uploaded "LOI Template - Office Lease.docx" (upload #303); the letter was passed #303 as a
  * template id and said no template #303 exists, so the letter could not be drafted on his own form.
  * The upload's stored original becomes a template of the letter's kind, with no blanks placed: they

@@ -140,7 +140,7 @@ function keepBeating(): void {
  * unrecorded, exactly as every turn did before this file existed.
  */
 export async function watchTurn<T>(userId: number, input: TurnInput, answer: () => Promise<T>): Promise<T> {
-  // A FILE OR A PICTURE SENT WITH NO WORDS IS A TURN TOO, AND IS WRITTEN DOWN (the realtor, 10-09: his purchase
+  // A FILE OR A PICTURE SENT WITH NO WORDS IS A TURN TOO, AND IS WRITTEN DOWN (a user, 10-09: his purchase
   // offer form, sent on its own, took 37 seconds. Only a message with words was written down, so when his screen
   // asked at 30 and 35 seconds where its message stood it was told "unknown" twice, which is the one case where
   // the screen sends the message again. The form was answered twice, and the second answer said nothing had been

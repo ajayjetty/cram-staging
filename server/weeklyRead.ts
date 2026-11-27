@@ -5,7 +5,7 @@
  * went wrong. This gathers them: the owner's sentence, the tools that ran, how the turn ended, and
  * the first lines of the reply. No scores and no model call: the judging is the person's.
  *
- * Never the realtor's account (35) or the owner's own test account (36), and never a turn by our
+ * Never a user's account (35) or the owner's own test account (36), and never a turn by our
  * own staff or on an account a staff login owns. READ ONLY: it selects, and writes nothing to the
  * database. It reads across accounts on purpose, so it runs outside any account's scope.
  */
@@ -16,7 +16,7 @@ import { ACCOUNT_KEYS } from "./entities/horizontal/business";
 import { getDb } from "./db";
 import { outsideScope } from "./tenant";
 
-/** The two accounts nobody samples: the realtor's live account and the owner's own test account. */
+/** The two accounts nobody samples: a user's live account and the owner's own test account. */
 export const NEVER_READ = [35, 36];
 
 type ReadTurn = {
@@ -96,7 +96,7 @@ export function readPage(turns: ReadTurn[], opts: { date: string; days: number; 
   const head = [
     `# Weekly read of real use, ${opts.date}`,
     "",
-    `The last ${opts.days} days: ${opts.total} real turn${opts.total === 1 ? "" : "s"} on file, ${turns.length} here${turns.length < opts.total ? ", spread evenly over the week" : ""}. Never the realtor's account or the owner's test account, never our own staff. Nothing is graded here: for each turn, write the first thing that went wrong, or "nothing".`,
+    `The last ${opts.days} days: ${opts.total} real turn${opts.total === 1 ? "" : "s"} on file, ${turns.length} here${turns.length < opts.total ? ", spread evenly over the week" : ""}. Never a customer's account or the owner's test account, never our own staff. Nothing is graded here: for each turn, write the first thing that went wrong, or "nothing".`,
     "",
   ];
   const body = turns.flatMap((t, i) => [

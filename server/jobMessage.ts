@@ -12,7 +12,7 @@ type JobFacts = { asked: string; done: boolean; facts: string };
 type Writer = (f: JobFacts) => Promise<string>;
 
 /**
- * ONLY WHAT RAN (the realtor's survey, 10-05): a failed survey's message said "I've exported it again
+ * ONLY WHAT RAN (a user's survey, 10-05): a failed survey's message said "I've exported it again
  * with the proper column headings", which nothing did; the facts held the tool's own advice and the
  * prompt asked for "what he can do". Now the message says what the work did, or its error as given.
  */

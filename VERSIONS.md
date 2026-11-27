@@ -4,7 +4,7 @@ Cram moves one version at a time. Each version solves more of the user's problem
 
 A task ticked before its version is marked "early, re-verify at that version" in [TASKS.md](TASKS.md). Its code stays. It does not count until it is proven again when its version comes.
 
-Each passed version is tagged in git (`v1`, `v2`, `v3`, `v4`). Progress by version is at the top of [STATUS.md](STATUS.md).
+Each passed version is tagged in git (`v1`, `v2`, `v3`, `v4`). Progress by version is in `QUALITY-AUDIT.md` and `CHANGELOG.md`.
 
 **Current version: V1. Its gate has not passed.**
 

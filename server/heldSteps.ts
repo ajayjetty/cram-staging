@@ -83,7 +83,7 @@ export function heldTitle(tool: string, args?: Record<string, unknown>, /** His 
   // "Suite,Tenant,Rentable SF,..."'). Its `said` is the file's text: what it is, and the file by its name, in its place.
   const file = String(fromFile ?? "").trim();
   if (file) return `A change to your records, read from "${file.length > 90 ? `${file.slice(0, 90).trimEnd()}...` : file}"`.slice(0, 500);
-  // NAMED BY WHAT HE ASKED (the realtor's account, 10-12, #65 and #3553: three items held on 10-07 read "Something waiting
+  // NAMED BY WHAT HE ASKED (a user's account, 10-12, #65 and #3553: three items held on 10-07 read "Something waiting
   // for your yes" in the sent view, the waiting list and the card). A held step with no plain words of its own keeps the
   // sentence of his that asked for it; that names it in his words. Its arguments are never shown in their place.
   // parse-only: whitespace / typography

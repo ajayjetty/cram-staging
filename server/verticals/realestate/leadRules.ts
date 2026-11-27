@@ -81,7 +81,7 @@ export function isDueLead(l: Lead & { closed?: boolean }, today: string): boolea
  * compared as YYYY-MM-DD; nothing is read from words.
  */
 /**
- * A TASK FOR A LEAD'S DEAL ON THE LEAD'S NEXT-STEP DAY IS THAT STEP (the realtor's #3525 and #3526: a follow-up made as a
+ * A TASK FOR A LEAD'S DEAL ON THE LEAD'S NEXT-STEP DAY IS THAT STEP (a user's #3525 and #3526: a follow-up made as a
  * task and kept as the lead's next step was listed twice on Today). The open lead of that deal whose next step falls on
  * the task's day takes the task's words (and its time, when one was given) as its next step; nothing else is filed.
  * Null when the deal has no open lead or its step is on another day. Compared by the deal's id and the day only.
@@ -182,7 +182,7 @@ export const same = (a: string | undefined, b: string) => !!a && a.trim().toLowe
 export type Contact = { id: number; name: string; email?: string | null; phone?: string | null };
 
 /**
- * THE PERSON ON A LEAD IS TIED TO THE COMPANY HE NAMED WITH THEM (the realtor's #3764): through the contact entities
+ * THE PERSON ON A LEAD IS TIED TO THE COMPANY HE NAMED WITH THEM (a user's #3764): through the contact entities
  * (contactEntities.ts, migration 0030), by record ids. The company is the contact with exactly that whole name, or
  * added. Says what landed, plainly, and what did not; the lead is kept either way.
  */

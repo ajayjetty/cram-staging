@@ -1,6 +1,6 @@
 /**
  * EVERY COLUMN A RECORD CONTRACT NAMES IS IN THE LIVE TABLES, AND A VALUE READ FROM ANOTHER RECORD IS NEVER COUNTED AS A COLUMN (F4, the
- * realtor's 10-28 turn 19: "column r.party does not exist", 42703). A build check ($0, no database): fails with what it found.
+ * a user's 10-28 turn 19: "column r.party does not exist", 42703). A build check ($0, no database): fails with what it found.
  *  1. The cause: a contract's `reads` (a value read through its own SQL: a round of terms' party, a deal party's name) are listed as
  *     fields with column = their key (queryRecords.ts factsOf), and the count of the other fields on file named them as r."<key>". On a
  *     copy of live, 87 of 1,241 reads failed this way (rounds of terms 54, deals 32, deal parties 1); after, 0.

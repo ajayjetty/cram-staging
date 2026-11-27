@@ -313,7 +313,7 @@ const LISTING_DEALS_NOT_READ = "The deals on this listing could not be read just
 const BOTH_SIDES_NOT_READ = "Whether you are on both sides of this building could not be read just now, so nothing was held to be emailed. Nothing was sent.";
 
 export async function execEmailDocument(biz: Biz, args: EmailDocumentArgs, said = ""): Promise<string> {
-  // A DOCUMENT ON NO DEAL, BY ITS ID (the realtor's #3432/#3434: a PDF made in chat, filed in his documents, and a flyer
+  // A DOCUMENT ON NO DEAL, BY ITS ID (a user's #3432/#3434: a PDF made in chat, filed in his documents, and a flyer
   // made from a file, could not be emailed: only a deal's own documents were ever found). Named by its #id, with no deal.
   if (saidDealId(args.documentId) && args.dealId == null && !args.deal?.trim()) {
     const onNoDeal = await emailDocumentOnNoDeal(biz, args);
@@ -386,7 +386,7 @@ export async function execEmailDocument(biz: Biz, args: EmailDocumentArgs, said 
     .filter((d) => String(d.dealId ?? "") === String(deal.id) || (String(d.kind) === "listing_report" && listingIds.has(String(d.dealId ?? ""))) || (ofDealsSearch && d.id === namedId))
     // parse-only: membership in a typed list of ids, keys or enum values
     .filter((d) => !keys.length || keys.includes(String(d.kind)))
-    // A replaced document is never offered for a send (the realtor's #3539); named by its id, it is said below.
+    // A replaced document is never offered for a send (a user's #3539); named by its id, it is said below.
     .filter((d) => d.status !== "superseded" || (saidDealId(args.documentId) && d.id === readDealId(args.documentId)))
     .sort((a, b) => b.id - a.id);
   // Asked by kind for letters only (no other kind with it): refused before any is listed (1cb).

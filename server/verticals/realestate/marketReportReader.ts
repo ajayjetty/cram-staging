@@ -953,7 +953,7 @@ const NOT_READ = "the read did not finish";
 /** Reports being read or waiting in this process: naming the same file again (its columns passed on) does not start a second read. */
 const reading = new Set<string>();
 /**
- * A READ THAT WAITS SAYS IT WAITS (the realtor's seven reports, 10-05: the strip showed all seven as
+ * A READ THAT WAITS SAYS IT WAITS (a user's seven reports, 10-05: the strip showed all seven as
  * reading while six of them had not begun). Reads no longer wait for each other; their turns wait for a
  * place (READ_CALLS_AT_ONCE). A read that starts when every place is taken, or as many reads are
  * already under way as there are places, is written as waiting, and says it reads once its first turn
@@ -1218,7 +1218,7 @@ export async function readsInProgress(businessId: number): Promise<ReadInProgres
   return out;
 }
 /**
- * THE REPORTS A CHAT TURN LEAVES TO THE READER (the realtor's three PDF reports, 10-06: his chat turn
+ * THE REPORTS A CHAT TURN LEAVES TO THE READER (a user's three PDF reports, 10-06: his chat turn
  * put them in its own sandbox and read them itself, parts 1 of 30 and all 8 of another, 71 and 73
  * second model calls, and ran out of time, while the reader was reading the same reports). Of these
  * uploads (or all, with none passed), each report waiting or being read in the background, with the
@@ -1239,7 +1239,7 @@ export async function heldFromChat(businessId: number, uploadIds?: number[]): Pr
 }
 
 /**
- * A FILE STILL BEING READ IS NEVER OPENED BY THE TURN (the owner's go 10-23, L108: on the realtor's live test a question asked while
+ * A FILE STILL BEING READ IS NEVER OPENED BY THE TURN (the owner's go 10-23, L108: on a user's live test a question asked while
  * three reports were being read opened them in the turn's own sandbox, open_files, 92.7 s and 689K tokens read, $0.39, while their
  * read was reading the same files). The one rule for every turn while a read runs, said in every note of a read under way (heldNote,
  * readsInProgressLine), and kept by open_files, which opens no file whose typed state is being read (chatRouter.ts): what is saved of it so far answers, the read is said as still

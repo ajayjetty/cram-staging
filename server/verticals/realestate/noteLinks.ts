@@ -1,5 +1,5 @@
 /**
- * A NOTE ON A DEAL AND ON A CLIENT SEARCH (the realtor's ask, 10-12 9:00 PM, #3555: a finding kept on a listing's deal and
+ * A NOTE ON A DEAL AND ON A CLIENT SEARCH (a user's ask, 10-12 9:00 PM, #3555: a finding kept on a listing's deal and
  * on a buyer's search, both). A note he keeps (remember) is filed under one person or one building; the note's op link
  * (entities/noteLinkOps.ts) ties it as well to a deal, a client search, a tenant or a building, by their record ids, never
  * by a name: each tie a row of its own (step 6, 10-19: noteLinks, a real foreign key to the record; it was a JSON list on
@@ -12,7 +12,7 @@ import { noteLinks, notes } from "../../../drizzle/schema";
 import { addChild, markChildren, readChildren, type ChildTable } from "../../entities/childRows";
 import { rowsOf } from "../../entities/store";
 
-/** A tenancy and a building too, by id (the realtor's #3762, 10-15). */
+/** A tenancy and a building too, by id (a user's #3762, 10-15). */
 /** A contact and a space too (the knowledge feed, 0130). */
 export type NoteLink = { dealId: number } | { searchId: number } | { tenancyId: number } | { propertyId: number } | { contactId: number } | { listingId: number };
 

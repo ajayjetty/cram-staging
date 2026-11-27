@@ -116,7 +116,7 @@ function computeListingReport(input: {
   const prospects = input.vacancies.flatMap((l) => l.prospects).filter((p) => !madeBySigning(p));
   const open = input.vacancies.filter((l) => !l.closed).flatMap((l) => l.prospects).filter((p) => !madeBySigning(p));
 
-  // A COMPANY'S OWN DEAL ON THE LISTING IS AN ENQUIRY TOO (the realtor's account, 10-12, #3517: three companies each with
+  // A COMPANY'S OWN DEAL ON THE LISTING IS AN ENQUIRY TOO (a user's account, 10-12, #3517: three companies each with
   // their own deal on the listing, and the report to the owner of the building read "Enquiries (0)"). Each company deal
   // opened in the period counts, on the day it was opened, unless that company is already a vacancy's enquirer (by its
   // stored name); so is one still in play counted live. From the stored deals; no word is read.
@@ -335,7 +335,7 @@ export async function execListingReport(biz: Biz, args: Record<string, unknown>,
     .sort((a, b) => b.id - a.id);
   const privates = reports.filter((d) => d.status === "needs_owner" && !!d.slug);
   const earlier = privates[0];
-  // HIS RECOMMENDATION CARRIES TO THE NEW VERSION (the realtor's #3755, 10-15: made again, the words he had put in the
+  // HIS RECOMMENDATION CARRIES TO THE NEW VERSION (a user's #3755, 10-15: made again, the words he had put in the
   // recommendation spot were gone). The newest version's, as stored, unless this call passes a new one.
   const latest = reports.find((d) => d.status !== "withdrawn" && d.status !== "failed");
   const stored = latest ? reportValues.get(latest.id)?.detail?.note : undefined;
@@ -353,7 +353,7 @@ export async function execListingReport(biz: Biz, args: Record<string, unknown>,
   // Filed on the listing's deal (its dealId column), its key, its days and the recommendation it prints (typed, step 6).
   const columns = { dealId: filedOn, ...(offMarket ? { offMarket: true } : {}), heldForOwner: true, heldSaid: LISTING_REPORT_HELD };
   const values = { detail: { listingKey, periodFrom: from, periodTo: today, note: (s as { note?: string | null }).note ?? null } };
-  // MADE AGAIN, IT IS A NEW VERSION, NEVER WRITTEN OVER (the realtor's #3755, 10-15: the private report was replaced in
+  // MADE AGAIN, IT IS A NEW VERSION, NEVER WRITTEN OVER (a user's #3755, 10-15: the private report was replaced in
   // place and what he had on it was gone). Each private report of this listing is kept as its own record, marked
   // replaced by this one (records.ts supersede through change_record, as letters and flyers are), and still opens to
   // him alone at its own link. A published one stays as it is, live at its own link.

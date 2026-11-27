@@ -91,7 +91,7 @@ async function addTask(businessId: number, _row: RecordRow | null, raw: Patch, _
   // A task only our team can do carries a brief, always (New feature 61): without one nothing is filed.
   const { brief, refuse: noBrief } = briefForTask({ kind: args.kind, remind: args.remind, steps: args.briefSteps, needs: args.briefNeeds, doneLooksLike: args.briefDone, proofCheck: args.briefCheck });
   if (noBrief) return refuse(noBrief);
-  // A DAY WITH NO TIME IS KEPT AS A DAY (the realtor's #3515 and #3525): shown with no hour. A REMINDER for it rings at 8:00 AM
+  // A DAY WITH NO TIME IS KEPT AS A DAY (a user's #3515 and #3525): shown with no hour. A REMINDER for it rings at 8:00 AM
   // that day in his zone so it is not missed; a task is due at the day's end. A time he gives later replaces it.
   const dueSaid = String(args.when ?? "").trim();
   const remindAsked = args.remind === true;
@@ -109,7 +109,7 @@ async function addTask(businessId: number, _row: RecordRow | null, raw: Patch, _
     return refuse(`Nothing was filed: the day and time for "${args.title}" could not be understood.\n\n`
       + forClaude(`when came as "${dueSaid.slice(0, 80)}". Pass the day and time in his zone like 2026-10-13T14:00, or the day alone like 2026-10-13 (${HOW_TO_TYPE_A_DAY}); when what he said is not one day, ask him. Then call change_record again now with the same patch and that when.`));
   }
-  // A TASK THAT IS ALREADY A DEAL'S OWN STEP IS THAT STEP (the realtor's #3526): with the deal's id and a day, the trade answers first.
+  // A TASK THAT IS ALREADY A DEAL'S OWN STEP IS THAT STEP (a user's #3526): with the deal's id and a day, the trade answers first.
   const onDeal = args.dealId;
   const taskDay = dayOnly ?? (due ? new Intl.DateTimeFormat("en-CA", { timeZone: safeZone(tz) }).format(due) : null);
   const trade = onDeal != null || args.waitsOn || args.tenancyId != null || args.propertyId != null ? await tradeOf(businessId) : null;
@@ -149,7 +149,7 @@ async function addTask(businessId: number, _row: RecordRow | null, raw: Patch, _
     const t3 = read.length === 1 ? await tradeOf(businessId) : null;
     if (t3?.buildingOfTask) onBuilding = await t3.buildingOfTask(businessId, read[0]);
   }
-  // THE CLIENT SEARCH IT IS FOR, LINKED BY CODE (BUILD-1031 rule 1C; the realtor's test 10-29: two follow-ups made while working on a
+  // THE CLIENT SEARCH IT IS FOR, LINKED BY CODE (BUILD-1031 rule 1C; a user's test 10-29: two follow-ups made while working on a
   // client's search were stored on no search and no client, so the search's handoff never saw them): with no tenancy or record it waits
   // on, the one client search this turn changed or read by #id, and its client when no contact was passed. Two or more: none is picked.
   let onSearch: { id: number; label: string; clientContactId: number | null; clientName: string | null; dealId?: number | null } | null = null;
@@ -173,7 +173,7 @@ async function addTask(businessId: number, _row: RecordRow | null, raw: Patch, _
     catch { return refuse(`Your tenants could not be read just now, so "${args.title}" was not filed. Try again in a moment.`); }
     if (!onTenancy) return refuse(`There is no tenant #${args.tenancyId}, so "${args.title}" was not filed yet. It can be filed without a tenant.\n\n${forClaude("ask him which tenant it is about, or call again without tenancyId.")}`);
   }
-  // WHAT IT WAITS ON (the realtor's #3551/#3552): the record Claude tied by its #id, found by the trade; one open task per tie.
+  // WHAT IT WAITS ON (a user's #3551/#3552): the record Claude tied by its #id, found by the trade; one open task per tie.
   let tie: TaskTie | null = null;
   if (args.waitsOn) {
     const found = trade?.taskWaitsOn ? await trade.taskWaitsOn(businessId, args.waitsOn.kind, args.waitsOn.id).catch((e: unknown) => {
@@ -185,7 +185,7 @@ async function addTask(businessId: number, _row: RecordRow | null, raw: Patch, _
     const already = await openTaskTiedTo(businessId, tie.kind, tie.id);
     if (already) return refuse(`Nothing new was filed: "${already.title}" is already on Today. ${tieLine(tie)}\n\n${forClaude(`that task is #${already.id}; change_record with kind task and targetId ${already.id} changes its title, day or priority.`)}`);
   }
-  // WHO IT IS FOR (the realtor's #3527): his contact by #id; one not in his contacts files nothing and is said.
+  // WHO IT IS FOR (a user's #3527): his contact by #id; one not in his contacts files nothing and is said.
   let forWho: TaskFor | null = null;
   if (args.contactId != null) {
     let people: Array<{ id: number; name: string }>;
@@ -205,7 +205,7 @@ async function addTask(businessId: number, _row: RecordRow | null, raw: Patch, _
     if (!forWho && links.clientContactId != null && links.clientName) forWho = { id: links.clientContactId, name: links.clientName };
   }
   if (!forWho && onSearch?.clientContactId) forWho = { id: onSearch.clientContactId, name: onSearch.clientName ?? onSearch.label };
-  // WHAT IT IS MADE FROM (the realtor's #3759): the record's kind, #id and term, kept on the task and said on its line.
+  // WHAT IT IS MADE FROM (a user's #3759): the record's kind, #id and term, kept on the task and said on its line.
   const madeFrom = sourceArg(args.source);
   if (madeFrom && "bad" in madeFrom) return refuse(`Nothing was filed for "${args.title}".\n\n${forClaude(`${madeFrom.bad}. source is {"kind":"<the record>","id":<its #id>,"term":"<the part of it>"}.`)}`);
   const lineage = await lineageOf(biz, args.platform);

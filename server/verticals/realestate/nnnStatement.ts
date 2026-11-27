@@ -1,5 +1,5 @@
 /**
- * THE YEAR'S NNN STATEMENTS (the realtor's account, 10-12, #3524: "individual 2025 NNN reconciliation statements for all
+ * THE YEAR'S NNN STATEMENTS (a user's account, 10-12, #3524: "individual 2025 NNN reconciliation statements for all
  * three tenants (property's total expenses, the tenant's share, amount already collected, the resulting balance), plus an
  * owner summary"). Made by calculate's nnn_reconciliation when it reconciles by what each tenant paid: one statement for each tenant whose
  * payment is on file, and one summary for the owner of the building. Each is a filed document (kind nnn_statement),
@@ -152,7 +152,7 @@ export async function fileNnnStatements(businessId: number, r: NnnReconciliation
     filed.push({ id, title: s.title, slug, who: s.audience === "owner" ? "Owner summary" : s.tenant!.who, over, key });
   }
   if (!filed.length) return ["I could not file the statements just now; nothing was saved. The figures above are from the records. Ask again in a moment for them."];
-  // THE EARLIER ONES THIS RUN REPLACES (the realtor's rerun, 10-12, #3538): a statement of the same building and year
+  // THE EARLIER ONES THIS RUN REPLACES (a user's rerun, 10-12, #3538): a statement of the same building and year
   // filed before under another name ("Unit TENANTA") is taken off the shelf, marked as replaced by this run, and can be
   // brought back. One he published is not touched: it is named, for him to take down.
   const yearKey = `${r.propertyLabel.toLowerCase()}|${r.periodLabel}|`;

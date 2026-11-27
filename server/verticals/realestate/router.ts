@@ -248,7 +248,7 @@ export const dealsRouter = router({
           };
         }),
         ...allDocs
-          // Its own deal, or one it was put on as well, by id (the document op put_on_deal; the realtor's #3757).
+          // Its own deal, or one it was put on as well, by id (the document op put_on_deal; a user's #3757).
           .filter((d) => onDeal(d, deal.id))
           .map((d) => ({
             key: `doc-${d.id}`, title: d.title, kind: d.kind, at: d.createdAt,

@@ -3186,7 +3186,7 @@ const businessRouter = router({
       try {
         if (chat) text = chat.text;
         else ({ text, pages: pageCount } = await extractDocumentTextAndPages(input.fileName, input.mimeType, buffer));
-        // A NUL character cannot be stored or indexed (the realtor's PDF reports, 10-04).
+        // A NUL character cannot be stored or indexed (a user's PDF reports, 10-04).
         // parse-only: whitespace / typography
         text = text.replace(/\u0000/g, "");
       } catch (err) {
@@ -5074,10 +5074,10 @@ const dashboardRouter = router({
               open: input.open ?? null,
               // Files sent with his words: Claude may open them in its sandbox, which takes longer than a plain call.
               // A file sent again while the turn it came with still handles it is named in the fact note
-              // only: not put in this turn's sandbox, not attached, not opened again (the realtor's hour, 10-07).
+              // only: not put in this turn's sandbox, not attached, not opened again (a user's hour, 10-07).
               // parse-only: ids in a list
               filesSent: files.filter((f) => !held.already.includes(f.id)).map((f) => f.id),
-              // The photos he sent, every one, for the sandbox too (the realtor's second try, 10-11).
+              // The photos he sent, every one, for the sandbox too (a user's second try, 10-11).
               ...(photosSent.length ? { photosSent: photosSent.map((p) => ({ id: p.id, name: p.name, storageKey: p.storageKey })) } : {}),
               filesInHand: held.already,
               // The messages just before this one whose AI call failed, for Claude to tell him and offer.

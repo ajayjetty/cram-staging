@@ -1,5 +1,5 @@
 /**
- * HIS WHOLE STATEMENT IS KEPT ON A SAY, AND RECALL SCRIPTS NO FAILURE (BUILD-1031 W6 and rule 3; the realtor's test 10-29: the say Claude passed
+ * HIS WHOLE STATEMENT IS KEPT ON A SAY, AND RECALL SCRIPTS NO FAILURE (BUILD-1031 W6 and rule 3; a user's test 10-29: the say Claude passed
  * cut the sentence naming who called, so a later question who asked for the change had nothing on file; recall told the model to say "the
  * search failed" while the notes were still read). A build check ($0, no database, no model): fails with what it found.
  *  - a change_record call carries his message of the turn to the op (ApplyCtx.said), and a client search's say keeps that message's words,

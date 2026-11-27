@@ -1,5 +1,5 @@
 /**
- * A FORM CHECK AT UPLOAD (Improvement 162; the realtor's session, 10-09: he learned what a form's blanks are
+ * A FORM CHECK AT UPLOAD (Improvement 162; a user's session, 10-09: he learned what a form's blanks are
  * only from the first letter drafted on it, and a form whose blanks could not be named came back the same
  * every time).
  *
@@ -252,7 +252,7 @@ export async function placeTenancyBlanks(businessId: number, tpl: FormRow, blank
 }
 
 /**
- * THE BLANKS STILL BLANK, ONE LINE OF THE FORM ONCE (the realtor's #3749, 10-15: "two versions of the Commissions line
+ * THE BLANKS STILL BLANK, ONE LINE OF THE FORM ONCE (a user's #3749, 10-15: "two versions of the Commissions line
  * show up"; the form has it once, with two blanks in it, and each blank was listed by its own line). Blanks standing in
  * one line of the form are said together under that line, with how many; a blank alone in its line as before. Where a
  * blank stands is found as text (its token and the words before it on the form), nothing is read for meaning. Pure.
@@ -300,7 +300,7 @@ export async function formSample(businessId: number, tpl: FormRow, dealId: numbe
   if (changed.length) lines.push("", "Each line that changes, as it would read:", ...changed.map((l) => `- ${l}`));
   else lines.push("", "No line of the form changes from this deal: nothing on it fills a blank yet.");
   if (blank.length) lines.push("", `**Still blank on this deal:** ${blank.join("; ")}.`);
-  // AGREED TERMS WITH NO LINE ON THE FORM ARE SAID, WITH WHERE THEY GO (the realtor's #3749: free rent and the yearly
+  // AGREED TERMS WITH NO LINE ON THE FORM ARE SAID, WITH WHERE THEY GO (a user's #3749: free rent and the yearly
   // increases "don't show up anywhere in the preview").
   if (out.placedInOther?.length) lines.push("", `No blank of your form is placed on ${terms(out.placedInOther)}, so ${out.placedInOther.length === 1 ? "it goes" : "they go"} under Other: ${out.placedInOther.join("; ")}.`);
   if (out.addedTerms?.length) lines.push("", `No blank of your form is placed on ${terms(out.addedTerms)} or on an Other line, so ${out.addedTerms.length === 1 ? "it goes" : "they go"} on an added "Additional terms" line after the last term: ${out.addedTerms.join("; ")}.`);

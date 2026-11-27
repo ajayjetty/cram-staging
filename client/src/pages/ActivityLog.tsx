@@ -13,7 +13,6 @@ import { toast } from "sonner";
 /**
  * The Activity Log, everything the crew did, who did it, when, and for which goal.
  * Data source: dashboard.activity (dashboardFeed minus the owner's own messages).
- * Mockup: "Next Phase - Planning Phase/new-assistant-ui-and-proposed-answer-format.html",
  * the Activity Log tab.
  */
 

@@ -1,4 +1,4 @@
--- A round's own "accepted on" date (the owner, 10-08: "ye add the column"). The realtor read the day a round
+-- A round's own "accepted on" date (the owner, 10-08: "ye add the column"). A user read the day a round
 -- was typed in as the day the deal was accepted: a round had no date of its own. The owner runs it:
 --   npx tsx scripts/db-migrate.ts
 --

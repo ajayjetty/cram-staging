@@ -1,5 +1,5 @@
 /**
- * EVERYONE ON AN ASSIGNMENT, AND WHAT MOVES BETWEEN THEM (New feature 74; the realtor's own
+ * EVERYONE ON AN ASSIGNMENT, AND WHAT MOVES BETWEEN THEM (New feature 74; a user's own
  * list of core workflows, 10-01, second pass: the work involves clients, brokers, landlords,
  * attorneys, vendors, cities, title and escrow, and the system must keep continuity as
  * information moves between them).
@@ -40,7 +40,7 @@ const DAY_MS = 86_400_000;
  * is owed and by whom (`by`: they owe it, or he owes it to them); the day it went or the owing began, and the day it is
  * due; when it was written and came back (the order within one day, the test lane on #3608, 10-13); what came back and
  * when (the item is done); whose side they act for (break 59, 10-05); and WHAT THEY SAID OR ASKED, A DISCUSSION AND NEVER
- * AN OFFER (the realtor's flow 2 on the test lane, 10-12): not a round, and no term reads it.
+ * AN OFFER (a user's flow 2 on the test lane, 10-12): not a round, and no term reads it.
  */
 export type ExchangeItem = ItemRow;
 export type Exchange = { dealId: number; dealTitle: string; items: ExchangeItem[] };

@@ -15,7 +15,7 @@ Release: **0.1.0** (first public release). State on 2026-11-21: not published.
 | Account wall on by default, tested | `pnpm test` (`wall-accounts.test.ts`) | Done, passes |
 | Nothing sent without a yes, tested | `pnpm test` (`no-send-without-yes.test.ts`) | Done, passes |
 | One command, no keys | Fresh clone, `pnpm install --frozen-lockfile`, `pnpm demo`, sign in | Done 2026-11-20 on one machine |
-| Tests that ship are green | `pnpm test`, `pnpm run test:design`, `pnpm run checks`, `pnpm check` | See STATUS.md for the last run |
+| Tests that ship are green | `pnpm test`, `pnpm run test:design`, `pnpm run checks`, `pnpm check` | See `quality/EVIDENCE.md` for the last run |
 | Hand test | The owner follows `MANUAL_TEST.md` start to finish | Not done by the owner. Walked by the build session at desktop and phone width on 2026-11-21 |
 | Known issues current | `KNOWN_ISSUES.md` re-read against the code | Done 2026-11-21 |
 | Demo data is made up | `pnpm test` (`demo-data.test.ts`) | Done, passes |
@@ -43,4 +43,4 @@ Release: **0.1.0** (first public release). State on 2026-11-21: not published.
 ## After
 
 - Tag every change. Re-test the one-command setup on each release.
-- Keep `KNOWN_ISSUES.md` and `STATUS.md` current.
+- Keep `KNOWN_ISSUES.md` current.

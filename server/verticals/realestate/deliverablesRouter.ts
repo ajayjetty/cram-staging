@@ -348,7 +348,7 @@ export const deliverablesRouter = router({
           businessId: biz.id, deliverableId: row.id, sections: sections as never,
           checkText: (sections as { checkText?: string }).checkText ?? "",
         });
-        // Searchable the moment it exists. A document the realtor cannot ask about is
+        // Searchable the moment it exists. A document a user cannot ask about is
         // a document they have to go and open.
         void indexChunks(biz.id, splitIntoChunks(flattenSections(sections)).map((text, ord) => ({
           sourceType: "deliverable" as const, sourceId: row.id, ord, label: row.title, text,
@@ -418,7 +418,7 @@ export const deliverablesRouter = router({
           businessId: biz.id, deliverableId: row.id, sections: sections as never,
           checkText: (sections as { checkText?: string }).checkText ?? "",
         });
-        // Searchable the moment it exists. A document the realtor cannot ask about is
+        // Searchable the moment it exists. A document a user cannot ask about is
         // a document they have to go and open.
         void indexChunks(biz.id, splitIntoChunks(flattenSections(sections)).map((text, ord) => ({
           sourceType: "deliverable" as const, sourceId: row.id, ord, label: row.title, text,
@@ -669,7 +669,7 @@ export const deliverablesRouter = router({
           checkText: (sections as { checkText?: string }).checkText ?? "",
           legalFlags: (sections as { legalFlags?: never[] }).legalFlags ?? [],
         });
-        // Searchable the moment it exists. A document the realtor cannot ask about is
+        // Searchable the moment it exists. A document a user cannot ask about is
         // a document they have to go and open.
         void indexChunks(biz.id, splitIntoChunks(flattenSections(sections)).map((text, ord) => ({
           sourceType: "deliverable" as const, sourceId: row.id, ord, label: row.title, text,
@@ -735,7 +735,7 @@ export const deliverablesRouter = router({
           businessId: biz.id, deliverableId: row.id, sections: sections as never,
           checkText: (sections as { checkText?: string }).checkText ?? "",
         });
-        // Searchable the moment it exists. A document the realtor cannot ask about is
+        // Searchable the moment it exists. A document a user cannot ask about is
         // a document they have to go and open.
         void indexChunks(biz.id, splitIntoChunks(flattenSections(sections)).map((text, ord) => ({
           sourceType: "deliverable" as const, sourceId: row.id, ord, label: row.title, text,
@@ -840,7 +840,7 @@ export async function fileLandlordReport(biz: NonNullable<Awaited<ReturnType<typ
       businessId: biz.id, deliverableId: row.id, sections: sections as never,
       checkText: (sections as { checkText?: string }).checkText ?? "",
     });
-    // Searchable the moment it exists. A document the realtor cannot ask about is
+    // Searchable the moment it exists. A document a user cannot ask about is
     // a document they have to go and open.
     void indexChunks(biz.id, splitIntoChunks(flattenSections(sections)).map((text, ord) => ({
       sourceType: "deliverable" as const, sourceId: row.id, ord, label: row.title, text,

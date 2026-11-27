@@ -1,5 +1,5 @@
 {
- "from": "rc1023_livecopy_integ22",
+ "from": "a copy of the engine database",
  "migrationsApplied": "161",
  "tables": {
   "accountInvites": [

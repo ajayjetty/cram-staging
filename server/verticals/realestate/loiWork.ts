@@ -12,7 +12,7 @@
  * templatesRouter.generate ships with, for the same reason.
  *
  * The reply IS the check: every blank, what went into it, and what is still standing
- * open, because the whole safety story of the template filler is that the realtor reads
+ * open, because the whole safety story of the template filler is that a user reads
  * that list before the letter leaves the building.
  */
 import { optionalRead } from "../../notRead";
@@ -473,7 +473,7 @@ export async function letterOrderOf(biz: Biz, args: Record<string, unknown>): Pr
   const dealId = idOf(args.dealId), contactId = idOf(args.contactId), uploadId = idOf(args.uploadId);
   if ((dealId == null) === (contactId == null)) return { ask: `No letter was drafted: a letter is for one deal or for one person with no deal. ${noteForClaude("pass the deal in dealIds or the person in contactIds, one of them.")}` };
   if ((idOf(args.templateId) == null) === (uploadId == null)) return { ask: `No letter was drafted: it is filled on one form. ${noteForClaude("pass his form in templateIds, or the Word form he sent in uploadIds, one of them.")}` };
-  // THE WORD FORM HE SENT, FILED AS HIS FORM AND USED (the realtor's run, 10-05; kept by the desk's sweep 11-02): one filed before from the same file is that form.
+  // THE WORD FORM HE SENT, FILED AS HIS FORM AND USED (a user's run, 10-05; kept by the desk's sweep 11-02): one filed before from the same file is that form.
   let templateId = idOf(args.templateId);
   if (uploadId != null) {
     const filed = await (await import("./docWork")).templateFromUpload(biz.id, uploadId, "loi");
@@ -540,7 +540,7 @@ const PICTURE_KEPT = "Your form's header or footer also holds a picture (a logo)
 /** Said with every letter's result: a letter is made and changed here, never as a file of Claude's own (the flyer rule, -21). */
 const LETTER_REDO = "a letter is made and changed only by fill_letter (the deal and his form, each by #id), after its terms go on the deal with save_round (its figures, words and days as typed lists); never build a letter file yourself: a file made in your sandbox is not his letter and is not filed on the deal";
 /**
- * EVERY fill_letter RESULT SAYS IT, THE STOPS TOO (the realtor's #3756, 10-15: it was said with the letter only, a stop came
+ * EVERY fill_letter RESULT SAYS IT, THE STOPS TOO (a user's #3756, 10-15: it was said with the letter only, a stop came
  * back, and the letter was built by hand). withRedo adds it; stopFor also types the result as a stop asking for a
  * corrected call (turnPayload.ts markStoppedForCorrection), so the loop runs a resend of it again.
  */
@@ -586,7 +586,7 @@ export async function execDraftLoi(
    *
    * This used to refuse to draft while any blank stood, list the template's own sentences
    * as field names ("We are pleased to provide the followin…"), and wait for "draft it
-   * anyway". The owner and the realtor, 2026-09-25: confusing, generic, garbage. Now the
+   * anyway". The owner and a user, 2026-09-25: confusing, generic, garbage. Now the
    * letter is always drafted, its blanks stay visible in the file, and the reply names each
    * one in plain words with the one sentence that fills it. One sentence can fill them all.
    */

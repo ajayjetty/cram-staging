@@ -1,5 +1,5 @@
 /**
- * Today, on the web, in four tabs (New feature 1; Next Phase - Planning Phase/PLAN-today-tasks.md).
+ * Today, on the web, in four tabs (New feature 1
  * Same server call the phone reads (`mobile.today`), same buttons, so a task done here and
  * one done on the phone are the same row.
  *

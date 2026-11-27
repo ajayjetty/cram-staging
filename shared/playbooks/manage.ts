@@ -1,6 +1,6 @@
 /**
  * GOAL 2 · MANAGE CUSTOMERS, tactics 100-142, transcribed 1:1 from
- * "Next Phase - Planning Phase/PLAYBOOK-CATALOG.md". The vertical-workflows entries
+ * The vertical-workflows entries
  * carry `verticals` derived from the doc's per-industry section headers; the
  * integrations-spine pair (131-132) is deliberately unmarked, it serves all verticals.
  */

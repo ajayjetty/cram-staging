@@ -401,7 +401,7 @@ export type Resolved = {
   /** options with no stated rate, so no implied monthly cost. */
   budgetUncomputed: number;
   /**
-   * An ALL-IN budget against a rent on an NNN basis (the realtor's three reports, 10-06: the $23,000
+   * An ALL-IN budget against a rent on an NNN basis (a user's three reports, 10-06: the $23,000
    * all-in cap was checked against base rent times size on NNN rows). The option labels whose NNN
    * charges are not stated: their all-in cost is unknown, never the base rent, and they neither fit
    * nor fail the budget. A stated charge (the row's opexPerSf) is added to the base instead.
@@ -662,7 +662,7 @@ export function resolveOptions(
     // arithmetic shown. Only when the file's rates are monthly; only from its figures.
     if (budgetReq && !out.budgetProblem) {
       // An all-in budget (Claude's typed budgetAllIn) against a rent quoted NNN: the row's own basis
-      // as Claude read it, never the requirement's (the realtor's case, 10-06: Industrial Gross rows with
+      // as Claude read it, never the requirement's (a user's case, 10-06: Industrial Gross rows with
       // no basis on the row took the requirement's NNN). Base rent is not all-in.
       // WHAT THE TENANT PAYS BESIDE THE RENT IS THE BASIS'S STORED MEANING, never its word: costs
       // on top (NNN, Absolute Net when so stated) add the operating costs; a basis whose meaning is not known says so and is not
@@ -719,7 +719,7 @@ export function resolveOptions(
     // it: a count above zero is the feature, a zero is stated and absent. Anything else in the
     // column is left unjudged (the row keeps it as written). No word in the row claims a feature,
     // unless Claude said what the word means (ColumnMap.meanings: "yes" or "no", kept as `_meant:`).
-    // A NEED COUNTED FROM THE COUNTS HIS LISTINGS HOLD (requirement.ts SUMMABLE; the realtor, 10-09: "a minimum of
+    // A NEED COUNTED FROM THE COUNTS HIS LISTINGS HOLD (requirement.ts SUMMABLE; a user, 10-09: "a minimum of
     // two loading doors" over a report that prints docks and drive-ins apart). Claude said which stored counts the
     // need means; here they are added and the sum is compared with the need's figure (one, when it said none).
     // Enough from the counts that are stated meets it; every count stated and still short is stated as short;
@@ -1547,7 +1547,7 @@ function fillPlace(kept: Record<string, unknown>, other: Record<string, unknown>
 
 
 /**
- * HIS LISTING ROWS AS BUILDINGS TO RANK (the realtor's run, 10-05). Every row query_records counts
+ * HIS LISTING ROWS AS BUILDINGS TO RANK (a user's run, 10-05). Every row query_records counts
  * is read; a building in several rows (two suites, or the same space in several files) is one option
  * carrying each other row as its own listing, so the ranking stands it on the listing that fits
  * (listingThatFits) and every map keyed by label holds one building. Pure.

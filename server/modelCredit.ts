@@ -203,7 +203,7 @@ export const capPeriod = (): CapPeriod => ((process.env.MODEL_CAP_PERIOD ?? "").
 /**
  * Whose spend the cap counts: "account" (each business on its own, the default) or "platform"
  * (every account's model spend together, rows with no business too; the owner, 10-16: "$20
- * total, meaning the tester, the realtor and me combined, can use 20 bucks a day").
+ * total, meaning the tester, a user and me combined, can use 20 bucks a day").
  */
 type CapScope = "account" | "platform";
 export const capScope = (): CapScope => ((process.env.MODEL_CAP_SCOPE ?? "").trim().toLowerCase() === "platform" ? "platform" : "account");

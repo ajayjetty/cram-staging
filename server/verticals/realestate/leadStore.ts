@@ -34,7 +34,7 @@ export type Lead = {
   lostWhy?: string;
   /**
    * His agreement: its own terms as he said them (keyed as a letter's terms are: commissions, term ...), its title and the
-   * day it was filed, and its own start and end days (the realtor's #3531), each YYYY-MM-DD.
+   * day it was filed, and its own start and end days (a user's #3531), each YYYY-MM-DD.
    */
   agreement?: { terms: Record<string, string>; filedOn?: string; title?: string; startsOn?: string; endsOn?: string };
 };

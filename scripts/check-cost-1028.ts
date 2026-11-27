@@ -1,5 +1,5 @@
 /**
- * THE COST FIXES OF 10-27 (the realtor's turns 4 and 5 on a test account), KEPT IN THE BUILD. A build check ($0, no database, no model): fails
+ * THE COST FIXES OF 10-27 (a user's turns 4 and 5 on a test account), KEPT IN THE BUILD. A build check ($0, no database, no model): fails
  * with what it found, then checks the pure rules on cases.
  *  A1 a list of rows comes back by rows, never cut by characters (the desk 10-31, the owner's rule 1): its whole page (its limit), the total
  *     and the offset of the next; both query tools take an offset, so every row stays reachable.

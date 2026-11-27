@@ -253,7 +253,7 @@ registerHoldRefusal("email_person", async (_businessId, args) => {
   const why = String(a.toProblem ?? "").trim();
   // A "no longer available" message a signing holds has its own path (verticals/realestate/entities/dealSigning.ts) and is left alone.
   if (!why || (args as { letdown?: unknown }).letdown) return null;
-  // A LETTER WITH NO ADDRESS IS KEPT AS A DRAFT (the realtor's account, 10-12, #3551: "save the three letters for sending
+  // A LETTER WITH NO ADDRESS IS KEPT AS A DRAFT (a user's account, 10-12, #3551: "save the three letters for sending
   // without email addresses on file", and nothing kept them). The desk's word: the rule of stable-29 (a draft kept when a
   // tenant has no contact) carried to letters. Kept on Today with its words; it is not a held send, and nothing can go
   // until there is an address. Several people of a name, an address not his or not on file, and contacts that could not

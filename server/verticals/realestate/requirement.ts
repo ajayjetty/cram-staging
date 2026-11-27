@@ -372,7 +372,7 @@ export type TypedCriteria = {
 const COUNTED = new Set(["clearHeightFt", "dockDoors", "parkingSpaces"]);
 /**
  * THE COUNTS HIS LISTINGS HOLD THAT A NAMED NEED CAN BE COUNTED FROM, each by its name and the field it is kept in
- * (the realtor, 10-09: "a minimum of two loading doors"; his reports print docks and drive-ins apart, and nothing
+ * (a user, 10-09: "a minimum of two loading doors"; his reports print docks and drive-ins apart, and nothing
  * stored is called loading doors). WHICH of them a need means is Claude's to say on the need (`counts`); our code
  * adds the counts it was told and compares the sum with the need's figure. It holds no meaning of any word.
  */

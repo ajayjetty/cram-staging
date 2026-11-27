@@ -209,7 +209,7 @@ async function gatedSay(businessId: number, patch: Patch, ctx: ApplyCtx): Promis
   // A street address in a place rule gets its point from code (addressPoint.ts), never from Claude.
   if (Array.isArray(p.placeRules) && p.placeRules.length) await (await import("../addressPoint")).placeAddressRules(businessId, p as { placeRules?: unknown });
   // HIS WHOLE STATEMENT IS KEPT: the words of the say are his message of the turn, set by code, never
-  // Claude's excerpt of it (the realtor's test 10-29: the sentence naming who called was cut from the say Claude passed,
+  // Claude's excerpt of it (a user's test 10-29: the sentence naming who called was cut from the say Claude passed,
   // and a later question who asked for the change had nothing on file). Claude's words for it are kept only off a turn.
   const turnWords = (await import("../../../attachedTurn")).hisWordsOf(ctx.said);
   // Off a turn, Claude's own words for it; none passed is none, never the op's reason.

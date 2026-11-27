@@ -1,6 +1,6 @@
 /**
  * A PDF CLAUDE'S CODE WROTE IN A CHAT'S SANDBOX IS FILED IN HIS LIBRARY (the owner's word, 10-11, the quick path for the
- * realtor's brochure). A file Claude's code leaves in its output folder comes back to us as a file id (sandboxFiles.ts);
+ * a user's brochure). A file Claude's code leaves in its output folder comes back to us as a file id (sandboxFiles.ts);
  * only the report reader ever read one back. A brochure Claude laid out in a chat's sandbox came back to nobody: no
  * Library row, nothing he could open. Now each PDF a turn's code wrote is kept privately and filed as a document, as a
  * packet already is (one PDF kept as bytes, served at /d/<slug>.pdf), and the turn carries the usual card: Open, Download

@@ -1,7 +1,7 @@
 /**
  * THE RANKING KEPT WITH THE SEARCH, AND WHAT CHANGED (New feature 45).
  *
- * The realtor, 09-30: "Update the client requirements, reevaluate the available options, and
+ * A user, 09-30: "Update the client requirements, reevaluate the available options, and
  * tell me what changed from your original recommendations." Nothing could: a ranking lived in
  * the reply and nowhere else, so the comparison was Claude's memory of a message.
  *

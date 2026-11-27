@@ -42,7 +42,7 @@ const when = (at: Date | string | null | undefined, tz?: string | null): string 
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...shownZone(tz) }) : "";
 };
 
-/** A replaced document, by the newer one's #id (the realtor's #3539). Pure. */
+/** A replaced document, by the newer one's #id (a user's #3539). Pure. */
 const replacedWord = (d: { supersededBy?: number | null }): string => `replaced by #${String(d.supersededBy ?? "").trim() || "?"}`;
 
 /** What a row says about itself beside its own title; the kind word left off when the title opens with it. Pure. */
@@ -466,7 +466,7 @@ async function oneDocument(businessId: number, row: RecordRow, tz: string): Prom
     // What went on it (the tester's #3706): a filled letter's own blanks with their values, kept when it was filled.
     ...(fields.length ? [(await import("../tenancyLetter")).filledSaidOf(fields as unknown[])].filter(Boolean) : []),
     ...(sources.checked ? [] : ["Whether it is out of date could not be checked just now.", "", OUT_OF_DATE_NOT_CHECKED_NOTE]),
-    // A flyer's lines and page, from what was stored when it was made (the realtor's #3743).
+    // A flyer's lines and page, from what was stored when it was made (a user's #3743).
     ...(String(d.kind) === "flyer" ? await flyerReviewOf(businessId, d.id) : []),
   ];
   return { text: replyWithCard(card, lines) ?? [...lines, `Open it: ${url}`].join("\n") };

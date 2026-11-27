@@ -19,7 +19,6 @@
  * carries every card, approval and clarify path in the product. Nothing about the old
  * screen changes while this one is proved out.
  *
- * Plan: `Next Phase - Planning Phase/PLAN-ui-chat-first.md`.
  */
 import { useEffect, useRef, useState } from "react";
 import { PanelLeft } from "lucide-react";

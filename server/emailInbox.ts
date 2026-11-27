@@ -1,6 +1,5 @@
 /**
  * EMAIL IN (customer support push 3; New features 29 and 36;
- * Next Phase - Planning Phase/PLAN-customer-support.md).
  *
  * The owner's decision (09-28): each account gets its own forwarding address, picked up
  * internally. The owner forwards the business's customer inbox to it; a customer's email

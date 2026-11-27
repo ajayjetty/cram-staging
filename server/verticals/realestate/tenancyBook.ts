@@ -1,6 +1,6 @@
 /**
  * LATE RENT AND LEASE RENEWALS, FROM THE TENANCY RECORDS (New features 53 and 52; the plans are
- * Next Phase - Planning Phase/PLAN-new-feature-53-late-rent.md and PLAN-new-feature-52-lease-renewals.md).
+ * and PLAN-new-feature-52-lease-renewals.md).
  *
  * Built on the records, as the desk asked: a tenant's balance, promises, reminders and where
  * a renewal stands are typed facts on the tenancy itself (JSON on its unused `notes` column;
@@ -178,7 +178,7 @@ export async function execRemindLateRent(biz: Biz, args: Record<string, unknown>
   const channel: "sms" | "email" | null = form ? "email" : contact?.phone ? "sms" : contact?.email ? "email" : null;
   // Why there is nowhere to send it, said as it is: two contacts of one name are never guessed between.
 
-  // A DRAFT IS KEPT EVEN WITH NOWHERE TO SEND IT (the realtor's #3542: "refused because Broadway Coffee has no phone
+  // A DRAFT IS KEPT EVEN WITH NOWHERE TO SEND IT (a user's #3542: "refused because Broadway Coffee has no phone
   // number or email"). Kept on Today as a draft with its words; it is not a held send, and nothing can go until he adds
   // a phone or email, which is said.
   if (!contact || !channel) {

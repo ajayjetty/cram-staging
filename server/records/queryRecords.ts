@@ -801,7 +801,7 @@ async function readOne(ctx: Ctx, c: EntityContract, kind: RecordKind, args: Quer
     }
     if (noneHold.length && ids.length) {
       const shown = new Set([...selected, ...(otherFactsOn && otherKey ? [otherKey] : [])]);
-      // A VALUE READ FROM ANOTHER RECORD IS NO COLUMN OF THE TABLE (F4, the realtor's 10-28 turn 19: a round of terms' "party", read through
+      // A VALUE READ FROM ANOTHER RECORD IS NO COLUMN OF THE TABLE (F4, a user's 10-28 turn 19: a round of terms' "party", read through
       // its own SQL, was counted as r."party" and the database refused the whole count, 42703): counted through its SQL, as its rows read it.
       const others = facts.filter((f) => f.column && !shown.has(f.key) && f.key !== c.labelField && !c.reads?.[f.key]);
       if (others.length) {

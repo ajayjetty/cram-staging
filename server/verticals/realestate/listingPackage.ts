@@ -1,5 +1,5 @@
 /**
- * A LISTING'S MARKETING PACKAGE, MADE THROUGH ITS TOOL AND FILED ON THE LISTING (fill_document listing_package; the realtor's
+ * A LISTING'S MARKETING PACKAGE, MADE THROUGH ITS TOOL AND FILED ON THE LISTING (fill_document listing_package; a user's
  * #3754: "updated internal marketing package" for a lease listing ran only reads, then a Word file was built by hand in
  * the sandbox and could not be filed on the listing). There was no tool for it: the offering memorandum is a sale's
  * package made only on the documents desk, and the flyer is one page for others. This is the smallest honest path:

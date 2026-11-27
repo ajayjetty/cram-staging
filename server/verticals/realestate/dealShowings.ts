@@ -1,5 +1,5 @@
 /**
- * A SHOWING ON A COMPANY'S OWN DEAL (R11, the owner's go, 10-12). The realtor's company had its own deal on his listing;
+ * A SHOWING ON A COMPANY'S OWN DEAL (R11, the owner's go, 10-12). A user's company had its own deal on his listing;
  * "the restaurant completed their tour" had nowhere to go, so Claude opened a vacancy and put the company on it a second
  * time, and still could not log the tour without a booked time. Now the deal's own op showing (entities/dealShowingOps.ts)
  * records it on that deal: held (a day past, or no day said) or ahead (a day to come). A held showing whose day he did not say is kept with
@@ -43,7 +43,7 @@ export function sayDealShowing(s: DealShowing, tz: string): string {
 }
 
 /**
- * WHO ATTENDS A SHOWING, BY CONTACT ID (the realtor's #3755, 10-15: a showing had no attendee, so nobody was listed).
+ * WHO ATTENDS A SHOWING, BY CONTACT ID (a user's #3755, 10-15: a showing had no attendee, so nobody was listed).
  * Claude passes the ids; each must be one of the deal's parties or a person tied to a company party (the contact door's op tie).
  * An id that is neither records nothing and is said, with the people it can be. Names are the ones on file.
  */

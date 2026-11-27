@@ -1,6 +1,6 @@
 /**
  * THE RECORDS A TURN WORKED ON, FOR ITS NEXT STEPS (the owner, 10-10: what is offered next is about the last turn;
- * the realtor's own chat, 10-09: under replies about a NEW buyer, who had no deal yet, the Next buttons offered
+ * a user's own chat, 10-09: under replies about a NEW buyer, who had no deal yet, the Next buttons offered
  * another purchase's title report and another client's ranking).
  *
  * Asked once as a turn ends. What the trade itself marked while the turn's tools ran (lastList.ts: a deal a call

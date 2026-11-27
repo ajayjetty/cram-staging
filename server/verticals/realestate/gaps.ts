@@ -127,7 +127,7 @@ function realEstateGapsFrom(book: DealBookRow[], repairs: RepairRow[], nowMs: nu
    * the owner. `names` carries the deals themselves: "which ones do NOT have it" is a
    * list of addresses, and a bare count answers it with nothing anybody can act on.
    */
-  // A DEAL UNDER CONTRACT IS PAST ITS LETTER (the realtor's briefing, 10-09: "draft the letter of intent" was
+  // A DEAL UNDER CONTRACT IS PAST ITS LETTER (a user's briefing, 10-09: "draft the letter of intent" was
   // recommended for a purchase already under contract, with its signed agreement on file). By the deal's stored
   // stage; no word read. And the paper is named by the deal's stored kind: a purchase offer on a sale.
   const agreed = open.filter((d) => ["under_contract", "closing"].indexOf(stageNow(d.kind, d.stage)) < 0 && d.rounds.some((r) => r.status === "accepted"));

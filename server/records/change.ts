@@ -881,7 +881,7 @@ async function changeRecordOnce(businessId: number, args: ChangeArgs, said: stri
 /** The patch as the card and the line of the change say it: the op's working fields (OpSpec.notOnCard) left out. Pure. */
 
 /**
- * THE FIGURES OF AN UPDATE HE DID NOT GIVE (BUILD-1031 W7; the realtor's test 10-29: "a grade-level roll-up door serves the suite" was kept
+ * THE FIGURES OF AN UPDATE HE DID NOT GIVE (BUILD-1031 W7; a user's test 10-29: "a grade-level roll-up door serves the suite" was kept
  * with a door count of 1, a number in neither his words nor any read of that turn). A figure (a count, an amount, a money's value) of the
  * kind's own facts is given when Claude names it in `stated` (he said it), or when a read of this turn shows that same field holding that
  * same value (a typed row of query_records or query_sql, by the field's name; never the words of a result). Each other is returned.

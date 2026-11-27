@@ -1,5 +1,5 @@
 /**
- * HOW LONG ONE TOOL ANSWER IS, AND A PAGE OF ROWS THAT FITS IT (cost-1028, the owner's yes 10-27 for this line of rule 1: the realtor's turn
+ * HOW LONG ONE TOOL ANSWER IS, AND A PAGE OF ROWS THAT FITS IT (cost-1028, the owner's yes 10-27 for this line of rule 1: a user's turn
  * 4 read one answer of 52,731 characters whole, and every later round of the turn carried it). A list of rows over TOOL_TEXT_CAP comes back as
  * its first rows that fit, with the total and where the next page starts: nothing is lost, every row stays reachable by its offset. An
  * answer that is not a list of rows is still read whole, its length warned (chatRouter.ts forTheModel).

@@ -19,7 +19,7 @@ export const byDay = <T extends { from: string; fromOn?: string }>(steps: T[]): 
 });
 
 /**
- * EACH LEASE YEAR'S RENT BY ARITHMETIC (the realtor's #3544: "the rent for each later year isn't on file, only the 3%
+ * EACH LEASE YEAR'S RENT BY ARITHMETIC (a user's #3544: "the rent for each later year isn't on file, only the 3%
  * rule"). From the last step in force with typed figures and a yearly increase, a year at a time from its day until the
  * lease's end: the amount times one plus the increase, compounded, to the cent. Nothing is read from words; with no
  * figures, no increase, or a day or an end that cannot be read, nothing is worked out. Pure.

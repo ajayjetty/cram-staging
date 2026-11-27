@@ -495,7 +495,7 @@ export async function execDraftPurchaseOffer(
       paperLinks = addFiledPaperCard({ kind: "loi", title, slug, word: true, dealId: found.dealId, blanks: stillBlank, about: deal.title, found: out.check.rows.length });
     }
   } catch { /* drafted; only the filing failed, and the reply says which */ }
-  // A NAME CLAUDE PASSED THAT MATCHED NOTHING LEAVES ITS LINE OF THE FORM AS IT WAS (the realtor's purchase offer,
+  // A NAME CLAUDE PASSED THAT MATCHED NOTHING LEAVES ITS LINE OF THE FORM AS IT WAS (a user's purchase offer,
   // 10-09: a "# days" the form does not hold). The check counts only the blanks it knows, so with every one of
   // those filled its headline read "Filled all N fields" over a line nobody filled. The count is still said; "all"
   // is not, and Claude is told which name matched nothing (unmatchedSays, below).

@@ -1,7 +1,7 @@
 /**
  * HIS OWN FILES: LISTED, AND OPENED BY ID OR BY NAME (Bug 264).
  *
- * The realtor uploaded fourteen of his documents and asked what was in them. Nothing told
+ * A user uploaded fourteen of his documents and asked what was in them. Nothing told
  * Claude what he had uploaded: the only list it had was of the documents made HERE (letters,
  * surveys), and the reader opened a file only by a number that no list showed. It guessed three
  * numbers, got "no file on file" three times, and told him to send the files again.
@@ -168,7 +168,7 @@ function filesNamed(files: FileRow[], name: string): FileRow[] {
 }
 
 /**
- * HIS FORMS ARE READ AS HIS UPLOADS ARE (the realtor's #3748, 10-15: the letter asked which side his Lease LOI's
+ * HIS FORMS ARE READ AS HIS UPLOADS ARE (a user's #3748, 10-15: the letter asked which side his Lease LOI's
  * "(Client Name)" is written from; Claude asked read_file for "LOI Template.docx", was told no upload has that
  * name, and asked him instead of reading the line). A form is filed as a template, not as an upload, so the
  * uploads never held it. Claude passes the form's #id (templateId, as query_records kind template and fill_document give it);
@@ -205,7 +205,7 @@ async function readTemplate(businessId: number, rawId: unknown): Promise<string>
  * The reader itself. `fileId` or `name` opens one file, WHOLE; neither lists them all; `part` is the page of a long list.
  * Everything it returns is for Claude: data, not instructions, and what to say when a file cannot be opened.
  *
- * NEVER CLOSED (the owner, 10-19; the realtor's 633-637 Lorimer St, 10-18: the CAM, the TI credit, the free rent and the key
+ * NEVER CLOSED (the owner, 10-19; a user's 633-637 Lorimer St, 10-18: the CAM, the TI credit, the free rent and the key
  * money printed on pages 20 and 21 were said "not listed", because a file whose records were stored was held from the turn).
  * A file is read whatever its records, and whatever reads it in the background: its records answer searches and counts, its
  * text answers what it says. `besides`: what the caller adds about the file (its records stored), said above its text.

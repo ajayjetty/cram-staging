@@ -202,7 +202,7 @@ export type RepairRecord = {
   heldDispatch?: boolean;
   /**
    * No trade was given for this repair when it was logged: `category` is the search's starting
-   * point, never a trade to tag a saved vendor with (the realtor's hour, 10-07: a plumber saved
+   * point, never a trade to tag a saved vendor with (a user's hour, 10-07: a plumber saved
    * from a dispatch was tagged handyman).
    */
   tradeUnsaid?: boolean;

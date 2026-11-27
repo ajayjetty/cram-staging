@@ -8,13 +8,13 @@
  * brokerage deal happens at all.
  *
  * Three ideas make that storable, and each exists because the obvious alternative loses
- * something the realtor needs:
+ * something a user needs:
  *
  *   A PROPERTY outlives every transaction on it. Storing the building on the deal means
  *   the same address becomes three unrelated rows and "what has happened with this
  *   building" has no answer.
  *
- *   A DEAL is the unit of work. Everything the realtor produces belongs to one.
+ *   A DEAL is the unit of work. Everything a user produces belongs to one.
  *
  *   A ROLE belongs to the link between a contact and a deal, never to the contact. A
  *   person is not a landlord; they are a landlord on this deal and a buyer on the next.
@@ -650,7 +650,7 @@ export async function partiesFor(businessId: number, dealId: number): Promise<De
  * Oak Grove settled at 3.85 and sat at "prospect": the pipeline said nothing had started on
  * a deal whose terms were agreed. Terms going back and forth, or agreed, mean negotiating.
  *
- * AGREED TERMS ARE NOT A CONTRACT (the realtor, 10-09: "the seller agreed in principle to my buyer's
+ * AGREED TERMS ARE NOT A CONTRACT (a user, 10-09: "the seller agreed in principle to my buyer's
  * counter" put his purchase at under contract, and its own list at "Contract and disclosures", with no
  * purchase and sale agreement signed. This said "agreed terms on a sale mean under contract" until then).
  * No round of terms puts a deal under contract: that is set when Claude says the contract is signed, by

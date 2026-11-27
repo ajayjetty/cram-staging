@@ -1,5 +1,5 @@
 /**
- * A MARKET SNAPSHOT TO WIN CLIENTS (New feature 41; Next Phase - Planning Phase/
+ * A MARKET SNAPSHOT TO WIN CLIENTS (New feature 41
  * PLAN-new-feature-41-market-snapshot.md).
  *
  * A one-page leave-behind, on his brand, from his own exports: listings and SF available,

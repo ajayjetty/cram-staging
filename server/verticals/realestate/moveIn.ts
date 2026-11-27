@@ -1,6 +1,5 @@
 /**
  * THE MOVE-IN DATE AGAINST WHEN EACH SPACE IS FREE (Improvement 27;
- * Next Phase - Planning Phase/PLAN-improvement-27-move-in.md).
  *
  * "He'd like to be in by January" was saved and never used: the requirement reader had no
  * date, and the export's own Occupancy column ("Immediately", "30 Days", a date) was listed

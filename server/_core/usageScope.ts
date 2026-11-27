@@ -12,7 +12,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 /**
  * `purpose`: what a call is FOR inside the feature ("decide", "judge.claim", "tool.build_website").
  * Every call in a chat turn used to be "chat", so nobody could see which layer cost what
- * (the one-brain block, step 1, Next Phase - Planning Phase/PLAN-one-brain.md).
+ * (the one-brain block, step 1
  */
 type UsageScope = {
   businessId?: number | null; feature?: string; purpose?: string;

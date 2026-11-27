@@ -1,6 +1,5 @@
 /**
  * THE NEXT BEST ACTION, ALWAYS IN VIEW (Improvement 46; the plan is
- * Next Phase - Planning Phase/PLAN-improvement-46-next-best-action.md).
  *
  * The owner, 09-30: "make sure the user always sees the next best action ... users really
  * should be just clicking on those most of the time." Under every reply, one to three buttons
@@ -100,7 +99,7 @@ export function checkSteps(raw: NextStep[], facts: { available: Iterable<string>
   const available = new Set(facts.available);
   const out: Checked = { kept: [], dropped: [] };
   const drop = (step: NextStep, why: string) => { out.dropped.push({ step, why }); };
-  // A STEP BELONGS TO THE RECORDS OF ITS TURN (the realtor's own chat, 10-09: he keeps everything in one chat, and
+  // A STEP BELONGS TO THE RECORDS OF ITS TURN (a user's own chat, 10-09: he keeps everything in one chat, and
   // under replies about a new buyer the buttons offered another purchase's title report and another client's
   // ranking; the owner, 10-10: what is offered next is about the last turn). Claude names the record a step is
   // about in a typed field (`on`). ON A TURN THAT WORKED ON A RECORD: a step about a record the turn did not work

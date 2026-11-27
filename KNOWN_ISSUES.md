@@ -15,7 +15,7 @@ How to read it: **open** means it is a problem today. **Not re-checked** means i
 
 ## Quality checks that fail today
 
-From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 or level 2 of the quality standard; what is left is in `STATUS.md`, "Owner list for V1".
+From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 or level 2 of the quality standard.
 
 - **The real-model eval is small: 12 chat cases on Haiku 4.5.** The latest run passed 12 of 12; earlier full runs scored 8 to 11, so results vary. File reading and form filling have not been run with a model. Open.
 - **Ten optional reads log a failure but still show an empty answer.** Three more places are counted by the check and listed in the audit. Open.

@@ -1,6 +1,5 @@
 /**
  * THE LENDER OR INVESTOR PACKET (New feature 57, the part that was not built; plan:
- * Next Phase - Planning Phase/PLAN-new-feature-57-lender-packet.md).
  *
  * One PDF: a cover, a summary, a page or more for each building (occupancy, the rent roll as
  * a table, leases ending, repairs, income from the owner statements on file), then the owner

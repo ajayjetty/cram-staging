@@ -1,5 +1,5 @@
 /**
- * A CLIENT PAGE THAT KEEPS ITSELF CURRENT (New feature 38; Next Phase - Planning Phase/
+ * A CLIENT PAGE THAT KEEPS ITSELF CURRENT (New feature 38
  * PLAN-new-feature-38-current-pages.md).
  *
  * CoStar changes daily and he uploads the newer export. Each client page with a property in it

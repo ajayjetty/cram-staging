@@ -1,5 +1,5 @@
 /**
- * /staff, our team's own view (New feature 33, with New feature 30; Next Phase - Planning Phase/PLAN-staff.md).
+ * /staff, our team's own view (New feature 33, with New feature 30
  * A superadmin sees every account, an account manager the ones assigned to it.
  *
  *   The queue      tasks only our team can do, across my accounts, each with its brief (the steps,

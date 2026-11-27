@@ -15,7 +15,6 @@
  *   3. A LIMIT ON MODEL SPEND: every call is counted under the feature "visitor_chat", and past
  *      the day's limit the visitor is offered a person and no model call is made.
  *
- * Plan: Next Phase - Planning Phase/PLAN-bug-155-visitor-chat-open-to-anyone.md
  */
 import { createHmac, timingSafeEqual } from "crypto";
 import { and, gte, like, sql } from "drizzle-orm";

@@ -1,5 +1,5 @@
 /**
- * HIS EXPORTS AS ONE LISTINGS TABLE (New feature 43; Next Phase - Planning Phase/
+ * HIS EXPORTS AS ONE LISTINGS TABLE (New feature 43
  * PLAN-new-feature-43-listings-table.md).
  *
  * Every export he uploads is read by the one reader (marketReportReader.ts: Claude's program writes its rows in our column
@@ -50,7 +50,7 @@ export type ListingFields = ListingFieldsTyped;
 // 3 (10-01): the same street address in another town is its own building now, so every file
 // is read once more and a row that had been joined to another town's building is put right.
 // 4: the Term column is kept, so every file is read once more.
-// 8 (the realtor's three reports, 10-06): two spaces at one address are two listings (spaceKey), so
+// 8 (a user's three reports, 10-06): two spaces at one address are two listings (spaceKey), so
 // every file is read once more and a building's spaces that had been one listing are put apart.
 // 9 (10-07): the $0.50 rent floor is gone and a space no longer takes another space's rent, so every
 // file is read once more from its stored text and the rents set aside or lent come back as the file has them.

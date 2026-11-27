@@ -330,7 +330,7 @@ export function useDealPanel({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelCon
         ...partRow(not, "terms"),
         ...tableRows,
         // THE DATE IS THE DAY THE ROUND WAS ENTERED, AND THE LINE SAYS SO (Bug 433). It read "Both sides accepted
-        // ... on Oct 6" for an agreement effective in May that was typed in on October 6, and the realtor took
+        // ... on Oct 6" for an agreement effective in May that was typed in on October 6, and a user took
         // it for the acceptance date. A round carries no date of the deal: only when it was recorded here.
         ...(!termsRead ? [] : agreed && agreed.version === latest?.version
           ? [{ name: "Agreed", meta: `${agreedName ?? `Round ${agreed.version}`}. ${acceptedDay(agreed.acceptedOn) ? `Accepted ${acceptedDay(agreed.acceptedOn)} (entered ${when(agreed.at)})` : `Entered as agreed on ${when(agreed.at)}`}.` }]
@@ -388,7 +388,7 @@ export function useDealPanel({ onOpenPanel, onAsk }: { onOpenPanel: (c: PanelCon
         // The letter first: behind its terms, it is the one thing to do.
         ...(letter?.behind
           // The deal by its #id, so the letter goes on this deal and no other; which form is Claude's
-          // to pass, and it is asked in the turn when none is named (the realtor's run, 10-05).
+          // to pass, and it is asked in the turn when none is named (a user's run, 10-05).
           ? [{ kind: "button" as const, label: `Update the ${paper.name} with these terms?`, onClick: () => onAsk(`Redraft the ${paper.name} for ${deal.title} (deal #${deal.id})`) }]
           : draftDue && draft.offer
             ? [{ kind: "button" as const, label: `Draft the ${paper.name} with these terms?`, onClick: () => onAsk(`Draft the ${paper.name} for ${deal.title} (deal #${deal.id})`) }]

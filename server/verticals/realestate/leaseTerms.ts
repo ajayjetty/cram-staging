@@ -52,7 +52,7 @@ type Biz = { id: number; name: string; timezone?: string | null };
 const TENANT_NOTE = "lease_terms with tenancyId records it on that tenant; a name only lists the tenants it could be, each with its id; change_record {\"kind\":\"tenancy\",\"op\":\"add\"} puts a new one on first.";
 export const WINDOWS = { optionNotice: 90, rentStep: 30, leaseEnd: 180, insurance: 30 } as const;
 
-/** A rent step's figures beside its words (the realtor's #3544): Claude's typed reading of the amount, its period, and a fixed yearly increase. */
+/** A rent step's figures beside its words (a user's #3544): Claude's typed reading of the amount, its period, and a fixed yearly increase. */
 export type RentFigures = { amount: number; per: "month" | "year"; yearlyRisePct?: number };
 
 /** `source`: "amendment" when an amendment stated it; absent for the lease itself. */
@@ -69,7 +69,7 @@ export type RentFigures = { amount: number; per: "month" | "year"; yearlyRisePct
  */
 /** `readOn`: the day a term read from a file was read (YYYY-MM-DD in his zone), kept on the term from 10-15; older terms have none. */
 /**
- * `verified`: TYPED WHEN THE TERM IS KEPT (the realtor's #3762): true for a term quoted from a file passed as signed, with its
+ * `verified`: TYPED WHEN THE TERM IS KEPT (a user's #3762): true for a term quoted from a file passed as signed, with its
  * page; false for every other term this read keeps (his words, a file not passed as signed, a quote with no page). A term kept
  * before this has none. A proposed term is in the proposed list, not here.
  */
@@ -136,7 +136,7 @@ function keepReplaced(base: LeaseTerms, out: LeaseTerms, on: string): LeaseTerms
   return gone.length ? { ...out, replaced: [...(base.replaced ?? []), ...gone] } : out;
 }
 /**
- * `proposed`: AN AMENDMENT NOT SIGNED SITS BESIDE THE LEASE (the realtor's #3759, 10-15: an amendment he said was agreed and
+ * `proposed`: AN AMENDMENT NOT SIGNED SITS BESIDE THE LEASE (a user's #3759, 10-15: an amendment he said was agreed and
  * not signed, with no file, replaced the lease's end and notice and made eight ordinary tasks). Its signed state is the typed
  * fact of the call, lease_terms' `signed` (Quoted.signed): with it absent, the amendment is kept here as said, each with the
  * day; the lease's terms and dates stand, and no reminder is made from them. An amendment passed with signed: true is what
@@ -255,7 +255,7 @@ function readTerms(args: Record<string, unknown>, lease: string): { terms: Lease
     if (k && !from) { left.push(`rent step ${i + 1}: no day it starts`); return null; }
     // The lease's steps this one replaces, as Claude named them by their "from": one, or a list.
     const replaces = (Array.isArray(r.replaces) ? r.replaces : r.replaces != null ? [r.replaces] : []).map(str).filter(Boolean);
-    // ITS FIGURES, TYPED BESIDE THE WORDS (the realtor's #3544): the amount, per month or year, and a fixed yearly
+    // ITS FIGURES, TYPED BESIDE THE WORDS (a user's #3544): the amount, per month or year, and a fixed yearly
     // increase in percent. Kept only when the amount is a number; the words stay the lease's own.
     const fromOn = isoDay(str(r.fromOn) || null) ?? undefined;
     if (r.fromOn != null && !fromOn) left.push(`rent step ${i + 1}: its day ("${str(r.fromOn).slice(0, 40)}") did not come as a day (YYYY-MM-DD)`);
@@ -448,7 +448,7 @@ export function datesOf(t: LeaseTerms, today: string): LeaseDate[] {
   const out: LeaseDate[] = [];
   const end = t.end?.on ?? null;
   if (end) out.push({ kind: "leaseEnd", what: "the lease ends", on: end, showFrom: addDays(end, -WINDOWS.leaseEnd), from: t.end });
-  // THE FIRST RENT OF A LEASE IS ITS RENT, NOT A CHANGE (the realtor's briefing, 10-09: a starting rent of
+  // THE FIRST RENT OF A LEASE IS ITS RENT, NOT A CHANGE (a user's briefing, 10-09: a starting rent of
   // $9,240 on the day the lease begins was read as an overdue rent increase; the owner: it "should be just 9,240").
   // By the two stored days: a step that starts on the lease's own first day. No word read.
   const begins = t.start?.on ?? null;
@@ -458,7 +458,7 @@ export function datesOf(t: LeaseTerms, today: string): LeaseDate[] {
     // January 1, starting January 1, 2028 on January 1, 2028"). With typed figures the line says the amount and the rise;
     // with none, the step's words as kept.
     const f = s.figures;
-    // A STEP WITH NO FIGURES HAS ITS WORDS AFTER ITS DAY (the realtor's #598, 10-15: "the rent goes to $10,000/month; annual rent
+    // A STEP WITH NO FIGURES HAS ITS WORDS AFTER ITS DAY (a user's #598, 10-15: "the rent goes to $10,000/month; annual rent
     // increases remain 3%, occurring every January 1, beginning January 1, 2028 on January 1, 2027"): the step's words carry days
     // of their own, so the day the step starts is said first and the words, as kept, after it.
     const rent = f?.amount ? `$${f.amount.toLocaleString("en-US", { maximumFractionDigits: 2 })} a ${f.per}${f.yearlyRisePct ? `, rising ${f.yearlyRisePct}% a year` : ""}` : null;
@@ -571,7 +571,7 @@ async function tenancyFor(biz: Biz, args: Record<string, unknown>, recording = f
 type LeaseOwner = { key: { tenancyId: number } | { dealId: number }; name: string };
 
 /**
- * WHEN A REMINDER FIRST SHOWS (the realtor's hour, 10-07: a November 1 rent step saved on October 6
+ * WHEN A REMINDER FIRST SHOWS (a user's hour, 10-07: a November 1 rent step saved on October 6
  * had its window start October 2, already past, so it rang the second it was saved). The start of
  * its window at 16:00 UTC, as before; a window already open shows at the next 16:00 UTC after now,
  * never at once. Pure.
@@ -599,7 +599,7 @@ const dateLine = (d: { what: string; on: string; after?: string }) => `${d.what}
 
 function sayReminders(shown: Array<{ what: string; on: string; shows: Date; after?: string }>, missed: Array<{ what: string; on: string; after?: string }> = [], unsure = false,
   /** His reminders left as they were, and the ones moved to a new day (remindersFor). */ also: { keptAsWere?: string[]; moved?: string[]; wordsDiffer?: string[]; replaced?: string[]; made?: string[]; unchanged?: string[] } = {}): string {
-  // EVERY REMINDER BY WHAT HAPPENED TO IT (the realtor's #3762): made, moved, retired, left as it was.
+  // EVERY REMINDER BY WHAT HAPPENED TO IT (a user's #3762): made, moved, retired, left as it was.
   const said = [
     ...(also.made?.length ? [`Reminders made: ${also.made.join("; ")}.`] : []),
     ...(also.moved?.length ? [`Moved: ${also.moved.join("; ")}.`] : []),
@@ -630,7 +630,7 @@ type Reminded = { shown: Array<{ what: string; on: string; shows: Date; after?: 
   wordsDiffer?: string[];
   /** His reminders a signed amendment's term for the same day replaced: kept, closed as replaced, each with what replaced it. */
   replaced?: string[];
-  /** Each reminder this read made new, and each already on Today for its day with the same words, left as it is (the realtor's #3762). */
+  /** Each reminder this read made new, and each already on Today for its day with the same words, left as it is (a user's #3762). */
   made?: string[]; unchanged?: string[];
   /** Each reminder this read made, moved or retired, by id, with how it was before, so the lease change's undo can put it back. */
   touched?: TouchedReminder[] };
@@ -657,7 +657,7 @@ async function remindersFor(biz: Biz, who: LeaseOwner, label: string, dates: Ret
   /** A signed amendment is being read: its step for a day takes that day's reminder (the old one marked replaced, a new one made). */ amendedNow = false): Promise<Reminded> {
   const db = await getDb();
   if (!db) return noneReminded(dates);
-  // A LEASE'S REMINDERS ARE MOVED, NEVER DELETED AND MADE AGAIN (the realtor's account, 10-12, #3546: an amendment's read
+  // A LEASE'S REMINDERS ARE MOVED, NEVER DELETED AND MADE AGAIN (a user's account, 10-12, #3546: an amendment's read
   // deleted his renewal and lease-end reminders and made new ones, and a start reminder that had already rung was kept
   // beside a new copy of itself). Each coming date takes the reminder this lease already has for its kind and day, or
   // for its kind when there is one of that kind left: kept as it is when its day is the same, moved (its day, title and
@@ -684,7 +684,7 @@ async function remindersFor(biz: Biz, who: LeaseOwner, label: string, dates: Ret
   for (const d of dates) {
     const shows = showsAt(d.showFrom, now);
     const title = `${who.name} at ${label}: ${dateLine(d)}`.slice(0, 512);
-    // THE RECORD IT IS MADE FROM, ON THE TASK (the realtor's #3759): the lease's owner by kind and #id, the term, and the term's
+    // THE RECORD IT IS MADE FROM, ON THE TASK (a user's #3759): the lease's owner by kind and #id, the term, and the term's
     // own words said on the task's line (taskTies.ts madeFrom). Its words and where they came from are the kept term's.
     const madeFrom = madeFromLease(who, d);
     // The reminder's typed columns: whose lease, the date's kind and the day it is about (G3.5; no JSON).
@@ -804,7 +804,7 @@ async function clientLease(biz: Biz, args: LeaseTermsArgs, said: string): Promis
     dealId: deal.id, dealTitle: deal.title, client: who.client, contactId: who.contactId, place: who.place,
     everyDays: null, nextCheckIn: null, reviewOn: null, referralOn: null,
   };
-  // AN AMENDMENT NOT PASSED AS SIGNED IS PROPOSED (Kept.proposed, the realtor's #3759): kept beside the lease; nothing moves.
+  // AN AMENDMENT NOT PASSED AS SIGNED IS PROPOSED (Kept.proposed, a user's #3759): kept beside the lease; nothing moves.
   if (amendment && !flagged(args.signed)) {
     if (!(await savePlan(biz.id, { ...plan, lease: withProposed(kept, terms, todayIn(biz)) }, running?.task))) return `I could not keep the amendment of ${name} just now. Nothing was recorded; ask again in a moment.`;
     return proposedReply(name, place, terms, todayIn(biz), left, unread);
@@ -875,7 +875,7 @@ export async function execLeaseTerms(biz: Biz, args: LeaseTermsArgs, said = ""):
       });
       return `No lease has been read for ${t.tenantName} at ${label}. Nothing was recorded.\n\n${waiting || forClaude(`once he uploads the signed lease, lease_terms with tenancyId: ${t.id} and uploadId: <its #id> reads it.`)}`;
     }
-    // The notes he kept on this tenant (the note's op link, the realtor's #3762), said with its terms.
+    // The notes he kept on this tenant (the note's op link, a user's #3762), said with its terms.
     // Unread, that is said: never left off as if he kept no notes on them.
     const linked = await (await import("./noteLinks")).linkedNotes(biz.id, { tenancyId: t.id }).catch((e: unknown) => {
       console.error(`[lease terms] biz=${biz.id}: the notes on tenancy ${t.id} could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
@@ -916,7 +916,7 @@ export async function execLeaseTerms(biz: Biz, args: LeaseTermsArgs, said = ""):
   if (!Object.keys(terms).length && doc.id == null) return NOTHING_SAID;
   if (!Object.keys(terms).length) return [`Nothing from ${doc.fileName} could be kept: no term came with its value and the lease's words for it.`, ...left.map((l) => `- ${l}`)].join("\n") + (unread.length || !left.length ? SHAPE_FOR_CLAUDE(unread) : "");
   const amendment = flagged(args.amendment) && kept;
-  // AN AMENDMENT NOT PASSED AS SIGNED IS PROPOSED (Kept.proposed, the realtor's #3759): kept beside the lease. The lease's terms,
+  // AN AMENDMENT NOT PASSED AS SIGNED IS PROPOSED (Kept.proposed, a user's #3759): kept beside the lease. The lease's terms,
   // the tenant's own start, end and rent, and its reminders are left exactly as they are.
   if (amendment && !flagged(args.signed)) {
     const w = await leaseWrite({ terms: withProposed(kept, terms, todayIn(biz)) }, []);
@@ -943,7 +943,7 @@ export async function execLeaseTerms(biz: Biz, args: LeaseTermsArgs, said = ""):
     // THE TYPED DAY ONLY (d9f7a0683, 10-21): the text copies leaseStart and leaseEnd are off the tenancy's form, so a read that
     // also wrote them was refused whole ("leaseEnd is not on the tenancy's form", the bridge's Flow 4 step 2, 10-22).
     if (!now) { own[field] = term.on; return; }
-    // AN AMENDMENT CHANGES WHAT IS ON FILE (the realtor's #3546): a day the amendment itself states replaces the tenant's, said as moved.
+    // AN AMENDMENT CHANGES WHAT IS ON FILE (a user's #3546): a day the amendment itself states replaces the tenant's, said as moved.
     if (amendment && term.source === "amendment" && now !== term.on) { own[field] = term.on; moved.push(`${what}: from ${leaseDaySaid(now)} to ${leaseDaySaid(term.on)} (the amendment)`); return; }
     if (now !== term.on) differs.push(`${what}: on file ${leaseDaySaid(now)}, the lease says "${term.value}"`);
   };
@@ -1016,7 +1016,7 @@ export async function execLeaseTerms(biz: Biz, args: LeaseTermsArgs, said = ""):
 }
 
 /**
- * EACH LEASE CHANGE NUMBERED, WITH ITS UNDO (the realtor's #3762): the line the tenancy's store wrote for this change, and how
+ * EACH LEASE CHANGE NUMBERED, WITH ITS UNDO (a user's #3762): the line the tenancy's store wrote for this change, and how
  * to undo it (the store's undo, with the lease's own: entities/index.ts). "" when the write changed nothing. Pure.
  */
 function leaseChangeNote(changeId: number | null): string {

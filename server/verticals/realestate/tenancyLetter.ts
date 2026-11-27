@@ -1,6 +1,6 @@
 /**
  * A LETTER TO A TENANT ON THE OWNER'S OWN FORM (New features 53 and 52, the part that was not
- * built; plan: Next Phase - Planning Phase/PLAN-new-features-52-53-on-his-own-forms.md).
+ * built; plan
  *
  * His own Word forms were filled from a DEAL only. A late-rent notice and a lease renewal offer
  * are about a TENANCY. This fills his form from one: the tenant, the premises, what is owed

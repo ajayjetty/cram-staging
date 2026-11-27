@@ -1,6 +1,5 @@
 /**
  * WHAT A LISTING BROKER SAID ABOUT A LISTING, KEPT ON THE LISTING (New feature 64; the plan is
- * Next Phase - Planning Phase/PLAN-new-feature-64-check-with-listing-brokers.md).
  *
  * The export says what a listing was asking on the day it was pulled. Between the shortlist and
  * the tour the broker is asked: still available, the rate, the day. This file keeps each answer

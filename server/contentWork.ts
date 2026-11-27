@@ -274,7 +274,7 @@ async function editContentOnce(biz: Biz, userId: number, args: EditContentArgs, 
   if (dressing && tg.kind !== "page") return `A look, a colour and photos are for a hosted page; ${targetName(tg)} is not one. Nothing was changed.`;
   // THE PAGE AS ITS TYPES (pages.ts pageView): its sections, its look and its colour, each its own fact.
   const view = tg.kind === "page" ? pageView(tg.page) : null;
-  // A DRAFT PAGE MADE BEFORE THE NEW DESIGN TAKES IT WHEN IT IS CHANGED (the realtor's turn, 10-12: "redo the website ...
+  // A DRAFT PAGE MADE BEFORE THE NEW DESIGN TAKES IT WHEN IT IS CHANGED (a user's turn, 10-12: "redo the website ...
   // using the brochure" changed only the words of an old draft, which kept its old look). The look named, else the
   // default; its key figures, when the page has them, lead (micrositePublic.ts). A PUBLISHED page keeps the look it
   // went out in; only a look he names changes it.
@@ -297,7 +297,7 @@ async function editContentOnce(biz: Biz, userId: number, args: EditContentArgs, 
     const hasPhotos = dressed.sections.some((x) => x.type === "gallery" && Array.isArray(x.photos) && x.photos.length > 0);
     if (!hasPhotos && !(Array.isArray(args.mediaIds) && args.mediaIds.length)) told.pointer = forClaude("this page has no photos of his on it. His photos already in his library go on with edit_content and mediaIds (their #ids). Photos inside a file he sent, such as a brochure PDF, can be pulled out with code in the sandbox: each image the code writes is kept as his own photo, its #id on the card under your reply, and then go on with mediaIds.");
     if (dressed.changed) {
-      // A draft moving to the new design does not carry an old palette choice over (the desk, 10-12: the realtor's
+      // A draft moving to the new design does not carry an old palette choice over (the desk, 10-12: a user's
       // purple in place of his maroon): his brand colour leads.
       heldLook = { ...dressed.patch, ...(newLook ? { paletteKey: BRAND_PALETTE_KEY } : {}) };
       view!.sections = dressed.sections;

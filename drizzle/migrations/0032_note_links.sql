@@ -1,4 +1,4 @@
--- A note on a deal and on a client search too (the realtor's #3555: "link the findings directly to the deals and client
+-- A note on a deal and on a client search too (a user's #3555: "link the findings directly to the deals and client
 -- searches"), by record id: [{ "dealId": n } | { "searchId": n }] (server/verticals/realestate/noteLinks.ts). The owner
 -- ran it on live on 10-12 ("Done: links added"):
 --   npx tsx scripts/db-migrate.ts

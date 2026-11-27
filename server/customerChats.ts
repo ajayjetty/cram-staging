@@ -1,5 +1,5 @@
 /**
- * CUSTOMER CONVERSATIONS (New feature 36, website chat first; Next Phase - Planning Phase/
+ * CUSTOMER CONVERSATIONS (New feature 36, website chat first
  * PLAN-customer-support.md).
  *
  * The owner's decisions (09-28): the agent answers a business's customers by itself, from what

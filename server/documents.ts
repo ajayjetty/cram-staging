@@ -161,7 +161,7 @@ export async function extractDocumentText(
   mimeType: string | undefined,
   buffer: Buffer,
 ): Promise<string> {
-  // A NUL character is never text, and Postgres refuses to keep one (the realtor's RetailReport.pdf
+  // A NUL character is never text, and Postgres refuses to keep one (a user's RetailReport.pdf
   // read with 158 of them, 10-04): taken out of whatever was read.
   // parse-only: strips NUL characters
   return (await extractDocumentTextAndPages(fileName, mimeType, buffer)).text;

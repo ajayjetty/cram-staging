@@ -120,7 +120,7 @@ export async function addNote(businessId: number, n: NewNote): Promise<NoteRow |
 
   // The turn that kept it, by ids (knowledge.ts markTurn, 0131): his delete of it erases that turn's words too.
   if (row?.id) await (await import("./knowledge")).markTurn(businessId, [row.id]);
-  // Searchable immediately. A note the realtor cannot find the minute after saying it
+  // Searchable immediately. A note a user cannot find the minute after saying it
   // reads as a note that was never saved.
   if (row?.id) {
     void indexChunks(businessId, [{

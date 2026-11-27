@@ -13,6 +13,19 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
 
+## Ready to publish? (2026-11-27, not published)
+
+| Check | Result |
+|---|---|
+| Secrets in every file of every commit (`node scripts/scan-secrets.mjs`): keys, tokens, private keys, passwords, database addresses, hosted hosts, `.env` files | **0 found** in 3,120 file versions (1,903 paths). CI's gitleaks scan of the full history also passes |
+| Personal data: emails outside made-up domains, phone numbers outside 555, dumps, uploads, transcripts, spreadsheets | **0 found**. 4 hits were checked and are made-up placeholders or our own config, now on an allow list |
+| The customer named, account 35 data | **0 hits for account 35.** The name can only be checked with the owner's word list (`NAME_GUARD_TERMS`), which is not set in CI: **not proven** |
+| References to the customer in code comments | **232 lines** said "the realtor"; now "a user". 41 pointers to private planning files removed. One internal database name removed from a schema file |
+| Fresh history | `bash scripts/prepare-public-copy.sh <empty folder>` makes one commit with a neutral author, leaves out this file, and scans the copy. It pushes nothing. The old history, which still holds the comment wording above, never goes out |
+| README | The quickstart was run from a clean clone on 2026-11-23 (sign-in and button) and 2026-11-24 (page loads) |
+
+**Left for the owner:** the name sweep with his list; a look at the 900-odd comments that cite private tracker numbers ("Bug 123", "Improvement 45", "the desk"), which name no one; and the publish yes.
+
 ## For the desk: the broad real-model run
 
 Run from the Cram folder, with the key from your own secret store. It costs at most $15:

@@ -170,7 +170,7 @@ type BrainState = {
   exportName: string | null;
   /**
    * EVERY export on file, newest first. With only the newest named, Claude
-   * told the realtor his search read one export at a time and that it had no list of his
+   * told a user his search read one export at a time and that it had no list of his
    * reports, with six on file.
    */
   exportNames?: string[];
@@ -763,7 +763,7 @@ const READ_FILE = "read_file";
  */
 const OPEN_FILES = "open_files";
 /**
- * A FILE WHOSE RECORDS ARE STORED IS NEVER CLOSED TO THE TURN (the owner, 10-19; the realtor's 633-637 Lorimer St, 10-18: a
+ * A FILE WHOSE RECORDS ARE STORED IS NEVER CLOSED TO THE TURN (the owner, 10-19; a user's 633-637 Lorimer St, 10-18: a
  * report's overview gave CAM, a TI credit, free rent, the term and options, key money and time on market on pages 20 and 21,
  * and the answer said "not listed" for every one, because the rule before this one held the file from the turn once its
  * listings were stored). Its records answer searches, counts and lists; its text answers what it says and any fact the records
@@ -1144,7 +1144,7 @@ function buildLoopSystem(_opts: { bizName?: string } = {}): string {
     `- If no tool fits, answer in your own words, briefly. When it is something the`,
     // say-ok: an instruction to Claude in its prompt, not words to him.
     `  product cannot do yet, say so plainly and name the nearest thing it can do.`,
-    // A DOCUMENT IS MADE ONLY BY ITS TOOL (the realtor's #3754, #3756, #3758: a package, a letter, a lease built by hand in code).
+    // A DOCUMENT IS MADE ONLY BY ITS TOOL (a user's #3754, #3756, #3758: a package, a letter, a lease built by hand in code).
     `- A document (letter, LOI, lease, offer, flyer, package, report) is made only by its tool, on his`,
     `  form; never as a file you build in code. With no form or tool for it, say so and ask for his form.`,
     // THE SCREEN SAYS WHAT, NEVER HOW (owner's rule 9, 10-16): asked how the app works, the model answers with what it does.
@@ -1362,7 +1362,7 @@ function stateBlock(opts: { brainSnapshot: string; state?: BrainState; moduleLin
 
 /**
  * A LIST SENT AS ITS TEXT IS READ AS THE LIST, AT THE ONE DOOR EVERY TOOL'S ARGUMENTS COME THROUGH (a tester's
- * live turns and the realtor's, 10-09: forms arrived as '["#27"]' and a column list as '["Address","Size"]',
+ * live turns and a user's, 10-09: forms arrived as '["#27"]' and a column list as '["Address","Size"]',
  * each the TEXT of a list where the tool takes a list, and each was read as one name; the form he named was
  * never filled). For each argument that arrived as the text of a JSON list: when the tool's own form takes a
  * list there, the list is what the tool is given; when the form takes only text there, the text stands as
@@ -1727,7 +1727,7 @@ type Witness = {
   listings: string;
   /** A document's own name, kind and building, over all of them: a file named or filed moves it. */
   documentNames: string;
-  /** A contact's name, email, phone or ties changed in place (the realtor's #3744: a company tied to a contact read as NOTHING MOVED). */
+  /** A contact's name, email, phone or ties changed in place (a user's #3744: a company tied to a contact read as NOTHING MOVED). */
   contactsMark?: string;
   /** A letter made or a form filed (the tester's #3789): db.ts countBusinessRows madeMark. */
   madeMark?: string;
@@ -1931,10 +1931,10 @@ export function forTheModel(text: string, cap = TOOL_TEXT_CAP): string {
 /**
  * Room for the answer. It was 1,600, and #2588 (the test lane, 09-30) used exactly that: a
  * re-ranking with what changed, after the model's own reasoning. A cap is only a limit.
- * It was 3,200 until the realtor's hour (10-07): his due-diligence lists, one row an issue with its
+ * It was 3,200 until a user's hour (10-07): his due-diligence lists, one row an issue with its
  * sources and next decision, need more, and an answer he asked for whole is not one to stop short.
  */
-// The answer round runs to the model's own maximum too (the owner's no-cut-answer word for the realtor's #3640, 10-13; missed
+// The answer round runs to the model's own maximum too (the owner's no-cut-answer word for a user's #3640, 10-13; missed
 // in stable-2026-10-13-64).
 export const ANSWER_CAP = 128_000; // the same as MODEL_MAX_OUTPUT, set below
 /**
@@ -1947,7 +1947,7 @@ function answerCutLine(cap: number): string {
   return `(Stopped: the answer reached its ${cap.toLocaleString("en-US")}-token limit. Continue, below, writes the rest from your records, read again.)`;
 }
 /**
- * A CUT ANSWER OFFERS ITS REST (the realtor's audit, 10-09: seven parts and a table of five actions, stopped inside
+ * A CUT ANSWER OFFERS ITS REST (a user's audit, 10-09: seven parts and a table of five actions, stopped inside
  * row 3 with only "(Stopped: ...)" under it; a cut answer has no note, so it had no next step either). One button,
  * written by our code only when the answer was cut. Its sentence is sent as his message: the next turn has the cut
  * answer in the conversation and is asked to read the records again, since nothing a turn looked up is kept for
@@ -1975,11 +1975,11 @@ function withCutNotice(text: string, cut: boolean, cap: number): string {
   return body ? `${body}\n\n${answerCutLine(cap)}` : answerCutLine(cap);
 }
 /**
- * Room for the round in which Claude calls tools (Bugs 127 and 128, the realtor 09-30, #2578 and
+ * Room for the round in which Claude calls tools (Bugs 127 and 128, a user 09-30, #2578 and
  * #2580). It was 800: a call carrying a client's whole requirement, after the model's own
  * reasoning, did not fit, the arguments were cut off, and the tool ran with none and asked
  * "which client?". Both traces show exactly 800 tokens out. A cap is only a limit: nothing more
- * is paid unless it is used. It was 2,400 until the realtor's hour (10-07, #3063, #3067, #3074,
+ * is paid unless it is used. It was 2,400 until a user's hour (10-07, #3063, #3067, #3074,
  * #3076): Claude writes the answer in this round when the work is done, and 4 of his 15 answers
  * (the issues from a pest report, the due-diligence list) were stopped at 2,400 with
  * "(Stopped: the answer reached its 2,400-token limit.)". The same room as the answer round now.
@@ -2097,7 +2097,7 @@ function reachGiven(a: { email?: unknown; phone?: unknown }): ReachGiven {
 }
 
 /**
- * A CONTACT'S EMAIL OR NUMBER KEPT IN A NOTE IS THAT CONTACT'S OWN (the realtor's account, 10-12, #3548): "Marcus's email
+ * A CONTACT'S EMAIL OR NUMBER KEPT IN A NOTE IS THAT CONTACT'S OWN (a user's account, 10-12, #3548): "Marcus's email
  * is ..." was kept as a remembered note about him, his contact had no email, and email_person refused to send to him.
  * The email or number Claude typed beside the fact goes on the one person on file it is about, by the contact door's
  * op update (its opt-out and one-number rules hold). One already on file that differs is never replaced: that is said.
@@ -2295,7 +2295,7 @@ async function runToolLoopInner(input: {
   photosSent?: Array<{ id: number; name: string | null; storageKey: string | null }>;
   /**
    * Files this message brought again while the turn they first came with still handles them
-   * (attachedTurn.ts holdSentFiles, the realtor's hour 10-07). Named to Claude in the message's own
+   * (attachedTurn.ts holdSentFiles, a user's hour 10-07). Named to Claude in the message's own
    * fact note only: never put in this turn's sandbox, never attached, never opened or read again here.
    */
   filesInHand?: number[];
@@ -2382,7 +2382,7 @@ async function runToolLoopInner(input: {
    */
   // Every call, not only a file turn's (row 6): what is left of the turn's time, never under thirty seconds.
   // THE HUNG-CALL GUARD: a model call is stopped only after 5 minutes. A long read is real work (the
-  // realtor's #3743 call ran 98.7s), so the wait is never the turn's 120s line.
+  // a user's #3743 call ran 98.7s), so the wait is never the turn's 120s line.
   const callWait = () => Math.max(timeoutMs, HUNG_CALL_MS);
   const maxCalls = input.maxCalls ?? MAX_CALLS;
   const maxRounds = input.maxRounds ?? MAX_ROUNDS;
@@ -2875,7 +2875,7 @@ async function runToolLoopInner(input: {
   };
   let rounds = 0;
   /**
-   * A MODEL CALL CUT BY THIS TURN'S OWN TIME IS NOT AN AI CALL THAT FAILED (the realtor's three
+   * A MODEL CALL CUT BY THIS TURN'S OWN TIME IS NOT AN AI CALL THAT FAILED (a user's three
    * reports, 10-06: the last call was cut at 71 s by the turn's own clock and he read "This stopped
    * with an error. The AI call failed", and the team was mailed an outage). The reply says, as facts,
    * how long the turn ran, what ran, and which of his reports are still being read in the background.
@@ -3042,7 +3042,7 @@ async function runToolLoopInner(input: {
       console.log(`[ChatRouter] biz=${input.biz.id} ${r.parts.length} file(s) sent with the message are in the sandbox`);
     }
   }
-  // THE PHOTOS HE SENT, IN THE SANDBOX TOO (the realtor's second try, 10-11): shown as pictures as before (the first five),
+  // THE PHOTOS HE SENT, IN THE SANDBOX TOO (a user's second try, 10-11): shown as pictures as before (the first five),
   // and every one put in the sandbox, so code can lay them out.
   const photos = input.photosSent ?? [];
   if (photos.length) {
@@ -3155,7 +3155,7 @@ async function runToolLoopInner(input: {
   };
   while (rounds < maxRounds) {
     // The turn's time and money: the first round always runs.
-    // ITS TIME NEVER STOPS A WORKING TURN EITHER (the desk, 10-15, from the realtor's #3744: at 62s the turn went straight to
+    // ITS TIME NEVER STOPS A WORKING TURN EITHER (the desk, 10-15, from a user's #3744: at 62s the turn went straight to
     // its answer with his follow-ups, needs and notes not done). Past CHAT_TURN_SECONDS it is recorded and warned once, and the
     // turn goes on; the only stop is a call that hangs (each call's own wait, below).
     if (rounds > 0 && !timeWarned && !roomForRound(Date.now() - t0, 0, timeoutMs, budget)) {
@@ -3164,7 +3164,7 @@ async function runToolLoopInner(input: {
       noteVerdict("budget", "fail", why);
       console.warn(`[ChatRouter] biz=${input.biz.id} turn budget: ${why} (round ${rounds})`);
     }
-    // ITS MONEY NEVER STOPS IT (the owner's standing rule, 10-13, from the realtor's #3640, made to answer from part of a
+    // ITS MONEY NEVER STOPS IT (the owner's standing rule, 10-13, from a user's #3640, made to answer from part of a
     // lease at $0.75): past CHAT_TURN_USD it is recorded and warned once, and the turn goes on.
     if (rounds > 0 && spent >= budget.usd && !budgetWarned) {
       budgetWarned = true;
@@ -3261,7 +3261,7 @@ async function runToolLoopInner(input: {
           return finishOneLayer(withCutNotice(gated.text, cut, DECIDE_CAP), answerWasCut(gated.text, cut));
         }
         // A ROUND THAT WROTE NOTHING WITH THE TURN STILL HAVING ROOM IS NOT THE END OF THE WORK (the
-        // realtor's hour, 10-07: the pest report was read, the next round wrote nothing, and the answer
+        // a user's hour, 10-07: the pest report was read, the next round wrote nothing, and the answer
         // round told Claude "No more tools can run in this turn", so it wrote "I've stopped ... nothing
         // was connected" with no budget cut on the trace). Once per turn, Claude is told, as the fact it
         // is, that tools can still run, and the turn goes on; a second empty round, or no room, is
@@ -3491,7 +3491,7 @@ async function runToolLoopInner(input: {
         try { a = JSON.parse(call.function?.arguments ?? "{}") as Record<string, unknown>; } catch { a = undefined; }
         readDone = input.onProgress(stepLine(name, a));
       }
-      // NOTHING RAN, TYPED (cost-1028, the realtor's 10-27 turn 4: client search #1740's needs view says "Its last ranking could not be
+      // NOTHING RAN, TYPED (cost-1028, a user's 10-27 turn 4: client search #1740's needs view says "Its last ranking could not be
       // read just now", the repeat check read those words as "did not run", and the same read ran three times): the places below that
       // answer "nothing ran" pass notRun; the repeat check reads that mark, never the answer's words.
       const say = (content: string, notRun = false) => {
@@ -3852,7 +3852,7 @@ async function runToolLoopInner(input: {
           });
           // WHAT HAPPENED ON THE CONTACT IS SAID BY CLAUDE (the test lane on d2692c50, 10-12: the step's own text is not on
           // his chat unless Claude says it, so "was not put in its place" went unseen).
-          // NOTHING REPLACED IS SAID AS NOTHING REPLACED (the realtor's #3741: "I rewrote the earlier note" with no replaces passed).
+          // NOTHING REPLACED IS SAID AS NOTHING REPLACED (a user's #3741: "I rewrote the earlier note" with no replaces passed).
           const besides = replacedUnread
             ? `\n\nThe earlier note it replaces could not be read just now, so it was NOT replaced and still stands beside this one.`
             : gone.length ? "" : `\n\n${NOTES_STAND_BESIDE}`;
@@ -3955,7 +3955,7 @@ async function runToolLoopInner(input: {
          * agreed. The module says which note rows are its records; recall leaves them alone.
          */
         const owns = input.module?.ownsNote;
-        // EVERY NOTE, A REPLACED ONE MARKED AS SUCH (the realtor's #3739, rule 5: his asking price sat in a note a later one
+        // EVERY NOTE, A REPLACED ONE MARKED AS SUCH (a user's #3739, rule 5: his asking price sat in a note a later one
         // on the same building had archived, and recall read only the active ones, so it was "never recorded").
         const live = rows.filter((r) => !isMemoryOwnRow(r) && (r.body ?? "").trim()
           && !(owns && r.subjectLabel && owns(subjectKeyOf(r.subjectLabel))));
@@ -3998,7 +3998,7 @@ async function runToolLoopInner(input: {
           const replaced = r.status === "archived" && r.supersededBy != null ? " (a later note replaced this one; it is his earlier word, kept)" : "";
           return `- ${day ? `${day}: ` : ""}${r.subjectLabel ? `${r.subjectLabel}: ` : ""}${r.body}${replaced}`;
         };
-        // THE NOTES FILED UNDER WHAT HE NAMED COME FIRST (the realtor's #3759, 10-15: recall about one tenant gave notes on another
+        // THE NOTES FILED UNDER WHAT HE NAMED COME FIRST (a user's #3759, 10-15: recall about one tenant gave notes on another
         // building, found by meaning and newer, above the tenant's own). Newest first within each; the other notes found, filed
         // under other names, after them and said as that.
         // Filed under it: the note's subject as filed is the name Claude passed, the same after trimming and case. Nothing
@@ -4425,7 +4425,7 @@ async function runToolLoopInner(input: {
       sandboxOpen = true;
     }
     // A long turn: old results make way, and a call cleared may be run again.
-    // NO RESULT IS CLEARED (the owner's standing rule, 10-13, from the realtor's #3640: parts 1 to 4 of a lease were cleared
+    // NO RESULT IS CLEARED (the owner's standing rule, 10-13, from a user's #3640: parts 1 to 4 of a lease were cleared
     // and it answered from the rest). A long turn is recorded and warned once; everything it read stays in view.
     if (!sizeWarned && resultsSize(messages, resultMeta) > CLEAR_RESULTS_AT) {
       sizeWarned = true;
@@ -4527,7 +4527,7 @@ function whatLanded(steps: LoopStep[]): { ran: string[]; held: string[] } {
 }
 
 /**
- * A TURN CUT BY ITS OWN TIME, SAID AS FACTS (the realtor's three reports, 10-06): how long it ran,
+ * A TURN CUT BY ITS OWN TIME, SAID AS FACTS (a user's three reports, 10-06): how long it ran,
  * what ran (as failedReply lists it), which reports are still being read in the background, and any
  * change held for his yes as it was held. Not an error and not an outage. Pure.
  */
@@ -4546,7 +4546,7 @@ export function outOfTimeReply(secs: number, steps: LoopStep[] = [], stillReadin
 }
 
 /**
- * THE REPLY WHEN TOOLS RAN AND CLAUDE COULD NOT THEN WRITE THE ANSWER (Bug 127, the realtor
+ * THE REPLY WHEN TOOLS RAN AND CLAUDE COULD NOT THEN WRITE THE ANSWER (Bug 127, a user
  * 09-30, #2578). The model's second call failed (the key was out of credit), and the turn fell
  * back to the tools' raw text: a tool's own question ("Which kind of space does the warehouse
  * client need? Nothing was scored") was shown to the owner as the reply. A tool's question or a

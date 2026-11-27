@@ -101,7 +101,7 @@ export type StageMove = { stage: string; at: string; reason: string; by: "claude
 /** `scanned`: their agreement was a scan, its terms read off its pages by Claude (documentLimits SCAN_CHECK). */
 type AgreementRead = { uploadId: number; fileName: string; at: string; scanned?: true };
 /**
- * A SHOWING ON A COMPANY'S OWN DEAL (R11, the owner's go 10-12: the realtor's "the restaurant toured" on a company's deal
+ * A SHOWING ON A COMPANY'S OWN DEAL (R11, the owner's go 10-12: a user's "the restaurant toured" on a company's deal
  * on his listing had nowhere to go; Claude opened a second record for the company on a vacancy). Held or ahead. `at` is
  * the moment it was or will be; `day` alone when only its day was said; neither when he did not say when it was held,
  * and it is said as not known, never a day made up. `on` is the day it was recorded. dealShowings.ts writes it.
@@ -118,7 +118,7 @@ export type StageTrack = { stage: string | null; history: StageMove[]; agreement
   /** The deal's showings, oldest first (DealShowing). Kept through every stage write: each one reads the record whole. */
   showings?: DealShowing[];
   /**
-   * HIS STATUS FOR THE DEAL, IN HIS WORDS (the realtor's #3744, 10-15: "qualified prospect, tour requested" on a
+   * HIS STATUS FOR THE DEAL, IN HIS WORDS (a user's #3744, 10-15: "qualified prospect, tour requested" on a
    * company's deal on his listing went into a memory note). Typed by Claude through the deal's stage op, kept as
    * said with the moment it was set; the deal's status view says it. No stage is read from it.
    */
@@ -267,7 +267,7 @@ export const STEP_OF_STAGE: Record<TrackName, Record<string, string>> = {
 };
 
 /**
- * THE PIPELINE STAGE A STEP MEANS, STEP_OF_STAGE read the other way (the realtor, 10-09: his purchase was moved
+ * THE PIPELINE STAGE A STEP MEANS, STEP_OF_STAGE read the other way (a user, 10-09: his purchase was moved
  * back to Offer on its own list and the line at the top still said "under contract"; the two are two fields and
  * the stage tool moved only one). For a deal moved to `stepKey`: the stage of its kind that means that step, or,
  * for a step no stage means (Due diligence; a lease's Redlines), the stage of the nearest step before it that one

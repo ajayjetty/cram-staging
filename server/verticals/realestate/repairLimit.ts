@@ -1,6 +1,5 @@
 /**
  * EACH ACCOUNT'S OWN REPAIR APPROVAL LIMIT (New feature 50, the part that was not built; plan:
- * Next Phase - Planning Phase/PLAN-new-feature-50-repair-limit-per-account.md).
  *
  * A vendor's quote over the limit waits for the manager's yes. The limit was one figure for
  * every account (the server's REPAIR_APPROVAL_USD). Now an account may have its own, set in

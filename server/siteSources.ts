@@ -1,7 +1,7 @@
 /**
  * What the website is written from, beyond what was typed into the product (Improvement 20).
  *
- * The realtor's site came out thin (09-27): little on file, one review. The facts were public
+ * A user's site came out thin (09-27): little on file, one review. The facts were public
  * all along: his own website had the bio, the services, the listings, the photos and the
  * social links, and the web had the rest. So a build now reads:
  *

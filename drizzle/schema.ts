@@ -139,7 +139,7 @@ export const reviewRequestStatusEnum = pgEnum("review_request_status", [
   "failed",
 ]);
 export const activityActorTypeEnum = pgEnum("activity_actor_type", ["ai", "human", "system"]);
-// "merged" (migration 0031, the realtor's #3551): a duplicate folded into the task that stays, its history kept there.
+// "merged" (migration 0031, a user's #3551): a duplicate folded into the task that stays, its history kept there.
 // Never done, never deleted; no list or count shows it (records/horizontal.ts task merge).
 export const taskStatusEnum = pgEnum("task_status", ["pending", "in_progress", "done", "escalated", "merged", "cancelled"]);
 export const socialPostPlatformEnum = pgEnum("social_post_platform", [
@@ -3527,7 +3527,7 @@ export type Note = typeof notes.$inferSelect;
 export type InsertNote = typeof notes.$inferInsert;
 
 /**
- * ONE RECORD A NOTE IS ALSO ON (step 6, migration 0058; the realtor's #3555 and #3762, verticals/realestate/noteLinks.ts): a
+ * ONE RECORD A NOTE IS ALSO ON (step 6, migration 0058; a user's #3555 and #3762, verticals/realestate/noteLinks.ts): a
  * deal, a client search, a tenant or a building, exactly one of them, by its id with a real foreign key. Untied: marked
  * removed, never deleted (rule 5).
  */
@@ -4240,7 +4240,7 @@ export type Customer = typeof customers.$inferSelect;
 export type InsertCustomer = typeof customers.$inferInsert;
 
 /**
- * ONE TIE BETWEEN TWO CONTACTS (step 6, migration 0058; the realtor's #3527, server/contactEntities.ts): on a person's row, a
+ * ONE TIE BETWEEN TWO CONTACTS (step 6, migration 0058; a user's #3527, server/contactEntities.ts): on a person's row, a
  * company or entity they have (ofCompany false); on the company's row, a person it belongs to (ofCompany true), each by the
  * other contact's id, with the role in his words. Written on both rows at once through its store; an untie is marked
  * removed, never deleted (rule 5).
@@ -4385,7 +4385,7 @@ export const tasks = pgTable("tasks", {
   // Kept so the list can say WHY a task appeared, a to-do nobody remembers asking for
   // is the fastest way to lose trust in a to-do list.
   capturedFrom: varchar("capturedFrom", { length: 24 }),
-  // ── Today in four tabs (migration 0011; Next Phase - Planning Phase/PLAN-today-tasks.md) ──
+  // ── Today in four tabs (migration 0011 ──
   // Who does it: "we_do" (the crew), "needs_you" (the owner), "manager_only" (the account
   // manager). NULL on older rows: read by taskKindOf (server/today.ts).
   kind: varchar("kind", { length: 16 }),

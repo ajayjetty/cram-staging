@@ -1,6 +1,6 @@
 /**
  * HIS DOCUMENTS, CHANGED AS OPS OF THE DOCUMENT'S DESCRIPTION (the old delete_document and file_document's made-document part,
- * rebuilt on the descriptions, 10-18; the replace op was the realtor's #3539). A document is never deleted (rule 5):
+ * rebuilt on the descriptions, 10-18; the replace op was a user's #3539). A document is never deleted (rule 5):
  *   withdraw      taken off the shelf: it leaves every list and its link stops opening; the status it had is kept, so
  *                 restore brings it back exactly; anything already sent from it stays sent;
  *   restore       back on the shelf as it was; one that replaced it is taken off in its turn (Bug 228's reader);
@@ -233,7 +233,7 @@ export const DOCUMENT_OPS: Record<string, OpSpec> = {
     run: (biz, row, patch, ctx) => takeOffDeal(biz, row!, patch, ctx.reason),
   },
   /**
-   * A DOCUMENT REPLACED BY A NEWER ONE (the realtor's #3539). Kept and listed, never deleted or withdrawn, read as "replaced by
+   * A DOCUMENT REPLACED BY A NEWER ONE (a user's #3539). Kept and listed, never deleted or withdrawn, read as "replaced by
    * #N" wherever it is listed, and never offered for a send. A pointer: no change card of its own; its card is marked in place.
    */
   supersede: {

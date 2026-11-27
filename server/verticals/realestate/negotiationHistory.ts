@@ -1,7 +1,7 @@
 /**
  * THE NEGOTIATION HISTORY OF ONE DEAL, AS ONE DOCUMENT (New feature 81).
  *
- * The realtor wrote up one real lease negotiation by hand, start to accepted proposal, and that
+ * A user wrote up one real lease negotiation by hand, start to accepted proposal, and that
  * write-up is the output he wants for any deal: (1) each issue, each side's opening position, how
  * it moved and where it stands; (2) a dated timeline of every exchange and what it changed; (3)
  * each version of the letter and what changed between them; (4) where it ended: who has

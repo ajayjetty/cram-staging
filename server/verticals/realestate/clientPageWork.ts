@@ -206,7 +206,7 @@ const newestOf = (days: Array<Date | string | null | undefined>): Date | null =>
 };
 
 /**
- * THE LISTINGS CLAUDE CHOSE, BY THEIR IDS, IN HIS ORDER (the realtor's run, 10-05: the page took
+ * THE LISTINGS CLAUDE CHOSE, BY THEIR IDS, IN HIS ORDER (a user's run, 10-05: the page took
  * the newest export, a retail report, in place of the spaces Claude had narrowed to). Null when
  * none was passed. Rents per SF per month, as the listings table keeps them. A failed read throws.
  */

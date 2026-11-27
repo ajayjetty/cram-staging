@@ -1,6 +1,5 @@
 /**
  * A PAGE FOR THE VENDOR OR TECH, NO LOGIN (New feature 51; the plan is
- * Next Phase - Planning Phase/PLAN-new-feature-51-vendor-page.md).
  *
  * The vendor gets a private link to the ONE job: the address, the problem, the photos, who to
  * call, and four things to press: on my way, done, add a photo, add an invoice. Each updates the

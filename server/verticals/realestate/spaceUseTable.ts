@@ -11,7 +11,7 @@ import type { USE_KINDS } from "./entities/vocabularies";
 type UseKind = (typeof USE_KINDS)[number];
 
 const SPACE_USE_TABLE: Readonly<Record<string, readonly UseKind[]>> = {
-  // The values of the realtor's office and retail exports on file (a test account, 10-30), each as written.
+  // The values of a user's office and retail exports on file (a test account, 10-30), each as written.
   "Office": ["office"],
   "RETAIL": ["retail"],
   "Office/Medical": ["office", "medical"],

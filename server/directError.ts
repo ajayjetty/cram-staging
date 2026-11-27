@@ -23,7 +23,7 @@ const OUR_SIDE = "There's an issue on our side that we're working on right now. 
 /**
  * The heads a failed AI call's reply begins with: directError("the AI call", ...), and the call that writes
  * the answer after the tools ran, directError("the AI call that writes the answer", ...). The second was not
- * here (Bug 437; the realtor, 10-08, trace #3313): his turn filed his title report, the answer call failed for
+ * here (Bug 437; a user, 10-08, trace #3313): his turn filed his title report, the answer call failed for
  * want of credit, and he read the provider's own "Your credit balance is too low ... Plans & Billing".
  */
 const AI_CALL_HEADS = [`${STOPPED_WITH_ERROR} The AI call failed.`, `${STOPPED_WITH_ERROR} The AI call that writes the answer failed.`];
@@ -56,7 +56,7 @@ export function insteadOfAnAnswer(text: string): { landed: string } | null {
 const OUR_PREFIX = "LLM invoke failed:";
 
 /**
- * THE PROVIDER'S OWN WORDS, NOT ITS JSON (the realtor's hour, 10-07: "LLM invoke failed: 400
+ * THE PROVIDER'S OWN WORDS, NOT ITS JSON (a user's hour, 10-07: "LLM invoke failed: 400
  * {"type":"error",...}" reached his chat). When the error text carries the provider's JSON body,
  * its own message field is said in its place, with the status code kept; any text of ours in
  * front of it is kept too, except the bare "LLM invoke failed:" wrapper. Text with no JSON body,
@@ -89,7 +89,7 @@ function messageOf(body: unknown): string {
 }
 
 /**
- * How a turn cut by its OWN time begins (the realtor's three reports, 10-06): our turn's time ran out,
+ * How a turn cut by its OWN time begins (a user's three reports, 10-06): our turn's time ran out,
  * the AI call did not fail, so it is never said as an error nor reported as an outage (chatRouter.ts
  * outOfTimeReply).
  */

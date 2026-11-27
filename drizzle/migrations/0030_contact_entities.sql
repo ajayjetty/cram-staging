@@ -1,4 +1,4 @@
--- One client, several companies or entities (the realtor's own words, 10-12, #3527): each entity is a contact of its
+-- One client, several companies or entities (a user's own words, 10-12, #3527): each entity is a contact of its
 -- own, with its own phone and email, and the tie between a person and an entity is kept by record ids on both rows
 -- (server/contactEntities.ts), never by a name. The owner runs it:
 --   npx tsx scripts/db-migrate.ts

@@ -54,7 +54,7 @@ export type ArtifactPreview = {
   url?: string;
   link?: string;
   /**
-   * A page's own status when the turn made it (the realtor, 10-12: the card said a draft was live while the page showed
+   * A page's own status when the turn made it (a user, 10-12: the card said a draft was live while the page showed
    * the draft banner). The card says draft or live by this, never by having an address. Absent on a turn made before.
    */
   status?: "draft" | "published";
@@ -122,7 +122,7 @@ type TurnPayload = {
    */
   cards?: TurnCard[];
   /**
-   * LINES THE MESSAGE OF FINISHED BACKGROUND WORK CARRIES EXACTLY AS GIVEN (the realtor, 10-09: he asked twice for
+   * LINES THE MESSAGE OF FINISHED BACKGROUND WORK CARRIES EXACTLY AS GIVEN (a user, 10-09: he asked twice for
    * a finished draft to be checked, and the one message about it never said what was filled and what was not). The
    * message is written by a model from the tool's text (jobMessage.ts), and nothing there makes a line come out as
    * it went in. A line added here is counted by the tool from its own data and put into the message by code
@@ -199,7 +199,7 @@ export function setRoundCalls(calls: Array<{ name: string; args: Record<string, 
 }
 
 /**
- * A CALL THAT STOPPED TO ASK FOR A CORRECTED CALL, TYPED (the realtor's #3756, 10-15: the letter stopped with the exact fix,
+ * A CALL THAT STOPPED TO ASK FOR A CORRECTED CALL, TYPED (a user's #3756, 10-15: the letter stopped with the exact fix,
  * the same call was counted as already run, and the loop ended his turn as "only repeated calls"). The tool marks it
  * where it builds that stop; the chat runs each call inside runCall and reads the mark, never the result's words.
  * Its own store per call, so calls running side by side never see each other's mark. No-op outside a call.

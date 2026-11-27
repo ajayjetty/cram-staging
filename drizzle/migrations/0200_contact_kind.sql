@@ -1,4 +1,4 @@
--- A CONTACT IS A COMPANY OR A PERSON, TYPED (BUILD-1031 W1 and rule 1C; the realtor's test 10-29: a company named as the client was saved as
+-- A CONTACT IS A COMPANY OR A PERSON, TYPED (BUILD-1031 W1 and rule 1C; a user's test 10-29: a company named as the client was saved as
 -- its representative, the person, so the search belonged to the wrong contact). One typed column on the contact: "company" or "person", set
 -- by code from the slot Claude passed it in (a client company, a person). Additive. The fill sets it only where a contact's own ties already
 -- say it (contactTies, 0030): a contact other people are tied to as theirs (ofCompany true on its row) is a company; a contact tied to a

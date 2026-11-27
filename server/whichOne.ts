@@ -18,12 +18,12 @@ export const FOR_CLAUDE_MARK = "[For you, not the owner:";
 export const forClaude = (what: string): string => `${FOR_CLAUDE_MARK} ${what}]`;
 
 /**
- * A FACT GOES ON ANY CONTACT (the realtor's live turn #3736, 10-15: "I couldn't add a note on the contact", said with
+ * A FACT GOES ON ANY CONTACT (a user's live turn #3736, 10-15: "I couldn't add a note on the contact", said with
  * nothing tried). remember files a fact on the contact whose id it is given (aboutKind contact, aboutId), one just put on file included.
  */
 export const NOTE_ON_ANY_CONTACT = forClaude("a fact can be kept on any contact, one just added included: remember with aboutKind \"contact\" and aboutId that contact's id.");
 
-/** remember's result when no note was replaced by its #id (the realtor's #3741): earlier notes stand beside the new one. */
+/** remember's result when no note was replaced by its #id (a user's #3741): earlier notes stand beside the new one. */
 export const NOTES_STAND_BESIDE = forClaude("no note was replaced: replaces takes a note's #id, and none was replaced, so earlier notes on the same thing stand beside this one. Never say a note was rewritten, updated or replaced.");
 
 /**

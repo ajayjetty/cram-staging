@@ -38,7 +38,7 @@
 /** The three he named first; said first, in this order. Any other expense he names is kept too (below). */
 const NNN_CATEGORIES = ["taxes", "insurance", "utilities"] as const;
 /**
- * AN EXPENSE OF ANY KIND HE NAMES (the realtor's account, 10-12, #3523: his common area maintenance ($30,000) and
+ * AN EXPENSE OF ANY KIND HE NAMES (a user's account, 10-12, #3523: his common area maintenance ($30,000) and
  * landscaping ($6,000) for 1200 Broadway were not saved, the records took three kinds only). A category is his name for
  * the expense, as Claude typed it, kept in lower case; no list decides which are allowed.
  */
@@ -257,7 +257,7 @@ export function reconcileNnn(input: NnnInput): NnnReconciliation {
 export const tenantSaid = (t: { unit: string | null; tenant: string }): string => {
   const unitWord = t.unit ? `Unit ${t.unit}` : "";
   const named = t.tenant && t.tenant.toLowerCase() !== unitWord.toLowerCase() && !t.tenant.toLowerCase().startsWith("unit ");
-  // THE NAME ALONE WHEN THERE IS ONE (the realtor's rerun, 10-12, #3538: "Unit TENANTA" printed where Broadway Coffee
+  // THE NAME ALONE WHEN THERE IS ONE (a user's rerun, 10-12, #3538: "Unit TENANTA" printed where Broadway Coffee
   // belongs; a unit's stored code is not a word for him). The unit only when no name is on file.
   return named ? t.tenant : unitWord || t.tenant;
 };

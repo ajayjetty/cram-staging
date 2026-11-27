@@ -415,7 +415,7 @@ async function tagContactsOp(businessId: number, _row: RecordRow | null, patch: 
 // ── tie (a company or entity) ─────────────────────────────────────────────────────
 
 /**
- * ONE CLIENT, SEVERAL COMPANIES OR ENTITIES (the realtor's #3527; contactEntities.ts): the person is the record; the entity by
+ * ONE CLIENT, SEVERAL COMPANIES OR ENTITIES (a user's #3527; contactEntities.ts): the person is the record; the entity by
  * its #id, or added as a contact of its own (with its own phone and email) when nobody on file has its name. A name on file
  * is handed back with its #id, never tied by the name. `remove` unties them. Nothing is sent.
  */

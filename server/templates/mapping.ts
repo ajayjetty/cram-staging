@@ -154,7 +154,7 @@ export function applyBlankMap(
   const out = blanks.map((p) => ({ ...p }));
   let placed = 0;
   // A NAME GIVEN AS THE FORM WRITES IT IS PLACED FIRST, AND A LOOSER NAME OF THE SAME CALL DOES NOT TAKE THAT BLANK
-  // (the realtor's purchase offer, 10-09, found by the bug lane: one call named "#days" with its field and "# days"
+  // (a user's purchase offer, 10-09, found by the bug lane: one call named "#days" with its field and "# days"
   // with another; brackets and marks aside both read "days", so the second took the first one's blank and the field
   // the call had just given it was gone). Whatever order Claude wrote them in, the exact name stands.
   const asWritten = (blank: string, how: { part?: string }) => !!how.part || out.some((p) => p.token === blank.trim());

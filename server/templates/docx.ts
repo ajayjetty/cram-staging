@@ -225,7 +225,7 @@ function putInRange(para: string, start: number, end: number, value: string): st
 
 /**
  * A BLANK WORD SPLIT ACROSS RUNS OF DIFFERENT FORMATTING IS MADE ONE TEXT, IN THE BLANK'S OWN FORMATTING
- * (the realtor, 10-09). Only the blank's letters are brought together, into the run that holds most of them;
+ * (a user, 10-09). Only the blank's letters are brought together, into the run that holds most of them;
  * the label before it, the words after it and every other run of the paragraph stay as the form wrote them.
  * Before, every run of that stretch of the line was joined into the FIRST run's formatting: on his lease form
  * "(" stood bold and "Base Rent)" regular, so the rent and the operating expenses printed bold where every
@@ -619,7 +619,7 @@ function fillWholeParagraphs(xml: string, token: string, value: string): string 
 }
 
 /**
- * A LINE PRINTED FIRST ON THE PAGE, IN BOLD ("Internal draft"): a letter's draft label, typed on the call (the realtor's
+ * A LINE PRINTED FIRST ON THE PAGE, IN BOLD ("Internal draft"): a letter's draft label, typed on the call (a user's
  * #3750, 10-15: a label passed as a line of the letter had no blank to go in). Said once, above the form's own first
  * line; nothing of the form is changed. Pure.
  */
@@ -778,7 +778,7 @@ export type FillResult = {
 };
 
 /**
- * HOW CLAUDE NAMED A BLANK, beyond its text (the realtor's purchase form, 10-09). `part`: the blank's text is
+ * HOW CLAUDE NAMED A BLANK, beyond its text (a user's purchase form, 10-09). `part`: the blank's text is
  * words of its own line, and only this part of them is replaced by the value ("On behalf of Client" with part
  * "Client"). `everyPlace`: Claude said every place this text stands is the same thing, so each takes the value.
  */
@@ -814,7 +814,7 @@ function lineAround(text: string, at: number, length: number): string {
 }
 
 /**
- * EVERY PLACE THE FORM LEAVES FOR A VALUE IS NAMED (L109, the owner's go 10-23: on the realtor's LOI the "Use:" line stood empty on
+ * EVERY PLACE THE FORM LEAVES FOR A VALUE IS NAMED (L109, the owner's go 10-23: on a user's LOI the "Use:" line stood empty on
  * page 1 while the use went under Additional terms, the Commissions line's "– of –" for his own brokerage stayed as dashes, and the
  * "Date" in the page-2 header was never filled; none of the three was among the blanks named, so no check said them). The places a
  * form leaves for a value that no named blank covers, found by how the form writes them, never by reading its words:
@@ -886,7 +886,7 @@ function replaceWholeWords(xml: string, token: string, value: string): string {
  *
  * A token with no value is LEFT IN PLACE, deliberately. Silently blanking it produces a
  * an offer letter with an empty rent line that looks finished and is not, and the whole
- * point of this document is that the realtor reads it before it reaches a client. An
+ * point of this document is that a user reads it before it reaches a client. An
  * obvious "(Base Rent)" still sitting on the page is the correct failure mode.
  */
 export function fillDocx(
@@ -899,7 +899,7 @@ export function fillDocx(
   addAfter?: { after: string; label: string; text: string },
   /**
    * How Claude named each blank (BlankNaming). GIVEN, A TEXT STANDING IN MORE THAN ONE PLACE IS NEVER FILLED BY ITS
-   * BARE TEXT (the realtor's purchase form, 10-09: "#days" stood on the inspection, the exclusivity and one more
+   * BARE TEXT (a user's purchase form, 10-09: "#days" stood on the inspection, the exclusivity and one more
    * line, was placed on the inspection days, and every one of them took that figure): it is filled where Claude
    * named it with the words of its own line (`part`), or said every place is the same thing (`everyPlace`).
    */

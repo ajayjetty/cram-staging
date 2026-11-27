@@ -1,6 +1,5 @@
 /**
  * FROM AGREED TERMS TO KEYS (New feature 65; the plan is
- * Next Phase - Planning Phase/PLAN-new-feature-65-from-agreed-terms-to-keys.md).
  *
  * A deal went from agreed terms straight to won or lost. What happens in between is where a
  * deal is late or lost: the lease draft, the signatures, the deposit, the insurance
@@ -125,7 +124,7 @@ export function sayStep(s: ClosingStep): string {
 }
 
 /**
- * A STEP KEEPS EVERY NOTE (the realtor, 10-09: his own note on a step, "review the purchase agreement draft", was
+ * A STEP KEEPS EVERY NOTE (a user, 10-09: his own note on a step, "review the purchase agreement draft", was
  * gone when the step was noted again; a step held one note and a new one was written over it with no word). Its
  * notes are lines of the one field, each as it was written with its day in front ("Oct 9: ..."); a note from
  * before this is a line with no day. Pure.

@@ -1,7 +1,7 @@
 /**
  * The Playbook Catalog's library API, what the picker, presets and (later) the
  * composer import. Data lives in grow.ts/manage.ts; the doc it transcribes is
- * "Next Phase - Planning Phase/PLAYBOOK-CATALOG.md", and drift.test.ts keeps them
+ * and drift.test.ts keeps them
  * from ever disagreeing.
  */
 

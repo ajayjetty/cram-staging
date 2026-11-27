@@ -1,7 +1,7 @@
 /**
  * The Playbook Catalog, typed, P1 of the catalog build.
  *
- * The human-readable source of truth is "Next Phase - Planning Phase/PLAYBOOK-CATALOG.md"
+ * The human-readable source of truth is
  * (142 tactics under 14 subgoals across GROW/MANAGE). These files are its 1:1
  * transcription into data the goal picker, presets and goal executor read; drift.test.ts
  * parses the doc and fails if the two ever disagree. Edit the DOC first, then the data.

@@ -163,7 +163,7 @@ export function listCardOf(kind: RecordKind, ordered: Fact[], opts: { fields?: s
     // THE WORDS ON THE CARD TOO, WHEN THEY WERE ASKED FOR: the start of each record's words under its name; the whole in its panel.
     rows: everyRow.map((r, i) => {
       const start = r.words != null ? r.words.split("\n")[0].slice(0, 90) : "";
-      // BESIDE ITS NAME, WHAT ITS KIND SAYS BESIDE IT (a deal's client; TRACE item 13, the realtor's deal list): on the card and, from it,
+      // BESIDE ITS NAME, WHAT ITS KIND SAYS BESIDE IT (a deal's client; TRACE item 13, a user's deal list): on the card and, from it,
       // in the printed answer (renderRecords.ts printedOf), so both say the same line.
       const by = r.id != null ? opts.beside?.values.get(r.id) : undefined;
       const asName = !!(by && opts.beside!.asName);

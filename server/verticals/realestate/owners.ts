@@ -1,6 +1,5 @@
 /**
  * A MANAGER RUNNING OTHER OWNERS' BUILDINGS (New feature 56; the plan is
- * Next Phase - Planning Phase/PLAN-new-feature-56-owners.md).
  *
  * An owner is a contact who owns buildings (the building's own `ownerContactId`). For each
  * owner: their buildings with the same facts the portfolio gives, their approval limit,

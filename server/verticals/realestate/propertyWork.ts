@@ -14,7 +14,7 @@
  *   import_appfolio   AppFolio's own rent roll / tenant directory export, read into
  *                     buildings (managed), tenants and leases; a newer export updates them
  *
- * AppFolio's API needs a plan tier the realtor does not have; its report exports are free,
+ * AppFolio's API needs a plan tier a user does not have; its report exports are free,
  * so the import reads the export the owner drops into the conversation.
  */
 import { givenFields } from "../../entities/saidFields";
@@ -525,7 +525,7 @@ function exportCellDay(cell: string | undefined): string | undefined {
 }
 
 /**
- * AppFolio's own unit statuses, exactly as its rent roll writes them, and what each is (the realtor's
+ * AppFolio's own unit statuses, exactly as its rent roll writes them, and what each is (a user's
  * run, 10-06: "Notice-Unrented" was not read as notice given). Data: a fixed map of the system's own
  * codes, never word reading. A value not in it is kept as written and changes nothing.
  */

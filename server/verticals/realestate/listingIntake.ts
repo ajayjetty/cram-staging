@@ -1,6 +1,6 @@
 /**
  * TAKING ON A LISTING: WHAT TO COLLECT FROM THE OWNER, AND WHAT IS MISSING (New feature 68;
- * the plan is Next Phase - Planning Phase/PLAN-new-feature-68-listing-intake.md).
+ * the plan is
  *
  * When a listing deal opens, a list of what the building's owner must hand over opens with it:
  * every listing's items, then what a lease or a sale adds (propertyKinds.ts, listingItems). It
@@ -291,7 +291,7 @@ export async function openIntakeForDeal(biz: Biz, dealId: number, opts: { asked?
   // Opened by itself only for a listing deal. A deal Claude passed by its id (asked) is opened
   // whatever its stored kind (audit category B, 10-06): the kind is said to Claude, not refused.
   if (!deal || (!opts.asked && !LISTING_KINDS.has(deal.kind))) return [];
-  // A COMPANY'S OWN DEAL ON A LISTING IS NOT THE LISTING (the realtor's account, 10-12, #3515: three companies' deals on
+  // A COMPANY'S OWN DEAL ON A LISTING IS NOT THE LISTING (a user's account, 10-12, #3515: three companies' deals on
   // one listing each opened a list of what to collect from the owner, so the listing had four). What is collected from
   // the owner belongs to the listing's own deal; a deal with the other side on it (a tenant or a buyer, by its stored
   // party) opens none by itself. A read of its people that fails is thrown, so the caller says the list did not start.

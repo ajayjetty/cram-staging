@@ -1,4 +1,4 @@
--- His exports as one listings table (New feature 43; Next Phase - Planning Phase/
+-- His exports as one listings table (New feature 43
 -- PLAN-new-feature-43-listings-table.md). One row per property per account with its newest
 -- facts, and one history row per property per upload, never changed afterwards.
 -- Additive and idempotent: two new tables, nothing existing changes. The row policies follow

@@ -1,6 +1,6 @@
 /**
  * WHICH OF HIS UPLOADS BELONG TOGETHER, FROM WHAT IS INSIDE THEM, AS A VIEW OF HIS FILES (New feature 80; the old group_files,
- * rebuilt on the descriptions, 10-18). The realtor's own test, 10-01: group the uploads that relate to the same property,
+ * rebuilt on the descriptions, 10-18). A user's own test, 10-01: group the uploads that relate to the same property,
  * client, transaction or deal, say for each link what in the documents made it, never from the file names, and change nothing.
  *
  * CLAUDE READS AND GROUPS; CODE CHECKS (query_records kind upload view groups, viewArgs groups/alone/fileIds). Before he sees

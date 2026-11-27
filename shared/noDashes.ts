@@ -41,7 +41,7 @@ export function withoutEmDashes(text: string): string {
   if (text && text.includes("|")) text = text.split("\n").map(dashCellsNotStated).join("\n");
   // A range between two figures reads "to" (parse-only: digits either side of the dash).
   if (text && text.includes("\u2013")) text = text.replace(/(\d)[ \t]*\u2013[ \t]*(?=\$?\d)/g, "$1 to ");
-  // An en dash standing for a minus before a figure, in a table or a line ("\u2013$17,440", the realtor's #3747), is a plain
+  // An en dash standing for a minus before a figure, in a table or a line ("\u2013$17,440", a user's #3747), is a plain
   // minus sign (parse-only: the dash right before a figure, at a cell or word start).
   if (text && text.includes("\u2013")) text = text.replace(/(^|[\s|(])\u2013(?=\$?\d)/gm, "$1-");
   // dash-ok: the cleaner looks for the dash it removes

@@ -1,6 +1,6 @@
 /**
  * THE CLIENT PAGE AND THE BROCHURE IN THE NEW DESIGN (the owner's word, 10-11 night: what goes out has to be beautiful;
- * the realtor said the web page and the brochure both look weird). Both are drawn here as typed blocks for
+ * a user said the web page and the brochure both look weird). Both are drawn here as typed blocks for
  * renderDesignedPage (server/pageDesign.ts), in the template the page was made in.
  *
  * Only a page MADE in the new design is drawn here: its sections carry `template`, written when it was made in the

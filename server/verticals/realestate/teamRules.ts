@@ -1,6 +1,5 @@
 /**
  * A TEAM WORKING ONE BOOK (New feature 55; the plan is
- * Next Phase - Planning Phase/PLAN-new-feature-55-a-team-on-one-book.md).
  *
  * Its operations are on the team member's description (entities/teamOps.ts), its read is that description's view; what
  * stays here is the read itself and the rules of work held and handed on. The people and their roles as records; a piece of work (a task row or a

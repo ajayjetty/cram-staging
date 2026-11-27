@@ -1,6 +1,6 @@
 /**
  * HIS NOTES ON A BROKERAGE: THE NOTE'S DOOR, WITH ITS TIES TO THE TRADE'S RECORDS (rebuilt on the descriptions, 10-18; the
- * realtor's #3555 and #3762). A note he keeps (remember) is filed under one person or one building; op link ties it as well
+ * a user's #3555 and #3762). A note he keeps (remember) is filed under one person or one building; op link ties it as well
  * to a deal, a client search, a tenant or a building, by their record ids, never by a name, and op unlink unties it. A tied
  * note shows wherever that record is read (the deal's status, the client's needs, the tenant's lease). The note's own words
  * are never changed here; its ties are rows of their own (noteLinks, step 6; noteLinks.ts writes them). Nothing is sent.

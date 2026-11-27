@@ -1,6 +1,5 @@
 /**
  * CHECK AVAILABILITY AND TERMS WITH EACH LISTING BROKER (New feature 64; the plan is
- * Next Phase - Planning Phase/PLAN-new-feature-64-check-with-listing-brokers.md).
  *
  * Between a client's shortlist and the tour, the broker asks each listing broker: is it still
  * available, is the rate still what the export says, when can it be occupied, and what the

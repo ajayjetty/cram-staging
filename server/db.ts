@@ -1668,7 +1668,7 @@ export async function insertBusinessDocument(data: InsertBusinessDocument) {
   // inserts at once could each be handed the other's row: a vendor's upload racing the
   // manager's put the manager's file on the vendor's page (found by review, 10-01).
   // Postgres text cannot hold a NUL character, and some PDFs' extracted text carries them:
-  // the realtor's market reports failed to save on 10-04 ("invalid byte sequence ... 0x00").
+  // a user's market reports failed to save on 10-04 ("invalid byte sequence ... 0x00").
   // parse-only: strips NUL bytes Postgres cannot store
   const noNul = (v: unknown) => (typeof v === "string" ? v.replace(/\u0000/g, "") : v);
   const clean = { ...data, extractedText: noNul(data.extractedText), fileName: noNul(data.fileName), label: noNul(data.label) } as InsertBusinessDocument;
@@ -1875,14 +1875,14 @@ type BusinessRowCounts = {
    */
   documentChars?: number; listings?: string;
   /**
-   * A FILE NAMED OR FILED IS A CHANGE TOO (Bug 439; the realtor, 10-08, trace #3313: his title report was
+   * A FILE NAMED OR FILED IS A CHANGE TOO (Bug 439; a user, 10-08, trace #3313: his title report was
    * filed under its building, the answer then failed, and "Ran before it stopped" left the filing out). Filing
    * and naming rewrite a document's own name, kind and building in place, which no count sees. One mark over
    * those three for every document: it differs when any of them changed.
    */
   documentNames?: string;
   /**
-   * A CONTACT CHANGED IN PLACE IS A CHANGE TOO (the realtor's #3744, 10-15): a company tied to a person (the contact door's op tie) tied them to their
+   * A CONTACT CHANGED IN PLACE IS A CHANGE TOO (a user's #3744, 10-15): a company tied to a person (the contact door's op tie) tied them to their
    * company, and putting a person on a deal filled a contact's empty email and number, and the read-back said NOTHING MOVED for each,
    * since no count moves. One mark over each contact's name, email, phone and ties: it differs when any changed.
    */
@@ -2726,7 +2726,7 @@ async function getDueUnprocessedTasks() {
 /** Plain reminders (no scheduled action) whose time has come. */
 export async function getDueReminderTasks() {
   const due = await getDueUnprocessedTasks();
-  // A TASK kept as a day with no time does not ring at its day's end (a task added, the realtor's #3525); a REMINDER kept
+  // A TASK kept as a day with no time does not ring at its day's end (a task added, a user's #3525); a REMINDER kept
   // so rings at 8:00 AM that day, the hour its due time was set to.
   return due.filter((t) => t.scheduledActionName == null && !(t.dueDay && !t.reminder));
 }

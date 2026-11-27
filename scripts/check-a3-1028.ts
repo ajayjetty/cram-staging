@@ -1,7 +1,7 @@
 /**
  * A PART NOT DONE IS A FAILURE THE RESULT SAYS (bug lane A3, 10-28), KEPT IN THE BUILD. A build check ($0, no database, no model): fails
  * with what it found, then checks the rule on cases. The answer check (oneLayer.ts failuresNotInResults) asked for the answer again
- * in 6 of the realtor's 35 turns of 10-27 and 10-28, each one model round more, and each time what Claude reported was true: a
+ * in 6 of a user's 35 turns of 10-27 and 10-28, each one model round more, and each time what Claude reported was true: a
  * query refused in its own answer, a write with a fact not kept, a view whose part could not be read, a file whose pages are
  * pictures. The code that knows marks the call (_core/notDone.ts notDone); the check counts the mark; the guard stays for a
  * failure no result says.

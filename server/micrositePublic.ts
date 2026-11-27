@@ -586,7 +586,7 @@ function renderMicrositePage(
         // The page's own photos (a gallery section carrying them) lead; else the business's own brand photos.
         const pagePhotos = sections.flatMap((s) => (s.type === "gallery" ? ((s as { photos?: PagePhoto[] }).photos ?? []) : []));
         // A page with its own key figures is about one thing (a listing): only its own photos, never the business's
-        // brand photo or gallery, and no business hours (the realtor's page, 10-11: an unrelated hero, office hours).
+        // brand photo or gallery, and no business hours (a user's page, 10-11: an unrelated hero, office hours).
         const aboutOne = !!details.keyFacts?.length;
         const brandPhotosHere = aboutOne ? [] : galleryPhotos;
         const heroOf: PagePhoto | null = pagePhotos[0] ?? (!aboutOne && heroPhoto ? { url: heroPhoto } : null);

@@ -5,7 +5,6 @@
  * kinds, what older rows in the same column mean, the checklist each kind starts from, and
  * one line saying which records are kept for it. Nothing here reads the owner's words.
  *
- * Plan: Next Phase - Planning Phase/PLAN-new-feature-54-every-kind-of-property.md
  */
 
 import { PROPERTY_KINDS } from "./entities/vocabularies";

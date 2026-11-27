@@ -1,5 +1,5 @@
 /**
- * CODE SETS THE LINKS, A NAMED COMPANY OWNS ITS SEARCH, NO FIGURE HE DID NOT GIVE IS KEPT (BUILD-1031 rule 1C, W1, W7; the realtor's test
+ * CODE SETS THE LINKS, A NAMED COMPANY OWNS ITS SEARCH, NO FIGURE HE DID NOT GIVE IS KEPT (BUILD-1031 rule 1C, W1, W7; a user's test
  * 10-29: tasks made while working on a client's search were stored on nothing; a company named as the client was saved as its person; a
  * door count of 1 was kept from neither his words nor a read). A build check ($0, no database, no model): fails with what it found.
  *  - the turn keeps the client searches it changed or read by #id, and a task it makes takes the one search and its client;

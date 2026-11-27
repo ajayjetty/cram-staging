@@ -11,7 +11,7 @@ import { forClaude } from "../../whichOne";
 /**
  * HOW A BLANK OF HIS FORM IS NAMED, AS A TYPED FORM THE MODEL FILLS (2.10; desk 1dw): each shape a blank's entry takes in the map,
  * by what the blank is. Read by the writer in mapping.ts (blankEntry) and docx.ts (BlankNaming). It replaces the two sentences that
- * said it in words (the realtor's purchase form 10-09, the test lane's Flow 5 10-14).
+ * said it in words (a user's purchase form 10-09, the test lane's Flow 5 10-14).
  *  - plain: a blank named once in plain words, what it is for him, with its field;
  *  - noField: a blank nothing on file fills, its name only;
  *  - inLine: a blank that is ordinary words inside a line, or stands in several places for different things, named by words of its

@@ -26,7 +26,7 @@ The goal: the most complete open-source CRM you talk to. Messy files in, typed r
 - MIT, for good. No dependency that is GPL, AGPL or LGPL only.
 - The account wall is on by default and tested. Nothing is sent without a yes. Demo data is made up.
 - One command to run. The command is tested on every release.
-- `KNOWN_ISSUES.md` is current. `STATUS.md` says what is done, what was proven and what is next.
+- `KNOWN_ISSUES.md` and `QUALITY-AUDIT.md` say what is open and what has been proven.
 - No real names, addresses, phone numbers or account data anywhere in the repo.
 
 ## What is not on this roadmap

@@ -225,7 +225,7 @@ export function horizontalGaps(s: HorizontalSignals, nowMs: number): Gap[] {
     });
   }
 
-  // A REMINDER THAT IS SHOWING FOR A DAY STILL TO COME IS NOT LATE (the realtor's briefing, 10-09: a rent date of
+  // A REMINDER THAT IS SHOWING FOR A DAY STILL TO COME IS NOT LATE (a user's briefing, 10-09: a rent date of
   // November 1 was reported "overdue by 3 days", because the day its reminder began to show was read as a deadline).
   if (s.comingTasks?.length) {
     const n = s.comingTasks.length;

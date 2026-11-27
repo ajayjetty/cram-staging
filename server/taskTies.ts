@@ -1,5 +1,5 @@
 /**
- * WHAT A TASK IS TIED TO, TYPED (G3.5; the realtor's #3527, #3551, #3552, #3759). A task can be for a contact, on a deal,
+ * WHAT A TASK IS TIED TO, TYPED (G3.5; a user's #3527, #3551, #3552, #3759). A task can be for a contact, on a deal,
  * made from a record's term, and wait on one thing of his records: a tenant's rent (a tenancy) or a repair. Claude ties
  * it by that record's #id when it makes the task (the task door's op add, waitsOn); no word decides it. When the thing happens (a
  * payment that leaves nothing owed, a repair marked done), the trade's own code closes every open task tied to it through

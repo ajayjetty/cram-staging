@@ -96,7 +96,7 @@ async function buildingOnList(businessId: number, id: number): Promise<{ id: num
   return (await rowsOf<{ id: number; address?: string | null; name?: string | null }>(PROPERTY, businessId, {}, { where: [eq(properties.id, id)] })).find((p) => p.id === id);
 }
 
-/** A tenancy of this business by its #id, said as he reads it (the tenant with their unit, and the building; the realtor's
+/** A tenancy of this business by its #id, said as he reads it (the tenant with their unit, and the building; a user's
  *  #3551), for a task on it or waiting on its rent. Null when there is none. The tenancy and its building each read by #id through
  *  their contracts (the whole-account reads, 10-23: never every tenancy and every building). */
 async function tenancyOfTask(businessId: number, tenancyId: number): Promise<{ id: number; on: string; propertyId: number | null } | null> {
@@ -301,7 +301,7 @@ export const REAL_ESTATE_MODULE: VerticalModule = {
   ],
   // Getting started: the brokerage's three quick wins (New feature 88; activation.ts).
   activation: async (businessId: number) => (await import("./activation")).realEstateWins(businessId),
-  // The realtor's core flows, finished (New feature 93): a tenant client to a tour and a deal, a listing to a signing, a building's rent and repairs.
+  // A user's core flows, finished (New feature 93): a tenant client to a tour and a deal, a listing to a signing, a building's rent and repairs.
   coreFlows: async (businessId: number) => (await import("./activation")).realEstateCoreFlows(businessId),
   // The rent roll on the Connections screen (New feature 84; connections.ts).
   connections: async (businessId: number) => (await import("./connections")).realEstateConnections(businessId),

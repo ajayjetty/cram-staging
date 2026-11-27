@@ -1,5 +1,5 @@
 /**
- * WHAT A CALL DID NOT DO, TYPED (bug lane A3, 10-28; the realtor's turns of 10-27 and 10-28).
+ * WHAT A CALL DID NOT DO, TYPED (bug lane A3, 10-28; a user's turns of 10-27 and 10-28).
  *
  * Its own file, with no imports, like toolCallScope.ts. A tool that answers but leaves part of what was asked undone (a view
  * whose part could not be read, a write that kept some facts and not others, a file whose pages are pictures, a read turned

@@ -61,7 +61,7 @@ export const NOTE_RULES = [
   // THE NEXT BUTTONS BELONG TO THE CHAT HE IS IN (the owner's own screen, 10-08 10:44 PM: under "Read these and tell me
   // what each one is" and under "What is due this week?" the buttons offered a default notice he had asked for in
   // another chat the day before; it reached this one through a kept note). The clause is in the line above.
-  // HOW MUCH ROOM ONE ANSWER HAS (the owner's yes, 10-09 evening: answers in parts, not a higher limit; the realtor's
+  // HOW MUCH ROOM ONE ANSWER HAS (the owner's yes, 10-09 evening: answers in parts, not a higher limit; a user's
   // seven-part audit stopped inside row 3 of the five actions he asked for). One sentence. The Continue it asks for
   // is Claude's own next step, so no code of ours decides there is more.
   ANSWER_ROOM,
@@ -201,7 +201,7 @@ export function checkWorkedAnswer(input: {
   // THE LINKS ARE THE WORK'S (Bug 353): when he asked for work, the links under the answer are
   // the work's, never a lookup's on the way. "Build a packet" made nothing and showed "Open
   // packet" from the document list it read. A turn of reads only keeps the link of a read that found ONE record, for the phone: a read
-  // of many (a whole shelf) carries none, so no other client's papers sit under the answer (BUILD-1031 W3; the realtor's test 10-29
+  // of many (a whole shelf) carries none, so no other client's papers sit under the answer (BUILD-1031 W3; a user's test 10-29
   // turn 15 showed another client's two letters under the survey).
   const worked = input.steps.filter((s) => !s.read);
   const linkTexts = worked.length
@@ -231,7 +231,7 @@ export const REMEMBER_REPLACES_LINE =
  * A FAILURE IS SAID ONLY FROM THIS TURN'S TOOL RESULTS (the owner, 10-23: a reply said "I tried several times and those two changes
  * didn't stick" when no tool refused anything). Each failure the note declares must name a tool of this turn whose step did not do
  * its work, by the steps' typed marks: refused, marked as having left a part undone (notDone: a part not read, a fact not kept, a
- * refusal in its own answer, a throw; _core/notDone.ts, bug lane A3 10-28: all six asks-again of the realtor's 10-27 and 10-28 turns
+ * refusal in its own answer, a throw; _core/notDone.ts, bug lane A3 10-28: all six asks-again of a user's 10-27 and 10-28 turns
  * were such parts, said truly), or neither a read, nor held, nor a write that landed. The declared failures that no such step
  * supports; [] when all are. By typed marks only: no word of the answer is read (rule 4). Pure.
  */

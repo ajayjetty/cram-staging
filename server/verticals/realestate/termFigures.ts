@@ -115,7 +115,7 @@ function sayNumber(f: TermFigure): string {
 }
 
 /**
- * THE WAYS ONE FIGURE IS WRITTEN (the desk, 10-10: the realtor's price recorded as "2.9 million" was listed as
+ * THE WAYS ONE FIGURE IS WRITTEN (the desk, 10-10: a user's price recorded as "2.9 million" was listed as
  * recorded "in more words" than the "$2,900,000" on the page, and it is the same figure written another way).
  * The figure is written out by the language's own number writer (Intl.NumberFormat, en-US) in each form it has:
  * plain, with commas, with two decimals, short ("2.9M"), with its word of size ("2.9 million"), each bare and

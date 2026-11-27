@@ -55,7 +55,7 @@ const sanitize = (t: string): string[] =>
   t.toLowerCase().replace(/[^a-z0-9' ]/g, " ").trim().split(/\s+/).filter(Boolean);
 
 /**
- * The realtor's own words, as a tsquery.
+ * A user's own words, as a tsquery.
  *
  * No weight labels. A weight in a tsquery is a FILTER, not a boost: `parking:A` means
  * "match parking only where the vector marked it weight A", and a vector built by plain
@@ -69,7 +69,7 @@ function buildTsQuery(question: string): string {
 }
 
 /**
- * How much each search is trusted when the two rankings are merged: the realtor's own words
+ * How much each search is trusted when the two rankings are merged: a user's own words
  * and their meaning are equals. (No synonym search: no code reads his words for synonyms.)
  */
 export const WEIGHTS = { lexical: 1, semantic: 1 };

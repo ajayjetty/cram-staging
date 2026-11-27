@@ -18,7 +18,7 @@ import type { Tenancy } from "./tenancyStore";
 import { periodForm } from "../../entities/datePrecision";
 
 type ChargeKind = "rent" | "nnn" | "other";
-/** One charge: its kind, amount and due day, as he said them (the realtor's #3541). `id`: its row, once kept. */
+/** One charge: its kind, amount and due day, as he said them (a user's #3541). `id`: its row, once kept. */
 export type ChargeLine = { id?: number; kind: ChargeKind; amount: number; due?: string };
 type RenewalStatus = "offered" | "countered" | "signed" | "leaving";
 
@@ -27,7 +27,7 @@ export type TenancyFacts = {
   balance?: { amount: number; asOf: string; since?: string; lines?: ChargeLine[] };
   /** A charge that a later one corrected (Claude's typed `corrects`), kept as history: never deleted. */
   correctedCharges?: Array<ChargeLine & { correctedOn: string; by: number }>;
-  /** A LATE CHARGE HE STATED (the realtor's #3541), not read from a lease: the percent, the day after which it applies, whether it covers NNN only when he said so. */
+  /** A LATE CHARGE HE STATED (a user's #3541), not read from a lease: the percent, the day after which it applies, whether it covers NNN only when he said so. */
   lateCharge?: { percent: number; afterDay: number; onNnn?: boolean; saidOn: string };
   /**
    * `kept` true or false is what the owner said, or a payment that covered it; with neither, its day decides. One with

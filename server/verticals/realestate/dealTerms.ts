@@ -229,7 +229,7 @@ export function foldRounds<T extends { terms: unknown; changes?: unknown; figure
  * What moved between two rounds.
  *
  * Computed at WRITE time and stored, not derived on read. The labels come from the
- * template the realtor actually uses, and if that template changes we do not want last
+ * template a user actually uses, and if that template changes we do not want last
  * year's history silently re-labelled into words nobody used at the time.
  */
 function diffTerms(
@@ -239,7 +239,7 @@ function diffTerms(
   /**
    * The figures Claude read from each round's words (migration 0023). A term both rounds give a
    * figure is compared by that figure: "5 yrs" then "five years", both 60 months, is unchanged
-   * (the realtor's run, 10-05: it was read back as a changed term). His words only when a side
+   * (a user's run, 10-05: it was read back as a changed term). His words only when a side
    * has no figure. No word is read for a number here.
    */
   figures: { before?: TermFigures; after?: TermFigures } = {},

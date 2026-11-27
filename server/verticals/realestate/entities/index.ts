@@ -243,7 +243,7 @@ export const propertyFacts = (row: Record<string, unknown>) => PROPERTY.project(
 // registered beside its operations (dealOps.ts).
 
 /**
- * A LEASE CHANGE PUT BACK WITH ITS REMINDERS (the realtor's #3762; G3.2: the old lease record kind and its log are deleted).
+ * A LEASE CHANGE PUT BACK WITH ITS REMINDERS (a user's #3762; G3.2: the old lease record kind and its log are deleted).
  * lease_terms writes the lease record through the tenancy's store under op "lease_terms", the reminders it made, moved or
  * retired riding on the line (StoreCtx.undoState). "undo change #N" puts each field back through the store and the
  * reminders back as they were (leaseTerms.ts remindersBack), in one transaction, logged as its undo.
