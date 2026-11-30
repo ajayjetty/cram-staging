@@ -19,10 +19,22 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 |---|---|
 | Secrets in every file of every commit (`node scripts/scan-secrets.mjs`): keys, tokens, private keys, passwords, database addresses, hosted hosts, `.env` files | **0 found** in 3,120 file versions (1,903 paths). CI's gitleaks scan of the full history also passes |
 | Personal data: emails outside made-up domains, phone numbers outside 555, dumps, uploads, transcripts, spreadsheets | **0 found**. 4 hits were checked and are made-up placeholders or our own config, now on an allow list |
-| The customer named, account 35 data | **0 hits for account 35.** The name can only be checked with the owner's word list (`NAME_GUARD_TERMS`), which is not set in CI: **not proven** |
+| The customer named, account 35 data | **0 hits for account 35.** The export list now finds 0 (see the name sweep below). The owner's own list (`NAME_GUARD_TERMS`) is not set in CI: **not proven** |
 | References to the customer in code comments | **232 lines** said "the realtor"; now "a user". 41 pointers to private planning files removed. One internal database name removed from a schema file |
 | Fresh history | `bash scripts/prepare-public-copy.sh <empty folder>` makes one commit with a neutral author, leaves out this file, and scans the copy. It pushes nothing. The old history, which still holds the comment wording above, never goes out |
 | README | The quickstart was run from a clean clone on 2026-11-23 (sign-in and button) and 2026-11-24 (page loads) |
+
+### Name sweep on the one-commit copy (2026-11-29)
+
+| What | Count |
+|---|---|
+| Terms swept | 126 exact terms (27 of them people and firm names), 11 pattern rules, and every multi-word term with its spaces, hyphens or underscores varied. Recovered from this build's own export scrub and kept outside the repo |
+| Text files read, with file names and the commit message | 1,703, in the copy's only commit |
+| Real hits found | **7 in 2 files**: 5 old street names in a test's row keys, and a site address in one tool example (2) |
+| Fixed | All 7. After the fix: **0** |
+| Other matches, checked | The maintainer's own name, the product name and its contact address; one ordinary variable name; one lockfile hash |
+
+**What this does not prove.** The list is the one used to clean the export, so a name that was missed then is not on it. 7 pattern rules could not be read back and were not run. Pictures were not read (the demo screenshot shows made-up data). The owner's own list is still the final check.
 
 **Left for the owner:** the name sweep with his list; a look at the 900-odd comments that cite private tracker numbers ("Bug 123", "Improvement 45", "the desk"), which name no one; and the publish yes.
 

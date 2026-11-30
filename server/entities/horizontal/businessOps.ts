@@ -216,7 +216,7 @@ const BUSINESS_OPS: Record<string, OpSpec> = {
     fields: ["siteSlug"],
     form: { siteSlug: z.string().trim().min(1).max(80).describe("The words of the new address, as he said them, made lower case with hyphens between words.") },
     run: setSiteAddress,
-    example: { say: "change my site address to cypress-commercial", patch: { siteSlug: "cypress-commercial" } },
+    example: { say: "change my site address to juniper-street", patch: { siteSlug: "juniper-street" } },
   },
   hours: {
     effect: "internal", describe: "change the opening hours, only the days he named",
