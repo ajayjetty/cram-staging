@@ -1,6 +1,62 @@
 # Status
 
-Updated after every finished task, so anyone can continue from this repo alone. Last update: 2026-11-21.
+Updated after every finished task, so anyone can continue from this repo alone. Last update: 2026-12-03.
+
+## Start here (2026-12-03)
+
+**State in one line:** V1 is built, reviewed and ready to publish except for the owner's name sweep and his yes. Roadmap item 9, deal scoring, is built and on `main`. Nothing is public.
+
+**Done since the audit:**
+- The model decides meaning; a message that asks for no change cannot make one.
+- The no-answer paths are closed and each logs its reason.
+- The docs and the 15-minute `HAND-TEST.md` are written.
+- The publish prep (scans, name sweep, one-commit copy) is done, and deal scoring is built. Each item has its own section below.
+
+**Proven, with the last local run (2026-12-03, on the `deal-scoring` branch before merging):**
+
+| Command | Result |
+|---|---|
+| `pnpm test` | 207 pass, 47 skipped |
+| `pnpm run test:design` | 31 pass |
+| `pnpm run checks` | 120 of 120 |
+| `npx tsc --noEmit` | exit 0 |
+| `node scripts/scan-secrets.mjs` | 0 found |
+| Real-model eval on Haiku 4.5 | Latest run 12 of 12; earlier full runs 8 to 11 (`evals/history.jsonl`). About $2.70 spent |
+
+**Running elsewhere:** the desk is running the broad real-model test (`pnpm run eval:broad`, Haiku, Sonnet and Opus, five passes each). Its results come back to this lane; save its `evals/broad-*.json` and record it here.
+
+**Open:**
+- the owner's name sweep and publish yes;
+- file reading and form filling on a real model;
+- leads (contacts with no deal) in scoring;
+- the Owner list below.
+
+**Next:**
+1. Record the broad test's results and fix what it finds, with free replays.
+2. Lead scoring, on the same as-of rule as deal scoring.
+3. Back to `TASKS.md` at the first unticked task.
+
+**To resume on any machine:**
+
+```bash
+git clone <the private staging repository> cram && cd cram
+```
+
+```bash
+pnpm install --frozen-lockfile
+```
+
+```bash
+nice -n 10 pnpm test && nice -n 10 pnpm run test:design && nice -n 10 pnpm run checks
+```
+
+```bash
+python3 "$HOME/Desktop/Claude Projects/OpenJetty-plan/tools/actions-meter.py"
+```
+
+Run the meter before any push to `main`. To publish later, on the owner's yes only: `bash scripts/prepare-public-copy.sh <empty folder>`.
+
+Branches: `main` (all work), and `deal-scoring` (merged into `main`, kept).
 
 ## Progress by version
 
@@ -264,7 +320,7 @@ Tests take about 5 minutes on a laptop. Run one job at a time.
 
 ## Not proven
 
-- Nothing has been run with a real model key from this repo.
+- File reading and form filling have not been run on a real model. The chat eval is 12 cases on Haiku 4.5.
 - The owner has not walked `MANUAL_TEST.md` yet.
 - The owner's real-name sweep with the owner's own word list has not been run.
 
