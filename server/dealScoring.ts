@@ -42,6 +42,7 @@ export function factsAt(h: DealHistory, at: Date): Record<string, number | strin
   const t = at.getTime();
   const seen = <T extends { getTime(): number }>(d: T) => d.getTime() <= t;
   const moves = h.stageMoves.filter((m) => seen(m.at)).sort((a, b) => a.at.getTime() - b.at.getTime());
+  // rule4-ok: a deal with no stage move yet is on the ladder's first step, as its own column says; only ranked, never shown
   const stage = moves.length ? moves[moves.length - 1].stage : "prospect";
   const shown = h.showings.filter(seen);
   const rounds = h.rounds.filter(seen);
@@ -55,8 +56,11 @@ export function factsAt(h: DealHistory, at: Date): Record<string, number | strin
     rounds: rounds.length,
     parties: parties.length,
     daysSinceActivity: Math.max(0, (t - last) / DAY),
+    // rule4-ok: a blank kind, side or source is its own category to the model, said as not stated; never shown as a value
     kind: h.kind ?? "not stated",
+    // rule4-ok: as above
     side: h.side ?? "not stated",
+    // rule4-ok: as above
     source: h.source ?? "not stated",
   };
 }
@@ -109,7 +113,7 @@ export function auc(scores: number[], ys: number[]): number {
   return pairs ? good / pairs : 0.5;
 }
 /** How far off the ranking measure could be by chance, for this many won and lost deals (Hanley and McNeil, 1982). Pure. */
-export function aucSpread(a: number, won: number, lost: number): number {
+function aucSpread(a: number, won: number, lost: number): number {
   const q1 = a / (2 - a), q2 = (2 * a * a) / (1 + a);
   return Math.sqrt(Math.max(0, (a * (1 - a) + (won - 1) * (q1 - a * a) + (lost - 1) * (q2 - a * a)) / Math.max(1, won * lost)));
 }
