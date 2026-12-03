@@ -19,7 +19,7 @@ import { getDb } from "./db";
 /** The tools that only read. Anything not named here is refused in a read-only turn: a new tool is closed until it is added. */
 export const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "query_records", "query_sql", "resolve_entity", "recall", "read_file", "open_files", "search_files", "find_document",
-  "match", "compare", "calculate", "catch_up", "holding_up", "what_you_can_do",
+  "match", "compare", "calculate", "score_deals", "catch_up", "holding_up", "what_you_can_do",
 ]);
 
 const INTENT_SCHEMA = { name: "turn_intent", strict: true, schema: {

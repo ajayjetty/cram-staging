@@ -84,7 +84,7 @@ export function kindsOf(area: AreaKey, kinds: readonly string[]): string[] {
 export const CORE_TOOLS = [
   "query_records", "change_record", "resolve_entity", "remember", "recall", "answer_changes", "hand_to_operator",
   "new_client", "client_handoff", "catch_up",
-  "match", "compare", "save_search", "plan_tour",
+  "match", "compare", "save_search", "plan_tour", "score_deals",
   "read_file", "open_files", "save_listing", "check_listings", "read_om",
   "open_deal", "save_round", "holding_up", "calculate",
   "fill_letter", "fill_document", "open_letter",

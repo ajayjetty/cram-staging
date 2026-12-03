@@ -13,6 +13,15 @@ See [VERSIONS.md](VERSIONS.md). One version at a time; no later task is worked u
 | V3 depth and connections | 81 to 158 | 0 of 78 (1 early) | Level 2 for every module | Not started |
 | V4 enterprise ready, 1.0 | 159 to 200 | 0 of 42 (4 early) | Level 3 | Not started |
 
+## Roadmap item 9: lead and deal scoring (2026-12-03, branch `deal-scoring`)
+
+**Done:** `score_deals`, a read-only tool ("which deals are likely to close?"). Engine in `server/dealScoring.ts`, history in `server/verticals/realestate/dealScoringData.ts`.
+- Every input is read as of a moment: stage moves, showings, parties and rounds dated at or before it. A finished deal is learned from as it stood 14 days after opening, and only if it was still open then. Its outcome and closing date are never inputs.
+- Logistic regression, fitted on the older 75% of finished deals and judged on the newest 25%. It scores no deal unless its ranking beats a coin by more than chance (lower 95% bound above 0.5) and beats the base rate's error.
+- Proof: `tests/design/deal-scoring.test.ts` plants an early real signal and a late leak. The model finds the signal, not the leak; it declines on 19 or more of 20 random no-signal histories; and later records leave the as-of facts unchanged. `tests/lifecycle/deal-scoring.test.ts` runs the tool on an account's own deals: too few finished deals gives "No deal is scored"; with enough, the open deal with early showings ranks first; nothing is written either way.
+
+**Not yet:** leads (contacts with no deal) are not scored. It has not been run on real data, and the demo has too few finished deals to score. Merging to `main` waits for the Actions meter check.
+
 ## Ready to publish? (2026-11-27, not published)
 
 | Check | Result |
