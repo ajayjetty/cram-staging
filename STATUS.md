@@ -289,7 +289,7 @@ Ticked in `TASKS.md`: 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 
 
 - Private only. Never create or push a public repo. Publishing is the owner's yes.
 - Commit and push to the private repo after every step, so no work is ever lost (the owner, 2026-11-27). Keep this file current so another account can pick the work up.
-- **No GitHub Actions, on any project (the owner, 2026-11-30, permanent).** Trigger no workflow, add no workflow file, never turn Actions back on, never wait for or cite CI. Run the same checks on the laptop, one heavy job at a time, 3 cores, `nice -n 19`, 4 GB, and report the command and its result. Earlier CI results in this file are history. Pass this to any lane started from here.
+- **GitHub Actions is on, within 2,000 minutes a month across all projects (the owner, 2026-12-03; replaces the 11-30 no-Actions rule).** Run the checks on the laptop first. Push to `main` or a pull request only when a step is finished; batch small commits on another branch, which costs nothing. Before each such push run `python3 "$HOME/Desktop/Claude Projects/OpenJetty-plan/tools/actions-meter.py"`; at 1,800 minutes or more, stop pushing to `main` and pull requests and tell the desk. Pass this to any lane started from here.
 - Never touch the live app or its database. Made-up data only.
 - No real names anywhere. No em dashes in anything a user reads.
 - One job at a time on the laptop, at low priority.
