@@ -58,9 +58,9 @@ export function factsAt(h: DealHistory, at: Date): Record<string, number | strin
     daysSinceActivity: Math.max(0, (t - last) / DAY),
     // rule4-ok: a blank kind, side or source is its own category to the model, said as not stated; never shown as a value
     kind: h.kind ?? "not stated",
-    // rule4-ok: as above
+    // rule4-ok: a blank is its own category, said as not stated
     side: h.side ?? "not stated",
-    // rule4-ok: as above
+    // rule4-ok: a blank is its own category, said as not stated
     source: h.source ?? "not stated",
   };
 }
