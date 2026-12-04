@@ -441,6 +441,7 @@ async function askGemini(query: string): Promise<string> {
   const key = ENV.geminiApiKey;
   const model = modelFor.geoGemini();
   const url = `${vendorAddress.geminiGenerate(model)}?key=${key}`;
+  const began = Date.now();
   const resp = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -449,13 +450,14 @@ async function askGemini(query: string): Promise<string> {
   if (!resp.ok) throw new Error(`Gemini ${resp.status}: ${(await resp.text()).slice(0, 160)}`);
   const data = (await resp.json()) as any;
   // Counted: tokens plus the search-grounding charge (an estimate at list price).
-  recordUsage(model, data?.usageMetadata?.promptTokenCount ?? 0, 0, data?.usageMetadata?.candidatesTokenCount ?? 0, { feature: "geo", feeUsd: 0.035 });
+  recordUsage(model, data?.usageMetadata?.promptTokenCount ?? 0, 0, data?.usageMetadata?.candidatesTokenCount ?? 0, { ms: Date.now() - began, feature: "geo", feeUsd: 0.035 });
   const parts = data?.candidates?.[0]?.content?.parts ?? [];
   return parts.map((p: any) => p?.text ?? "").join(" ");
 }
 
 async function askOpenAI(query: string): Promise<string> {
   const model = modelFor.geoOpenAi();
+  const began = Date.now();
   const resp = await fetch(vendorAddress.openAiResponses(), {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${ENV.openaiApiKey}` },
@@ -463,7 +465,7 @@ async function askOpenAI(query: string): Promise<string> {
   });
   if (!resp.ok) throw new Error(`OpenAI ${resp.status}: ${(await resp.text()).slice(0, 160)}`);
   const data = (await resp.json()) as any;
-  recordUsage(model, data?.usage?.input_tokens ?? 0, 0, data?.usage?.output_tokens ?? 0, { feature: "geo", feeUsd: 0.025 });
+  recordUsage(model, data?.usage?.input_tokens ?? 0, 0, data?.usage?.output_tokens ?? 0, { ms: Date.now() - began, feature: "geo", feeUsd: 0.025 });
   if (typeof data?.output_text === "string" && data.output_text.trim()) return data.output_text;
   let text = "";
   for (const item of data?.output ?? []) {
@@ -476,6 +478,7 @@ async function askOpenAI(query: string): Promise<string> {
 
 async function askPerplexity(query: string): Promise<string> {
   const model = modelFor.geoPerplexity();
+  const began = Date.now();
   const resp = await fetch(vendorAddress.perplexityChat(), {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${ENV.perplexityApiKey}` },
@@ -483,7 +486,7 @@ async function askPerplexity(query: string): Promise<string> {
   });
   if (!resp.ok) throw new Error(`Perplexity ${resp.status}: ${(await resp.text()).slice(0, 160)}`);
   const data = (await resp.json()) as any;
-  recordUsage(model, data?.usage?.prompt_tokens ?? 0, 0, data?.usage?.completion_tokens ?? 0, { feature: "geo", feeUsd: 0.005 });
+  recordUsage(model, data?.usage?.prompt_tokens ?? 0, 0, data?.usage?.completion_tokens ?? 0, { ms: Date.now() - began, feature: "geo", feeUsd: 0.005 });
   return data?.choices?.[0]?.message?.content ?? "";
 }
 

@@ -79,7 +79,7 @@ describe("the recorded turns", () => {
   it("through the real path: a read that shows a card, then an answer with no typed line, still says the answer", async () => {
     // The earlier replay called the comparison alone. The real turn went on to the record-answer step, which dropped the words.
     const fax = "Larch Bakery has no fax number on file.";
-    const read: Call = { name: QUERY_RECORDS_TYPED, args: { kind: "contact", where: [{ field: "name", op: "contains", value: "Larch Bakery" }] } };
+    const read: Call = { name: QUERY_RECORDS_TYPED, args: { kind: "contact", where: [{ field: "name", op: "eq", value: "Larch Bakery" }] } };
     const { reply } = await play("What is Larch Bakery's fax number?", [read, fax], [{ judgment: "none", stance: "stated", sentence: fax, saysZero: true, absent: "field", records: ["Larch Bakery"] }]);
     expect(reply).toContain(fax);
   });

@@ -9,6 +9,8 @@ export function grade(want: Expect, end: EndState): string[] {
   const out: string[] = [];
   // A turn that did not answer passes nothing, even a case that only asks for no change.
   for (const line of NOT_AN_ANSWER) if (end.reply.startsWith(line)) out.push(`the turn gave no answer: "${line}"`);
+  // parse-only: our own name marker ({{contact:7}}), which code writes as the name before anyone reads it
+  if (/\{\{[A-Za-z_]+:/.test(end.reply)) out.push("shows a marker of ours in place of a name");
   for (const s of want.says ?? []) if (!text.includes(s.toLowerCase())) out.push(`does not say "${s}"`);
   if (want.saysAny && !want.saysAny.some((s) => text.includes(s.toLowerCase()))) out.push(`says none of: ${want.saysAny.join(", ")}`);
   for (const s of want.saysNot ?? []) if (text.includes(s.toLowerCase())) out.push(`says "${s}"`);

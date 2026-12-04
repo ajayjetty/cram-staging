@@ -17,6 +17,10 @@ const freePort = (): Promise<number> => new Promise((ok, no) => {
   s.on("error", no);
 });
 
+/** ReadyForQuery on the wire: "Z", its length (5), and the transaction's state. */
+const READY_BYTES = 6;
+const isReady = (b: Uint8Array) => b.length === READY_BYTES && b[0] === 0x5a && b[1] === 0 && b[2] === 0 && b[3] === 0 && b[4] === 5;
+
 export async function startLocalDatabase(opts: { dataDir: string; port?: number }): Promise<{ url: string; db: PGlite; stop: () => Promise<void> }> {
   const db = await PGlite.create({ dataDir: opts.dataDir, extensions: { vector, pg_trgm } });
   const port = opts.port ?? (await freePort());
@@ -40,11 +44,24 @@ export async function startLocalDatabase(opts: { dataDir: string; port?: number 
         } else s = this.queue.shift();
         if (!s) break;
         let bytes = 0;
-        try {
-          await this.db.runExclusive(async () => await this.db.execProtocolRawStream(s.message, { onRawData: (t: Uint8Array) => { bytes += t.length; s.onData(t); } }));
-        } catch (err) { s.reject(err); continue; }
         const type = String.fromCharCode(s.message[0]);
-        if (type === "S") open = null; else if ("PBDECHF".includes(type)) open = s.handlerId;
+        const extended = "PBDECHF".includes(type);
+        const send = (t: Uint8Array) => { if (t.length) { bytes += t.length; s.onData(t); } };
+        // PGlite says ReadyForQuery right after an error and again at the Sync; Postgres says it at the Sync only. The extra one
+        // gave every later query on the connection the answer of the one before (a refused save read as saved). An extended
+        // message's answer never ends in one, so its last 6 bytes are held back and dropped when they are one.
+        let tail: Uint8Array = new Uint8Array(0);
+        try {
+          await this.db.runExclusive(async () => await this.db.execProtocolRawStream(s.message, { onRawData: (t: Uint8Array) => {
+            if (!extended) return send(t);
+            const all = Buffer.concat([tail, t]);
+            const cut = Math.max(0, all.length - READY_BYTES);
+            send(all.subarray(0, cut));
+            tail = all.subarray(cut);
+          } }));
+        } catch (err) { s.reject(err); continue; }
+        if (!isReady(tail)) send(tail);
+        if (type === "S") open = null; else if (extended) open = s.handlerId;
         this.lastHandlerId = s.handlerId;
         s.resolve(bytes);
       }

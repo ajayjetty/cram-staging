@@ -111,7 +111,7 @@ import { directError, OUT_OF_TURN_TIME } from "./directError";
 import { RAISED as UNANSWERED_RAISED } from "./unanswered";
 import { notDone, withNotDone } from "./_core/notDone";
 import { withJudgmentLabels, type JudgmentLabel } from "./_core/judgmentLabels";
-import { checkReply, NOT_CHECKED_LINE, rewriteAsk } from "./judgmentCheck";
+import { checkReply, NOT_CHECKED_LINE, NOT_LOOKED_UP_LINE, rewriteAsk } from "./judgmentCheck";
 import { READ_ONLY_REFUSAL, READ_ONLY_TOOLS } from "./turnIntent";
 import { readOnlyWork } from "./tenant";
 import { backingOf, gateFacts, sentencesLeftOutLine, withoutSentences } from "./replyFacts";
@@ -3133,7 +3133,7 @@ async function runToolLoopInner(input: {
       judgmentRechecked = true; spentBeforeRewrite = spent;
       console.log(`[OneLayer] biz=${input.biz.id} the answer stated ${rejected.length} judgment(s) no tool result gave; it is written again from the results: ${said}`);
       messages.push({ role: "assistant", content: prose } as Message);
-      messages.push({ role: "user", content: [{ type: "text", text: rewriteAsk(rejected, labels) }] } as Message);
+      messages.push({ role: "user", content: [{ type: "text", text: rewriteAsk(rejected, labels, read.length > 0) }] } as Message);
       return { retry: true };
     }
     // ITEM 2.13: the rejected sentences are left out alone and named; the rest of Claude's words stay (the answer is never replaced: the
@@ -3149,7 +3149,8 @@ async function runToolLoopInner(input: {
       noteVerdict("judgment check", "fail", "the check would have left no answer");
       const onlyNone = rejected.every((r) => r.judgment === "none");
       // A claim of something done was cut and nothing is left: what ran is said from the steps' own typed facts, never the cut words.
-      return { text: [onlyNone ? `${readNote(body).answer.trimEnd()}\n\n${NOT_CHECKED_LINE}` : answerNotWritten(steps, "reply_check_cut_all"), at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
+      // With nothing read at all, the none is a guess, not an answer: it is not shown (the retest of 2026-12-04: "no notes" where a note was on file).
+      return { text: [onlyNone ? (read.length ? `${readNote(body).answer.trimEnd()}\n\n${NOT_CHECKED_LINE}` : NOT_LOOKED_UP_LINE) : answerNotWritten(steps, "reply_check_cut_all"), at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };
     }
     sentencesLeft += left.n;
     return { text: [left.text, at >= 0 ? prose.slice(at) : ""].filter(Boolean).join("\n\n") };

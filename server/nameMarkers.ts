@@ -9,10 +9,12 @@
 // parse-only: our own protocol's marker, never his words: {{<record kind>:<#id>}}
 const MARKER = /\{\{([A-Za-z_]+):(\d+)\}\}/g;
 // parse-only: a marker of ours begun at the end of the words streamed so far, not closed yet
-const OPEN_TAIL = /\{\{[A-Za-z_:\d]*\}?$/;
+const OPEN_TAIL = /\{\{[A-Za-z_]*(?::[^{}]*)?\}?$/;
 // parse-only: our own fact markers: {{<kind>:<#id>:<field>}}, {{link:<kind>:<#id>}}, {{count:<kind>}}
 const FIELD_MARKER = /\{\{([A-Za-z_]+):(\d+):([A-Za-z_]+)\}\}/g;
 const LINK_MARKER = /\{\{link:([A-Za-z_]+):(\d+)\}\}/g;
+// parse-only: our own marker with words where its #id belongs ({{contact:wrenfield}})
+const WORD_MARKER = /\{\{([A-Za-z_]+):([^{}]*)\}\}/g;
 const COUNT_MARKER = /\{\{count:([A-Za-z_]+)\}\}/g;
 
 /**
@@ -121,7 +123,7 @@ export function liveNames(businessId: number, text: string): string {
     return n ?? "";
   });
   // A field, link or count marker is written by code when the answer is finished (renderMarkers); while it streams it is held back.
-  return shown.replace(FIELD_MARKER, "").replace(LINK_MARKER, "").replace(COUNT_MARKER, "").replace(OPEN_TAIL, "");
+  return shown.replace(FIELD_MARKER, "").replace(LINK_MARKER, "").replace(COUNT_MARKER, "").replace(WORD_MARKER, "$2").replace(OPEN_TAIL, "");
 }
 
 /**
@@ -228,6 +230,8 @@ export async function renderMarkers(businessId: number, text: string, named: str
   }
   out = out.replace(COUNT_MARKER, (_m, kind: string) => (counts.has(kind) ? String(counts.get(kind)) : LEFT));
   out = await withNames(businessId, out, named);
+  // A marker with words in place of its #id (the retest of 2026-12-04: {{contact:wrenfield}} was shown as written) is those words.
+  out = out.replace(WORD_MARKER, "$2"); // parse-only: our own marker's own words
   // parse-only: our own stand-in for a marker not written
   if (!out.includes(LEFT)) return { text: out, leftOut: 0 };
   // parse-only: a sentence's own end (. ! ? then a space) or a line break, as the reply gate splits them

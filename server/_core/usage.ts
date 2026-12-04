@@ -48,6 +48,8 @@ export function costOf(model: string, prompt: number, cached: number, completion
 }
 
 type UsageExtra = {
+  /** How long the call took, in milliseconds. Every caller says it. */
+  ms: number;
   /** Overrides the scope's feature: "geo", "image". */
   feature?: string;
   /** What this one call is for, added after the scope's own: "chat" + "judge.claim". */
@@ -75,7 +77,7 @@ export function spendLimitRefusal(): string | null {
   return spentThisProcessUsd() + room > limit ? `The spend limit of $${limit.toFixed(2)} for this run is reached ($${spentThisProcessUsd().toFixed(4)} spent), so this model call was not made.` : null;
 }
 
-export function recordUsage(model: string | undefined, prompt = 0, cached = 0, completion = 0, extra: UsageExtra = {}): void {
+export function recordUsage(model: string | undefined, prompt: number | undefined, cached: number | undefined, completion: number | undefined, extra: UsageExtra): void {
   const key = (model ?? "unknown").trim() || "unknown";
   const t = byModel.get(key) ?? { calls: 0, prompt: 0, cached: 0, completion: 0 };
   t.calls += 1;
@@ -102,6 +104,7 @@ export function recordUsage(model: string | undefined, prompt = 0, cached = 0, c
     completionTokens: completion || 0,
     images: extra.images ?? 0,
     costMicros: micros,
+    ms: Math.max(0, Math.round(extra.ms)),
     // The chat turn it ran in, so a turn's cost joins to its trace (Phase 4: the column was missing, cost per turn could not be read).
     turnId: currentTurnId(),
   });
@@ -120,7 +123,7 @@ export function featureOf(scope: { feature?: string; purpose?: string }, extra: 
 
 type UsageRow = {
   businessId: number | null; feature: string; model: string;
-  promptTokens: number; cachedTokens: number; completionTokens: number; images: number; costMicros: number;
+  promptTokens: number; cachedTokens: number; completionTokens: number; images: number; costMicros: number; ms: number;
   /** The chat turn's run id, or null outside one. */
   turnId?: string | null;
   /** When the call answered, not when its batch was written (up to five seconds later): a

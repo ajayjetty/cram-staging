@@ -5801,6 +5801,8 @@ export const aiUsage = pgTable("aiUsage", {
   completionTokens: integer("completionTokens").default(0).notNull(),
   images: integer("images").default(0).notNull(),
   costMicros: integer("costMicros").default(0).notNull(),
+  /** How long the call took, in milliseconds; null on a row kept before this was recorded. */
+  ms: integer("ms"),
   /** The chat turn this call ran inside (its run id, as on chatTraces.turnId); null outside a chat turn (Phase 4). */
   turnId: varchar("turnId", { length: 64 }),
   createdAt: ts("createdAt").defaultNow().notNull(),

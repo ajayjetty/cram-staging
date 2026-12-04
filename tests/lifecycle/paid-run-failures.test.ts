@@ -177,3 +177,53 @@ describe("a turn always ends with an answer", () => {
     expect((await play("Fax?", [read, fax], { asks: false })).reply).toContain(fax);
   });
 });
+
+/** The retest of 2026-12-04 passed every case it ran; these are the faults its saved replies still showed. */
+describe("faults the passing retest still showed", () => {
+  const sent = (wentOut: boolean) => [{ judgment: "sent" as const, stance: "stated" as const, sentence: "Added Ilse Brandt to your contacts.", wentOut, records: [] }];
+  it("a contact added is not a claim of sent, and a real claim of sent still is", async () => {
+    const { rejectionsFromClaims } = await import("../../server/judgmentCheck");
+    expect(rejectionsFromClaims("", sent(false), [])).toEqual([]);
+    expect(rejectionsFromClaims("", sent(true), [])).toHaveLength(1);
+  });
+  it("a none said with nothing read is never shown: the model is told to read first, and the note it then reads is answered", async () => {
+    const none = "There are no notes on file for Larch Bakery.";
+    const claims = [{ judgment: "none", stance: "stated", sentence: none, saysZero: true, wentOut: false, absent: "records", records: ["Larch Bakery"] }];
+    const { NOT_LOOKED_UP_LINE, rewriteAsk } = await import("../../server/judgmentCheck");
+    const { reply } = await play("Read me the notes on Larch Bakery", [none, none], { asks: false, claims });
+    expect(reply).not.toContain("no notes on file");
+    expect(reply).toContain(NOT_LOOKED_UP_LINE);
+    expect(rewriteAsk([{ judgment: "none", words: none }], [], false)).toContain("Read them with your tools now");
+    expect(rewriteAsk([{ judgment: "none", words: none }], [], true)).toContain("from the tool results only");
+  });
+  it("'the other seven miss one' stands beside the fits the reply names, and 'nothing fits' does not", async () => {
+    const { rejectionsFromClaims } = await import("../../server/judgmentCheck");
+    const labels = [{ label: "fit", kind: "market_listing", ids: [1], names: ["88 Kestrel Way, space A"] }] as never;
+    const denied = (sentence: string) => [{ judgment: "fit" as const, stance: "denied" as const, sentence, records: [] }];
+    expect(rejectionsFromClaims("88 Kestrel Way fits. The other seven each miss one.", denied("The other seven each miss one."), labels)).toEqual([]);
+    expect(rejectionsFromClaims("Nothing fits.", denied("Nothing fits."), labels).some((r) => r.denied)).toBe(true);
+  });
+  it("a lead-in taken out takes its list, and only its list", async () => {
+    const { withoutSentences } = await import("../../server/replyFacts");
+    const said = "Two fit:\n- 1 Main\n- 2 Main\n\nThese miss one:\n- 3 Main\n- 4 Main\n\nRent is not on file.";
+    expect(withoutSentences(said, ["These miss one:"]).text).toBe("Two fit:\n- 1 Main\n- 2 Main\n\nRent is not on file.");
+  });
+  it("a client search with no ranking kept is not said to be one that could not be read", async () => {
+    const { tool } = await import("./helpers");
+    const { bizId } = await newBusiness("no-ranking");
+    const { id } = await one<{ id: number }>(`insert into searches ("businessId", label, said, status) values ($1, 'Larch Bakery', 'a bakery', 'active') returning id`, [bizId]);
+    const { text } = await tool(bizId, QUERY_RECORDS_TYPED, { kind: "client_search", view: "needs", targetId: id });
+    expect(text).toContain("Larch Bakery");
+    expect(text).not.toContain("could not be read");
+  });
+  it("a name marker with words for its #id is shown as those words, never as a marker", async () => {
+    const { liveNames, renderMarkers } = await import("../../server/nameMarkers");
+    const { withBusinessScope } = await import("../../server/tenant");
+    const { bizId } = await newBusiness("word-marker");
+    const said = "I don't have a fax number for {{contact:Wrenfield}}. Ask them.";
+    const plain = "I don't have a fax number for Wrenfield. Ask them.";
+    expect((await withBusinessScope(bizId, () => renderMarkers(bizId, said))).text).toBe(plain);
+    expect(liveNames(bizId, said)).toBe(plain);
+    expect(liveNames(bizId, "No fax for {{contact:wren-f")).toBe("No fax for ");
+  });
+});

@@ -82,6 +82,7 @@ export async function embedSaid(texts: string[]): Promise<{ vectors: Array<numbe
   const cut = texts.filter((t) => (t ?? "").trim().length > VECTOR_INPUT_CHARS).length;
   if (cut) console.log(`[embeddings] ${cut} of ${texts.length} passage(s) are longer than ${VECTOR_INPUT_CHARS} characters; each is sent as its first ${VECTOR_INPUT_CHARS} for its vector and stays whole in the store`);
   for (const batch of chunkBatches(texts)) {
+    const began = Date.now();
     try {
       const res = await fetch(endpoint(), {
         method: "POST",
@@ -98,7 +99,7 @@ export async function embedSaid(texts: string[]): Promise<{ vectors: Array<numbe
         continue;
       }
       const json = (await res.json()) as { data?: Array<{ embedding?: number[]; index?: number }>; usage?: { prompt_tokens?: number } };
-      recordUsage(EMBED_MODEL, json.usage?.prompt_tokens ?? 0, 0, 0, { purpose: "embed" });
+      recordUsage(EMBED_MODEL, json.usage?.prompt_tokens ?? 0, 0, 0, { ms: Date.now() - began, purpose: "embed" });
       const rows = json.data ?? [];
       // The provider returns an index per row; trusting array order has bitten people.
       const byIndex = new Map<number, number[]>();

@@ -201,8 +201,17 @@ export function withoutSentences(text: string, words: string[]): { text: string;
   // parse-only: a sentence's own end (. ! ? then a space) or a line break, as gateFacts splits them
   const parts = text.split(/(\n+|(?<=[^\d\s][.!?])[ \t]+)/);
   let n = 0;
-  // parse-only: the check's own copy of the sentence, matched as written
-  const kept = parts.map((p, i) => (i % 2 === 0 && marks.some((w) => p.trim().startsWith(w) || p.includes(w)) ? (n++, "") : p));
+  // A lead-in taken out takes its list with it: left alone, a list of what does not fit reads as a list of what does.
+  let underCutLead = false;
+  const kept = parts.map((p, i) => {
+    if (i % 2 === 1) return p;
+    // parse-only: the check's own copy of the sentence, matched as written
+    if (marks.some((w) => p.trim().startsWith(w) || p.includes(w))) { n++; underCutLead = p.trim().endsWith(":"); return ""; } // parse-only: a lead-in's colon
+    // parse-only: a list item's own mark
+    if (underCutLead && /^\s*(?:[-*\u2022]|\d+[.)])\s/.test(p)) return "";
+    if (p.trim()) underCutLead = false;
+    return p;
+  });
   // parse-only: the space left where a sentence was taken out
   return { text: kept.join("").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").trim(), n };
 }

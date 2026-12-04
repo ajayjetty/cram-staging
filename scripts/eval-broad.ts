@@ -25,6 +25,7 @@ if (!free && (process.env.EVAL_CONFIRM_PAID_RUN !== "yes" || !(process.env.ANTHR
   console.error("eval-broad: not run. It costs money: set ANTHROPIC_API_KEY, EVAL_CONFIRM_PAID_RUN=yes and --limit <dollars>.");
   process.exit(2);
 }
+const allCases = (JSON.parse(readFileSync("evals/cases.json", "utf8")) as unknown[]).length;
 const runs = models.length * passes;
 const share = limit / runs;
 console.log(`eval-broad: ${models.length} model(s) x ${passes} pass(es) = ${runs} runs, at most $${share.toFixed(2)} each, $${limit.toFixed(2)} in all${free ? " (stand-in: no cost)" : ""}`);
@@ -44,7 +45,7 @@ for (const model of models) {
     try { out = JSON.parse(readFileSync(file, "utf8")); } catch { error ??= "the run saved no transcript"; } // parse-only: our own transcript file
     const run: Run = { model, pass, ok: !error && out.complete === true, costUsd: Number(out.costUsd ?? out.spentUsd ?? 0), cases: out.cases ?? [], ...(error ? { error } : {}) };
     results.push(run);
-    console.log(`${model} pass ${pass}: ${run.cases.filter((c) => !c.why.length).length} of ${run.cases.length} passed, $${run.costUsd.toFixed(4)}${error ? `; ${error}` : ""}`);
+    console.log(`${model} pass ${pass}: ${run.cases.filter((c) => !c.why.length).length} of ${run.cases.length} run passed, ${allCases - run.cases.length} not run, $${run.costUsd.toFixed(4)}${error ? `; ${error}` : ""}`);
   }
 }
 

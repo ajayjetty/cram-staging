@@ -264,7 +264,8 @@ async function needs(businessId: number, row: RecordRow | null): Promise<{ text:
   out.push(notes === null ? notDone("The notes kept on this search could not be read just now.") : notes.length ? `Notes kept on this search: ${notes.map((n) => `"${n.body.trim()}"`).join("; ")}.` : "");
   const made = await madeFrom(businessId);
   out.push(made ? made(p.id) : notDone("What was made from it could not be read just now."));
-  const kept = await (await import("../rankingKept")).readKept(businessId, p.id).catch(notRead(`ranking of #${p.id}`));
+  // No ranking kept is undefined, a failed read null: one is never said as the other.
+  const kept = await (await import("../rankingKept")).readKept(businessId, p.id).then((k) => k ?? undefined).catch(notRead(`ranking of #${p.id}`));
   if (kept === null) out.push(notDone("Its last ranking could not be read just now."));
   else if (kept) {
     out.push(`Last ranked ${new Date(kept.at).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(await (await import("../../../zone")).shownZoneOfId(businessId)) })} from ${kept.files}: ${kept.fit.length} ${kept.evaluated != null ? `of ${kept.evaluated} listings fit` : "listings fit (how many were read is not on file)"}.`);

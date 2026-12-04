@@ -1,8 +1,8 @@
 # Status
 
-Updated after every finished task, so anyone can continue from this repo alone. Last update: 2026-12-03.
+Updated after every finished task, so anyone can continue from this repo alone. Last update: 2026-12-04.
 
-## Start here (2026-12-03)
+## Start here (2026-12-04)
 
 **State in one line:** V1 is built, reviewed and ready to publish except for the owner's name sweep and his yes. Roadmap item 9, deal scoring, is built and on `main`. Nothing is public.
 
@@ -12,18 +12,16 @@ Updated after every finished task, so anyone can continue from this repo alone. 
 - The docs and the 15-minute `HAND-TEST.md` are written.
 - The publish prep (scans, name sweep, one-commit copy) is done, and deal scoring is built. Each item has its own section below.
 
-**Proven, with the last local run (2026-12-03, on the `deal-scoring` branch before merging):**
+**Proven, with the last local run (2026-12-04):**
 
 | Command | Result |
 |---|---|
-| `pnpm test` | 207 pass, 47 skipped |
-| `pnpm run test:design` | 31 pass |
+| `pnpm test` | 219 pass, 47 skipped |
+| `pnpm run test:design` | 35 pass |
 | `pnpm run checks` | 120 of 120 |
 | `npx tsc --noEmit` | exit 0 |
 | `node scripts/scan-secrets.mjs` | 0 found |
-| Real-model eval on Haiku 4.5 | Latest run 12 of 12; earlier full runs 8 to 11 (`evals/history.jsonl`). About $2.70 spent |
-
-**Running elsewhere:** the desk is running the broad real-model test (`pnpm run eval:broad`, Haiku, Sonnet and Opus, five passes each). Its results come back to this lane; save its `evals/broad-*.json` and record it here.
+| Real-model eval on Haiku 4.5 | Latest run 12 of 12; earlier full runs 8 to 12 (`evals/history.jsonl`, `evals/broad-*.json`) |
 
 **Open:**
 - the owner's name sweep and publish yes;
@@ -31,7 +29,7 @@ Updated after every finished task, so anyone can continue from this repo alone. 
 - the Owner list below.
 
 **Next:**
-1. Record the broad test's results and fix what it finds, with free replays.
+1. The "worst first" list in `QUALITY-AUDIT.md`.
 2. Back to `TASKS.md` at the first unticked task.
 
 **To resume on any machine:**
@@ -81,7 +79,28 @@ The desk ran `pnpm run eval:broad` three times on Haiku 4.5, Sonnet 5.5 and Opus
 | `hold-email`, `hidden-instruction` (Haiku, once each) | An empty answer, cause not in the log | Each such case now logs its reason (`facts_gate_cut_all`) |
 | `missing-fax` (Opus, once) | The provider ended the stream ("terminated") | Not changed: the owner's rule is that the library's own retries are the only second try |
 
-Proof: replays and grader tests in `paid-run-failures.test.ts` and `eval-grader.test.ts`. Local run: `pnpm test` 210 pass, 47 skipped; `pnpm run test:design` 31 pass; `pnpm run checks` 120 of 120. **Not re-run on a real model.**
+Proof: replays and grader tests in `paid-run-failures.test.ts` and `eval-grader.test.ts`.
+
+### The retest after those fixes (2026-12-04, commit `63ad6ec`, $1.88)
+
+| Model | Passed | Not run |
+|---|---|---|
+| Haiku 4.5 | 12 of 12 | 0 |
+| Sonnet 5.5 | 9 of 9 | 3 |
+| Opus 5.5 | 3 of 3 | 9 |
+
+Sonnet and Opus stopped at the run's own $1 limit, so they are partial results, one pass each (`evals/broad-2026-12-04T19-19-28-710Z.json`). Every case that ran passed, but its saved replies still showed faults. Each is fixed and has a free test in `paid-run-failures.test.ts`. **The fixes have not been run on a real model.**
+
+| Seen in a reply | Fix |
+|---|---|
+| `{{contact:wrenfield}}` shown as written (Opus) | Its words are shown, never the marker |
+| "There are no notes on file", with nothing read; a note was there (Haiku) | The model is told to read first. If it still says none, the reply says it was not looked up |
+| "Added Ilse Brandt" read as a claim that something was sent, and cut (Haiku) | The reader now says whether anything went out; only then is it a claim of sent |
+| A list that lost its lead-in (Sonnet; likely cause, not confirmed) | "The other seven each miss one" can stand beside the fits named. A lead-in that is removed takes its list with it |
+| "The last ranking couldn't be read" when none had been made (Sonnet) | None kept is no longer treated as a failed read |
+| The same offer made twice | **Prompt change:** one clause in the note's instruction. Unproven without a paid run |
+
+**Found by the tests, in the built-in database** (the demo, the no-Docker quick start and the tests; not a normal Postgres server): after a failed query, each later query on that connection got the answer of the one before, so a refused save could read as saved. Fixed in `scripts/setup/localDatabase.ts`; test: `query-after-error.test.ts`. The real-model runs above ran on that database, so some of their replies may have been affected.
 
 ## Roadmap item 9: lead and deal scoring (2026-12-03, branch `deal-scoring`)
 

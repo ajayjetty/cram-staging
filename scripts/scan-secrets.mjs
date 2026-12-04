@@ -26,7 +26,7 @@ const PERSONAL = {
   "US phone number outside 555": /(?<![\d.])\(?\b(?!555|000)[2-9]\d{2}\)?[-. ](?!555|000)\d{3}[-. ]\d{4}\b/,
 };
 const RISKY_NAME = /(^|\/)\.env($|\.(?!example$))|\.(sql\.gz|dump|sqlite3?|db|csv|tsv|xlsx?|docx?|pdf|jsonl?|har|eml|msg|zip)$|transcript|chat-?log|(^|\/)uploads?\//i; // parse-only: file names
-const ALLOWED_NAME = /^(package|tsconfig|components|vercel|tsconfig\.[a-z]+|evals\/(cases|last-run|history)|quality\/[a-z-]+|drizzle\/migrations\/meta\/[^/]+|scripts\/[a-z-]+-baseline|client\/public\/[a-z.-]+|drizzle\/schema-live-columns|scripts\/checks-[0-9]+-baseline|server\/emDashes\.frozen)\.jsonl?$|^\.vscode\/|^pnpm-lock/; // parse-only: our own config and record files
+const ALLOWED_NAME = /^(package|tsconfig|components|vercel|tsconfig\.[a-z]+|evals\/(cases|last-run|history|broad-[0-9TZ-]+)|quality\/[a-z-]+|drizzle\/migrations\/meta\/[^/]+|scripts\/[a-z-]+-baseline|client\/public\/[a-z.-]+|drizzle\/schema-live-columns|scripts\/checks-[0-9]+-baseline|server\/emDashes\.frozen)\.jsonl?$|^\.vscode\/|^pnpm-lock/; // parse-only: our own config and record files
 
 const paths = new Map();
 for (const line of (tree ? git("ls-tree", "-r", "HEAD") : git("rev-list", "--objects", "--all")).split("\n")) {

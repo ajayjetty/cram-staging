@@ -43,7 +43,7 @@ CI runs are in the private staging repository. The `checks` workflow runs the ty
 | I2 | Pass | `pnpm run licences:check` | `no GPL, AGPL, LGPL, non-commercial or unlicensed package` |
 | I3 | Pass | `git ls-files \| grep -c -E 'pnpm-lock.yaml\|package-lock.json\|yarn.lock'`; CI installs with `--frozen-lockfile` | `1` |
 | J1 | Pass | `tests/lifecycle/change-log-and-undo.test.ts` | 3 tests pass |
-| J2 | Part | `pnpm run model:calls -- 5` against a local demo database with two planted rows | Both rows printed with account, feature, model, tokens (in 5400, out 310; in 1200, cached 800, out 90), cost (0.020950 and 0.004310 USD) and a total. With no rows it says none is on record |
+| J2 | Part | `pnpm run model:calls -- 5` against a local demo database with two planted rows | Both rows printed with account, feature, model, tokens (in 5400, out 310; in 1200, cached 800, out 90), cost (0.020950 and 0.004310 USD) and a total. With no rows it says none is on record. Every call's duration is recorded: `tests/lifecycle/model-call-time.test.ts`, the real client library against a local server. Not yet shown on a real model call |
 | J4 | Part | `tests/lifecycle/spend-cap.test.ts` | 1 test passes: the cap is a setting, the user is told |
 | J5 | Pass | The `docker` workflow, run `44944280379`; `tests/lifecycle/hung-model-call.test.ts` | health answers ready with the database reached; 2 tests pass: a hung call ends and is aborted |
 | K1 | Part | `pnpm run upgrade:check` | `PASS from v0.1.0-rc1: 117 rows and 4022 columns kept, 237 wall rules, 4022 columns of a new database all present. nothing was changed.` |

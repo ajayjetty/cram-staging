@@ -56,6 +56,7 @@ export async function generateImage(options: GenerateImageOptions): Promise<Gene
     return generateWithGemini(apiKey, options.prompt || "");
   }
   const url = vendorAddress.geminiPredict(IMAGEN_MODEL);
+  const began = Date.now();
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -77,7 +78,7 @@ export async function generateImage(options: GenerateImageOptions): Promise<Gene
   const pred = result.predictions?.[0];
   const b64 = pred?.bytesBase64Encoded;
   if (!b64) { console.error(`[image] ${IMAGEN_MODEL} returned no image data`); throw new Error(`${PICTURE_NOT_MADE}.`); }
-  recordUsage(IMAGEN_MODEL, 0, 0, 0, { feature: "image", images: 1 });
+  recordUsage(IMAGEN_MODEL, 0, 0, 0, { ms: Date.now() - began, feature: "image", images: 1 });
   return { url: await persistImage(b64, imageTypeOf(pred?.mimeType, Buffer.from(b64, "base64"))) };
 }
 
@@ -100,6 +101,7 @@ function imageTypeOf(stated: string | null | undefined, bytes: Buffer): string {
 const IMAGE_GEN_MODEL = modelFor.imageDraw();
 async function generateWithGemini(apiKey: string, prompt: string): Promise<GenerateImageResponse> {
   const url = vendorAddress.geminiGenerate(IMAGE_GEN_MODEL);
+  const began = Date.now();
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -122,7 +124,7 @@ async function generateWithGemini(apiKey: string, prompt: string): Promise<Gener
   const img = parts.find((p) => p.inlineData?.data || p.inline_data?.data);
   const b64 = img?.inlineData?.data || img?.inline_data?.data;
   if (!b64) throw new Error("The image model returned no picture.");
-  recordUsage(IMAGE_GEN_MODEL, 0, 0, 0, { feature: "image", images: 1 });
+  recordUsage(IMAGE_GEN_MODEL, 0, 0, 0, { ms: Date.now() - began, feature: "image", images: 1 });
   return { url: await persistImage(b64, img?.inlineData?.mimeType || img?.inline_data?.mime_type || "image/png") };
 }
 
@@ -166,6 +168,7 @@ export async function editImage(options: EditImageOptions): Promise<GenerateImag
   const inlineData = m ? m[2] : baseImage;
 
   const url = vendorAddress.geminiGenerate(IMAGE_EDIT_MODEL);
+  const began = Date.now();
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -195,7 +198,7 @@ export async function editImage(options: EditImageOptions): Promise<GenerateImag
   const b64 = imgPart?.inlineData?.data || imgPart?.inline_data?.data;
   if (!b64) throw new Error("Image edit returned no image data.");
   const outMime = imgPart?.inlineData?.mimeType || imgPart?.inline_data?.mime_type || "image/png";
-  recordUsage(IMAGE_EDIT_MODEL, 0, 0, 0, { feature: "image", images: 1 });
+  recordUsage(IMAGE_EDIT_MODEL, 0, 0, 0, { ms: Date.now() - began, feature: "image", images: 1 });
   return { url: await persistImage(b64, outMime) };
 }
 

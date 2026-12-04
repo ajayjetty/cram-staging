@@ -4,7 +4,7 @@ Every release and what changed in it. Newest first. Nothing has been published y
 
 ## Unreleased
 
-Rollback target: `v0.1.0-rc2`. No migration since it.
+Rollback target: `v0.1.0-rc2`. One migration since it: `0238_usage_ms`, a new empty column, which the older code ignores.
 
 - The model decides meaning and code acts on its typed result. The stand-in runs four typed demo buttons and reads no words. A trade is a typed key. The appraisal check and the reply check are a typed model reading.
 - A query that names no account reads nothing and cannot write.
@@ -15,6 +15,8 @@ Rollback target: `v0.1.0-rc2`. No migration since it.
 - Release hygiene: run instructions no longer read a key from a folder on one machine, the evidence file no longer names the staging repository, and a test checks every tracked text file for both. The quickstart says how to enable PDFs.
 - Deal scoring: "which deals are likely to close" ranks open deals by a model learned from the account's own finished deals, each read as it stood two weeks in, so nothing filled in after an outcome is used. It is judged on the newest deals and scores nothing unless it beats the base rate beyond chance.
 - Lead scoring: "which leads are likely to become deals" uses the same learner and rule. A lead is read as it stood two weeks after it was added; it counts as converted when it is first put on a deal within 60 days.
+- Every model call records how long it took.
+- The built-in database no longer gives a query the answer of the one before it after an error.
 - New commands: `pnpm run model:calls`, `pnpm run tools:risk`, `pnpm run upgrade:check`, `pnpm run perf`, `pnpm run eval`, `pnpm run eval:broad`. A five-case hand test in `HAND-TEST.md`.
 
 ## 0.1.0-rc2 (2026-11-21, private)

@@ -7,7 +7,7 @@ describe("the spend limit", () => {
   it("refuses a call that could pass it, and is off when unset", async () => {
     const { recordUsage, spendLimitRefusal, spentThisProcessUsd } = await import("../../server/_core/usage");
     expect(spendLimitRefusal()).toBeNull();
-    recordUsage("claude-haiku-4-5", 0, 0, 0, { costUsd: 1 });
+    recordUsage("claude-haiku-4-5", 0, 0, 0, { ms: 0, costUsd: 1 });
     const spent = spentThisProcessUsd();
     process.env.MODEL_SPEND_RESERVE_USD = "0.05";
     process.env.MODEL_SPEND_LIMIT_USD = String(spent + 0.06);

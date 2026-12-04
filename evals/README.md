@@ -28,4 +28,4 @@ Every case, five times, on three models, each pass on a new database:
 EVAL_CONFIRM_PAID_RUN=yes ANTHROPIC_API_KEY=<key> nice -n 10 pnpm run eval:broad -- --models claude-haiku-4-5,claude-sonnet-5-5,claude-opus-5-5 --passes 5 --limit 15
 ```
 
-It is capped at $15 in all: each of the 15 runs stops itself at 90% of a $1 share. It prints each case's pass rate per model and every failure with its reply, and saves `evals/broad-<time>.json`. It was proven with the stand-in (`EVAL_STAND_IN=yes`, no key, no cost) on 2 models x 2 passes; it has not been run on a real model.
+It is capped at $15 in all: each of the 15 runs stops itself at 90% of a $1 share. It prints each case's pass rate per model and every failure with its reply, and saves `evals/broad-<time>.json`. It was proven with the stand-in (`EVAL_STAND_IN=yes`, no key, no cost) on 2 models x 2 passes; and has since run on Haiku, Sonnet and Opus (results in `STATUS.md`).

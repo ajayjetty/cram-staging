@@ -421,8 +421,6 @@ function fromClaudeReply(reply: Anthropic.Beta.BetaMessage, prefix: string): Inv
 
 // ── The call ──────────────────────────────────────────────────────────────────
 
-let testMessages: ClaudeMessages | null = null;
-
 /** The workspace a key not scoped to one uses (Bug 374): ANTHROPIC_WORKSPACE_ID, or "" when unset. */
 const claudeWorkspace = (): string => (process.env.ANTHROPIC_WORKSPACE_ID ?? "").trim();
 
@@ -438,7 +436,6 @@ export function claudeClientOptions(key: string, workspace = claudeWorkspace()):
 
 let client: { key: string; workspace: string; messages: ClaudeMessages } | null = null;
 async function claudeMessages(): Promise<ClaudeMessages> {
-  if (testMessages) return testMessages;
   const key = claudeKey();
   const workspace = claudeWorkspace();
   if (!client || client.key !== key || client.workspace !== workspace) {
@@ -502,13 +499,13 @@ async function carryOnPaused(
  * and what it has written as it goes; a paused turn's finished parts say theirs. That is recorded under the
  * call's own purpose, as any finished call is. Less than the bill by what the last moments wrote, never more.
  */
-function recordClosedCall(model: string, used: Counts | undefined, purpose?: string): void {
+function recordClosedCall(model: string, used: Counts | undefined, ms: number, purpose?: string): void {
   if (!used) return;
   const reused = used.cache_read_input_tokens ?? 0;
   const prompt = (used.input_tokens ?? 0) + reused + (used.cache_creation_input_tokens ?? 0);
   const written = used.output_tokens ?? 0;
   if (!prompt && !written) return;
-  recordUsage(model, prompt, reused, written, { costUsd: claudeCostUsd(model, used), ...(purpose ? { purpose } : {}) });
+  recordUsage(model, prompt, reused, written, { ms, costUsd: claudeCostUsd(model, used), ...(purpose ? { purpose } : {}) });
   console.log(`[Claude] ${model} call closed by its caller after using ${prompt.toLocaleString("en-US")} tokens in and ${written.toLocaleString("en-US")} out; counted`);
 }
 
@@ -540,7 +537,7 @@ export async function invokeClaude(params: InvokeParams): Promise<InvokeResult> 
   const blockEnd: number[] = [];
   /** What the call has used so far, as the service has said it: for a call its caller closes (recordClosedCall). */
   let used: Counts | undefined;
-  const closed = () => { recordClosedCall(model, used, params.purpose); return new Error("LLM call given up by its caller; no further attempts"); };
+  const closed = () => { recordClosedCall(model, used, Date.now() - began, params.purpose); return new Error("LLM call given up by its caller; no further attempts"); };
   /**
    * ONE STREAMED PART OF THE CALL, ITS EVENTS TOLD TO THE CALLER (L106, 10-23: a paused turn's later parts were sent without these, so
    * the upload's stuck-connection timer and its round cap heard nothing from them). `offset`: the blocks of the parts before it, so
@@ -609,7 +606,7 @@ export async function invokeClaude(params: InvokeParams): Promise<InvokeResult> 
   }
   const u = result.usage as (InvokeResult["usage"] & { prompt_tokens_details?: { cached_tokens?: number }; cost?: number }) | undefined;
   if (u) recordUsage(result.model, u.prompt_tokens, u.prompt_tokens_details?.cached_tokens, u.completion_tokens,
-    { ...(typeof u.cost === "number" ? { costUsd: u.cost } : {}), ...(params.purpose ? { purpose: params.purpose } : {}) });
+    { ms: Date.now() - began, ...(typeof u.cost === "number" ? { costUsd: u.cost } : {}), ...(params.purpose ? { purpose: params.purpose } : {}) });
   if (reply.stop_reason === "refusal") {
     const cat = (reply as { stop_details?: { category?: string | null } | null }).stop_details?.category ?? "no category";
     console.warn(`[Claude] ${result.model} declined the request (${cat})`);

@@ -33,7 +33,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | H2 | Secrets come from the environment only | **Pass** | |
 | I3 | One lockfile, committed, and installs use it | **Pass** | |
 | J1 | Every change is in an audit log | **Pass** | Proven for a contact, a building and a task |
-| J2 | Every model call is recorded with size, time and cost | **Part** | `pnpm run model:calls` prints the last calls: when, account, feature, model, tokens in, cached and out, cost, and the round times of a chat turn. Shown on planted rows. Not yet shown on a real model call (needs a key), and a call outside a chat turn has no duration recorded |
+| J2 | Every model call is recorded with size, time and cost | **Part** | `pnpm run model:calls` prints the last calls: when, account, feature, model, tokens in, cached and out, cost, and the round times of a chat turn. Every call now records its duration (`model-call-time.test.ts`: the real client library against a local server). Not yet shown on a real model call (needs a key) |
 | J4 | Cost and size are warned, never used to cut work | **Pass, with a note** | Every limit is on `quality/LIMITS.md`. The file-read limits are operator settings; reaching one keeps the best read, holds it for review and tells the user. Note: no test runs a long real read |
 | K1 | Every migration is additive or backfills | **Pass, with a note** | `pnpm run upgrade:check`, a CI job. A new migration that drops or deletes fails it. Note: 5 of the 237 older migrations drop old columns (0015, 0084, 0085, 0086, 0089). None runs on a Cram database: a new one is built from the schema and marks them applied |
 | K3 | Nothing deletes a user's rows | **Pass, with a note** | Every real row delete in server code (15, in 12 places) is on a reviewed list with its reason, and a check fails on a new one. The first count of 94 was mostly in-memory map deletes. Note: the owner's own "close my account" deletes every row of that account, on purpose |
@@ -109,7 +109,7 @@ Done since the first pass of this audit: the empty catch blocks (B5, in part), t
 
 - The 921 server files were not read one by one. This audit ran checks and read the places the checks pointed at.
 - No accessibility run, no link check, no load test.
-- Real-model runs cover 12 chat cases on Haiku 4.5 only.
+- Real-model runs cover 12 chat cases on Haiku 4.5, Sonnet 5.5 and Opus 5.5. The latest run covered all 12 on Haiku only.
 
 ## Found on the way, not yet fixed
 

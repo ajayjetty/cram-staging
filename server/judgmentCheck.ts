@@ -18,6 +18,8 @@ export type ReplyClaim = {
   sentence: string;
   /** For a none: the reply says the amount is zero. A positive count or a value not on file is false. */
   saysZero?: boolean;
+  /** For a sent: something reached a person or the public. A record added or saved in the CRM is false. */
+  wentOut?: boolean;
   /** For a none: a blank field of one named record (its fax), or no records of a kind (no deals). */
   absent?: "field" | "records";
   /** The records it is about, named as in the reply; empty when it speaks of a whole kind. */
@@ -41,12 +43,13 @@ const CLAIMS_SCHEMA = { name: "reply_claims", strict: true, schema: {
   properties: {
     checked: { type: "boolean", description: "true once you have read the whole reply" },
     claims: { type: "array", items: {
-      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "saysZero", "absent", "records"],
+      type: "object", additionalProperties: false, required: ["judgment", "stance", "sentence", "saysZero", "wentOut", "absent", "records"],
       properties: {
         judgment: { type: "string", enum: CLAIMED },
         stance: { type: "string", enum: ["stated", "denied"] },
         sentence: { type: "string", description: "The sentence, word for word" },
         saysZero: { type: "boolean", description: "true only when the sentence says there are zero of something. 'You have 9 contacts' is false. 'No email is on file' is false." },
+        wentOut: { type: "boolean", description: "true only when the sentence says something reached a person or the public. 'Added Ilse Brandt to your contacts' is false." },
         absent: { type: "string", enum: ["field", "records"], description: "For a none: field when one named record lacks a value (its fax, its email); records when there are no records of a kind (no deals). Otherwise records." },
         records: { type: "array", items: { type: "string" }, description: "Each record it is about, as named in the reply. Empty when it speaks of a whole kind." },
       },
@@ -127,12 +130,17 @@ export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels
       said.add("none"); out.push({ judgment: "none", words });
       continue;
     }
+    // The model's own typed second answer: nothing left the CRM, so there is no claim of sent.
+    if (c.judgment === "sent" && c.wentOut === false) continue;
     const at = new Map<string, Set<Judgment>>();
     for (const r of records) if (named.some((x) => names(x, r.key))) { const j = at.get(r.place) ?? at.set(r.place, new Set()).get(r.place)!; r.judgments.forEach((v) => j.add(v)); }
     const places = Array.from(at.values());
     if (c.stance === "denied") {
       const against = DENIAL_CONTRADICTED_BY[c.judgment] ?? [c.judgment];
-      const contradicted = places.length ? places.some((has) => against.some((j) => has.has(j))) : against.some((j) => given.has(j));
+      // A denial that names no record ("the other seven miss one") is of the rest when the reply itself names every record the judgment holds for.
+      const holders = records.filter((r) => against.some((j) => r.judgments.has(j)));
+      const ofTheRest = holders.length > 0 && holders.every((r) => names(reply, r.key));
+      const contradicted = places.length ? places.some((has) => against.some((j) => has.has(j))) : !ofTheRest && against.some((j) => given.has(j));
       if (contradicted) { said.add(c.judgment); out.push({ judgment: c.judgment, words, denied: true }); }
       continue;
     }
@@ -155,6 +163,9 @@ export async function checkReply(reply: string, labels: JudgmentLabel[], reads: 
   const read = await readReplyClaims(reply, labels.filter((l) => l.label === "none").flatMap((l) => l.names ?? []));
   return { checked: read.checked, rejected: read.checked ? rejectionsFromClaims(reply, read.claims, labels, reads) : [] };
 }
+
+/** Said in place of a none when the turn read none of the records it speaks of. */
+export const NOT_LOOKED_UP_LINE = "I did not look that up in your records, so I cannot say whether there is any. Please ask again.";
 
 /** Said under a reply the check could not read. */
 export const NOT_CHECKED_LINE = "I could not double-check this answer against your records, so read it with care.";
@@ -181,7 +192,11 @@ export function answerFromLabels(labels: JudgmentLabel[]): string {
 
 
 /** What Claude is told when its answer stated a judgment no result gave: each one, and the judgments the results did give. */
-export function rewriteAsk(rejected: JudgmentRejection[], labels: JudgmentLabel[]): string {
+export function rewriteAsk(rejected: JudgmentRejection[], labels: JudgmentLabel[], readAny = true): string {
+  // Nothing was read, so there are no results to write from: the records are read first.
+  if (!readAny && rejected.some((r) => r.judgment === "none")) {
+    return `[For you, not the owner: your answer says there is none of something ("${rejected.find((r) => r.judgment === "none")!.words}") and no tool read his records this turn. Read them with your tools now, then answer from what they return. End with your note as before.]`;
+  }
   const gave = answerFromLabels(labels);
   return `[For you, not the owner: your answer states ${rejected.length === 1 ? "a judgment" : "judgments"} no tool result of this turn gave: `
     + `${rejected.map((r) => (r.leftOut ? `a ${r.judgment.split("_").join(" ")} left out, ${r.words}: name every fit and every near miss` : `${r.denied ? `no ${r.judgment.split("_").join(" ")}, where the results give one` : r.judgment.split("_").join(" ")} ("${r.words}")`)).join("; ")}. `
