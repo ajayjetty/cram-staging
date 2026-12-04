@@ -52,7 +52,7 @@ CI runs are in the private staging repository. The `checks` workflow runs the ty
 | L3 | Pass | The `docker` workflow, run `44944280379`; a fresh clone run on 2026-11-20 | success |
 | L4 | Pass | `node scripts/check-settings-list.mjs` | as A7 |
 | L6 | Pass | `ls LICENSE SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md CHANGELOG.md` | all five exist; maintainer named |
-| Claim 15 | Recorded | `npx tsx scripts/count-module.ts` (2026-12-03) | `{"id":"realestate","entities":54,"capabilities":43}` |
+| Claim 15 | Recorded | `npx tsx scripts/count-module.ts` (2026-12-04) | `{"id":"realestate","entities":54,"capabilities":44}` |
 
 ## The last full local run
 

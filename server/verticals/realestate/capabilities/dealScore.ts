@@ -22,4 +22,19 @@ const SCORE_DEALS = defineCapability({
   }),
 });
 
-export const DEAL_SCORE_CAPABILITIES: Capability[] = [SCORE_DEALS];
+const SCORE_LEADS = defineCapability({
+  name: "score_leads", label: "Scoring your leads", module: "realestate", tier: "record", reads: "his records", insideOnly: true, why: "Reading changes nothing",
+  catalog: "Use when the owner asks which leads or contacts are likely to become deals, or who to follow up first.",
+  input: {},
+  run: async (ctx) => brokerageRun(ctx, {}, async () => {
+    const { scoreLeads } = await import("../../../leadScoring");
+    const out = scoreLeads(await (await import("../leadScoringData")).leadHistories(ctx.biz.id));
+    const e = out.evidence;
+    const how = `Learned from ${e.learnedFrom} lead(s) whose outcome is known (on a deal within 60 days of being added, or not), each as it stood ${e.snapshotDays} days after it was added, and checked on the ${e.judgedOn} newest${e.auc != null ? `: it ranked a lead that became a deal above one that did not ${Math.round(e.auc * 100)}% of the time (50% is a coin)` : ""}.`;
+    if (!out.ok) return printedResult("score_leads", [`No lead is scored. ${out.why}`, how].join("\n"), [], "owner_and_claude");
+    const lines = out.scored.map((s) => `- ${s.title} (#${s.id}): ${Math.round(s.chance * 100)}% likely to become a deal${s.drivers.length ? `; ${s.drivers.join(", ")}` : ""}`);
+    return printedResult("score_leads", [`${out.scored.length} open lead(s), most likely first:`, ...lines, how, "A chance, not a promise: it uses only what was on file at the time, never anything filled in after a lead became a deal."].join("\n"), out.scored.map((s) => s.id), "owner_and_claude");
+  }),
+});
+
+export const DEAL_SCORE_CAPABILITIES: Capability[] = [SCORE_DEALS, SCORE_LEADS];

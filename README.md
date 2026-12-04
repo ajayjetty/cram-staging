@@ -130,7 +130,7 @@ Choose with one setting, for example `CRAM_MODULES=file-reading,form-filling,rea
 ### For startups
 
 - **Own your CRM.** No licence fee and no lock-in. In the demo, press **Show my contacts**, then **Add a sample contact**. That is a typed record in your own Postgres, with a change log line saying who asked.
-- **Build an industry product.** The real estate module is the worked example: 54 record kinds and 43 tools in one folder (`server/verticals/realestate/`), added through one module object. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
+- **Build an industry product.** The real estate module is the worked example: 54 record kinds and 44 tools in one folder (`server/verticals/realestate/`), added through one module object. See [docs/examples/real-estate.md](docs/examples/real-estate.md).
 - **Skip the hard parts.** Typed storage with units and sources, an approval gate, a send-once ledger, undo, an account wall, and size and cost recorded for each model call.
 - **Example (needs a model key):** ask `Which spaces fit Wrenfield Coffee?` The demo client needs 2,500 to 3,500 square feet of retail in San Carlos. This question is a case in the real-model eval.
 

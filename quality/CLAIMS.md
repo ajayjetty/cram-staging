@@ -20,7 +20,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | 12 | Files are kept on your disk by default; a private file needs a signed address that expires | `tests/lifecycle/local-files.test.ts` | Proven |
 | 13 | Every change is logged with before, after, who asked and the sentence, and can be undone | `tests/lifecycle/change-log-and-undo.test.ts` | Proven for a contact, a building, a task |
 | 14 | A per-account spend cap | `tests/lifecycle/spend-cap.test.ts` | Proven |
-| 15 | The real estate module has 54 record kinds and 43 tools | Counted from the module object on 2026-11-21 (the command is in quality/EVIDENCE.md) | Proven by a count |
+| 15 | The real estate module has 54 record kinds and 44 tools | Counted from the module object on 2026-11-21 (the command is in quality/EVIDENCE.md) | Proven by a count |
 | 16 | Messy files become typed rows with unit, source words and page | `tests/lifecycle/b-two-reports.test.ts` and others run with a scripted reader | **Not proven with a real model** |
 | 17 | Your own Word form is filled from records with no model call after linking | Engine build checks | **No end-to-end test in this repo, and not run with a real model** |
 | 18 | Answers come from stored facts with the source named | Guards in code; `tests/design/none-is-checked.test.ts`; 12 chat cases on Haiku 4.5 in `evals/history.jsonl` | **Small chat eval only** |

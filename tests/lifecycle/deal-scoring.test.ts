@@ -30,7 +30,7 @@ describe("deal scoring", () => {
     const before = await count(bizId);
     const out = await tool(bizId, "score_deals", {});
     expect(out.text).toContain("No deal is scored");
-    expect(out.text).toContain("Not enough finished deals");
+    expect(out.text).toContain("Not enough closed deals");
     expect(await count(bizId)).toBe(before);
   });
 

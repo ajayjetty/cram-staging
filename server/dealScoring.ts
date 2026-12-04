@@ -130,6 +130,18 @@ export type Evidence = {
 
 /** Learn from closed deals as they stood `snapshotDays` after opening, check on the newest, and score the open ones now. Pure. */
 export function scoreDeals(history: DealHistory[], o: Options = {}): ScoreResult {
+  return scoreHistories(history, factsAt, o, { finished: "closed deal", finishedPlural: "closed deals" });
+}
+
+/** What every scored thing has: when it started, when it ended if it has, and how. Its facts come from the caller's `facts`. */
+export type Scorable = { id: number; title: string; openedAt: Date; endedAt: Date | null; won: boolean | null };
+
+/**
+ * The one learner, for deals and leads alike: each finished item read by `facts` as it stood `snapshotDays` after it started,
+ * and only if it had not ended by then; fitted on the older, judged on the newer, open ones scored only when it beats chance. Pure.
+ */
+export function scoreHistories<H extends Scorable>(history: H[], facts: (h: H, at: Date) => Record<string, number | string>, o: Options, words: { finished: string; finishedPlural: string }): ScoreResult {
+  const factsAt = facts;
   const snapshotDays = o.snapshotDays ?? 14, minTrain = o.minTrain ?? 30, minTest = o.minTest ?? 10, minAuc = o.minAuc ?? 0.6;
   const now = o.now ?? new Date();
   // A closed deal counts only if it was still open at its moment; its label is its outcome.
@@ -144,7 +156,7 @@ export function scoreDeals(history: DealHistory[], o: Options = {}): ScoreResult
   const base: Evidence = { snapshotDays, learnedFrom: train.length, judgedOn: test.length, wonShare, auc: null, aucLow: null, brier: null, baseBrier: null, open: open.length };
   const bothKinds = (xs: typeof examples) => xs.some((e) => e.y === 1) && xs.some((e) => e.y === 0);
   if (train.length < minTrain || test.length < minTest || !bothKinds(train) || !bothKinds(test)) {
-    return { ok: false, evidence: base, why: `Not enough finished deals to learn from: ${examples.length} closed deal(s) were still open ${snapshotDays} days in, and at least ${minTrain + minTest} with both won and lost among them are needed.` };
+    return { ok: false, evidence: base, why: `Not enough ${words.finishedPlural} to learn from: ${examples.length} ${examples.length === 1 ? words.finished : words.finishedPlural} were still open ${snapshotDays} days in, and at least ${minTrain + minTest} with both won and lost among them are needed.` };
   }
   const enc = encoderFor(train.map((e) => factsAt(e.h, e.at)));
   const model = fit(train.map((e) => ({ x: enc.encode(factsAt(e.h, e.at)), y: e.y })));
@@ -155,7 +167,7 @@ export function scoreDeals(history: DealHistory[], o: Options = {}): ScoreResult
   // Beating a coin only counts when it could not be luck: the ranking, less about two of its spreads, must still be above 0.5.
   const evidence: Evidence = { ...base, auc: a, aucLow: a - 1.96 * aucSpread(a, won, ys.length - won), brier: brier(p, ys), baseBrier: brier(ys.map(() => trainRate), ys) };
   if (evidence.auc! < minAuc || evidence.aucLow! <= 0.5 || evidence.brier! >= evidence.baseBrier!) {
-    return { ok: false, evidence, why: `The model did not beat the plain base rate on the ${test.length} newest closed deals (ranking ${evidence.auc!.toFixed(2)}, at worst ${evidence.aucLow!.toFixed(2)} by chance, where 0.5 is a coin), so no deal is scored.` };
+    return { ok: false, evidence, why: `The model did not beat the plain base rate on the ${test.length} newest ${words.finishedPlural} (ranking ${evidence.auc!.toFixed(2)}, at worst ${evidence.aucLow!.toFixed(2)} by chance, where 0.5 is a coin), so no deal is scored.` };
   }
   const scored = open.map((h) => {
     const x = enc.encode(factsAt(h, now));

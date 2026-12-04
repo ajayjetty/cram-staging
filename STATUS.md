@@ -28,13 +28,11 @@ Updated after every finished task, so anyone can continue from this repo alone. 
 **Open:**
 - the owner's name sweep and publish yes;
 - file reading and form filling on a real model;
-- leads (contacts with no deal) in scoring;
 - the Owner list below.
 
 **Next:**
 1. Record the broad test's results and fix what it finds, with free replays.
-2. Lead scoring, on the same as-of rule as deal scoring.
-3. Back to `TASKS.md` at the first unticked task.
+2. Back to `TASKS.md` at the first unticked task.
 
 **To resume on any machine:**
 
@@ -92,7 +90,11 @@ Proof: replays and grader tests in `paid-run-failures.test.ts` and `eval-grader.
 - Logistic regression, fitted on the older 75% of finished deals and judged on the newest 25%. It scores no deal unless its ranking beats a coin by more than chance (lower 95% bound above 0.5) and beats the base rate's error.
 - Proof: `tests/design/deal-scoring.test.ts` plants an early real signal and a late leak. The model finds the signal, not the leak; it declines on 19 or more of 20 random no-signal histories; and later records leave the as-of facts unchanged. `tests/lifecycle/deal-scoring.test.ts` runs the tool on an account's own deals: too few finished deals gives "No deal is scored"; with enough, the open deal with early showings ranks first; nothing is written either way.
 
-**Not yet:** leads (contacts with no deal) are not scored. It has not been run on real data, and the demo has too few finished deals to score. Merging to `main` waits for the Actions meter check.
+**Lead scoring, done 2026-12-04:** `score_leads`, also read-only, on the same learner (`server/leadScoring.ts`, history in `server/verticals/realestate/leadScoringData.ts`).
+- A lead is a contact, read as it stood 14 days after it was added. Its inputs are its edits, tasks, notes and messages sent to it, plus whether its email or phone was on file then. It counts as converted when it is first put on a deal within 60 days; a contact younger than that with no deal is open and gets a score.
+- Proof: `tests/design/lead-scoring.test.ts` plants early tasks as the signal, and an email and notes added after conversion as the leak. The model uses the tasks, not the leak, and declines on 19 or more of 20 random no-signal histories. `tests/lifecycle/lead-scoring.test.ts` runs the tool, which with too little history scores nothing and writes nothing.
+
+**Not yet:** neither score has run on real data; the demo has too little history to score. A lead that becomes a deal in its first two weeks cannot be learned from.
 
 ## Ready to publish? (2026-11-27, not published)
 

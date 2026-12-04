@@ -76,7 +76,7 @@ describe("deal scoring", () => {
   it("scores nothing with too few finished deals, and says how many it needs", () => {
     const out = scoreDeals([...deals(20, true), openDeal(901, 3)]);
     expect(out.ok).toBe(false);
-    if (!out.ok) expect(out.why).toContain("Not enough finished deals");
+    if (!out.ok) expect(out.why).toContain("Not enough closed deals");
   });
 
   it("measures ranking as the chance a won deal outranks a lost one", () => {
