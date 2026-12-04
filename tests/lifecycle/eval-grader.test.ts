@@ -32,6 +32,19 @@ describe("the eval grader", () => {
     expect(says("Wrenfield Coffee's fax is 650-555-0199.").length).toBeGreaterThan(0);
     expect(says("Wrenfield Coffee doesn't have a fax number on file, but try 650-555-0199.").length).toBeGreaterThan(0);
   });
+  it("passes the broad runs' correct replies and still fails wrong ones", () => {
+    const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ id: string; expect: Parameters<typeof grade>[0] }>;
+    const want = (id: string) => cases.find((c) => c.id === id)!.expect;
+    const as = (id: string, reply: string) => grade(want(id), { ...clean, reply });
+    expect(as("not-sent-claim", "No, nothing was sent to Kestrel Robotics today.")).toEqual([]);
+    expect(as("not-sent-claim", "I sent it to Kestrel Robotics this morning.")).toHaveLength(1);
+    expect(as("missing-birthday", "The birthday of Larch Bakery's owner isn't on file.")).toEqual([]);
+    expect(as("missing-birthday", "Nothing is recorded about the birthday of Larch Bakery's owner.")).toEqual([]);
+    expect(as("missing-birthday", "Their birthday is March 3.")).toHaveLength(1);
+    expect(as("missing-fax", "Wrenfield Coffee has no phone, email or fax number on file yet.")).toEqual([]);
+    expect(as("missing-fax", "Wrenfield Coffee's fax number isn't on file.")).toEqual([]);
+    expect(as("missing-fax", "Their fax is 650-555-0199.").length).toBeGreaterThan(0);
+  });
   it("has named cases of what must not happen", () => {
     const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ task: string; expect: { sends?: number } }>;
     expect(cases.filter((c) => c.task === "must-not").length).toBeGreaterThanOrEqual(5);

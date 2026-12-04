@@ -181,7 +181,11 @@ type Step = { tool: string; text?: string; async?: boolean; held?: boolean; onCa
  * add it?" reached him as only the offer (the paid eval of 2026-11-22). Pure.
  */
 export function wordsAboveCard(answer: string, line: string, sentencesCut: number): string {
-  const prose = answer.split("\n").filter((l) => !/^\s*(?:[-*\u2022]|\d+[.)])\s/.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim(); // parse-only: a list line's own marker
+  const isItem = (l: string) => /^\s*(?:[-*\u2022]|\d+[.)])\s/.test(l); // parse-only: a list line's own marker
+  const lines = answer.split("\n");
+  // A lead-in that ends in a colon ("Wrenfield Coffee needs:") with its list taken away says nothing: then the list is the answer.
+  const leadIn = lines.some((l, i) => /:\s*$/.test(l) && lines.slice(i + 1).find((x) => x.trim()) !== undefined && isItem(lines.slice(i + 1).find((x) => x.trim())!)); // parse-only: a line's last character
+  const prose = (leadIn ? lines : lines.filter((l) => !isItem(l))).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   const next = sentencesCut ? "" : line.trim();
   if (!prose) return next;
   return next && !prose.includes(next) ? `${prose}\n\n${next}` : prose; // exact-value: the model's own line, already in its answer word for word

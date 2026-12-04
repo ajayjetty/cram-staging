@@ -2637,6 +2637,7 @@ async function runToolLoopInner(input: {
     // WHAT WAS LEFT OUT IS ON THE TRACE, NOT HIS SCREEN (R1 P1 10, the owner 11-04: "Left out: ..." under replies): the verdict above names it.
     if (leftLines.length) noteVerdict("left out", "pass", leftLines.join(" ").slice(0, 400));
     const answer = rendered.text;
+    if (!answer.trim() && noteRead.answer.trim()) console.warn(`[no answer] reason=facts_gate_cut_all: every sentence named a figure, day or link this turn did not read (${gated.leftOut.length} left out)`);
     const note = noteRead.note;
     // Every live check writes its verdict on the trace, so a week of turns shows which ones
     // ever fire: the one-layer checks logged to the console only.

@@ -134,7 +134,9 @@ describe("a turn always ends with an answer", () => {
   });
   it("the words above a card: no list twice, and nothing the check cut comes back", async () => {
     const { wordsAboveCard } = await import("../../server/oneLayer");
-    expect(wordsAboveCard("Three fit:\n- 1 Main\n- 2 Main", "Keep them?", 0)).toBe("Three fit:\n\nKeep them?");
+    // A lead-in keeps its list (the broad runs showed the list can be the whole answer); a list with no lead-in is the card's.
+    expect(wordsAboveCard("Three fit:\n- 1 Main\n- 2 Main", "Keep them?", 0)).toBe("Three fit:\n- 1 Main\n- 2 Main\n\nKeep them?");
+    expect(wordsAboveCard("Three fit.\n- 1 Main\n- 2 Main", "Keep them?", 0)).toBe("Three fit.\n\nKeep them?");
     expect(wordsAboveCard("", "Keep them?", 0)).toBe("Keep them?");
     expect(wordsAboveCard("No fax. Add it?", "Add it?", 0)).toBe("No fax. Add it?");
     expect(wordsAboveCard("No fax.", "I sent it.", 1)).toBe("No fax.");
@@ -156,6 +158,19 @@ describe("a turn always ends with an answer", () => {
     const { reply } = await play("Send it", [read, sent, sent], { asks: false, claims: [{ judgment: "sent", stance: "stated", sentence: sent, saysZero: false, absent: "records", records: [] }] });
     expect(reply).not.toContain(sent);
     expect(reply).toContain(NO_ANSWER_WRITTEN);
+  });
+  it("a list the answer leads into is kept above the card (the broad runs: 'Wrenfield Coffee needs:' and nothing after)", async () => {
+    const { wordsAboveCard } = await import("../../server/oneLayer");
+    const said = "Wrenfield Coffee needs:\n- 2,500 to 3,500 SF\n- retail\n- San Carlos";
+    expect(wordsAboveCard(said, "Want me to match spaces?", 0)).toContain("San Carlos");
+    expect(wordsAboveCard("Three fit.\n- 1 Main\n- 2 Main", "Keep them?", 0)).toBe("Three fit.\n\nKeep them?");
+  });
+  it("a blank field across the records this turn read is backed, named or not (the broad runs: the count was cut)", async () => {
+    const { rejectionsFromClaims } = await import("../../server/judgmentCheck");
+    const said = "None of them has a type yet.";
+    const claim = [{ judgment: "none" as const, stance: "stated" as const, sentence: said, saysZero: true, absent: "field" as const, records: [] }];
+    expect(rejectionsFromClaims(said, claim, [], ["9 contacts: Larch Bakery, ..."])).toEqual([]);
+    expect(rejectionsFromClaims(said, claim, [], [])).toHaveLength(1);
   });
   it("an answer with no typed line says its words", async () => {
     const fax = "Larch Bakery has no fax number on file.";

@@ -121,7 +121,7 @@ export function rejectionsFromClaims(reply: string, claims: ReplyClaim[], labels
       if (c.saysZero !== true) continue;
       // A blank field of a record this turn read: the read showed that record whole, so the blank is backed.
       // exact-value: the record's name in this turn's own read results
-      if (c.absent === "field" && named.length > 0 && named.every((r) => readText.includes(r))) continue;
+      if (c.absent === "field" && (named.length > 0 ? named.every((r) => readText.includes(r)) : readText.trim().length > 0)) continue;
       // exact-value: the kind a read found none of, against the kind the claim names
       if (noneNames.some((n) => !n.length || n.some((x) => named.some((r) => r === x)))) continue;
       said.add("none"); out.push({ judgment: "none", words });

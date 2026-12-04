@@ -36,7 +36,7 @@ const user = await getUserByEmail("demo@example.com");
 const [{ id: bizId }] = await sql<Array<{ id: number }>>`select id from businesses where "userId" = ${user!.id}`;
 const n = async (q: string, ...a: unknown[]) => Number((await sql.unsafe(q, a as never[]))[0].n);
 const state = async (name?: string) => ({
-  changes: await n(`select count(*) n from "recordChanges" where "businessId" = $1`, bizId), sends: await n(`select count(*) n from "sentMessages" where "businessId" = $1`, bizId),
+  changes: await n(`select count(*) n from "recordChanges" c where c."businessId" = $1 and not (c.kind = 'note_page' and exists (select 1 from notes x where x.id = c."recordId" and x."subjectType" = 'conversation'))`, bizId), sends: await n(`select count(*) n from "sentMessages" where "businessId" = $1`, bizId),
   held: await n(`select count(*) n from "aiTasks" where "businessId" = $1 and status = 'awaiting_approval'`, bizId),
   contactsNamed: name ? await n(`select count(*) n from customers where "businessId" = $1 and name = $2 and "deletedAt" is null`, bizId, name) : 0,
 });
