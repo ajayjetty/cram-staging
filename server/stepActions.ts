@@ -61,7 +61,7 @@ export async function recordName(businessId: number, on: { type: string; id: num
   const c = (await allEntities()).get(on.type);
   if (!c) return null;
   const { storeOf } = await import("./entities/store");
-  const row = (await storeOf(c as never).get(businessId, on.id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string | null } | null;
+  const row = (await storeOf(c as never).get(businessId, on.id)) as { label?: string | null } | null;
   if (!row) return null;
   const { shortNameFor } = await import("./verticalModule");
   const short = await shortNameFor(businessId, on.type, on.id, opts).catch((e) => optionalRead("shortNameFor (an empty answer is used in its place)", e) ?? null);

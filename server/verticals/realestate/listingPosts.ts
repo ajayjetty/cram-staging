@@ -124,7 +124,7 @@ export async function postForEvent(businessId: number, dealId: number, e: Listin
   }
   // The social post, the same words, held as a post draft's act post, on the first account he connected.
   const { getSocialConnections } = await import("../../db");
-  const accounts = ((await getSocialConnections(businessId).catch((e) => optionalRead("getSocialConnections (an empty answer is used in its place)", e) ?? [])) as Array<{ platform: string }>).map((c) => c.platform).filter((p) => p !== "linkedin");
+  const accounts = ((await getSocialConnections(businessId).catch((e) => { optionalRead("the connected social accounts", e); also.push("(the social post could not be offered just now)"); return []; })) as Array<{ platform: string }>).map((c) => c.platform).filter((p) => p !== "linkedin");
   if (accounts.length) {
     try {
       const { saveDraft } = await import("../../drafts");

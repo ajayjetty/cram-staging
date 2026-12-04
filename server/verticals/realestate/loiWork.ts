@@ -601,6 +601,7 @@ export async function execDraftLoi(
   let filed = false;
   let letterId: number | null = null;
   let slug: string | null = null;
+  let notMoved = false;
   // Two blanks of the form on one field are each kept by their own line (blankNames.ts namesOnList: an
   // "Addressed to" blank and a "Dear" blank were both kept as "Dear line", and read back as that twice).
   const stillBlank = namesOnList(blanks, deal.kind);
@@ -657,7 +658,10 @@ export async function execDraftLoi(
       // THE EMAIL WAITING TO CARRY THIS DEAL'S LETTER NOW CARRIES THE NEW ONE (the owner 10-24: "relink the draft to the re-filled
       // letter"): each open email draft's link to an earlier letter of this deal moves to this one, its line on the record of changes
       // keeping the old link (the history), so act sends what was just made.
-      if (letterId != null) await relinkCarryingEmails(biz.id, deal.id, letterId, await emailsCarryingLettersOf(biz.id, deal.id).catch((e) => optionalRead("emailsCarryingLettersOf (an empty answer is used in its place)", e) ?? [])).catch((e) => console.error(`[loiWork] biz=${biz.id} deal ${deal.id}: an email carrying the earlier letter could not be moved to the new one: ${(e as Error)?.message}`));
+      if (letterId != null) {
+        try { await relinkCarryingEmails(biz.id, deal.id, letterId, await emailsCarryingLettersOf(biz.id, deal.id)); }
+        catch (e) { console.error(`[loiWork] biz=${biz.id} deal ${deal.id}: an email carrying the earlier letter could not be moved to the new one: ${(e as Error)?.message}`); notMoved = true; }
+      }
     }
   } catch {
     // The letter still drafted; only the filing failed, and the reply says which.
@@ -766,6 +770,7 @@ export async function execDraftLoi(
     `**Drafted the ${paper.one}** for ${deal.title}, on your ${tpl.name}.${recordedLine}${round}${carries}${filed ? ` ${ONLY_YOU_LETTER}` : ""}`,
     ...(listingLine ? [listingLine] : []),
     ...(titleMissing ? [titleMissing] : []),
+    ...(notMoved ? ["**An email waiting to go on this deal may still carry the earlier letter.** Check it before you send it."] : []),
     ...(earlier === null ? [`Whether earlier drafts on ${deal.title} are kept behind this one could not be read just now.`] : []),
     ...(earlier?.length ? [`Your earlier draft${earlier.length === 1 ? "" : "s"} on ${deal.title} (${earlier.join(", ")}) ${earlier.length === 1 ? "is" : "are"} kept behind this one in your Library; this one is the newest.`] : []),
     // A firm written onto a letter that goes to the other side is said, with where it came from.

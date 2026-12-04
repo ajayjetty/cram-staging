@@ -20,7 +20,6 @@
  *   person is not a landlord; they are a landlord on this deal and a buyer on the next.
  *   Put role on the contact and one relationship fractures into three contacts.
  */
-import { optionalRead } from "../../notRead";
 import { isLostStage, stageAfter, type DealEvent } from "../../../shared/dealStage";
 import { isEndedStage, isWonStage } from "../../../shared/dealStage";
 import { loginColumn } from "../../_core/loginScope";
@@ -834,7 +833,7 @@ export async function clientRecordOf(businessId: number, deal: { id: number; kin
   if (!parties.length) return null;
   const ids = parties.map((p) => Number(p.contactId));
   const { CONTACT_STORE } = await import("../../entities/horizontal/index");
-  const nameOf = async (cid: number) => String(((await CONTACT_STORE.get(businessId, cid).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string } | null)?.label ?? "").trim();
+  const nameOf = async (cid: number) => String(((await CONTACT_STORE.get(businessId, cid)) as { label?: string } | null)?.label ?? "").trim();
   // THE CLIENT BY THE ONE RULE (documentRecords.ts clientOfDeal: its client search's, else its one primary, else its one party); several
   // with none named are nobody's guess.
   const chosen = (await (await import("./documentRecords")).clientOfDeal(businessId, deal.id)).contactId;

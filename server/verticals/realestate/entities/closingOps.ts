@@ -340,7 +340,7 @@ async function update(businessId: number, row: RecordRow | null, patch: Patch, c
   const settled: string[] = [];
   if (facts.steps.some((x) => x.done && x.doneOn && x.doneOn <= today)) {
     const { exchangesOf } = await import("../exchangeRules");
-    const kept = (await exchangesOf(businessId).catch((e) => optionalRead("exchangesOf (an empty answer is used in its place)", e) ?? null))?.find((x) => x.dealId === c.dealId);
+    const kept = (await exchangesOf(businessId).catch((e) => { optionalRead("what is owed between the parties", e); settled.push("What is owed between the parties could not be read just now, so nothing there was marked as come back."); return null; }))?.find((x) => x.dealId === c.dealId);
     for (const st of facts.steps.filter((x) => x.done && x.doneOn && x.doneOn <= today)) {
       for (const item of (kept?.items ?? []).filter((i: ExchangeItem) => isOwed(i) && i.by !== "me" && key(i.owes ?? "") === key(st.name) && i.rowId != null)) {
         const said = await itemCameBack(businessId, c.dealId, item.rowId!, st.doneOn, undefined, ctx.reason).catch((e: unknown) => (e instanceof RefusedWrite ? null : Promise.reject(e)));

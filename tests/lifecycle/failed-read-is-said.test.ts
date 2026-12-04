@@ -99,4 +99,31 @@ describe("a failed read is said as failed", () => {
     expect(empty.labels.some((l) => l.label === "none")).toBe(true);
     expect(rejectionsFromClaims("There are no deals.", noneClaim("There are no deals.", empty.labels.find((l) => l.label === "none")?.names ?? []), empty.labels)).toEqual([]);
   });
+
+  it("a name in a reply is said as not read, never as not on file", async () => {
+    const { renderMarkers } = await import("../../server/nameMarkers");
+    const { withBusinessScope } = await import("../../server/tenant");
+    const [c] = await rows<{ id: number }>(`select id from customers where "businessId" = $1`, [bizId]);
+    const { out } = await whileUnreadable("customers", () => withBusinessScope(bizId, () => renderMarkers(bizId, `It is for {{contact:${c.id}}}`)));
+    expect(out?.text).toBe("It is for a name that could not be read just now");
+  });
+
+  it("a letter is not started without the space or the client it is for", async () => {
+    const { contactDeal } = await import("../../server/verticals/realestate/generate");
+    const { withBusinessScope } = await import("../../server/tenant");
+    const [c] = await rows<{ id: number }>(`select id from customers where "businessId" = $1`, [bizId]);
+    const start = () => withBusinessScope(bizId, () => contactDeal(bizId, { contactId: c.id, listingId: 1 }));
+    expect(await start()).toMatchObject({ title: "Corvid Partners" });
+    expect((await whileUnreadable("customers", start)).threw).toBeTruthy();
+    expect((await whileUnreadable("listings", start)).threw).toBeTruthy();
+  });
+
+  it("a fact tied to a record that could not be read is not refused as no such record", async () => {
+    const { keepEntry } = await import("../../server/knowledge");
+    const { withBusinessScope } = await import("../../server/tenant");
+    const [c] = await rows<{ id: number }>(`select id from customers where "businessId" = $1`, [bizId]);
+    const { threw, out } = await whileUnreadable("customers", () => withBusinessScope(bizId, () => keepEntry(bizId, { summary: "Wants parking", words: "They want parking.", medium: "text", usage: "internal", sensitivity: [], links: [{ kind: "contact", id: c.id }] } as never, {})));
+    expect(threw ?? JSON.stringify(out)).not.toContain("there is no contact");
+    expect(threw).toBeTruthy();
+  });
 });

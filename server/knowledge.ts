@@ -113,7 +113,7 @@ async function recordName(businessId: number, kind: KnowledgeLinkKind, id: numbe
     // The kind's store through the registry of every contract, so a trade's kind (a space: market_listing) is found even before its
     // contracts were first loaded (the owner 10-25: "Redwood signed 100A" could be tied to the deal but not to the 100A space).
     const store = storeFor(s) ?? await (async () => { const { allEntities } = await import("./entities/registry"); const c = (await allEntities()).get(s); return c ? (await import("./entities/store")).storeOf(c as never) : null; })();
-    const r = await store?.get(businessId, id).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null);
+    const r = await store?.get(businessId, id);
     if (!r) continue;
     const label = String(r.label ?? "").trim();
     // A space by its label, which carries its suite (marketListing.ts spaceName): never the suite again before it.
@@ -422,7 +422,7 @@ async function shownOf(businessId: number, rows: NoteRow[], tz: string): Promise
       const id = t[LINK_COLUMN[k]];
       if (id == null || names.has(`${k}:${id}`)) continue;
       // A tie whose record is no longer on file is said plainly, never by its number.
-      names.set(`${k}:${id}`, (await recordName(businessId, k, Number(id))) ?? "a record no longer on file");
+      names.set(`${k}:${id}`, await recordName(businessId, k, Number(id)).then((n) => n ?? "a record no longer on file", (e) => { optionalRead(`the name of ${k} #${id}`, e); return "a record that could not be read just now"; }));
     }
   }
   return rows.map((r) => {

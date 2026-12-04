@@ -233,9 +233,9 @@ export function mapAsItPrints(map: NonNullable<GeneratedLetter["mapToConfirm"]>,
 type ForContact = { contactId: number; companyId?: number; listingId?: number };
 export async function contactDeal(businessId: number, f: ForContact): Promise<NonNullable<Awaited<ReturnType<typeof getDeal>>> | null> {
   const { CONTACT_STORE } = await import("../../entities/horizontal/index");
-  const person = (await CONTACT_STORE.get(businessId, f.contactId).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null)) as { label?: string | null } | null;
+  const person = (await CONTACT_STORE.get(businessId, f.contactId)) as { label?: string | null } | null;
   if (!person) return null;
-  const listing = f.listingId ? await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, f.listingId).catch((e) => optionalRead("get (an empty answer is used in its place)", e) ?? null) : null;
+  const listing = f.listingId ? await (await import("./entities")).MARKET_LISTING_STORE.get(businessId, f.listingId) : null;
   const lf = (listing?.facts ?? {}) as { propertyId?: number | null; space?: string | null };
   return { id: 0, businessId, kind: "tenant_rep", side: "tenant", stage: "new", title: String(person.label ?? "the client"),
     propertyId: lf.propertyId ?? null, suite: lf.space ?? null, marketListingId: listing ? f.listingId : null } as never;

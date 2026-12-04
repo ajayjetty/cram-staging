@@ -25,7 +25,7 @@ A check is "pass" only with evidence. "Part" means some of it is proven and the 
 | A6 | One way to do each thing | **Pass** | The engine's build checks for one writer per table, one resolver, one send door and one model call site all pass in CI |
 | B1 | Type checker passes in strict mode | **Pass** | |
 | B3 | Every stored value has a real type | **Pass** | The start-up check fails the app when a table is neither typed by contract nor on the system list |
-| B5 | A failure is never shown as empty; nothing fails quietly | **Pass, with a note** | No empty catch. 3 places remain on the counted list and 176 optional reads are on a reviewed list, each logged by name; a build check fails on a new one. Note: an optional read that fails still shows an empty value in its place |
+| B5 | A failure is never shown as empty; nothing fails quietly | **Pass, with a note** | No empty catch. 3 places remain on the counted list and 169 optional reads are on a reviewed list, each logged by name; a build check fails on a new one. Note: an optional read that fails still shows an empty value in its place |
 | C2 | The suite is green on the default branch | **Pass** | CI link in the evidence file |
 | F3 | A tool the model was not offered cannot run | **Pass** | A real chat turn with a scripted model asks for a made-up tool and for a real tool that is not on the list. Neither runs and the model is told |
 | F4 | Anything that leaves waits for a person's yes | **Part** | Email and text: proven, including that no other file can reach the providers. A yes runs only the step it names, once, as held, and never another account\'s (tested through the approve route with a held record change). Posts, pages and payments belong to modules that are switched off and are not proven |
@@ -98,7 +98,7 @@ None is claimed. Proven on the way: H6 for knowledge entries only (an erased ent
 Done since the first pass of this audit: the empty catch blocks (B5, in part), the delete review (K3), the import ratchet (A2, in part), the two missing tests (F3, F5), and the forgotten scope (G2, in part).
 
 1. **G2, the rest.** Move each declared entry point to "find the account with one lookup, then enter its scope", starting with the timed jobs and the public share pages.
-2. **B5, the rest.** Ten optional reads log a failure but still show an empty answer. Each needs its screen or reply to say what was not read.
+2. **B5: done on 2026-12-04.** The generically labelled optional reads were gone through one by one. Nine could save or say something wrong; each now fails or says what was not read.
 3. **A4.** Prove the model-read reply and appraisal checks on a real model (needs a key).
 4. **J2.** One real model run to finish it.
 6. **D1 to D6, C6.** An eval set with recorded real-model runs. Needs a model key and a budget.

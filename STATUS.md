@@ -16,7 +16,7 @@ Updated after every finished task, so anyone can continue from this repo alone. 
 
 | Command | Result |
 |---|---|
-| `pnpm test` | 222 pass, 47 skipped |
+| `pnpm test` | 225 pass, 47 skipped |
 | `pnpm run test:design` | 35 pass |
 | `pnpm run checks` | 120 of 120 |
 | `npx tsc --noEmit` | exit 0 |
@@ -367,7 +367,7 @@ Audited against the quality standard on 2026-11-21: **level 1 is not held yet** 
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), the rest of B5, A5 and F4.
+The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), A5 and F4.
 
 ## Next
 

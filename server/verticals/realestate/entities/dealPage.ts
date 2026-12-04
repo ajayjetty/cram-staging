@@ -7,7 +7,6 @@
  * by making it; made again while private, it is the same page at the same link. The page is drawn by negotiationHistory.ts
  * (renderNegotiationHistory) from the sections kept on the document.
  */
-import { optionalRead } from "../../../notRead";
 import { resultLine } from "../../../sendResult";
 import { isLostStage } from "../../../../shared/dealStage";
 import { stageLabel } from "../../../../shared/dealStage";
@@ -250,7 +249,7 @@ export async function historyPageOp(businessId: number, row: RecordRow | null, p
   let slug = earlier?.slug ?? "";
   let pageId: number | undefined = earlier?.id;
   let over = false;
-  if (earlier) over = await rewriteDocument(businessId, earlier.id, { title: s.title, dealId: d.id, ...held, sections, createdAt: new Date() }, values, { ifStatus: "needs_owner" }).catch((e) => optionalRead("rewriteDocument (an empty answer is used in its place)", e) ?? false);
+  if (earlier) over = await rewriteDocument(businessId, earlier.id, { title: s.title, dealId: d.id, ...held, sections, createdAt: new Date() }, values, { ifStatus: "needs_owner" });
   if (!over) {
     slug = documentSlug(HISTORY_KIND, d.title);
     const made = await fileDocument({ businessId, kind: HISTORY_KIND, title: s.title, status: "needs_owner", ...held, sections, slug, dealId: d.id }, values);

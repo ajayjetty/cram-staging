@@ -607,10 +607,10 @@ async function countOf(businessId: number, kind: string, kinds: RecordKind[], tz
 export async function quickGroups(businessId: number, kinds: RecordKind[], tz: string) {
   const counts = new Map<string, number>();
   const need = Array.from(new Set(QUICK_GROUPS.flatMap((g) => [...g.needs.map((n) => n.kind), ...(g.onlyWhenKept ? [g.onlyWhenKept] : [])])));
-  await Promise.all(need.map(async (k) => counts.set(k, await countOf(businessId, k, kinds, tz).catch((e) => optionalRead("countOf (an empty answer is used in its place)", e) ?? 0))));
+  await Promise.all(need.map(async (k) => countOf(businessId, k, kinds, tz).then((n) => { counts.set(k, n); }, (e) => { optionalRead(`how many ${k} records there are (its line is left off the checklist)`, e); })));
   return QUICK_GROUPS.filter((g) => !g.onlyWhenKept || (counts.get(g.onlyWhenKept) ?? 0) > 0).map((g) => ({
     id: g.id, label: g.label,
-    start: g.needs.map((n) => ({ label: n.label, done: (counts.get(n.kind) ?? 0) > 0 })),
+    start: g.needs.filter((n) => counts.has(n.kind)).map((n) => ({ label: n.label, done: (counts.get(n.kind) ?? 0) > 0 })),
   }));
 }
 
