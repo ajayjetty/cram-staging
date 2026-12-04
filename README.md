@@ -168,7 +168,6 @@ Every README claim is mapped to its test or command in [quality/CLAIMS.md](quali
 - **The real-model eval is small:** 12 chat cases on one small model. One clean run does not show the chat is reliable.
 - **Inbox, phone answering and front of house** are off and unproven.
 - **Removing an uploaded file does not erase its bytes.** Uploads are not virus scanned unless you set `FILE_SCAN_CMD`.
-- **The rule that a server not marked live sends only to your inbox** is in the code and has no test of its own.
 - **Quality level:** the project's own bar for a public release is not yet met.
 
 The full list is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). The check-by-check audit is in [QUALITY-AUDIT.md](QUALITY-AUDIT.md).

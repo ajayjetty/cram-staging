@@ -14,7 +14,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | 6 | The wall between accounts is on by default and one account cannot read another | `tests/lifecycle/wall-accounts.test.ts` | Proven |
 | 7 | Nothing is sent to a contact without a typed approval; an automatic reply is never one | `tests/lifecycle/no-send-without-yes.test.ts` | Proven for email and text |
 | 8 | No other file can hand a message to the mail or text provider | The same test, by reading the code | Proven |
-| 9 | A server not marked live sends email only to your own inbox and sends no texts | In `server/sendDoor.ts` | **No test.** README says so |
+| 9 | A server not marked live sends email only to your own inbox and sends no texts | `tests/lifecycle/not-live-sends-to-you.test.ts` | Proven with a stand-in provider |
 | 10 | A module that is off has no public address | `tests/lifecycle/local-files.test.ts` (plain web addresses and no-login procedures) | Proven |
 | 11 | A module that is off posts nothing outside | `tests/lifecycle/no-send-without-yes.test.ts` (social, Google profile) | Proven for those two |
 | 12 | Files are kept on your disk by default; a private file needs a signed address that expires | `tests/lifecycle/local-files.test.ts` | Proven |
@@ -40,7 +40,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | README: Skip the hard parts | `wall-accounts`, `no-send-without-yes`, `same-message-once`, `change-log-and-undo` tests; `pnpm run model:calls`; token and cost rows from the paid runs in `evals/history.jsonl` | Proven |
 | README: Example (needs a model key) | The `answer-fit` case in `evals/cases.json`, recorded in `evals/history.jsonl` | Run on Haiku 4.5; results have varied between runs |
 | README: Isolation you can test | `tests/lifecycle/wall-accounts.test.ts`, `forgotten-scope-sees-nothing.test.ts` | Proven |
-| README: Nothing leaves without approval | `no-send-without-yes.test.ts`, `a-yes-releases-one-step.test.ts`. The non-live rule is claim 9 | Proven, except claim 9 |
+| README: Nothing leaves without approval | `no-send-without-yes.test.ts`, `a-yes-releases-one-step.test.ts`, `not-live-sends-to-you.test.ts` | Proven |
 | README: An audit trail | `tests/lifecycle/change-log-and-undo.test.ts` | Proven for a contact, a building, a task |
 | README: Your own keys and your own data | `spend-cap.test.ts`, `local-files.test.ts` | Proven |
 | README: Example, not yet proven end to end | Claim 17 | **Not proven** |

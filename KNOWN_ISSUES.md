@@ -96,7 +96,7 @@ Each line was a release blocker on the private list. Each is now fixed in the co
 - Changing a password did not sign out other sessions. Every session is now tied to the password it was made with, and a signed-in person can change their own password (`POST /api/auth/change-password`). Test: `password-ends-sessions.test.ts`.
 - A server started in production with no sign-in secret used a well-known default. It now refuses to start.
 - Removing or merging a contact deleted rows. Both now mark the row and keep it, in one transaction. Two people with the same name are never joined without being asked. Test: `contacts-marked-not-deleted.test.ts`.
-- Support messages: an account reads only its own (they sit behind the account wall); the cross-account view is for staff logins only. Checked in the code, no test of its own.
+- Support messages: an account reads only its own (they sit behind the account wall); the cross-account view is for staff logins only, each with its own accounts. Test: `support-messages-are-yours.test.ts`.
 - One dependency was GPL-3.0. Removed.
 - Files could only be kept in a hosted storage service. Local disk is now the default.
 - The app could not run without a model key. A stand-in model now answers a demo. Test: `stand-in-model.test.ts`.
