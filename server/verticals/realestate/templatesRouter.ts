@@ -15,7 +15,7 @@ import { renameTemplate } from "./docWork";
 import { getBusinessByUserId, getBusinessDocumentOf, getDb, insertFeedItem } from "../../db";
 import { addTemplate, removeTemplate, templateRow, templateRows, writeTemplate } from "./entities/template";
 import { isStorageConfigured, storagePut } from "../../storage";
-import { formBytes, printedBlanks, textOf } from "../../templates/docx";
+import { printedPlaces } from "./formLinks";
 import { MapNotConfirmed, NoBlanksPlaced } from "./generate";
 import { mapPlaceholders, type MappedPlaceholder } from "../../templates/mapping";
 import { TENANCY_FIELD_LABELS, isTenancyTemplateKind } from "./tenancyLetter";
@@ -123,7 +123,7 @@ export const templatesRouter = router({
         // EACH PRINTED BLANK IS KEPT AS ONE PLACE NOW (the owner's FIX3, 10-31, F1): a run the form prints as a blank, bracketed or
         // underscored (docx.ts printedBlanks), with the words that make it one place and the label it sits under. Which field each
         // is stays Claude's reading or his own: none is set here.
-        placeholders = printedBlanks(textOf(formBytes(bytes))).map((b) => ({ token: b.token, part: b.part, label: b.part, rowLabel: b.rowLabel, field: null }));
+        placeholders = printedPlaces(bytes);
       } catch {
         throw new TRPCError({ code: "BAD_REQUEST", message: "That file could not be opened as a Word document." });
       }

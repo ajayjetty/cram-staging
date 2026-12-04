@@ -10,11 +10,23 @@
  */
 import type { MappedPlaceholder } from "../../templates/mapping";
 import { OPTIONAL_BLANK } from "../../templates/mapping";
+import { formBytes, printedBlanks, textOf } from "../../templates/docx";
+import { storageGetBytes } from "../../storage";
 import type { LETTER_FORM_KINDS } from "./capabilities/fillLetter";
 import { forClaude as noteForClaude } from "../../whichOne";
 import { backgroundWriteFailed } from "../../notRead";
 
 type Biz = { id: number; name: string };
+
+/** A Word form's printed blanks, each one place with no field yet. Throws when the file does not open as Word. Pure. */
+export const printedPlaces = (bytes: Buffer): MappedPlaceholder[] =>
+  printedBlanks(textOf(formBytes(bytes))).map((b) => ({ token: b.token, part: b.part, label: b.part, rowLabel: b.rowLabel, field: null }));
+
+/** A form's blanks as kept, or, for one filed with none kept (a form sent in chat before 2026-12-04), as its file prints them. */
+export async function placesOf(tpl: { fileKey?: string | null; placeholders?: unknown }): Promise<MappedPlaceholder[]> {
+  const kept = (tpl.placeholders ?? []) as MappedPlaceholder[];
+  return kept.length || !tpl.fileKey ? kept : printedPlaces(await storageGetBytes(tpl.fileKey));
+}
 
 type LinkInput = { templateId: number; formKind: (typeof LETTER_FORM_KINDS)[number]; formTitle: string; confirmed: boolean;
   blanks: Array<{ place: number; field: string; everyPlace: boolean; as: "as_on_file" | "number" | "asTyped"; unit: "none" | "months" | "years"; name: string[]; fill: "deal" | "by_hand" | "signing"; dateNeeds: "none" | "day" | "month" }> };
@@ -23,7 +35,7 @@ export async function linkFormBlanks(biz: Biz, input: LinkInput, _said: string):
   const { templateRow, writeTemplate, markProposalPromoted } = await import("./entities/template");
   const tpl = await templateRow(biz.id, input.templateId);
   if (!tpl) return `There is no form #${input.templateId} on file, so nothing was linked.`;
-  const list = (tpl.placeholders ?? []) as MappedPlaceholder[];
+  const list = await placesOf(tpl);
   const kindWords = input.formKind === "loi_purchase" ? "a purchase offer" : "a lease letter";
   const { letterBlankFieldsFor } = await import("./generate");
   const held = new Set<string>([...letterBlankFieldsFor(input.formKind), OPTIONAL_BLANK]);

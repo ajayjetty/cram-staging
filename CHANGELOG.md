@@ -17,6 +17,7 @@ Rollback target: `v0.1.0-rc2`. One migration since it: `0238_usage_ms`, a new em
 - Lead scoring: "which leads are likely to become deals" uses the same learner and rule. A lead is read as it stood two weeks after it was added; it counts as converted when it is first put on a deal within 60 days.
 - A failed read no longer makes a name "not on file", starts a letter without its space or client, or leaves an email carrying an old letter with no word said.
 - Signed-in file links, shared documents and building owners' pages read inside their own account only.
+- A Word form sent in chat can be linked and filled: its blanks were not listed before, so every link was refused. Showing its map no longer hangs on the built-in database.
 - Every model call records how long it took.
 - The built-in database no longer gives a query the answer of the one before it after an error.
 - New commands: `pnpm run model:calls`, `pnpm run tools:risk`, `pnpm run upgrade:check`, `pnpm run perf`, `pnpm run eval`, `pnpm run eval:broad`. A five-case hand test in `HAND-TEST.md`.

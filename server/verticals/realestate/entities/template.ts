@@ -236,9 +236,10 @@ const asPlace = (r: typeof templateProposedBlanks.$inferSelect): MappedPlacehold
  * map (templatePlaceholders) is not touched until his yes.
  */
 export async function keepProposedMap(businessId: number, templateId: number, list: MappedPlaceholder[], by: number | null): Promise<void> {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
   await inOneTransaction(businessId, async () => {
+    // Taken inside: the transaction's own handle.
+    const db = await getDb();
+    if (!db) throw new Error("Database not available");
     await db.update(templateProposedBlanks).set({ removedAt: new Date() })
       .where(and(eq(templateProposedBlanks.businessId, businessId), eq(templateProposedBlanks.templateId, templateId), isNull(templateProposedBlanks.removedAt), isNull(templateProposedBlanks.promotedAt)));
     for (let i = 0; i < list.length; i++) {

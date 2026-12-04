@@ -119,3 +119,4 @@ scripts/check-docs.mjs
 scripts/check-optional-reads.mjs
 scripts/check-unused-exports.mjs
 scripts/check-eval-end.mjs
+scripts/check-transaction-db.mjs

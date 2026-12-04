@@ -17,7 +17,7 @@ import { getBusinessByUserId, getBusinessDocumentRows, getDb, updateDeliverable 
 import { addTemplate, writeTemplate } from "./entities/template";
 import { TEMPLATE_KIND } from "./entities/template";
 import { storageGetBytes } from "../../storage";
-import { textOf } from "../../templates/docx";
+import type { MappedPlaceholder } from "../../templates/mapping";
 import { indexChunks, removeSource, splitIntoChunks } from "../../retrieval/index";
 import { flattenSections } from "../../recall";
 import { turnUserId } from "../../_core/turnPayload";
@@ -492,14 +492,15 @@ export async function templateFromUpload(businessId: number, uploadId: number, k
   if (!doc.fileKey) return note(`the original of upload #${uploadId} (${doc.fileName}) was not kept, so it cannot be filled and nothing was ${done}. Ask him to drop it again.`);
   const filed = have.find((t) => t.fileKey === doc.fileKey);
   if (filed) return { tpl: filed };
-  // Opened once, to know it can be filled; a file that does not open as Word files nothing.
-  try { textOf(await storageGetBytes(doc.fileKey)); }
+  // Opened once, to know it can be filled, and its printed blanks kept as the Forms page keeps them; a file that does not open as Word files nothing.
+  let placeholders: MappedPlaceholder[];
+  try { placeholders = (await import("./formLinks")).printedPlaces(await storageGetBytes(doc.fileKey)); }
   catch { return note(`upload #${uploadId} (${doc.fileName}) could not be opened as a Word document, so nothing was ${done}.`); }
   // parse-only: file extension
   const bare = doc.fileName.trim().toLowerCase().endsWith(".docx") ? doc.fileName.trim().slice(0, -5) : doc.fileName.trim();
   const name = (doc.label?.trim() || bare).slice(0, 200);
   const tpl = await addTemplate(businessId, {
-    name, kind: TEMPLATE_KIND[kind] ? kind : "other", fileName: doc.fileName.slice(0, 300), fileKey: doc.fileKey, placeholders: [],
+    name, kind: TEMPLATE_KIND[kind] ? kind : "other", fileName: doc.fileName.slice(0, 300), fileKey: doc.fileKey, placeholders,
   } as never);
   console.log(`[templates] biz=${businessId} upload #${uploadId} filed as template #${(tpl as TemplateRow).id} (${kind})`);
   return { tpl: tpl as TemplateRow };

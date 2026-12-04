@@ -16,9 +16,9 @@ Updated after every finished task, so anyone can continue from this repo alone. 
 
 | Command | Result |
 |---|---|
-| `pnpm test` | 228 pass, 47 skipped |
+| `pnpm test` | 231 pass, 47 skipped |
 | `pnpm run test:design` | 35 pass |
-| `pnpm run checks` | 120 of 120 |
+| `pnpm run checks` | 121 of 121 |
 | `npx tsc --noEmit` | exit 0 |
 | `node scripts/scan-secrets.mjs` | 0 found |
 | Real-model eval on Haiku 4.5 | Latest run 12 of 12; earlier full runs 8 to 12 (`evals/history.jsonl`, `evals/broad-*.json`) |
@@ -367,7 +367,7 @@ Audited against the quality standard on 2026-11-21: **level 1 is not held yet** 
 
 ## In progress
 
-The "worst first" list in `QUALITY-AUDIT.md`, in order: the rest of G2 (move each declared entry point into its account's scope), A5 and F4.
+V1 has no free work left that needs nobody: G2 (for V1), B5 and the form filling test are done. A5 waits on sample files and F4 on provider test accounts, both on the Owner list. What is left there is the owner's.
 
 ## Next
 

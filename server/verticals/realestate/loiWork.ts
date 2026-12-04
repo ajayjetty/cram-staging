@@ -494,9 +494,19 @@ export async function letterOrderOf(biz: Biz, args: Record<string, unknown>): Pr
   return { order: { dealId: forContact ? 0 : deal.id, ...(forContact ? { forContact } : {}), templateId: tpl.id, ...(terms.length ? { additionalTerms: terms } : {}), ...(side ? { clientSide: side } : {}), ...(label ? { draftLabel: label } : {}), ...(dear ? { addressedTo: dear } : {}) }, deal, tpl };
 }
 
-/** How his form is linked and confirmed (S6), said to Claude when the fill cannot go on without it. */
-const linkFirst = (tpl: { id: number; name: string }, why: string): string =>
-  `No letter was drafted: ${why}. ${noteForClaude(`link its blanks with link_form_blanks on form #${tpl.id} (each printed blank's place to its field, the form's title as it prints, and confirmed true only on his yes to the map shown to him); then fill_letter again.`)}`;
+/**
+ * How his form is linked and confirmed (S6), said to Claude when the fill cannot go on without it: each printed blank by its place, as
+ * link_form_blanks takes it. A form that prints none of those marks ("[Tenant Name]") is read and its blanks named instead (formCheck.ts).
+ */
+async function linkFirst(businessId: number, tpl: { id: number; name: string; fileKey: string }, why: string): Promise<string> {
+  const places = await (await import("./formLinks")).placesOf(tpl);
+  if (!places.length) {
+    const read = await (await import("./formCheck")).checkForm(businessId, tpl as never, null);
+    if ("ask" in read) return `No letter was drafted: ${why}. ${read.ask}`;
+  }
+  return `No letter was drafted: ${why}. ${noteForClaude(`link its blanks with link_form_blanks on form #${tpl.id} (each printed blank's place to its field, the form's title as it prints, and confirmed true only on his yes to the map shown to him); then fill_letter again.`)}`
+    + `\n\n${resultLine({ made: false, ask: "link_blanks", formId: tpl.id, toPlace: places.map((p, place) => ({ place, line: p.token })) }, [{ job: "link_form_blanks", ids: { templateId: tpl.id } }])}`;
+}
 
 /**
  * WHAT fill_letter WOULD ONLY HAVE SAID, ASKED IN THE TURN (S7): which deal and which form, whether the form's blanks are linked and its
@@ -511,7 +521,7 @@ export async function loiAskFirst(biz: Biz, args: Record<string, unknown>): Prom
 
 /** A form ready to fill (S6 then S7): its blanks linked, what it calls itself kept, his yes to its map; else what to do, for Claude. */
 export async function formReadyAsk(biz: Biz, deal: { id: number; kind: string }, tpl: { id: number; name: string; fileKey: string; fileName: string; kind?: string | null; formTitle?: string | null; placeholders?: unknown; mapConfirmedAt?: unknown }, order: import("./generate").LetterOrder): Promise<string | null> {
-  if (!((tpl.placeholders ?? []) as MappedPlaceholder[]).some((p) => p.field)) return stopFor(linkFirst(tpl, `the blanks of your ${tpl.name} are not linked yet`));
+  if (!((tpl.placeholders ?? []) as MappedPlaceholder[]).some((p) => p.field)) return stopFor(await linkFirst(biz.id, tpl as never, `the blanks of your ${tpl.name} are not linked yet`));
   if (!tpl.mapConfirmedAt) return stopFor(await mapAsk(biz, order, tpl));
   return null;
 }
@@ -527,7 +537,7 @@ async function mapAsk(biz: Biz, order: import("./generate").LetterOrder, tpl: { 
     console.error(`[loiWork] biz=${biz.id} deal ${dealId}: the map could not be read: ${(e as Error)?.message?.split("\n")[0] ?? String(e)}`);
     return null;
   });
-  if (!out?.mapToConfirm) return linkFirst(tpl, `the map of your ${tpl.name} could not be read just now`);
+  if (!out?.mapToConfirm) return linkFirst(biz.id, tpl as never, `the map of your ${tpl.name} could not be read just now`);
   if (out.mapProposal) {
     const { loginColumn } = await import("../../_core/loginScope");
     await (await import("./entities/template")).keepProposedMap(biz.id, tpl.id, out.mapProposal, loginColumn());
@@ -576,8 +586,7 @@ export async function execDraftLoi(
     // but the two #ids reaches it.
     out = await fillLetter(biz.id, order);
   } catch (e: unknown) {
-    if (e instanceof MapNotConfirmed) return stopFor(await mapAsk(biz, order, tpl as never));
-    if (e instanceof NoBlanksPlaced) return stopFor(linkFirst(tpl, `the blanks of your ${tpl.name} are not linked yet`));
+    if (e instanceof MapNotConfirmed || e instanceof NoBlanksPlaced) return (await formReadyAsk(biz, deal, tpl as never, order)) ?? stopFor(await linkFirst(biz.id, tpl as never, `the blanks of your ${tpl.name} are not linked yet`));
     return withRedo(`I could not draft it: ${e instanceof Error ? e.message : String(e)}.`);
   }
 

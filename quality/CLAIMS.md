@@ -22,7 +22,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | 14 | A per-account spend cap | `tests/lifecycle/spend-cap.test.ts` | Proven |
 | 15 | The real estate module has 54 record kinds and 44 tools | Counted from the module object on 2026-11-21 (the command is in quality/EVIDENCE.md) | Proven by a count |
 | 16 | Messy files become typed rows with unit, source words and page | `tests/lifecycle/b-two-reports.test.ts` and others run with a scripted reader | **Not proven with a real model** |
-| 17 | Your own Word form is filled from records with no model call after linking | Engine build checks | **No end-to-end test in this repo, and not run with a real model** |
+| 17 | Your own Word form is filled from records with no model call after linking | `tests/lifecycle/fill-your-own-form.test.ts`: a made-up letter form filed, linked once, filled, and its Word file read back | Proven with no model; **linking the blanks not run with a real model** |
 | 18 | Answers come from stored facts with the source named | Guards in code; `tests/design/none-is-checked.test.ts`; 12 chat cases on Haiku 4.5 in `evals/history.jsonl` | **Small chat eval only** |
 | 19 | "Proven with realtors" | Could not be shown from this repo | Removed from the README, the home page and the launch draft |
 | 20 | Inbox, phone answering and front of house are off and not proven | They answer 404 while off (claim 10) | Stated as not proven |
@@ -43,7 +43,7 @@ Every claim the README makes about what Cram does, with the test or command that
 | README: Nothing leaves without approval | `no-send-without-yes.test.ts`, `a-yes-releases-one-step.test.ts`, `not-live-sends-to-you.test.ts` | Proven |
 | README: An audit trail | `tests/lifecycle/change-log-and-undo.test.ts` | Proven for a contact, a building, a task |
 | README: Your own keys and your own data | `spend-cap.test.ts`, `local-files.test.ts` | Proven |
-| README: Example, not yet proven end to end | Claim 17 | **Not proven** |
+| README: Example, not yet proven end to end | Claim 17 | Filling proven; **not run with a real model** |
 | README: One install, many client accounts | `tests/lifecycle/wall-accounts.test.ts` | Proven for two accounts |
 | README: Switch modules per install | `tests/lifecycle/local-files.test.ts` | Proven |
 | README: Hand over safely | `tests/lifecycle/wall-accounts.test.ts`; staff access is in `server/_core/trpc.ts` | Proven for an account's login |
