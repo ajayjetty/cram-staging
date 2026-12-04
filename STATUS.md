@@ -373,6 +373,7 @@ Ticked in `TASKS.md`: 1 to 25, 27 to 34, 37, 38, 42, 46 to 48, 58, 59, 61, 107, 
 - Private only. Never create or push a public repo. Publishing is the owner's yes.
 - Commit and push to the private repo after every step, so no work is ever lost (the owner, 2026-11-27). Keep this file current so another account can pick the work up.
 - **GitHub Actions is on, within 2,000 minutes a month across all projects (the owner, 2026-12-03; replaces the 11-30 no-Actions rule).** Run the checks on the laptop first. Push to `main` or a pull request only when a step is finished; batch small commits on another branch, which costs nothing. Before each such push run `python3 "$HOME/Desktop/Claude Projects/OpenJetty-plan/tools/actions-meter.py"`; at 1,800 minutes or more, stop pushing to `main` and pull requests and tell the desk. Pass this to any lane started from here.
+- **Half the laptop, one heavy job on the Mac at a time (the owner, permanent).** All lanes together use at most half the CPU, 8 GB of memory and half the power. Run every build, test, training run or script through `"$HOME/Desktop/Claude Projects/OpenJetty-work/heavy-slots/run-heavy.sh" <label> nice -n 10 <command>`. Test runners use 1 worker. No parallel sub-agents. Editing and git run freely.
 - Never touch the live app or its database. Made-up data only.
 - No real names anywhere. No em dashes in anything a user reads.
 - One job at a time on the laptop, at low priority.
