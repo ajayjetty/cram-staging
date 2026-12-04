@@ -12,6 +12,9 @@ export default defineConfig({
     globalSetup: ["tests/lifecycle/globalSetup.ts"],
     setupFiles: ["tests/lifecycle/setup.ts"],
     fileParallelism: false,
+    // One worker: the owner's rule for a shared laptop.
+    maxWorkers: 1,
+    minWorkers: 1,
     pool: "forks",
     testTimeout: 180_000,
     hookTimeout: 300_000,

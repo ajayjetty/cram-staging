@@ -24,7 +24,7 @@
     "setup": "tsx scripts/setup.ts",
     "demo": "tsx scripts/demo.ts",
     "model:calls": "tsx scripts/model-calls.ts",
-    "test:design": "vitest run --root . --dir tests/design",
+    "test:design": "vitest run --root . --dir tests/design --maxWorkers=1 --minWorkers=1",
     "env:example": "tsx scripts/env-example.ts",
     "checks": "node scripts/run-checks.mjs",
     "names:check": "node scripts/check-name-guard.mjs"
