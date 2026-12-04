@@ -16,7 +16,7 @@ Updated after every finished task, so anyone can continue from this repo alone. 
 
 | Command | Result |
 |---|---|
-| `pnpm test` | 225 pass, 47 skipped |
+| `pnpm test` | 228 pass, 47 skipped |
 | `pnpm run test:design` | 35 pass |
 | `pnpm run checks` | 120 of 120 |
 | `npx tsc --noEmit` | exit 0 |

@@ -6,7 +6,9 @@
  * escaped by the renderer. Only READY documents render; a draft or failed one 404s
  * rather than showing a client a half-built memorandum.
  */
+import path from "node:path";
 import type { Express, Request, Response } from "express";
+import { outsideScope, withBusinessScopeIf } from "../../tenant";
 import { getBusinessById, getBusinessByUserId, getDeliverableBySlug, getDeliverablesByBusinessId, getMediaAssetsByBusinessId, updateDeliverable } from "../../db";
 import { verifyToken } from "../../_core/auth";
 import { COOKIE_NAME } from "../../../shared/const";
@@ -246,10 +248,11 @@ export async function heldFor(req: Request, doc: any): Promise<"owner" | "signin
 /** The signed-in owner of the document's business, or not: the one sign-in rule every held document opens by. */
 async function ownerOf(req: Request, doc: { businessId?: unknown }): Promise<"owner" | "signin" | "no"> {
   const token = (req as { cookies?: Record<string, string> }).cookies?.[COOKIE_NAME];
-  const user = token ? await verifyToken(token) : null;
+  // Outside the document's account: whoever is signed in may be of another one.
+  const user = token ? await outsideScope(() => verifyToken(token)) : null;
   if (!user) return "signin";
   // Unread, it throws: a failed read is never "not the owner".
-  const biz = await getBusinessByUserId(user.userId);
+  const biz = await outsideScope(() => getBusinessByUserId(user.userId));
   return biz && biz.id === doc.businessId ? "owner" : "no";
 }
 
@@ -465,6 +468,18 @@ async function buildDeliverableHtml(doc: any, opts: { public?: boolean; own?: bo
 }
 
 export function registerDeliverableRoutes(app: Express) {
+  // WHOSE DOCUMENT IT IS, ONCE, THEN ONLY THEIR ROWS: the link is looked up across accounts (entryPoints.ts), and everything the
+  // request then reads or writes, on every /d route below, is inside that one account's scope.
+  app.use("/d/:slug", async (req: Request, res: Response, next: () => void) => {
+    const slug = path.parse(String(req.params.slug ?? "")).name; // the .pdf and .docx of a link are the same document
+    const doc = isDocSlug(slug) ? await outsideScope(() => getDeliverableBySlug(slug)).catch((e: unknown) => {
+      console.error("[deliverables] the document's account could not be read:", (e as Error)?.message);
+      return "unread" as const;
+    }) : null;
+    if (doc === "unread") return void res.status(500).type("html").send("<!doctype html><title>Error</title><body>Something went wrong.</body>");
+    await withBusinessScopeIf(doc?.businessId, async () => { next(); });
+  });
+
   // Before /d/:slug, and a longer path, so the two can never shadow each other.
   registerOwnerReviewRoutes(app);
   // A client's answer to each property on their page (New feature 39).

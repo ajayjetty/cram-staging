@@ -13,6 +13,7 @@ import { COOKIE_NAME } from "../../../shared/const";
 import { workbookFileName } from "../../../shared/workbook";
 import { getBusinessByUserId } from "../../db";
 import { optionalRead } from "../../notRead";
+import { outsideScope, withBusinessScope } from "../../tenant";
 import { UploadNotFound, uploadWorkbook, uploadWorkbookXlsx } from "./uploadWorkbook";
 
 const KEY = new TextEncoder().encode(process.env.JWT_SECRET ?? "dev-secret-change-in-production");
@@ -38,16 +39,15 @@ export function registerUploadWorkbookRoute(app: Express): void {
     const key = typeof req.query.k === "string" ? req.query.k : "";
     const cookie = req.cookies?.[COOKIE_NAME];
     const userId = key ? await keyHolder(key, id)
-      : cookie ? (await verifyToken(cookie).catch((e) => optionalRead("the sign-in token (it is asked again)", e)))?.userId ?? null : null;
+      : cookie ? (await outsideScope(() => verifyToken(cookie)).catch((e) => optionalRead("the sign-in token (it is asked again)", e)))?.userId ?? null : null;
     if (userId == null) return key ? res.status(403).send("That link has run out. Open the table again and press Download.") : res.redirect(`/signin?return=${encodeURIComponent(req.originalUrl)}`);
     let biz: Awaited<ReturnType<typeof getBusinessByUserId>>;
-    try { biz = await getBusinessByUserId(userId); } catch (e) {
+    try { biz = await outsideScope(() => getBusinessByUserId(userId)); } catch (e) {
       console.error(`[upload-workbook] the account could not be read for ${id}:`, (e as Error)?.message);
       return res.status(502).send("The table could not be made right now, try again in a moment.");
     }
     if (!biz) return res.status(404).send("No business found.");
     try {
-      const { withBusinessScope } = await import("../../tenant");
       const wb = await withBusinessScope(biz.id, () => uploadWorkbook(biz!.id, id));
       const file = await uploadWorkbookXlsx(wb);
       const name = workbookFileName(wb.fileName);

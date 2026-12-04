@@ -97,7 +97,7 @@ None is claimed. Proven on the way: H6 for knowledge entries only (an erased ent
 
 Done since the first pass of this audit: the empty catch blocks (B5, in part), the delete review (K3), the import ratchet (A2, in part), the two missing tests (F3, F5), and the forgotten scope (G2, in part).
 
-1. **G2, the rest.** Move each declared entry point to "find the account with one lookup, then enter its scope", starting with the timed jobs and the public share pages.
+1. **G2, the rest.** The signed-in file links, shared documents (`/d`) and building owners' pages (`/o`) now find their account with one lookup, then read only it (`file-links-open-for-their-account.test.ts`). Still to do: the timed jobs (some already enter the account's scope; not gone through one by one), published sites (`/s`, `/p`) and the other entries in `server/_core/entryPoints.ts`.
 2. **B5: done on 2026-12-04.** The generically labelled optional reads were gone through one by one. Nine could save or say something wrong; each now fails or says what was not read.
 3. **A4.** Prove the model-read reply and appraisal checks on a real model (needs a key).
 4. **J2.** One real model run to finish it.

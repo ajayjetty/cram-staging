@@ -16,6 +16,7 @@ Rollback target: `v0.1.0-rc2`. One migration since it: `0238_usage_ms`, a new em
 - Deal scoring: "which deals are likely to close" ranks open deals by a model learned from the account's own finished deals, each read as it stood two weeks in, so nothing filled in after an outcome is used. It is judged on the newest deals and scores nothing unless it beats the base rate beyond chance.
 - Lead scoring: "which leads are likely to become deals" uses the same learner and rule. A lead is read as it stood two weeks after it was added; it counts as converted when it is first put on a deal within 60 days.
 - A failed read no longer makes a name "not on file", starts a letter without its space or client, or leaves an email carrying an old letter with no word said.
+- Signed-in file links, shared documents and building owners' pages read inside their own account only.
 - Every model call records how long it took.
 - The built-in database no longer gives a query the answer of the one before it after an error.
 - New commands: `pnpm run model:calls`, `pnpm run tools:risk`, `pnpm run upgrade:check`, `pnpm run perf`, `pnpm run eval`, `pnpm run eval:broad`. A five-case hand test in `HAND-TEST.md`.

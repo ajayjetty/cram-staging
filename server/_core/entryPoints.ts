@@ -10,7 +10,7 @@
  *
  * This list may only shrink. The better shape for each entry is to find its account with one
  * declared lookup and then enter that account's scope (withBusinessScopeIf); the webhooks of
- * the inbox already do. quality/cross-account-entry-points.json holds the reviewed count.
+ * the inbox and the signed-in file links (business-file, review-file, upload-workbook) do.
  */
 import { outsideScope } from "../tenant";
 
@@ -33,9 +33,6 @@ const API_ENTRY_POINTS: ReadonlyArray<readonly [prefix: string, why: string]> = 
   ["/api/place-photo", "a picture by its place id, no account"],
   ["/api/social-image", "a public picture by its id"],
   ["/api/chat/stream", "a running answer by its run id: the reader checks the login itself"],
-  ["/api/business-file", "a file by its id: the handler checks the login itself"],
-  ["/api/review-file", "a file by its id: the handler checks the login itself"],
-  ["/api/upload-workbook", "a file by its id: the handler checks the login itself"],
 ];
 
 /** True when a plain web route at this path is a declared cross-account entry point. */

@@ -28,6 +28,7 @@ import { ownerStillAsked } from "./repairRules";
 import { appendToRepair } from "./tenantOps";
 import { factsOf, repairTaskRow, saveRepair } from "./repairStore";
 import { backgroundWriteFailed } from "../../notRead";
+import { withBusinessScope } from "../../tenant";
 
 type Contact = { id: number; name: string };
 
@@ -149,11 +150,14 @@ async function pageData(slug: string, from: string): Promise<{ file: OwnerFile &
   if (misses.spent(from)) return null;
   const file = await ownerFileBySlug(slug);
   if (!file) { misses.allow(from); return null; }
-  // A failed read is thrown (the page says something went wrong), never "this link is not an owner's page" (G8, 10-17).
-  const owner = ((await getCustomersByBusinessId(file.businessId)) as Contact[]).find((c) => c.id === file.contactId);
-  if (!owner) return null;
-  const theirs = (await buildingFacts(file.businessId)).filter((b) => b.building.ownerContactId === file.contactId);
-  return { file, owner, theirs };
+  // Whose page it is was looked up across accounts; everything after reads that one account only.
+  return withBusinessScope(file.businessId, async () => {
+    // A failed read is thrown (the page says something went wrong), never "this link is not an owner's page" (G8, 10-17).
+    const owner = ((await getCustomersByBusinessId(file.businessId)) as Contact[]).find((c) => c.id === file.contactId);
+    if (!owner) return null;
+    const theirs = (await buildingFacts(file.businessId)).filter((b) => b.building.ownerContactId === file.contactId);
+    return { file, owner, theirs };
+  });
 }
 
 export function registerOwnerPageRoutes(app: Express) {
@@ -162,7 +166,7 @@ export function registerOwnerPageRoutes(app: Express) {
       const slug = String(req.params.slug ?? "");
       const d = await pageData(slug, addressOf(req));
       if (!d) return void res.status(404).type("html").send("<!doctype html><title>Not found</title><body>This link is not an owner's page.</body>");
-      const biz = (await getBusinessById(d.file.businessId)) as { name?: string; phone?: string | null; timezone?: string | null } | undefined;
+      const biz = (await withBusinessScope(d.file.businessId, () => getBusinessById(d.file.businessId))) as { name?: string; phone?: string | null; timezone?: string | null } | undefined;
       const nowMs = Date.now();
       const today = new Date(nowMs).toLocaleDateString("en-CA", { timeZone: safeZone(biz?.timezone) });
       res.setHeader("Cache-Control", "private, no-store");
@@ -192,7 +196,7 @@ export function registerOwnerPageRoutes(app: Express) {
       const slug = String(req.params.slug ?? "");
       const repairId = waitingOn(d.file.contactId, d.theirs, true).find((w) => quoteKey(slug, w) === key)?.taskId;
       if (repairId == null) return void res.status(409).json({ ok: false, why: "That quote is not waiting on you as this page shows it. Reload the page to see what is." });
-      const r = await recordOwnerAnswer(d.file.businessId, d.file.contactId, d.owner.name, repairId, answer, cleanNote(b.note), "page", typeof b.amount === "number" ? b.amount : Number.NaN);
+      const r = await withBusinessScope(d.file.businessId, () => recordOwnerAnswer(d.file.businessId, d.file.contactId, d.owner.name, repairId, answer, cleanNote(b.note), "page", typeof b.amount === "number" ? b.amount : Number.NaN));
       if (!r.ok) return void res.status(409).json({ ok: false, why: r.why });
       console.log(`[owners] biz=${d.file.businessId} owner=${d.file.contactId} ${answer} repair=${repairId}`);
       res.status(200).json({ ok: true });
