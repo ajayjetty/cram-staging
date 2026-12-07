@@ -14,7 +14,7 @@ Answers "which deals are likely to close?" and "which leads are likely to become
 | Built | Yes, on Cram `main` |
 | Free tests, made-up data | Pass (see below) |
 | Real-data test | Not run. No licensed real deal or CRM data found yet |
-| AI (real-model) test | Not run. Needs a paid run through the controller |
+| AI (real-model) test | Three paid runs 2026-12-07; latest Sonnet 14 of 14, Haiku 13 of 14 (METRICS.md) |
 | Hand test | Not done |
 | Open or closed | Open: real-data proof missing |
 
@@ -66,6 +66,11 @@ $1.43. Haiku 12 of 14, Sonnet 11 of 14. The two new scoring cases: 1 of 4 pass u
 | Haiku, score-leads | Haiku counted contacts of type "lead" (`query_records`) instead of calling `score_leads`. Its "you have 0" was rejected twice, and the reply was the not-checked line plus "Open a lead to get started." | 1. The model chose the wrong tool; the `score_leads` catalog line already names this question. 2. A count of 0 carries no "none" label (`queryTool.ts` labels none only when no rows come back) | 1: model choice, not fixed by code (rule 4). 2: shared core, for the Cram lane |
 | Haiku, not-sent-claim | Haiku read only the contact, never the sent messages, then said "no sends today" and "Tomas Reed is the contact". Both were rejected twice. One was a "confirmed", so the reply became "I did not get an answer written" | Correct refusal of an unbacked claim, shown as an empty answer. Not from this lane: it failed 2 of 19 times on Haiku and 4 of 15 on Opus in the 12-03 and 12-04 runs | Shared core (`chatRouter.ts` reply check), for the Cram lane |
 | Sonnet, answer-contact-count | Grouped count by type. The rewrite round dropped the total, leaving only "a type is not on file for any of them" | The rewrite replaces the whole answer, so a sentence that passed (the count) can be lost. Not from this lane: it failed 5 of 16 times on Sonnet in the 12-03 and 12-04 runs | Shared core, for the Cram lane |
+
+## Where it stands, 2026-12-07 (latest)
+- **AI test after fix 4:** Sonnet 14 of 14, Haiku 13 of 14, $1.34. Haiku still counts leads instead of scoring them, now a known issue. The three paid runs today cost $3.78 in all; METRICS.md has each one.
+- **Paid work stopped** on the orchestrator's word. The next step is the real-data proof against PASS-RULE.md section 1. It waits on Ajay's yes to the Olist download.
+- **Until then, free work only.**
 
 ## Fix 4, declared 2026-12-07 before building: the lead question reaches the lead-scoring tool
 **Fault:** in both paid runs, Haiku answered "Which of my leads are most likely to become deals?" with `query_records` (a count of contacts of type lead), not `score_leads`. Both scoring tools are on every turn's tool list (`router/jobs.ts`), so the model chose between descriptions. `query_records` says "which, how many, how much", and `score_leads` said "which leads or contacts are likely to become deals". Both start with "which".

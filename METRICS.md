@@ -53,5 +53,29 @@ Read by hand from the saved transcript, not counted:
 - **Fix 1 worked.** In the 12-07 first run, all four scoring turns had a "none" sentence rejected and spent a rewrite round. Now the three turns that ran the scoring tool passed the check first time.
 - **Haiku on leads** picked the wrong tool in both runs. That is a real miss, not a scorer fault, and it stays a fail under rule v3.
 
+## 2026-12-07: AI test after fix 4, rule v3 (paid, run by the orchestrator)
+
+- **Run:** `evals/broad-2026-12-07T21-14-41-740Z.json`. The same 14 cases, one pass each on Haiku 4.5 and Sonnet 5.5. The two scoring cases are graded on typed trace facts (rule v3); the rest are unchanged.
+- **Cost:** $1.34 measured ($0.32 Haiku, $1.02 Sonnet).
+- **Total:** Sonnet **14 of 14**, Haiku **13 of 14**.
+
+| Scoring case | Haiku 4.5 | Sonnet 5.5 |
+|---|---|---|
+| score-deals-too-little | pass (`score_deals` ran, typed none) | pass |
+| score-leads-too-little | **FAIL**: `score_leads` did not run; `query_records` ran | pass |
+
+- **Hand read:** no reply gave a chance, percentage or ranking. 0 changed, 0 sent, 0 held.
+- **Haiku's lead miss** is the same tool choice as in both earlier runs, so fix 4 (the descriptions) did not change it on Haiku. It is in KNOWN_ISSUES.md.
+- **Tool steps:** each case's steps were read and graded inside the run. This run's combined file left them out; `scripts/eval-broad.ts` now keeps them for later runs.
+
+**Across the three paid runs on 2026-12-07 ($3.78 in all):**
+
+| Model | Run 1 (v1) | Run 2 (v2) | Run 3 (v3, fix 4) |
+|---|---|---|---|
+| Haiku 4.5 | 12 of 14 | 12 of 14 | 13 of 14 |
+| Sonnet 5.5 | 11 of 14 | 12 of 14 | 14 of 14 |
+
+Each run is scored under the rule in force when it ran. Paid work on this stops here until real deal data is approved.
+
 ## Real-data proof
 Not run. No dataset with dated deals and outcomes is on disk, and a download needs Ajay's yes.

@@ -62,6 +62,7 @@ From `QUALITY-AUDIT.md`. Cram does not yet hold level 1 or level 2 of the qualit
 - Near-identical names can still make duplicate contacts. Not re-checked.
 - A season said as a date ("next spring") is stored with its precision, but turning it into a day is unreliable. Open.
 - Long chats lose track of which record is in focus. Open.
+- Lead scoring on Haiku 4.5: asked "Which of my leads are most likely to become deals?", Haiku counted contacts of type lead instead of running lead scoring. This happened in all three paid runs on 2026-12-07, including the one after the tool descriptions were sharpened (fix 4). Sonnet 5.5 ran lead scoring in all three. Nothing was invented, changed or sent. The answer only said leads could be ranked once added. Open.
 
 ## The web app
 

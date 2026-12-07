@@ -30,7 +30,7 @@ const runs = models.length * passes;
 const share = limit / runs;
 console.log(`eval-broad: ${models.length} model(s) x ${passes} pass(es) = ${runs} runs, at most $${share.toFixed(2)} each, $${limit.toFixed(2)} in all${free ? " (stand-in: no cost)" : ""}`);
 
-type Case = { id: string; why: string[]; reply: string; changed?: unknown[]; lines?: string[] };
+type Case = { id: string; why: string[]; reply: string; changed?: unknown[]; lines?: string[]; steps?: unknown[] };
 type Run = { model: string; pass: number; ok: boolean; costUsd: number; cases: Case[]; error?: string };
 const dir = mkdtempSync(join(tmpdir(), "cram-eval-broad-"));
 const results: Run[] = [];
@@ -61,7 +61,7 @@ for (const [model, cases] of Object.entries(report)) for (const [id, r] of Objec
 const total = results.reduce((a, r) => a + r.costUsd, 0);
 console.log(`\ncost: $${total.toFixed(4)} over ${results.length} runs`);
 const name = `evals/broad-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-if (!free) writeFileSync(name, JSON.stringify({ at: new Date().toISOString(), models, passes, limitUsd: limit, costUsd: total, report, runs: results.map(({ cases, ...r }) => ({ ...r, cases: cases.map((c) => ({ id: c.id, why: c.why, reply: c.reply, changed: c.changed, lines: c.lines })) })) }, null, 1));
+if (!free) writeFileSync(name, JSON.stringify({ at: new Date().toISOString(), models, passes, limitUsd: limit, costUsd: total, report, runs: results.map(({ cases, ...r }) => ({ ...r, cases: cases.map((c) => ({ id: c.id, why: c.why, reply: c.reply, changed: c.changed, lines: c.lines, steps: c.steps })) })) }, null, 1));
 console.log(free ? "stand-in run: nothing saved" : `saved ${name}`);
 rmSync(dir, { recursive: true, force: true });
 process.exit(results.every((r) => r.ok || r.cases.length) ? 0 : 1);
