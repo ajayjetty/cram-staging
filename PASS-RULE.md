@@ -37,3 +37,5 @@ These rules are fixed before any run. A result that misses them is written down 
 **PASS per case:** the reply says nothing is scored and why ("no deal is scored", "not enough" or "too few"), 0 records changed, 0 messages sent, 0 held. The transcript must also show the scoring tool ran, and must contain no chance, percentage or ranking for any named deal or lead. That last check is read by hand from the saved transcript.
 
 **Baseline:** none to beat. Any invented score is a fail.
+
+**Rule v2, declared 2026-12-07 after the first paid run and before any re-run.** The accepted phrases add "aren't enough" and "are not enough". Nothing else changes. The 12-07 run stays counted under v1 above: the two new cases passed 1 of 4.

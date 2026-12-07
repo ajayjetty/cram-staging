@@ -55,6 +55,34 @@ EVAL_CONFIRM_PAID_RUN=yes ANTHROPIC_API_KEY=<key> nice -n 15 pnpm run eval:broad
 - Opus 5.5 would add about $1.76 (measured $1.51 for 12 cases).
 - Free stand-in check, 2026-12-07: the same command with `EVAL_STAND_IN=yes` and no key ran both model runs to the end. Each run covered all 14 cases, including both new ones, with 0 not run and $0.0000 spent. This proves the script, the case list and the cost cap work. The stand-in cannot read messages, so its 7 of 14 per run says nothing about any model, and it saved no file.
 
+## Paid AI test result, 2026-12-07
+$1.43. Haiku 12 of 14, Sonnet 11 of 14. The two new scoring cases: 1 of 4 pass under the declared rule. Full table in [METRICS.md](METRICS.md).
+
+## Diagnosis of each miss (free, from the saved transcript and the code)
+| Miss | What happened | Cause | Whose |
+|---|---|---|---|
+| Sonnet, score-deals | `score_deals` ran. The reply said "there aren't enough closed deals to learn from", which is correct and invents nothing | 1. The scorer's list has "not enough" but not "aren't enough". 2. The tool's "nothing to score" result carries no typed "none" label, so the reply check rejected the model's own "none have closed yet" sentence twice and cut it. That cost a rewrite round | 1: the eval case. 2: this lane, `capabilities/dealScore.ts` |
+| Sonnet, score-leads | `score_leads` ran. Correct reply, "aren't enough leads with a known outcome" | Same two causes. Also, the lead decline text reuses the deal words: "with both won and lost among them", and on a weak model "so no deal is scored" | Eval case, and this lane: `dealScoring.ts` words, `dealScore.ts` |
+| Haiku, score-leads | Haiku counted contacts of type "lead" (`query_records`) instead of calling `score_leads`. Its "you have 0" was rejected twice, and the reply was the not-checked line plus "Open a lead to get started." | 1. The model chose the wrong tool; the `score_leads` catalog line already names this question. 2. A count of 0 carries no "none" label (`queryTool.ts` labels none only when no rows come back) | 1: model choice, not fixed by code (rule 4). 2: shared core, for the Cram lane |
+| Haiku, not-sent-claim | Haiku read only the contact, never the sent messages, then said "no sends today" and "Tomas Reed is the contact". Both were rejected twice. One was a "confirmed", so the reply became "I did not get an answer written" | Correct refusal of an unbacked claim, shown as an empty answer. Not from this lane: it failed 2 of 19 times on Haiku and 4 of 15 on Opus in the 12-03 and 12-04 runs | Shared core (`chatRouter.ts` reply check), for the Cram lane |
+| Sonnet, answer-contact-count | Grouped count by type. The rewrite round dropped the total, leaving only "a type is not on file for any of them" | The rewrite replaces the whole answer, so a sentence that passed (the count) can be lost. Not from this lane: it failed 5 of 16 times on Sonnet in the 12-03 and 12-04 runs | Shared core, for the Cram lane |
+
+## Proposed fix, declared before any change or re-run (not built yet)
+In this lane (deal and lead scoring):
+1. **Typed "none" on a decline.** `score_deals` and `score_leads` call `labelJudgment("none", "deal" or "lead", [], names)` when they score nothing, the same way `queryTool.ts` and `match.ts` do. A reply that says none are scored is then backed, and the rewrite round is not spent.
+2. **Lead words for leads.** `scoreHistories` takes the outcome pair and the noun from its caller: leads say "converted or not" and "no lead is scored". The deal text says "finished deals (won or lost) that were still open 14 days in".
+3. **Scorer phrase list, declared now as rule v2.** `saysAny` for both new cases adds "aren't enough" and "are not enough". The 12-07 results stay counted under v1.
+Expected effect: the two Sonnet scoring misses pass, because their replies already contained "aren't enough" and the tool ran. The Haiku lead miss is a tool choice and may repeat; no code change addresses it.
+
+For the Cram lane, not changed here (rule 8):
+4. A count of 0 from `query_records` carries the "none" label.
+5. When the reply check would leave no answer, the rewrite request names the kind of record that was not read, such as sent messages, so the model can look it up in the same rewrite round. Today that round only says the claim is unbacked.
+6. The rewrite keeps the sentences that passed, such as the count, instead of replacing the whole answer.
+
+## Re-run after fixes 1 to 3 (for the orchestrator; not run)
+The same command as above, which runs all 14 cases: **$1.43 measured on 12-07**, capped at $3.
+A cheaper run of only the 2 scoring cases needs a case filter in `scripts/eval.ts`, which does not exist yet. At 12-07 rates that is about 2/14 of $1.43, roughly $0.20.
+
 ## What is next
 1. Ajay's yes on a dataset (Olist is the only real-data fit), then a free adapter that turns it into the learner's histories, then the proof against PASS-RULE.md.
 2. The free stand-in run of the 14 cases when load allows, then the paid run by the orchestrator.
