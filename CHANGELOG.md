@@ -6,6 +6,8 @@ Every release and what changed in it. Newest first. Nothing has been published y
 
 Rollback target: `v0.1.0-rc2`. One migration since it: `0238_usage_ms`, a new empty column, which the older code ignores.
 
+- Two eval cases for deal and lead scoring: on too little history the reply must say nothing is scored, invent no chance, and change or send nothing.
+
 - The model decides meaning and code acts on its typed result. The stand-in runs four typed demo buttons and reads no words. A trade is a typed key. The appraisal check and the reply check are a typed model reading.
 - A query that names no account reads nothing and cannot write.
 - The core no longer imports an industry module.

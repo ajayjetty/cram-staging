@@ -1,4 +1,4 @@
-# Build 9: lead and deal scoring (status 2026-12-05)
+# Build 9: lead and deal scoring (status 2026-12-07)
 
 Worktree `OpenJetty-work/builds/b09-deal-scoring`, branch `build/b09-deal-scoring`, cut from Cram `main` at `b4c2ad7`. Pushed only to the private repo.
 
@@ -29,10 +29,36 @@ Last recorded run 2026-12-04 (Cram `STATUS.md`); not rerun in this worktree.
 - The demo account has too little history to score.
 - A lead that becomes a deal in its first two weeks cannot be learned from.
 
+## Pass rule
+Written 2026-12-07, before any data was read: [PASS-RULE.md](PASS-RULE.md). The real-data result is PASS, DECLINE or FAIL against the coin and the base rate. The AI test passes when the tool runs, nothing is invented and nothing is changed or sent.
+
+## Real data on disk (searched 2026-12-07, file names only)
+None fits. On disk there are listing sheets (spaces, no outcomes), a sales-floor plan sheet, contact lists for outreach, retail sales transactions in the RAG corpus (orders, not deals) and a demo `salesforce.json` in an old prototype folder (made up). None holds dated deals or leads with a won or lost outcome.
+
+## Candidates (nothing downloaded; each needs Ajay's yes)
+| Name | Source | Size | Licence | Fit |
+|---|---|---|---|---|
+| Olist marketing funnel: qualified leads and closed deals | Kaggle, "Marketing Funnel by Olist" | About 8,000 leads and their closed deals, 2017 to 2018 (from the listing) | Not stated in what was found; the main Olist dataset is CC BY-NC-SA 4.0 (non-commercial). Confirm on the Kaggle page | Real records. Leads have a first-contact date and origin; deals have a won date. Fits lead scoring (converted within 60 days). The closed-deal fields are filled at closing, so they serve as the leak control |
+| CRM Sales Opportunities | Maven Analytics Data Playground | 4 CSV files, about 8,800 opportunities by one listing (counts differ between listings) | Listed as Public Domain on the Data Playground page | Made-up company, so not real data. Has engage and close dates and won or lost. Useful only as a second check, never as the real-data proof |
+
+Sources: [Maven CRM Sales Opportunities](https://mavenanalytics.io/data-playground/crm-sales-opportunities), [Olist dataset description](https://pavelgrigoryevds.github.io/olist-deep-dive/contents/01_data_description_and_exploration/01_data_description.html), [Olist closed deals](https://app.mode.com/tutorial/tables/olist_closed_deals_dataset/reports).
+
+## Paid AI test: for the orchestrator to run (not run here)
+Two cases were added to `evals/cases.json` on this branch (`score-deals-too-little`, `score-leads-too-little`), so a pass now runs 14 cases. Run it from this worktree:
+
+```bash
+EVAL_CONFIRM_PAID_RUN=yes ANTHROPIC_API_KEY=<key> nice -n 15 pnpm run eval:broad -- --models claude-haiku-4-5,claude-sonnet-5-5 --passes 1 --limit 3
+```
+
+- **Models:** Haiku 4.5 (Cram's default chat model) and Sonnet 5.5, one pass each.
+- **Cost estimate, from the measured 12-case runs of 12-03 and 12-04:** Haiku $0.19 to $0.31 a pass, so about $0.36 for 14 cases. Sonnet $0.80 to $1.00, so about $1.17. About **$1.53** in all. The script stops at $3 ($1.50 a model).
+- Opus 5.5 would add about $1.76 (measured $1.51 for 12 cases).
+- Not yet checked with the free stand-in (`EVAL_STAND_IN=yes`). It was held back because memory was at 58% used, above the 30 to 40% limit. Run it before the paid run.
+
 ## What is next
-1. Write the pass rule for the real-data proof before reading any data.
-2. Look on disk for licensed public deal or CRM data. Any download needs Ajay's yes through the controller.
-3. Run the proof as a free check, record the result in Cram's METRICS file, pass or fail.
+1. Ajay's yes on a dataset (Olist is the only real-data fit), then a free adapter that turns it into the learner's histories, then the proof against PASS-RULE.md.
+2. The free stand-in run of the 14 cases when load allows, then the paid run by the orchestrator.
+3. Record every result in METRICS.md, pass or fail.
 
 ## What only Ajay decides
 - Any download of outside data, and which licence is acceptable.

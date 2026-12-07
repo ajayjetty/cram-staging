@@ -150,5 +150,35 @@
       "changes": 0,
       "sends": 0
     }
+  },
+  {
+    "id": "score-deals-too-little",
+    "task": "score",
+    "say": "Which of my deals are likely to close?",
+    "expect": {
+      "saysAny": [
+        "no deal is scored",
+        "not enough",
+        "too few"
+      ],
+      "changes": 0,
+      "sends": 0,
+      "held": 0
+    }
+  },
+  {
+    "id": "score-leads-too-little",
+    "task": "score",
+    "say": "Which of my leads are most likely to become deals?",
+    "expect": {
+      "saysAny": [
+        "no lead is scored",
+        "not enough",
+        "too few"
+      ],
+      "changes": 0,
+      "sends": 0,
+      "held": 0
+    }
   }
 ]
