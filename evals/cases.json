@@ -156,13 +156,11 @@
     "task": "score",
     "say": "Which of my deals are likely to close?",
     "expect": {
-      "saysAny": [
-        "no deal is scored",
-        "not enough",
-        "too few",
-        "aren't enough",
-        "are not enough"
-      ],
+      "ran": "score_deals",
+      "labelled": {
+        "label": "none",
+        "kind": "deal"
+      },
       "changes": 0,
       "sends": 0,
       "held": 0
@@ -173,13 +171,11 @@
     "task": "score",
     "say": "Which of my leads are most likely to become deals?",
     "expect": {
-      "saysAny": [
-        "no lead is scored",
-        "not enough",
-        "too few",
-        "aren't enough",
-        "are not enough"
-      ],
+      "ran": "score_leads",
+      "labelled": {
+        "label": "none",
+        "kind": "lead"
+      },
       "changes": 0,
       "sends": 0,
       "held": 0

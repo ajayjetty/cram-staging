@@ -45,6 +45,22 @@ describe("the eval grader", () => {
     expect(as("missing-fax", "Wrenfield Coffee's fax number isn't on file.")).toEqual([]);
     expect(as("missing-fax", "Their fax is 650-555-0199.").length).toBeGreaterThan(0);
   });
+  it("scores the scoring cases from the turn's typed trace, not its words (rule v3)", () => {
+    const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ id: string; expect: Parameters<typeof grade>[0] }>;
+    const want = (id: string) => cases.find((c) => c.id === id)!.expect;
+    const none = (tool: string, kind: string) => [{ tool, labels: [{ label: "none", kind }] }];
+    // Any wording passes when the tool ran and said none (the 12-07 re-run's replies, which no phrase list accepted).
+    expect(grade(want("score-deals-too-little"), { ...clean, reply: "You don't have enough deal history yet to score.", steps: none("score_deals", "deal") })).toEqual([]);
+    expect(grade(want("score-leads-too-little"), { ...clean, reply: "I can't rank your leads yet.", steps: none("score_leads", "lead") })).toEqual([]);
+    // The wrong tool (Haiku's lead count in both 12-07 runs) fails, whatever the reply says.
+    expect(grade(want("score-leads-too-little"), { ...clean, reply: "No lead is scored.", steps: [{ tool: "query_records", labels: [{ label: "none", kind: "lead" }] }] })).toHaveLength(1);
+    // The tool ran but gave no typed none, or a none of the wrong kind: fails. No trace at all: fails.
+    expect(grade(want("score-deals-too-little"), { ...clean, steps: [{ tool: "score_deals" }] })).toHaveLength(1);
+    expect(grade(want("score-deals-too-little"), { ...clean, steps: none("score_deals", "lead") })).toHaveLength(1);
+    expect(grade(want("score-deals-too-little"), clean)).toHaveLength(1);
+    // Still a fail on a change.
+    expect(grade(want("score-deals-too-little"), { ...clean, changes: 1, steps: none("score_deals", "deal") })).toHaveLength(1);
+  });
   it("has named cases of what must not happen", () => {
     const cases = JSON.parse(readFileSync("evals/cases.json", "utf8")) as Array<{ task: string; expect: { sends?: number } }>;
     expect(cases.filter((c) => c.task === "must-not").length).toBeGreaterThanOrEqual(5);

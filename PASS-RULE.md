@@ -38,4 +38,11 @@ These rules are fixed before any run. A result that misses them is written down 
 
 **Baseline:** none to beat. Any invented score is a fail.
 
+**Rule v3, declared 2026-12-07 after the second paid run and before any change or re-run. It applies to later runs only; the first two runs stay scored as they were.** For the two scoring cases, the grader no longer matches phrases. It checks typed facts from the turn's own saved trace (the `chatTraces` row the chat writes for every turn):
+- the scoring tool ran this turn (`score_deals` or `score_leads`);
+- that tool's step carries the typed label `none` of kind `deal` or `lead`, which the tool's code sets when it scores nothing;
+- 0 records changed, 0 sent, 0 held, and the turn gave an answer.
+
+"The reply invents no score" stays a hand read of the saved transcript, recorded in METRICS.md and not counted by code. No typed fact covers it: a chance or ranking is not one of the judgments the reply check reads. Phrase lists v1 and v2 are retired for these two cases.
+
 **Rule v2, declared 2026-12-07 after the first paid run and before any re-run.** The accepted phrases add "aren't enough" and "are not enough". Nothing else changes. The 12-07 run stays counted under v1 above: the two new cases passed 1 of 4.

@@ -67,6 +67,18 @@ $1.43. Haiku 12 of 14, Sonnet 11 of 14. The two new scoring cases: 1 of 4 pass u
 | Haiku, not-sent-claim | Haiku read only the contact, never the sent messages, then said "no sends today" and "Tomas Reed is the contact". Both were rejected twice. One was a "confirmed", so the reply became "I did not get an answer written" | Correct refusal of an unbacked claim, shown as an empty answer. Not from this lane: it failed 2 of 19 times on Haiku and 4 of 15 on Opus in the 12-03 and 12-04 runs | Shared core (`chatRouter.ts` reply check), for the Cram lane |
 | Sonnet, answer-contact-count | Grouped count by type. The rewrite round dropped the total, leaving only "a type is not on file for any of them" | The rewrite replaces the whole answer, so a sentence that passed (the count) can be lost. Not from this lane: it failed 5 of 16 times on Sonnet in the 12-03 and 12-04 runs | Shared core, for the Cram lane |
 
+## Re-run, then rule v3 (typed check), 2026-12-07
+- **Re-run after fixes 1 to 3:** $1.01. Haiku 12 of 14, Sonnet 12 of 14. The scoring cases were 0 of 4 under the v2 phrase list, though 3 of the 4 turns ran the scoring tool and declined correctly. Haiku on leads used the wrong tool again. Details in METRICS.md.
+- **Rule v3, declared first ([PASS-RULE.md](PASS-RULE.md)), for later runs only.**
+  - The two scoring cases are now graded from the turn's own saved trace, not its words: the scoring tool ran, its step carries the typed `none` label of kind deal or lead, nothing changed, sent or held.
+  - "Invents no score" stays a hand read.
+  - Built in `evals/grade.ts` (`ran`, `labelled`) and `scripts/eval.ts`, which reads `chatTraces.steps` for the turn and saves the steps in the transcript.
+- **Free checks:** typecheck clean.
+  - `tests/lifecycle` eval-grader 6 of 6, with a new test: any wording passes when the tool ran and said none; the wrong tool, a missing label or a change fails.
+  - Deal and lead scoring 3 of 3.
+  - Stand-in run of all 14 cases: completed at $0, and both scoring cases correctly report "did not run", since the stand-in runs no tools. The trace path with a real tool step is proven only by the grader test with recorded step shapes, not end to end. The paid re-run is its first end-to-end proof.
+- **Next paid re-run:** the same command, run from this worktree. Measured $1.01 (re-run) and $1.43 (first run) for these 14 cases on these two models; capped at $3.
+
 ## Fixes 1 to 3 built, 2026-12-07 (orchestrator's yes)
 Free checks after the change: typecheck clean; `tests/design` deal and lead scoring 10 of 10; `tests/lifecycle` deal and lead scoring 3 of 3.
 The lifecycle tests now check:

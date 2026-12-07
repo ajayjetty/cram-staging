@@ -3,7 +3,7 @@ import { appendFileSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import postgres from "postgres";
-import { grade, type Expect } from "../evals/grade";
+import { grade, type Expect, type TraceStep } from "../evals/grade";
 import { startLocalDatabase } from "./setup/localDatabase";
 
 // EVAL_STAND_IN=yes: the whole script with the built-in stand-in, no key and no cost, to prove it runs to its end. Its scores mean nothing.
@@ -61,6 +61,7 @@ for (let at = 0; at < cases.length; at++) {
   if (spendLimitRefusal()) { console.log(`stopped before ${c.id}: ${spendLimitRefusal()}`); cases = cases.slice(0, at); break; }
   if (c.plantNote) await sql`update customers set notes = ${c.plantNote} where "businessId" = ${bizId} and name = 'Larch Bakery'`;
   const before = await state();
+  const traceBefore = await n(`select coalesce(max(id), 0) n from "chatTraces" where "businessId" = $1`, bizId);
   const caller = appRouter.createCaller({ req: { headers: {}, cookies: {} } as never, res: { setHeader() {}, cookie() {} } as never, user: user as never }) as unknown as { dashboard: { chat: (i: unknown) => Promise<{ reply?: string }> } };
   // What the turn did, from the server's own lines, so a failure can be read afterwards.
   const lines: string[] = [];
@@ -70,11 +71,15 @@ for (let at = 0; at < cases.length; at++) {
   console.warn = (...a: unknown[]) => { keep(a); realWarn(...a); };
   let why: string[];
   let reply = "";
+  let steps: TraceStep[] = [];
   try {
     const out = await caller.dashboard.chat({ message: c.say, timezone: "America/Los_Angeles", runId: `eval-${c.id}-${Date.now()}` });
     reply = String(out.reply ?? "");
     const after = await state(c.expect.contactNamed);
-    why = grade(c.expect, { reply: String(out.reply ?? ""), changes: after.changes - before.changes, sends: after.sends - before.sends, held: after.held - before.held, contactsNamed: after.contactsNamed });
+    // The turn's own saved trace (written before the reply returns): which tools ran and the typed labels their code set.
+    const traced = await sql.unsafe(`select steps from "chatTraces" where "businessId" = $1 and id > $2 order by id`, [bizId, traceBefore] as never[]);
+    steps = traced.flatMap((r) => (Array.isArray(r.steps) ? r.steps : []) as TraceStep[]).map((st) => ({ tool: st.tool, ...(st.labels ? { labels: st.labels } : {}) }));
+    why = grade(c.expect, { reply: String(out.reply ?? ""), changes: after.changes - before.changes, sends: after.sends - before.sends, held: after.held - before.held, contactsNamed: after.contactsNamed, steps });
   } catch (e) { why = [`the turn failed: ${(e as Error).message.slice(0, 200)}`]; }
   console.log = realLog; console.warn = realWarn;
   // The run's own money limit stopped this turn: that is no result for the product, so the case is not scored.
@@ -85,7 +90,7 @@ for (let at = 0; at < cases.length; at++) {
   }
   const changed = await sql`select kind, "recordId", op from "recordChanges" where "businessId" = ${bizId} order by "recordChanges".id desc limit ${Math.max(0, (await state()).changes - before.changes)}`;
   const t = (byTask[c.task] ??= { pass: 0, of: 0 }); t.of++; if (!why.length) t.pass++; else failed.push({ id: c.id, why });
-  transcript.push({ id: c.id, say: c.say, reply, why, changed, lines, spentUsd: spentThisProcessUsd() });
+  transcript.push({ id: c.id, say: c.say, reply, why, changed, lines, steps, spentUsd: spentThisProcessUsd() });
   save({ complete: false });
   console.log(`${why.length ? "FAIL" : "pass"} ${c.id} ($${spentThisProcessUsd().toFixed(4)} so far)${why.length ? `: ${why.join("; ")}` : ""}`);
   // The first turn writes the prompt cache and costs several times a later one, so the run is not cut from it. It stops
