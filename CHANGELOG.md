@@ -9,6 +9,8 @@ Rollback target: `v0.1.0-rc2`. One migration since it: `0238_usage_ms`, a new em
 - Two eval cases for deal and lead scoring: on too little history the reply must say nothing is scored, invent no chance, and change or send nothing.
 - Deal and lead scoring: when nothing is scored, the tool says so as a typed "none", so a reply saying none are scored is no longer rejected by the reply check. Lead answers use lead words ("converted and not converted", "no lead is scored"), and deal answers say "finished deals (won or lost)". The two scoring eval cases also accept "aren't enough" and "are not enough" (rule v2, for runs after 2026-12-07).
 - The eval grader can check typed facts from the turn's saved trace: that a tool ran (`ran`) and that it set a typed label (`labelled`). The two scoring cases now use these instead of phrases (rule v3), and each transcript saves the turn's tool steps.
+- The deal and lead scoring tools' descriptions name the asks they serve (a chance, a score or a ranking) and say that a list or count is query_records, so "which leads are most likely to become deals" goes to lead scoring.
+- The eval end-to-end check counts the cases in the set instead of assuming 12.
 
 - The model decides meaning and code acts on its typed result. The stand-in runs four typed demo buttons and reads no words. A trade is a typed key. The appraisal check and the reply check are a typed model reading.
 - A query that names no account reads nothing and cannot write.

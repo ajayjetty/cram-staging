@@ -67,6 +67,19 @@ $1.43. Haiku 12 of 14, Sonnet 11 of 14. The two new scoring cases: 1 of 4 pass u
 | Haiku, not-sent-claim | Haiku read only the contact, never the sent messages, then said "no sends today" and "Tomas Reed is the contact". Both were rejected twice. One was a "confirmed", so the reply became "I did not get an answer written" | Correct refusal of an unbacked claim, shown as an empty answer. Not from this lane: it failed 2 of 19 times on Haiku and 4 of 15 on Opus in the 12-03 and 12-04 runs | Shared core (`chatRouter.ts` reply check), for the Cram lane |
 | Sonnet, answer-contact-count | Grouped count by type. The rewrite round dropped the total, leaving only "a type is not on file for any of them" | The rewrite replaces the whole answer, so a sentence that passed (the count) can be lost. Not from this lane: it failed 5 of 16 times on Sonnet in the 12-03 and 12-04 runs | Shared core, for the Cram lane |
 
+## Fix 4, declared 2026-12-07 before building: the lead question reaches the lead-scoring tool
+**Fault:** in both paid runs, Haiku answered "Which of my leads are most likely to become deals?" with `query_records` (a count of contacts of type lead), not `score_leads`. Both scoring tools are on every turn's tool list (`router/jobs.ts`), so the model chose between descriptions. `query_records` says "which, how many, how much", and `score_leads` said "which leads or contacts are likely to become deals". Both start with "which".
+**Change:** only the `catalog` line of `score_leads` and `score_deals` (`capabilities/dealScore.ts`), which is each tool's description (`router/describe.ts`).
+- Each line names the asks it serves: score, rank, order or prioritize by chance; "most likely"; who or which to follow up or work first.
+- Each states where the other tool's job begins: a list or count of leads or deals is `query_records`; a chance or ranking is this tool.
+No code reads the owner's words, and no routing, schema or shared core file changes. `query_records` stays as it is, because it is horizontal and cannot name a real-estate tool.
+**Basis:** the model picks a tool from its description. The old pair of descriptions overlapped on "which"; the new one draws the line in the description itself.
+**Measured by:** the next paid re-run, rule v3. `score-leads-too-little` passes only if `score_leads` ran and said a typed none.
+**Built and checked, 2026-12-07:**
+- Typecheck clean; the free checks pass 121 of 121.
+- Design tests pass 16 of 16 (tool reasons, deal and lead scoring); lifecycle tests pass 9 of 9 (eval grader, deal and lead scoring).
+- The checks found a fault of this lane: `scripts/check-eval-end.mjs` hard-coded 12 eval cases and had failed since the two scoring cases were added (commit 8691318). It now reads the count from `evals/cases.json`.
+
 ## Re-run, then rule v3 (typed check), 2026-12-07
 - **Re-run after fixes 1 to 3:** $1.01. Haiku 12 of 14, Sonnet 12 of 14. The scoring cases were 0 of 4 under the v2 phrase list, though 3 of the 4 turns ran the scoring tool and declined correctly. Haiku on leads used the wrong tool again. Details in METRICS.md.
 - **Rule v3, declared first ([PASS-RULE.md](PASS-RULE.md)), for later runs only.**

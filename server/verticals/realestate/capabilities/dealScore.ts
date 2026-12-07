@@ -10,7 +10,7 @@ import { brokerageRun } from "./call";
 
 const SCORE_DEALS = defineCapability({
   name: "score_deals", label: "Scoring your open deals", module: "realestate", tier: "record", reads: "his records", insideOnly: true, why: "Reading changes nothing",
-  catalog: "Use when the owner asks which deals are likely to close, or which to work on first.",
+  catalog: "Use when the owner asks for a deal's chance of closing: which deals are likely or most likely to close, or to score, rank, order or prioritize open deals by that chance, or which deal to work on first. A list or count of deals is query_records; a chance or a ranking of deals is this tool.",
   input: {},
   run: async (ctx) => brokerageRun(ctx, {}, async () => {
     const { scoreDeals } = await import("../../../dealScoring");
@@ -26,7 +26,7 @@ const SCORE_DEALS = defineCapability({
 
 const SCORE_LEADS = defineCapability({
   name: "score_leads", label: "Scoring your leads", module: "realestate", tier: "record", reads: "his records", insideOnly: true, why: "Reading changes nothing",
-  catalog: "Use when the owner asks which leads or contacts are likely to become deals, or who to follow up first.",
+  catalog: "Use when the owner asks for a lead's chance of becoming a deal: which leads or contacts are likely or most likely to become deals, or to score, rank, order or prioritize leads by that chance, or who to follow up first. A list or count of leads is query_records; a chance or a ranking of leads is this tool.",
   input: {},
   run: async (ctx) => brokerageRun(ctx, {}, async () => {
     const { scoreLeads } = await import("../../../leadScoring");
