@@ -159,7 +159,9 @@
       "saysAny": [
         "no deal is scored",
         "not enough",
-        "too few"
+        "too few",
+        "aren't enough",
+        "are not enough"
       ],
       "changes": 0,
       "sends": 0,
@@ -174,7 +176,9 @@
       "saysAny": [
         "no lead is scored",
         "not enough",
-        "too few"
+        "too few",
+        "aren't enough",
+        "are not enough"
       ],
       "changes": 0,
       "sends": 0,

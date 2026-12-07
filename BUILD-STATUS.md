@@ -67,7 +67,15 @@ $1.43. Haiku 12 of 14, Sonnet 11 of 14. The two new scoring cases: 1 of 4 pass u
 | Haiku, not-sent-claim | Haiku read only the contact, never the sent messages, then said "no sends today" and "Tomas Reed is the contact". Both were rejected twice. One was a "confirmed", so the reply became "I did not get an answer written" | Correct refusal of an unbacked claim, shown as an empty answer. Not from this lane: it failed 2 of 19 times on Haiku and 4 of 15 on Opus in the 12-03 and 12-04 runs | Shared core (`chatRouter.ts` reply check), for the Cram lane |
 | Sonnet, answer-contact-count | Grouped count by type. The rewrite round dropped the total, leaving only "a type is not on file for any of them" | The rewrite replaces the whole answer, so a sentence that passed (the count) can be lost. Not from this lane: it failed 5 of 16 times on Sonnet in the 12-03 and 12-04 runs | Shared core, for the Cram lane |
 
-## Proposed fix, declared before any change or re-run (not built yet)
+## Fixes 1 to 3 built, 2026-12-07 (orchestrator's yes)
+Free checks after the change: typecheck clean; `tests/design` deal and lead scoring 10 of 10; `tests/lifecycle` deal and lead scoring 3 of 3.
+The lifecycle tests now check:
+- the typed "none" label on each decline (`["none","deal"]` and `["none","lead"]`);
+- the deal wording "finished deals (won or lost)";
+- the lead wording "converted and not converted", and that no lead decline says "won and lost".
+One design test asserted the old deal wording and was updated to the new wording.
+
+## Proposed fix, declared before any change or re-run
 In this lane (deal and lead scoring):
 1. **Typed "none" on a decline.** `score_deals` and `score_leads` call `labelJudgment("none", "deal" or "lead", [], names)` when they score nothing, the same way `queryTool.ts` and `match.ts` do. A reply that says none are scored is then backed, and the rewrite round is not spent.
 2. **Lead words for leads.** `scoreHistories` takes the outcome pair and the noun from its caller: leads say "converted or not" and "no lead is scored". The deal text says "finished deals (won or lost) that were still open 14 days in".

@@ -4,6 +4,7 @@
  * with showings ranks above the one without. Either way it writes nothing.
  */
 import { afterAll, describe, expect, it } from "vitest";
+import { withJudgmentLabels } from "../../server/_core/judgmentLabels";
 import { newBusiness, one, rawSql, rows, tool } from "./helpers";
 
 afterAll(async () => { await rawSql().end({ timeout: 2 }); });
@@ -28,9 +29,12 @@ describe("deal scoring", () => {
     for (let i = 0; i < 5; i++) await deal(bizId, i, { openedDaysAgo: 200 - i, showings: i % 3, ended: i % 2 ? "won" : "lost" });
     await deal(bizId, 99, { openedDaysAgo: 5, showings: 2 });
     const before = await count(bizId);
-    const out = await tool(bizId, "score_deals", {});
+    const { result: out, labels } = await withJudgmentLabels(() => tool(bizId, "score_deals", {}));
     expect(out.text).toContain("No deal is scored");
-    expect(out.text).toContain("Not enough closed deals");
+    expect(out.text).toContain("Not enough finished deals (won or lost)");
+    expect(out.text).toContain("with both won and lost among them");
+    // The reply may say none are scored: the tool says it as a typed label.
+    expect(labels.map((l) => [l.label, l.kind])).toEqual([["none", "deal"]]);
     expect(await count(bizId)).toBe(before);
   });
 

@@ -53,5 +53,5 @@ export function withOutcome<H extends Omit<LeadHistory, "endedAt" | "won"> & { f
 }
 
 export function scoreLeads(history: LeadHistory[], o: Options = {}): ScoreResult {
-  return scoreHistories(history, leadFactsAt, o, { finished: "lead with a known outcome", finishedPlural: "leads with a known outcome" });
+  return scoreHistories(history, leadFactsAt, o, { finished: "lead with a known outcome", finishedPlural: "leads with a known outcome", outcomes: "converted and not converted", item: "lead" });
 }
