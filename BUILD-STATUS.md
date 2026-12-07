@@ -53,7 +53,7 @@ EVAL_CONFIRM_PAID_RUN=yes ANTHROPIC_API_KEY=<key> nice -n 15 pnpm run eval:broad
 - **Models:** Haiku 4.5 (Cram's default chat model) and Sonnet 5.5, one pass each.
 - **Cost estimate, from the measured 12-case runs of 12-03 and 12-04:** Haiku $0.19 to $0.31 a pass, so about $0.36 for 14 cases. Sonnet $0.80 to $1.00, so about $1.17. About **$1.53** in all. The script stops at $3 ($1.50 a model).
 - Opus 5.5 would add about $1.76 (measured $1.51 for 12 cases).
-- Not yet checked with the free stand-in (`EVAL_STAND_IN=yes`). It was held back because memory was at 58% used, above the 30 to 40% limit. Run it before the paid run.
+- Free stand-in check, 2026-12-07: the same command with `EVAL_STAND_IN=yes` and no key ran both model runs to the end. Each run covered all 14 cases, including both new ones, with 0 not run and $0.0000 spent. This proves the script, the case list and the cost cap work. The stand-in cannot read messages, so its 7 of 14 per run says nothing about any model, and it saved no file.
 
 ## What is next
 1. Ajay's yes on a dataset (Olist is the only real-data fit), then a free adapter that turns it into the learner's histories, then the proof against PASS-RULE.md.
