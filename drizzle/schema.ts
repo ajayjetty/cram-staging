@@ -2822,6 +2822,8 @@ export type InsertDocumentTemplate = typeof documentTemplates.$inferInsert;
 export const properties = pgTable("properties", {
   id: serial("id").primaryKey(),
   businessId: integer("businessId").notNull(),
+  /** The record's version: every write through its store raises it, so a write made on what was read before another is refused (store.ts expectVersion; 0239). */
+  version: integer("version").default(0).notNull(),
   name: varchar("name", { length: 200 }),
   address: varchar("address", { length: 300 }).notNull(),
   /** Normalised for matching, so one building is not three rows. See server/deals.ts. */
@@ -2903,6 +2905,8 @@ export type InsertProperty = typeof properties.$inferInsert;
 export const deals = pgTable("deals", {
   id: serial("id").primaryKey(),
   businessId: integer("businessId").notNull(),
+  /** The record's version: every write through its store raises it, so a write made on what was read before another is refused (store.ts expectVersion; 0239). */
+  version: integer("version").default(0).notNull(),
   /** listing_lease | listing_sale | tenant_rep | buyer_rep | management */
   kind: varchar("kind", { length: 24 }).notNull(),
   title: varchar("title", { length: 240 }).notNull(),
@@ -4144,6 +4148,8 @@ export type InsertSocialConnection = typeof socialConnections.$inferInsert;
 export const customers = pgTable("customers", {
   id: serial("id").primaryKey(),
   businessId: integer("businessId").notNull(),
+  /** The record's version: every write through its store raises it, so a write made on what was read before another is refused (store.ts expectVersion; 0239). */
+  version: integer("version").default(0).notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }),
   phone: varchar("phone", { length: 32 }),
@@ -4637,6 +4643,8 @@ export const brokerCheckListings = pgTable("brokerCheckListings", {
 export const listings = pgTable("listings", {
   id: serial("id").primaryKey(),
   businessId: integer("businessId").notNull(),
+  /** The record's version: every write through its store raises it, so a write made on what was read before another is refused (store.ts expectVersion; 0239). */
+  version: integer("version").default(0).notNull(),
   /** Address with suite, and ZIP (exportInventory.propertyKey). */
   propertyKey: varchar("propertyKey", { length: 320 }).notNull(),
   address: varchar("address", { length: 320 }).notNull(),
@@ -6854,6 +6862,8 @@ export type NnnEntry = typeof nnnEntries.$inferSelect;
 export const searches = pgTable("searches", {
   id: serial("id").primaryKey(),
   businessId: integer("businessId").notNull(),
+  /** The record's version: every write through its store raises it, so a write made on what was read before another is refused (store.ts expectVersion; 0239). */
+  version: integer("version").default(0).notNull(),
   /** What the search is called: the client Claude named, else the use Claude heard, else its own criteria. */
   label: varchar("label", { length: 200 }).notNull(),
   /** The client's contact (customers.id, a real foreign key, migration 0076), when one is on file for them. */

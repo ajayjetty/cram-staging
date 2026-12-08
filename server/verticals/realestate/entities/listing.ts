@@ -51,6 +51,7 @@ export const LISTING = defineEntity({
   label: "listing",
   owner: "realestate",
   table: deals,
+  version: deals.version,
   // RC1: the deals table is read through either contract (one search reads both): a deal on a listing on the market reads its size through
   // it by #id unless one was said for it; a listing of his own has no listing on the market, so its own size is its size.
   follows: { spaceSf: dealSizeNow(deals.spaceSf, deals.marketListingId, deals.businessId) },

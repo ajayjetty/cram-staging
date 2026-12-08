@@ -111,6 +111,7 @@ export const DEAL = defineEntity({
   label: "deal",
   owner: "realestate",
   table: deals,
+  version: deals.version,
   // RC1, the owner 10-23: no copies. The space's size as the listing on the market it is on holds it, by its #id (deals.marketListingId), unless one was said for the deal itself.
   follows: { spaceSf: dealSizeNow(deals.spaceSf, deals.marketListingId, deals.businessId) },
   // ITS NEXT STEP, READ BY ITS #ID (Flow 11, 10-23; dealNextStep.ts, the one rule): the soonest open step or upcoming booking.

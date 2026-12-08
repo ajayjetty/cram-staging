@@ -367,6 +367,7 @@ export const MARKET_LISTING = defineEntity({
   plural: "listings",
   owner: "realestate",
   table: listings,
+  version: listings.version,
   idColumn: listings.id,
   tenantColumn: listings.businessId,
   changeKind: "market_listing",

@@ -73,6 +73,7 @@ export const PROPERTY = defineEntity({
   label: "building",
   owner: "realestate",
   table: properties,
+  version: properties.version,
   idColumn: properties.id,
   tenantColumn: properties.businessId,
   changeKind: "building_facts",

@@ -127,6 +127,7 @@ export const CONTACT = defineEntity({
   label: "contact",
   owner: "horizontal",
   table: customers,
+  version: customers.version,
   unread: [customers.oldEntities, customers.oldTags],
   idColumn: customers.id,
   tenantColumn: customers.businessId,

@@ -133,6 +133,7 @@ export const SEARCH = defineEntity({
   plural: "client searches",
   owner: "realestate",
   table: searches,
+  version: searches.version,
   // RC1, the owner 10-23: no copies. A brief named for its client is called as the client's contact holds the name now, by its #id.
   follows: { label: contactNow(searches.clientContactId, searches.businessId, "name", searches.label) },
   idColumn: searches.id,

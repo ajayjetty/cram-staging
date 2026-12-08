@@ -2,7 +2,12 @@
 
 Every release and what changed in it. Newest first. Nothing has been published yet; these are private release candidates.
 
-## Unreleased
+## Unreleased (v2 branch)
+
+- Undo puts every kind of record back as it was, a fact only the app writes included, and keeps the said-on day it puts back. Proven on 188 of 197 kinds.
+- Contacts, buildings, listings, client searches and deals keep a version (migration 0239, additive): a write made on an older reading is refused.
+
+## Unreleased (main)
 
 Rollback target: `v0.1.0-rc2`. One migration since it: `0238_usage_ms`, a new empty column, which the older code ignores.
 
