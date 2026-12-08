@@ -112,7 +112,7 @@ export const TENANCY = defineEntity({
     signedDealId: fact.ref({ label: "signed on deal", column: tenancies.signedDealId, to: "deal", describe: "The deal whose signing put the tenant on file." }),
     signedOn: fact.date({ label: "signed", column: tenancies.signedOn, precision: tenancies.signedOnPrecision, describe: "The day that deal was signed, YYYY-MM-DD." }),
     fellThroughOn: { ...fact.date({ label: "fell through", column: tenancies.fellThroughOn, precision: tenancies.fellThroughOnPrecision, describe: "The day the lease fell through before it started, YYYY-MM-DD." }), ownOf: "its own record's fact (tenancy: The day the lease fell through before it started, YYYY-MM-DD)" },
-    leaseDocumentId: fact.ref({ label: "lease file", column: tenancies.leaseDocumentId, to: "document", describe: "The upload that is the lease, by its #id." }),
+    leaseDocumentId: fact.ref({ label: "lease file", column: tenancies.leaseDocumentId, to: "upload", describe: "The upload that is the lease, by its #id." }),
     externalRef: { ...fact.text({ label: "import key", column: tenancies.externalRef, maxLength: 200, describe: "The import's own key (property and unit), so a newer export updates it." }), ownOf: "the tenancy's own key in the import; a building's import key is the building's" },
     importedFromDocumentId: fact.integer({ label: "imported from", column: tenancies.importedFromDocumentId, unit: "count", min: 1, describe: "The file it was imported from, by its upload #id." }),
     notes: fact.words({ label: "notes", column: tenancies.notes, maxLength: Number.MAX_SAFE_INTEGER, notFor: [], describe: "His notes on the tenancy, as kept." }),

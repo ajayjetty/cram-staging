@@ -91,7 +91,7 @@ const DEAL_KEPT_FACTS = {
   assignedTo: fact.integer({ label: "with", column: deals.assignedTo, unit: "count", min: 1, describe: "The login on the account who has this deal, by its id; none: the account's owner has it." }),
   trackStage: fact.text({ label: "step on its stage list", column: deals.trackStage, maxLength: 32, describe: "The step the deal is at on its kind's stage list (dealTrackStore.ts)." }),
   trackClosedFrom: fact.text({ label: "closed from", column: deals.trackClosedFrom, maxLength: 20, describe: "The step it was closed from (dealTrackStore.ts)." }),
-  agreementReadUploadId: fact.ref({ label: "agreement read", column: deals.agreementReadUploadId, to: "document", describe: "The full agreement read against the agreed terms, by its upload's #id (dealTrackStore.ts)." }),
+  agreementReadUploadId: fact.ref({ label: "agreement read", column: deals.agreementReadUploadId, to: "upload", describe: "The full agreement read against the agreed terms, by its upload's #id (dealTrackStore.ts)." }),
   agreementReadFileName: fact.text({ label: "agreement file", column: deals.agreementReadFileName, maxLength: Number.MAX_SAFE_INTEGER, describe: "That agreement's file name, as uploaded." }),
   agreementReadAt: fact.datetime({ label: "agreement read at", column: deals.agreementReadAt, describe: "When that agreement was read." }),
   agreementReadScanned: fact.boolean({ label: "agreement was a scan", column: deals.agreementReadScanned, describe: "That agreement was a scan." }),

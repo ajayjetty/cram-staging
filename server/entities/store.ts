@@ -1282,6 +1282,8 @@ export function entityStore(c: EntityContract) {
       const data = parsed.data as Record<string, unknown>;
       const why = c.check(data, "create", Object.keys(data));
       if (why) return { ok: false, refused: `Nothing was changed: ${why}` };
+      const away = await linkOutsideAccount(c, businessId, data, ctx.tx);
+      if (away) return { ok: false, refused: `Nothing was changed: ${away}` };
       // THE SAME CREATE SENT AGAIN WITH ITS OWN KEY (G3.1): a record made under that key already is handed back, nothing written.
       if (ctx.idempotencyKey && !changeSet.getStore() && !undoing.getStore()) {
         const made = (await changesUnder(businessId, ctx.idempotencyKey)).find((r) => r.kind === c.changeKind && r.op === (ctx.op ?? "create"));
@@ -1326,6 +1328,8 @@ export function entityStore(c: EntityContract) {
       const data = Object.fromEntries(Object.entries(parsed.data as Record<string, unknown>).filter(([, v]) => v !== undefined));
       const why = c.check(data, "create", Object.keys(data));
       if (why) return { ok: false, refused: `Nothing was changed: ${why}` };
+      const away = await linkOutsideAccount(c, businessId, data, ctx.tx);
+      if (away) return { ok: false, refused: `Nothing was changed: ${away}` };
       const derived = c.create.derive?.(data) ?? {};
       const notOurs = outOfScope({ ...(ctx.columns ?? {}), ...c.toColumns(data), ...derived });
       if (notOurs) return { ok: false, refused: notOurs };
@@ -1439,6 +1443,8 @@ export function entityStore(c: EntityContract) {
       const data = { ...Object.fromEntries(Object.entries(parsed.data as Record<string, unknown>).filter(([, v]) => v !== undefined)), ...Object.fromEntries(cleared.map((k) => [k, null])) };
       const why = c.check(data, "create", Object.keys(data));
       if (why) return { ok: false, refused: `Nothing was changed: ${why}` };
+      const away = await linkOutsideAccount(c, businessId, data, ctx.tx);
+      if (away) return { ok: false, refused: `Nothing was changed: ${away}` };
       const derived = c.create.derive?.(data) ?? {};
       const values = { ...(ctx.columns ?? {}), [tenantKey]: businessId, ...c.toColumns(data), ...derived };
       const notOurs = outOfScope(values);
@@ -1540,6 +1546,11 @@ export function entityStore(c: EntityContract) {
         if (!byColumn || derived[by] == null) throw new Error(`entity store: ${c.name}'s identity ${by} is not derived from its facts`);
         return { data, values: { ...(ctx.columns ?? {}), [tenantKey]: businessId, ...c.toColumns(data), ...derived }, identity: String(derived[by]) };
       });
+      for (let i = 0; i < ready.length; i++) {
+        const r = ready[i];
+        const away = "data" in r ? await linkOutsideAccount(c, businessId, r.data, ctx.tx) : null;
+        if (away) ready[i] = { refused: `Nothing was changed: ${away}` };
+      }
       const at = ready.flatMap((r, i) => ("identity" in r ? [i] : []));
       const identities = at.map((i) => (ready[i] as Ready).identity);
       if (new Set(identities).size !== identities.length) throw new Error(`entity store: ${c.name} upsertMany takes each identity once (two of one identity are two calls in a row)`);
@@ -1696,6 +1707,8 @@ export function entityStore(c: EntityContract) {
       const merged: Record<string, unknown> = { ...flatFields(c, current), ...data };
       const why = c.check(merged, "update", Object.keys(data));
       if (why) return { ok: false, refused: `Nothing was changed: ${why}` };
+      const away = await linkOutsideAccount(c, businessId, data, ctx.tx);
+      if (away) return { ok: false, refused: `Nothing was changed: ${away}` };
       const values = { ...c.toColumns(data), ...(c.update.derive?.(merged, Object.keys(data)) ?? {}) };
       return writeLogged(businessId, id, values, { ...ctx, custom });
     },
@@ -1790,6 +1803,8 @@ export function entityStore(c: EntityContract) {
       const merged: Record<string, unknown> = { ...onFile, ...toWrite };
       const why = c.check(merged, "update", Object.keys(toWrite));
       if (why) return { ok: false, refused: `Nothing was changed: ${why}` };
+      const away = await linkOutsideAccount(c, businessId, toWrite, ctx.tx);
+      if (away) return { ok: false, refused: `Nothing was changed: ${away}` };
       const values = Object.keys(toWrite).length ? { ...c.toColumns(toWrite), ...(c.update.derive?.(merged, Object.keys(toWrite)) ?? {}) } : {};
       const w = await inTransaction(ctx, async (tx) => {
         const out = await writeLogged(businessId, id, values, { ...ctx, tx, custom: customToWrite });
@@ -1839,6 +1854,11 @@ export function entityStore(c: EntityContract) {
         const notOurs = outOfScope(values);
         return notOurs ? { refused: notOurs } : { values, data, custom: cu.values };
       });
+      for (let i = 0; i < ready.length; i++) {
+        const r = ready[i];
+        const away = "data" in r ? await linkOutsideAccount(c, businessId, r.data, ctx.tx) : null;
+        if (away) ready[i] = { refused: `Nothing was changed: ${away}` };
+      }
       await notRepeated(businessId, ctx);
       return inTransaction(ctx, async (tx) => {
         // Its parent on file, for all at once: a record of a parent this business does not have is "not on file".
@@ -1952,6 +1972,11 @@ export function entityStore(c: EntityContract) {
           plans.push({ i, row, current, values, toWrite, custom, notWrittenOver });
           out[i] = { ok: true, id: it.id, before: current, after: current, changed: [], changeId: null, ...(notWrittenOver.length ? { notWrittenOver } : {}) };
         });
+        // Each link given points at a record of this account (linkOutsideAccount); an item that does not is refused and not written.
+        for (let k = plans.length - 1; k >= 0; k--) {
+          const away = await linkOutsideAccount(c, businessId, plans[k].toWrite, tx);
+          if (away) { out[plans[k].i] = { ok: false, refused: `Nothing was changed: ${away}` }; plans.splice(k, 1); }
+        }
         heldBack.getStore()?.push(...plans.flatMap((p) => p.notWrittenOver));
         if (ctx.check) return out;
         const lines = await writeMany(tx, businessId, plans.map((p) => ({ id: p.current.id, row: p.row, held: heldOf.get(p.current.id), values: p.values, said: items[p.i].said, key: items[p.i].key })), ctx);
@@ -1996,7 +2021,7 @@ export function entityStore(c: EntityContract) {
         const heldOf = new Map(read.map(([r, h]) => [Number(r[idKey]), h] as const));
         const form = ctx.domain ? c.domainSchema : c.updateSchema;
         const out: Written[] = [];
-        const plans: Array<{ i: number; row: Record<string, unknown>; values: Record<string, unknown> }> = [];
+        const plans: Array<{ i: number; row: Record<string, unknown>; data: Record<string, unknown>; values: Record<string, unknown> }> = [];
         items.forEach((it, i) => {
           // The facts it takes off, as update names them (UpdateCtx.clear): a none for a fact it names, or a fact it names and gives none of.
           const clears = new Set((it.clear ?? []).filter((k) => !(c.fields[k] && ((c.keptByDoors ?? {}) as Record<string, string>)[c.fields[k].fact])));
@@ -2017,9 +2042,14 @@ export function entityStore(c: EntityContract) {
           const merged: Record<string, unknown> = { ...flatFields(c, current), ...data };
           const why = c.check(merged, "update", Object.keys(data));
           if (why) { out[i] = { ok: false, refused: `Nothing was changed: ${why}` }; return; }
-          plans.push({ i, row, values: { ...c.toColumns(data), ...(c.update.derive?.(merged, Object.keys(data)) ?? {}) } });
+          plans.push({ i, row, data, values: { ...c.toColumns(data), ...(c.update.derive?.(merged, Object.keys(data)) ?? {}) } });
           out[i] = { ok: true, id: it.id, before: current, after: current, changed: [], changeId: null, row };
         });
+        // Each link given points at a record of this account (linkOutsideAccount); an item that does not is refused and not written.
+        for (let k = plans.length - 1; k >= 0; k--) {
+          const away = await linkOutsideAccount(c, businessId, plans[k].data, tx);
+          if (away) { out[plans[k].i] = { ok: false, refused: `Nothing was changed: ${away}` }; plans.splice(k, 1); }
+        }
         if (ctx.check) return out;
         const written = await writeMany(tx, businessId, plans.map((p) => ({ id: c.project(p.row).id, row: p.row, held: heldOf.get(Number(p.row[idKey])), values: p.values, said: items[p.i].said, key: items[p.i].key })), ctx);
         for (const p of plans) { const w = written.get(c.project(p.row).id); if (w) out[p.i] = w; }
@@ -2438,6 +2468,31 @@ export function wrote(w: Written): boolean {
 export function madeRow<T = Record<string, unknown>>(store: EntityStore, w: Written): T {
   if (!w.ok) throw new RefusedWrite(w.refused);
   return (w.row ?? columnsOf(store.contract, w.after)) as T;
+}
+
+/**
+ * A LINK POINTS AT A RECORD OF THE SAME ACCOUNT (the owner's yes, 12-08): every link fact a write gives (a fact of kind ref, by #id)
+ * is looked up on its record's own table, in this business. The database's own links check that a row exists, not whose it is, so a
+ * link to another account's record went through the store. One read per link given; a link to the accounts table itself (a partner
+ * business) is across accounts by design and is not looked up. Returns why, or null.
+ */
+async function linkOutsideAccount(c: EntityContract, businessId: number, data: Record<string, unknown>, inTx?: Db): Promise<string | null> {
+  const { allEntities } = await import("./registry");
+  const all = await allEntities();
+  const { getTableName } = await import("drizzle-orm");
+  for (const [k, v] of Object.entries(data)) {
+    const d = c.fields[k];
+    const f = d ? (c.facts as Record<string, { kind?: string; to?: string }>)[d.fact] : undefined;
+    if (f?.kind !== "ref" || !f.to || v == null) continue;
+    const to = all.get(f.to) as EntityContract | undefined;
+    if (!to || getTableName(to.table) === "businesses") continue;
+    const id = Number(v);
+    // The write's own transaction when it is in one: a second connection would wait on it (one session on the built-in database).
+    const db = inTx ?? (currentTransaction() as Db | undefined) ?? await dbOrThrow();
+    const [hit] = await db.select({ id: to.idColumn as never }).from(to.table as never).where(and(eq(to.tenantColumn, businessId), eq(to.idColumn, id))).limit(1);
+    if (!hit) return `${c.fieldLabel(k)}: there is no ${to.label} #${Number.isInteger(id) ? id : String(v)} in this account.`;
+  }
+  return null;
 }
 
 /**

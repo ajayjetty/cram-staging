@@ -119,7 +119,7 @@ export const CLOSING_STEP_FILE = defineEntity({
   parent: { fact: "stepId", to: () => CLOSING_STEP as unknown as EntityContract, read: "whole" },
   facts: {
     stepId: fact.ref({ label: "step", column: closingStepFiles.stepId, to: "closingStep", describe: "The step it shows received, by #id." }),
-    fileId: fact.ref({ label: "file", column: closingStepFiles.fileId, to: "document", describe: "His upload, by #id." }),
+    fileId: fact.ref({ label: "file", column: closingStepFiles.fileId, to: "upload", describe: "His upload, by #id." }),
     fileName: { ...fact.text({ label: "file name", column: closingStepFiles.fileName, maxLength: 512, describe: "The upload's name as it was on file when it was filed." }), ownOf: "its own record's fact (file on a closing step: The upload's name as it was on file when it was filed)" },
     receivedOn: fact.date({ label: "received", column: closingStepFiles.receivedOn, precision: closingStepFiles.receivedOnPrecision, describe: "The day the file came, YYYY-MM-DD." }),
     removedAt: fact.datetime({ label: "taken off", column: closingStepFiles.removedAt, describe: "When it was taken off the step (kept, never deleted)." }),
