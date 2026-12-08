@@ -154,7 +154,8 @@ export const DEAL = defineEntity({
     derive: (f, changed) => ({
       ...(changed.indexOf("kind") >= 0 && f.kind ? { side: DEFAULT_SIDE[f.kind as keyof typeof DEFAULT_SIDE] } : {}),
       // The day it was said moves with the day (L65); a new day passed with no precision is a day, never the period kept before.
-      ...(changed.indexOf("clientNeedsBy") >= 0 || changed.indexOf("clientNeedsByPrecision") >= 0 ? { clientNeedsBySaidOn: todayIso() } : {}),
+      // Unless the write states the day it was said itself (an undo puts back the one on its change's line).
+      ...((changed.indexOf("clientNeedsBy") >= 0 || changed.indexOf("clientNeedsByPrecision") >= 0) && changed.indexOf("clientNeedsBySaidOn") < 0 ? { clientNeedsBySaidOn: todayIso() } : {}),
       ...(changed.indexOf("clientNeedsBy") >= 0 && changed.indexOf("clientNeedsByPrecision") < 0 ? { clientNeedsByPrecision: null } : {}),
     }),
   },

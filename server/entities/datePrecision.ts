@@ -265,7 +265,7 @@ export function periodEnded(day: string, precision: string | null | undefined, s
  * THE TYPED FACTS BESIDE A DAY THAT MAY BE SAID AS A PERIOD (the owner 10-28, 0182; one place for every record: entities/store.ts), on a
  * write's checked facts: a period passed in the day's field (asPeriod) is its first day with its precision; a period that ended before
  * today is refused; then, written with it, `<day>Confirm` (true while it is a period still to be made a day), a day given with no
- * precision is a day (`<day>Precision` none), his words (`<day>Said`) none when a new day came without them, and `<day>SaidOn` today.
+ * precision is a day (`<day>Precision` none), his words (`<day>Said`) none when a new day came without them, and `<day>SaidOn` today, each unless the write states it.
  * `has` names the facts the record keeps. Returns the extra facts to write, or the refusal. Pure but for today.
  */
 export function periodFacts(dayFacts: ReadonlyArray<{ day: string; precision: string; ahead: boolean }>, has: (fact: string) => boolean, data: Record<string, unknown>, merged: Record<string, unknown>, todayOf: string | null | (() => string | null)): { refused: string } | { extra: Record<string, unknown> } {
@@ -287,8 +287,9 @@ export function periodFacts(dayFacts: ReadonlyArray<{ day: string; precision: st
     const precision = typeof merged[pk] === "string" ? String(merged[pk]) : null;
     // With no day of his (his zone not on file), whether the period has ended is not known: it is written, and that is named once.
     if (day && ahead) { const t = today(); const why = t ? periodEnded(day, precision, t) : null; if (why) return { refused: why }; }
-    if (has(`${k}Confirm`)) extra[`${k}Confirm`] = !!day && !!precision && precision !== "day";
-    if (has(`${k}SaidOn`)) extra[`${k}SaidOn`] = today();
+    // Each stamped unless the write states it itself (an undo puts back the ones on its change's line).
+    if (has(`${k}Confirm`) && !(`${k}Confirm` in data)) extra[`${k}Confirm`] = !!day && !!precision && precision !== "day";
+    if (has(`${k}SaidOn`) && !(`${k}SaidOn` in data)) extra[`${k}SaidOn`] = today();
   }
   return { extra };
 }

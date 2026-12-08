@@ -1664,7 +1664,8 @@ export function entityStore(c: EntityContract) {
       // The fields he added (G3.12), checked against the fields on file; written with the facts, in one transaction.
       // A fact its own doors keep is no fact of the form: its none goes with the row's columns, as before it was declared (keptByDoors).
       const keptHere = (c.keptByDoors ?? {}) as Record<string, string>;
-      const clears = new Set((ctx.clear ?? []).filter((k) => !(c.fields[k] && keptHere[c.fields[k].fact])));
+      // AN UNDO TAKES OFF WHAT ITS CHANGE PUT ON, A DOOR'S FACT TOO: it puts back the value on that change's own line (its `before`), whoever wrote it.
+      const clears = new Set((ctx.clear ?? []).filter((k) => undoing.getStore() || !(c.fields[k] && keptHere[c.fields[k].fact])));
       const split = await customOfInput(businessId, c, rawPatch, clears);
       if ("refused" in split) return { ok: false, refused: split.refused };
       const patch = split.facts;
