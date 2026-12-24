@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 /** One statement at a time; a `$$ ... $$` body is kept whole. */
 export function statementsOf(sql: string): string[] {
   const out: string[] = []; let cur = ""; let inBody = false;
-  for (const raw of sql.split("\n")) {
+  for (const raw of sql.split(/\r?\n/)) {
     const line = inBody ? raw : raw.replace(/--.*$/, "");
     if (!line.trim() && !inBody) continue;
     cur += `${line}\n`;
