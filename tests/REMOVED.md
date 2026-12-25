@@ -10,7 +10,7 @@ What was done, on 2026-11-21:
 
 Rewriting the skipped tests and the removed files against the current tools is open work, and a good first contribution (TASKS.md, 39 to 41).
 
-## Skipped tests (45, in 16 files)
+## Skipped tests (47, in 17 files)
 
 **`a-dynamic.test.ts`**
 - A2 the kitchen hood is his typed field on the listing (boolean true, not text)
@@ -20,6 +20,10 @@ Rewriting the skipped tests and the removed files against the current tools is o
 - A6 a search by the added field finds the listing in one call
 - A7 a search mixing a typed figure and his field finds it (parking at least 30, hood true)
 - A8 the display shows every value on file with its unit; none of them as not stated
+
+**`b-two-reports.test.ts`**
+- B5 import C, the hood removed: the new assertion is recorded, the earlier value and its source kept
+- B6 the owner's correction still works: he says it was removed, and that is what is on file
 
 **`c-retail-report.test.ts`**
 - C4 incentives and the hood are his typed fields with units; unknown is no value, never false
