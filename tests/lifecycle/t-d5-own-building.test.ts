@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { newBusiness, one, rows } from "./helpers";
+import { withBusinessScope } from "../../server/tenant";
 import { spacesOfRead } from "../../server/verticals/realestate/reportSpaces";
 import { applyRelink, relinkPlan } from "../../server/verticals/realestate/relinkBuildings";
 
@@ -23,19 +24,19 @@ describe("D5: each suite on its own address's building", () => {
     expect(read.rows.map((r) => [r.cells.space, at.get(r.building!)])).toEqual([["A", "2064 Republic Ave"], ["B", "2080 Republic Ave"]]);
   });
 
-  it.skip("moves a suite on file to the building at its own address", async () => {
+  it("moves a suite on file to the building at its own address", async () => {
     const { bizId } = await newBusiness("d5");
     const doc = await one<{ id: number }>(`insert into "businessDocuments" ("businessId", "fileName", "extractedText") values ($1, 'SouthPR.pdf', 'text') returning id`, [bizId]);
-    const b2064 = await one<{ id: number }>(`insert into properties ("businessId", address, city, state, "addressKey") values ($1, '2064 Republic Ave', 'Hayward', 'CA', '2064 republic ave|hayward') returning id`, [bizId]);
-    const listing = (address: string, suite: string) => one<{ id: number }>(`insert into listings ("businessId", "propertyKey", address, town, zip, space, "propertyId", fields, "firstSeenAt", "lastSeenAt") values ($1, $2, $3, 'Hayward', '94545', $4, $5, '{}', now(), now()) returning id`, [bizId, `${address}#${suite}`, address, suite, b2064.id]);
+    const b2064 = await one<{ id: number; streetKey: string }>(`insert into properties ("businessId", address, city, state, "addressKey") values ($1, '2064 Republic Ave', 'Hayward', 'CA', '2064 republic ave|hayward') returning id, "streetKey"`, [bizId]);
+    const listing = (address: string, suite: string) => one<{ id: number }>(`insert into listings ("businessId", "propertyKey", address, town, zip, space, "propertyId", "streetKey", fields, "firstSeenAt", "lastSeenAt") values ($1, $2, $3, 'Hayward', '94545', $4, $5, $6, '{}', now(), now()) returning id`, [bizId, `${address}#${suite}`, address, suite, b2064.id, b2064.streetKey]);
     const a = await listing("2064 Republic Ave", "A"), b = await listing("2080 Republic Ave", "B");
     for (const l of [a, b]) await rows(`insert into "listingHistory" ("businessId", "propertyKey", "documentId", "fileName", "observedAt", fields, address, "listingId") values ($1, $2, $3, 'SouthPR.pdf', now(), '{}', 'x', $4)`, [bizId, `k${l.id}`, doc.id, l.id]);
-    const plan = await relinkPlan(bizId, doc.id);
+    const plan = await withBusinessScope(bizId, () => relinkPlan(bizId, doc.id));
     expect(plan.moves.map((m) => [m.listingId, m.from.id, "make" in m.to ? m.to.make.address : m.to.id])).toEqual([[b.id, b2064.id, "2080 Republic Ave"]]);
-    expect(await applyRelink(bizId, plan)).toEqual({ moved: 1, made: 1 });
+    expect(await withBusinessScope(bizId, () => applyRelink(bizId, plan))).toEqual({ moved: 1, made: 1 });
     const now = await rows<{ id: number; address: string; building: string }>(`select l.id, l.address, p.address as building from listings l join properties p on p.id = l."propertyId" where l."businessId" = $1 order by l.id`, [bizId]);
     expect(now.map((r) => [r.address, r.building])).toEqual([["2064 Republic Ave", "2064 Republic Ave"], ["2080 Republic Ave", "2080 Republic Ave"]]);
-    expect((await relinkPlan(bizId, doc.id)).moves).toEqual([]);
+    expect((await withBusinessScope(bizId, () => relinkPlan(bizId, doc.id))).moves).toEqual([]);
     expect((await rows(`select id from properties where "businessId" = $1`, [bizId])).length).toBe(2);
   });
 });
