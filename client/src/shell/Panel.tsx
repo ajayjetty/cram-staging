@@ -277,7 +277,7 @@ export function Panel({ content: opened, reads, now, rest, kept, pinned = false,
             below it grew): held at the top of the panel's scroll, on the panel's own background. */}
         {/* A PERSON'S CARD CARRIES NO CHAT LINE (Stable 1.0 item 1, the owner 10-28: "Now: nothing is running" sat inside it). */}
         {/* THE BUTTONS ARE THIS CHAT'S (the owner 11-05): an answer opened over it starts on its own rows. */}
-        {now && !content ? <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-1 max-h-[55vh] overflow-y-auto bg-[var(--shell-panel)] px-4 pt-4">{now}</div> : null}
+        {now && !content ? <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-1 max-h-[55vh] overflow-y-auto bg-[var(--shell-panel)] px-4 pt-4">{now}</div> : null}
         {readsAbove ? (
           <section aria-label="Files in this chat" className="mb-5 rounded-lg border border-[var(--shell-line)] px-3 py-3">
             <div className="text-[13px] font-medium">{readsAbove.title}</div>
