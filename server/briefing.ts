@@ -8,9 +8,9 @@
  * sections comes straight from data the product already records, the dashboard
  * feed, the pending-approvals queue, the scheduler, the active goals, and the
  * snapshot stats. The ONLY model-written sentence is the opener. When the model call
- * fails the opener carries the direct error instead of canned words; a section with no
- * data says so honestly ("Quiet day, nothing new since yesterday") instead of
- * inventing activity.
+ * fails the opener carries the direct error instead of canned words; when the model
+ * returns no text the opener stays empty; a section with no data says so honestly
+ * ("Quiet day, nothing new since yesterday") instead of inventing activity.
  */
 import type { Business } from "../drizzle/schema";
 import { getFeedByBusinessId, getTasksByBusiness } from "./db";
@@ -32,8 +32,8 @@ type BriefingPayload = {
   /** The briefing's local date, "YYYY-MM-DD" in the owner's zone. */
   dateISO: string;
   /** The one warm sentence up top, model-written from the facts below. Empty when the
-   *  model was not asked (nothing to say); the direct error when the call failed.
-   *  Never carries a fact the sections don't. */
+   *  model was not asked (nothing to say) or returned no text; the direct error when the
+   *  call failed. Never carries a fact the sections don't. */
   opener: string;
   /** What the crew did since the last briefing (or the last 24h, whichever is shorter). */
   since: Array<{ agentType: string; line: string; outcome?: string }>;
@@ -245,10 +245,10 @@ export async function buildBriefingPayload(
  * Anything invented beyond the facts is the exact failure the deterministic sections
  * exist to prevent, so the prompt forbids new facts. No canned opener stands in for
  * the model: when the call fails, the opener is the direct error (what failed and the
- * message), and when there is nothing to say the model is not asked and the opener is
- * empty. Exported for tests.
+ * message); when the model returns no text, the opener is empty; and when there is
+ * nothing to say the model is not asked and the opener is empty. Exported for tests.
  */
-async function writeOpener(biz: Pick<Business, "name">, p: BriefingPayload, skip?: boolean): Promise<string> {
+export async function writeOpener(biz: Pick<Business, "name">, p: BriefingPayload, skip?: boolean): Promise<string> {
   // Nothing happened and nothing is waiting: there is nothing to be warm about, and a
   // model asked to be warm about nothing invents something. The sections say "quiet".
   if (skip || (!p.since.length && !p.needsYes.length && !p.today.length)) return "";
@@ -268,7 +268,7 @@ async function writeOpener(biz: Pick<Business, "name">, p: BriefingPayload, skip
       ],
     });
     const content = (response.choices[0]?.message?.content as string | undefined)?.trim() ?? "";
-    return content || "Opener not written: the model returned no text.";
+    return content;
   } catch (err) {
     return `Opener not written: ${err instanceof Error ? err.message : String(err)}`;
   }

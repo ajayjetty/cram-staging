@@ -246,6 +246,7 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
   const btnMain = "rounded-md bg-[var(--shell-fg)] px-2.5 py-1 text-[12px] text-[var(--shell-bg)] transition hover:opacity-90 disabled:opacity-40";
   const count: Record<Tab, number> = { tasks: tasks.length, reminders: reminders.length, waiting, done: 0, week: 0 };
   const week = (data?.week?.kinds ?? []).filter((k) => k.done || k.cameOf);
+  const opener = data?.briefing?.content.split("\n\n")[0] ?? "";
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
@@ -259,9 +260,9 @@ export function Today({ onAsk }: { onAsk: (s: string) => void }) {
           <div className="py-12 text-[13px] opacity-75">Could not read your day just now.</div>
         ) : (
           <>
-            {data.briefing && (
+            {data.briefing && (opener || data.briefing.open) && (
               <p className="mt-5 whitespace-pre-line text-[14px] leading-relaxed">
-                {data.briefing.content.split("\n\n")[0]}
+                {opener}
                 {data.briefing.open && <> <a className="underline underline-offset-2" href={data.briefing.open.url} target="_blank" rel="noreferrer">{data.briefing.open.label}</a></>}
               </p>
             )}
