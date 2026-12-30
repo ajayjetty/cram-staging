@@ -170,9 +170,13 @@ export function ComingUpPart({ onOpenDeal, onAsk, onOpenPanel }: { onOpenDeal: (
 /** The workspace of this chat as the server reads it (server/workspace.ts), asked again every few seconds while work runs. */
 export function useChatWorkspace(thread: number | null, running: boolean) {
   // A new chat (no number yet) asks for nothing, so chat 0's state is never shown on it (L117).
+  // While skipped, automatic refetches stay off too: an imperative refetch of a skipToken query rejects with
+  // Missing queryFn and the global error subscriber logs it (issue #10). The first argument keeps the exact
+  // ternary that scripts/check-links-ids.ts greps for.
+  const ready = thread != null;
   return trpc.dashboard.chatWorkspace.useQuery(thread != null ? { thread } : skipToken, {
-    refetchOnWindowFocus: true,
-    refetchInterval: running ? 4000 : 20000,
+    refetchOnWindowFocus: ready,
+    refetchInterval: ready ? (running ? 4000 : 20000) : false,
     // Another chat's state is never shown while this one's loads.
     placeholderData: (prev, prevQuery) => ((prevQuery?.queryKey?.[1] as { input?: { thread?: number } } | undefined)?.input?.thread === thread ? prev : undefined),
   });

@@ -192,12 +192,18 @@ export default function Shell() {
   const reads = trpc.deliverables.chatReads.useQuery(chatThread != null ? { thread: chatThread } : skipToken, {
     refetchOnWindowFocus: false,
     refetchIntervalInBackground: true,
-    refetchInterval: (q) => (workRunning || (q.state.data && !q.state.data.finished) ? 2500 : false),
+    refetchInterval: (q) => (chatThread != null && (workRunning || (q.state.data && !q.state.data.finished)) ? 2500 : false),
     // Another chat's files are never shown while this one's load: the previous answer stands only for the same chat.
     placeholderData: (prev, prevQuery) => ((prevQuery?.queryKey?.[1] as { input?: { thread?: number } } | undefined)?.input?.thread === chatThread ? prev : undefined),
   });
-  // Work started or ended: ask at once rather than at the next tick.
-  useEffect(() => { void reads.refetch(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [workRunning]);
+  // Work started or ended: ask at once rather than at the next tick. A skipped query (no thread yet) is not
+  // refetched: calling refetch on its skipToken queryFn rejects with Missing queryFn and logs a console error (#10).
+  // A skipped skipToken query has no queryFn: every manual refetch checks isEnabled first (issue #10).
+  const refreshReads = () => { if (reads.isEnabled) void reads.refetch(); };
+  useEffect(() => {
+    refreshReads();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workRunning]);
   // THE CLOCK TICKS EVERY SECOND BY ITSELF WHILE A FILE IS READ (Bug 431): one beat a second, only while a read is open.
   const [readsBeat, setReadsBeat] = useState(0);
   const readsView = viewToShow(reads.data as ReadsView | null | undefined, reads.isError, reads.dataUpdatedAt) ?? null;
@@ -243,12 +249,16 @@ export default function Shell() {
   const ws = useChatWorkspace(workspaceShown ? chatThread : null, ownWork || readsRunning || turnHere);
   // An answer just in, or work just ended: what this chat did is read again at once.
   const wasBusy = useRef(false);
+  const refreshWorkspace = () => { if (ws.isEnabled) void ws.refetch(); };
   useEffect(() => {
-    if (wasBusy.current && !fly.busy) void ws.refetch();
+    if (wasBusy.current && !fly.busy) refreshWorkspace();
     wasBusy.current = fly.busy;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fly.busy]);
-  useEffect(() => { void ws.refetch(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [workRunning]);
+  useEffect(() => {
+    refreshWorkspace();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workRunning]);
   const closePanel = () => {
     // What he opened closes back to this chat; the panel itself closes only where it is a sheet.
     if (panel) { setPanel(null); if (wide || sheetOpen) return; }
@@ -385,7 +395,7 @@ export default function Shell() {
         ) : place === "setup" ? (
           <Setup />
         ) : (
-          <ChatReads.Provider value={{ view: readsView, open: openReads, refresh: () => { void reads.refetch(); } }}>
+          <ChatReads.Provider value={{ view: readsView, open: openReads, refresh: refreshReads }}>
           <Conversation
             onOpenPanel={setPanel}
             open={panel?.about ?? null}
@@ -434,13 +444,13 @@ export default function Shell() {
               <UsageMeter />
               <NowPart thread={thread === "new" ? "new" : chatThread} reads={readsView} work={(agents.data?.agents ?? []) as RunningWork[]} workAt={agents.dataUpdatedAt} current={ws.data?.current} onOpenDeal={(id) => void dealPanel.show(id)} />
               <ComingUpPart onOpenDeal={(id) => void dealPanel.show(id)} onAsk={(x) => { setSheetOpen(false); ask(x); }} onOpenPanel={setPanel} />
-              <DonePart ws={ws.data} onOpenDeal={(id) => void dealPanel.show(id)} onOpenPanel={setPanel} onAnswered={() => void ws.refetch()} />
-              <DonePart ws={ws.data} documentsOnly onOpenDeal={(id) => void dealPanel.show(id)} onOpenPanel={setPanel} onAnswered={() => void ws.refetch()} />
+              <DonePart ws={ws.data} onOpenDeal={(id) => void dealPanel.show(id)} onOpenPanel={setPanel} onAnswered={refreshWorkspace} />
+              <DonePart ws={ws.data} documentsOnly onOpenDeal={(id) => void dealPanel.show(id)} onOpenPanel={setPanel} onAnswered={refreshWorkspace} />
               <AddedToday />
               <WaitPart ws={ws.data} running={ownWork || readsRunning || turnHere} />
             </>
           ) : undefined}
-          kept={workspaceShown ? <DonePart ws={ws.data} documentsOnly onOpenDeal={(id) => void dealPanel.show(id)} onOpenPanel={setPanel} onAnswered={() => void ws.refetch()} /> : undefined}
+          kept={workspaceShown ? <DonePart ws={ws.data} documentsOnly onOpenDeal={(id) => void dealPanel.show(id)} onOpenPanel={setPanel} onAnswered={refreshWorkspace} /> : undefined}
           pinned={wide && !panelOff}
           onClose={closePanel}
           onHide={() => setOff(true)}
