@@ -122,22 +122,6 @@ describe("C: the retail report, read by the stand-in lines and saved by the app"
     expect(byKey.get("1201 San Carlos Ave|")).toMatchObject({ leasingCompany: "Bayline Partners", contact: "Marco Ruiz", contactPhone: "650-555-0144" });
   });
 
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 6, 8, 12): his fields made from a report's columns (fieldsForColumns, customValueOf); a fact no fixed column holds is an extra now, typed by its entry, and no custom field is made. The upload pipeline's own test: u-test1-extras.test.ts (three unknown extras keys)
-  it.skip("C4 incentives and the hood are his typed fields with units; unknown is no value, never false", async () => {
-    const a = await customValues(bizId, "market_listing", byKey.get("633 Lorimer St|Suite A")!.id);
-    expect(a.hoodInstalled?.valueBool).toBe(true);
-    expect({ v: Number(a.freeRentMonths?.valueNumber), unit: a.freeRentMonths?.defUnit }).toEqual({ v: 3, unit: "months" });
-    expect({ v: Number(a.tiAllowancePerSf?.valueNumber), unit: a.tiAllowancePerSf?.valueUnit ?? a.tiAllowancePerSf?.defUnit }).toEqual({ v: 25, unit: "usd_per_sf" });
-    // No total a month the report does not print (N2): none worked out by our code; it is worked out when asked (calculate).
-    expect(a.totalRentMonthly, "no total a month is stored that the report does not print").toBeUndefined();
-    const b = await customValues(bizId, "market_listing", byKey.get("633 Lorimer St|Suite B")!.id);
-    expect(Number(b.availableInDays?.valueNumber)).toBe(30);
-    expect(b.hoodInstalled, "the report states no hood for Suite B: no value, not false").toBeUndefined();
-    const c = await customValues(bizId, "market_listing", byKey.get("637 Lorimer St|Suite 100")!.id);
-    expect(c.hoodInstalled).toBeUndefined();
-    expect(c.freeRentMonths, "637's facts never take 633's incentives").toBeUndefined();
-  });
-
   it("C5 633 and 637 Lorimer are two buildings with their own addresses; every space tied to its own by id; no building made twice (T-3)", async () => {
     const props = await rows<{ id: number; name: string | null; address: string; city: string | null }>(`select id, name, address, city from properties where "businessId" = $1 and "removedAt" is null order by id`, [bizId]);
     expect(props.map((p) => p.address).sort()).toEqual(["1201 San Carlos Ave", "633 Lorimer St", "637 Lorimer St"]);
@@ -180,20 +164,6 @@ describe("C: the retail report, read by the stand-in lines and saved by the app"
     expect((await listingsNow()).length).toBe(4);
     const props = await rows(`select id from properties where "businessId" = $1 and "removedAt" is null`, [bizId]);
     expect(props.length, "buildings not made twice by a second read").toBe(3);
-  });
-
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 6, 8): a fact of ours handed under his fields (custom) mapped to its column by the old save (onFileColumns); the hand-back names opex as its own typed field. The upload pipeline's own test: c-retail-report C2 (opex 1.45 on its column)
-  it.skip("C9 (T-9) opex handed under custom is kept as the opex figure or named, never silently lost", async () => {
-    const { bizId: b2 } = await newBusiness("c9");
-    const up = await upload(b2, "Lorimer-only.pdf", await pdf([PAGES[0]]), "application/pdf");
-    const line = { ...SPACES[0], opex: undefined, custom: { hoodInstalled: true, opex: 1.45 } };
-    read.queue.push({ spaces: jsonl([line]), about: JSON.stringify({ ...ABOUT, listings: 1, spaces: 1, buildings: [BUILDINGS[0]] }) });
-    await tool(b2, "change_record", { kind: "upload", targetId: up.id, op: "name", patch: { kind: "market_export" } }, "another report");
-    const j = await until("the read", () => rows<Job>(`select id, status, result, error from jobs where "businessId" = $1 and kind = 'document' and coalesce(result->'resume'->>'name', result->>'batch', '') <> 'report_batch' order by id desc limit 1`, [b2]), (r) => r.length > 0 && ["done", "failed"].includes(r[0].status), 120_000).then((r) => r[0]);
-    const l = await one<{ opexMonth: number | null }>(`select "opexMonth" from listings where "businessId" = $1`, [b2]);
-    const named = JSON.stringify(j.result?.notTaken ?? []);
-    expect(l.opexMonth != null ? Number(l.opexMonth) : named.includes("opex") ? "named" : "lost").not.toBe("lost");
-    expect(l.opexMonth == null ? null : Number(l.opexMonth), `the CAM of 1.45 is a typed column of the listing; result notTaken: ${named}`).toBe(1.45);
   });
 
   it.skip("C10 the next PDF's read is given the report and its text, and asked for a parser of its layout (the upload pipeline, 10-22)", async () => {

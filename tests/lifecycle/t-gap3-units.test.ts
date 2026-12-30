@@ -53,14 +53,4 @@ describe("gap 3: units", () => {
     expect(noVolts.notTaken.join("\n")).toContain(`Service "150 kVA": kva to amps needs the volts and the phase it was given at; kept as written, not stored in amps`);
   });
 
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 11): a printed figure converted to its field's unit by our code (inFieldUnit, sizeEndsOf); the hand-back gives each value in its field's unit. The upload pipeline's own test: u-upload-v2.test.ts
-  it.skip("the save stores them in the field's unit", async () => {
-    const { bizId } = await newBusiness("g3");
-    const up = await upload(bizId, "Hayward_metric.pdf", await pdf([["1. 1942 Tansy St 94545", "A 7.3 m clear 300 sq m"]]), "application/pdf");
-    read.forUpload.set(up.id, { rows: LINES.map((l) => JSON.stringify(l)).join("\n"), labels: JSON.stringify({ report: "listings", listings: 1, spaces: 1, sale: false, unsure: [{ listing: "1", why: "Stories is printed in storeys" }], labels: LABELS }), program: "# metric\n" });
-    await tool(bizId, "change_record", { kind: "upload", targetId: up.id, op: "name", patch: { kind: "market_export" } }, "the metric report");
-    await until("the read", () => rows(`select id from jobs where "businessId" = $1 and kind = 'document' and coalesce(result->'resume'->>'name', result->>'batch', '') <> 'report_batch' and status in ('done', 'failed')`, [bizId]), (r) => r.length > 0, 120_000);
-    const l = await one<{ clearHeightFt: number; sfMin: number }>(`select "clearHeightFt", "sfMin" from listings where "businessId" = $1`, [bizId]);
-    expect([Number(l.clearHeightFt), Number(l.sfMin)]).toEqual([23.950131, 3229]);
-  });
 });

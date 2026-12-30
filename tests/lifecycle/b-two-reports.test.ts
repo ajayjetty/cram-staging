@@ -77,25 +77,6 @@ describe("B: the same listing from two reports, then a third", () => {
     expect(h.map((r) => [Number(r.documentId), r.opexMonth == null ? null : Number(r.opexMonth), Number(r.parkingSpaces)])).toEqual([[rr2.docId, null, 600], [rr3.docId, 1.45, 580]]);
   });
 
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 6, 8): a report's later claim on his field made from a report, noted beside the value on file (custom fields); the extras keep each key's value on file, the report's own reading keeps its own. The upload pipeline's own test: b-two-reports B2, B4
-  it.skip("B5 import C, the hood removed: the new assertion is recorded, the earlier value and its source kept", async () => {
-    const rr4 = await readPdf(bizId, "RetailReport4.pdf", { ...base, custom: { hoodInstalled: false } }, [HOOD]);
-    expect(rr4.job.status, rr4.job.error ?? "").toBe("done");
-    const v = await customValues(bizId, "market_listing", listingId);
-    const all = await rows<{ valueBool: boolean | null; current: boolean }>(`select v."valueBool", v.current from "entityAttributeValues" v join "entityAttributeDefs" d on d.id = v."defId" where v."businessId" = $1 and v."recordId" = $2 and d.key = 'hoodInstalled' order by v.id`, [bizId, listingId]);
-    const noted = await rows<{ patch: unknown; before: unknown; said: string | null }>(`select patch, before, said from "recordChanges" where "businessId" = $1 and op = 'differs' and said like '%RetailReport4%'`, [bizId]);
-    // The conflict policy: the value on file stays (true) and the report's false is kept as its own noted claim, with its source.
-    const hoodClaims = noted.filter((r) => JSON.stringify(r.patch).includes("hoodInstalled") && JSON.stringify(r.patch).includes("false"));
-    expect({ current: v.hoodInstalled?.valueBool, claims: hoodClaims.length, kept: all.some((r) => r.valueBool === true) }).toEqual({ current: true, claims: 1, kept: true });
-  });
-
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 6, 8): his chat correction of a field made from a report (set_field hoodInstalled); an upload's extra is not a field of his until chat moves over (UPLOAD-PLAN concern 5). The upload pipeline's own test: none yet: chat writes are untouched
-  it.skip("B6 the owner's correction still works: he says it was removed, and that is what is on file", async () => {
-    const out = await tool(bizId, "change_record", { kind: "market_listing", targetId: listingId, op: "set_field", patch: { key: "hoodInstalled", value: false, provenance: "stated" } }, "the hood at 633 Lorimer Suite A was taken out");
-    const v = await customValues(bizId, "market_listing", listingId);
-    expect(v.hoodInstalled?.valueBool, out.text).toBe(false);
-  });
-
   it("B7 (T-8) RR3 first, then RR2: the newer (RR2) is current, and a value it does not state (CAM 1.45) is kept from RR3", async () => {
     const { bizId: b } = await newBusiness("b7");
     await readPdf(b, "RetailReport3.pdf", { ...base, opex: 1.45, parking: 580 }, []);

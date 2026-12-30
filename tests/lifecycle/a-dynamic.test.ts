@@ -50,15 +50,6 @@ describe("A: dynamic information on one listing", () => {
     expect(Number(l.parkingSpaces)).toBe(40);
   });
 
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 6, 8, 12): his field made from an export's column (fieldsForColumns, customValueOf); the hood is an extra of the listing now. The upload pipeline's own test: u-test1-extras.test.ts
-  it.skip("A2 the kitchen hood is his typed field on the listing (boolean true, not text)", async () => {
-    const v = await customValues(bizId, "market_listing", listingId);
-    expect(v.hoodInstalled, "hoodInstalled stored").toBeDefined();
-    expect(v.hoodInstalled.type).toBe("boolean");
-    expect(v.hoodInstalled.valueBool).toBe(true);
-    expect(v.hoodInstalled.valueText).toBeNull();
-  });
-
   it.skip("A3 a new attribute added in chat (greaseTrapInstalled) is defined once and stored typed", async () => {
     const def = await tool(bizId, "change_record", { kind: "market_listing", op: "add_field", patch: { key: "greaseTrapInstalled", label: "Grease trap installed", type: "boolean", provenance: "stated", differentFrom: "a fact of the test's own that no field holds" } }, "Add a field for whether a grease trap is in");
     const set = await tool(bizId, "change_record", { kind: "market_listing", targetId: listingId, op: "set_field", patch: { key: "greaseTrapInstalled", value: true, provenance: "stated" } }, "1880 El Paseo has a grease trap");
@@ -129,12 +120,6 @@ describe("A: dynamic information on one listing", () => {
     // The card's title says how many and what in words, never a condition's code (AUDIT-3).
     const card = (payload.cards ?? [])[0] as { title?: string } | undefined;
     expect(card?.title).toBe("1 listing");
-  });
-
-  // OLD UPLOAD PATH (UPLOAD-PLAN, the owner's approval 10-22; removal list item 6, 8): a search by his field made from an export (hoodInstalled); the upload's extras are read by the SQL lane's retrieval (UPLOAD-PLAN phase 5), not by query_records. The upload pipeline's own test: phase 5's tests
-  it.skip("A7 a search mixing a typed figure and his field finds it (parking at least 30, hood true)", async () => {
-    const out = await tool(bizId, "query_records", { kind: "market_listing", where: [{ field: "parkingSpaces", op: "gte", value: 30 }, { field: "hoodInstalled", op: "eq", value: true }] }, "hood and 30+ parking");
-    expect(out.text).toMatch(/1880 El Paseo/);
   });
 
   it.skip("A8 the display shows every value on file with its unit; none of them as not stated", async () => {

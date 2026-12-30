@@ -10,20 +10,16 @@ What was done, on 2026-11-21:
 
 Rewriting the skipped tests and the removed files against the current tools is open work, and a good first contribution (TASKS.md, 39 to 41).
 
-## Skipped tests (45, in 16 files)
+## Skipped tests (40, in 16 files)
 
 **`a-dynamic.test.ts`**
-- A2 the kitchen hood is his typed field on the listing (boolean true, not text)
 - A3 a new attribute added in chat (greaseTrapInstalled) is defined once and stored typed
 - A4 an update in chat changes the value and keeps the one before on the record of changes
 - A5c the correction names the value on file before it, never "nothing"; its record of changes keeps that value 
 - A6 a search by the added field finds the listing in one call
-- A7 a search mixing a typed figure and his field finds it (parking at least 30, hood true)
 - A8 the display shows every value on file with its unit; none of them as not stated
 
 **`c-retail-report.test.ts`**
-- C4 incentives and the hood are his typed fields with units; unknown is no value, never false
-- C9 opex handed under custom is kept as the opex figure or named, never silently lost
 - C10 the next PDF's read is given the report and its text, and asked for a parser of its layout (the upload pip
 
 **`d-deal.test.ts`**
@@ -71,7 +67,6 @@ Rewriting the skipped tests and the removed files against the current tools is o
 
 **`t-gap3-units.test.ts`**
 - the read converts each figure to its field's unit; one that does not convert is named
-- the save stores them in the field's unit
 
 **`t-n12-tool-words.test.ts`**
 - 4120: a held change names his field's value on file
