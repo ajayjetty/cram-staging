@@ -26,6 +26,7 @@ function sayDayCalls(text: string): Array<{ at: number; arg: string }> {
 
 /** The move-outs printed without their precision in one file's text, each by its line. Pure. */
 export function unsaidMoveOuts(text: string): number[] {
+  text = text.replace(/\r\n/g, "\n");
   const lineOf = (at: number) => text.slice(0, at).split("\n").length;
   const bad = new Set<number>();
   const handed = (arg: string) => arg.includes("periodForm(") && arg.includes("Precision");
@@ -66,7 +67,7 @@ if (old !== "November 30, 2026") fails.push(`a move-out on file with no precisio
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
-  return statSync(p).isDirectory() ? files(p) : p.endsWith(".ts") ? [p] : [];
+  return statSync(p).isDirectory() ? files(p) : p.endsWith(".ts") ? [p.split("\\").join("/")] : [];
 });
 let n = 0;
 for (const f of files("server")) for (const line of unsaidMoveOuts(readFileSync(f, "utf8"))) { n++; fails.push(`${f}:${line}: a move-out printed as a day only (sayDay without its precision)`); }

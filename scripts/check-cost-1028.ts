@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 process.env.DOTENV_CONFIG_PATH = "/dev/null";
 const fails: string[] = [];
-const src = (f: string) => readFileSync(f, "utf8");
+const src = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 
 // A1 (check-rule change, the desk 10-31, the owner's rule 1: a page by rows, never by characters; T28's 7-row read was cut at 3 rows)
 const { sqlPage } = await import("../server/capabilities/horizontal/answers");

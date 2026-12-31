@@ -2,17 +2,40 @@
 // cases, which must still leave every case's result on disk. No key is passed, so no model can be called.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+const require = createRequire(import.meta.url);
+const tsxCli = require.resolve("tsx/cli");
 
 const dir = mkdtempSync(join(tmpdir(), "cram-eval-end-"));
 const history = () => (existsSync("evals/history.jsonl") ? readFileSync("evals/history.jsonl", "utf8") : "");
 const before = history();
 const run = (name, extra) => {
   const file = join(dir, `${name}.json`);
-  const env = { PATH: process.env.PATH, HOME: process.env.HOME, TZ: "UTC", EVAL_STAND_IN: "yes", EVAL_TRANSCRIPT: file, NODE_OPTIONS: "--max-old-space-size=3072", ...extra };
-  const r = spawnSync("npx", ["tsx", "scripts/eval.ts"], { env, encoding: "utf8", maxBuffer: 1 << 26 });
-  return { status: r.status, out: existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null, tail: `${r.stdout}${r.stderr}`.slice(-400) };
+  const env = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME ?? process.env.USERPROFILE,
+    TZ: "UTC",
+    EVAL_STAND_IN: "yes",
+    EVAL_TRANSCRIPT: file,
+    NODE_OPTIONS: "--max-old-space-size=3072",
+    ...(process.platform === "win32" ? {
+      SystemRoot: process.env.SystemRoot,
+      TEMP: process.env.TEMP,
+      TMP: process.env.TMP,
+      USERPROFILE: process.env.USERPROFILE,
+      APPDATA: process.env.APPDATA,
+      LOCALAPPDATA: process.env.LOCALAPPDATA,
+      ComSpec: process.env.ComSpec,
+      PATHEXT: process.env.PATHEXT,
+      windir: process.env.windir,
+    } : {}),
+    ...extra,
+  };
+  const r = spawnSync(process.execPath, [tsxCli, "scripts/eval.ts"], { env, encoding: "utf8", maxBuffer: 1 << 26 });
+  return { status: r.status, out: existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null, tail: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.slice(-400) };
 };
 const fails = [];
 const whole = run("whole", {});

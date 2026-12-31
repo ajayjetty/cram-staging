@@ -47,7 +47,7 @@ function serverFiles(dir = "server", out = new Map<string, string>()): Map<strin
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) serverFiles(p, out);
-    else if (/\.(ts|tsx)$/.test(n) && !/\.test\.ts$/.test(n)) out.set(p, readFileSync(p, "utf8"));
+    else if (/\.(ts|tsx)$/.test(n) && !/\.test\.ts$/.test(n)) out.set(p.split("\\").join("/"), readFileSync(p, "utf8"));
   }
   return out;
 }

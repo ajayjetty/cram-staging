@@ -12,7 +12,7 @@ const ROOT = join(import.meta.dirname, "..");
 const SITE = /\.match\(|\.matchAll\(|\.test\(|new RegExp|\.search\(|\.includes\(|\.replace\(\//;
 const MARKS = ["parse-only:", "exact-value:", "carrier-keyword:"];
 const RETIRED = ["owner-held:", "remaining:"];
-const SKIP = /(\.test\.tsx?|\.spec\.tsx?|-evals\.ts)$|\/(__tests__|fixtures|evals|node_modules)\//;
+const SKIP = /(\.test\.tsx?|\.spec\.tsx?|-evals\.ts)$|[\\/](__tests__|fixtures|evals|node_modules)[\\/]/;
 
 const files = [];
 const walk = (dir) => {
@@ -32,12 +32,13 @@ for (const f of files) {
   lines.forEach((line, i) => {
     if (!SITE.test(line)) return;
     const prev = i > 0 ? lines[i - 1] : "";
-    if (RETIRED.some((m) => line.includes(`// ${m}`) || prev.includes(`// ${m}`))) { found.push(`${relative(ROOT, f)}:${i + 1}: a retired mark: ${line.trim().slice(0, 120)}`); return; }
+    const rel = relative(ROOT, f).split("\\").join("/");
+    if (RETIRED.some((m) => line.includes(`// ${m}`) || prev.includes(`// ${m}`))) { found.push(`${rel}:${i + 1}: a retired mark: ${line.trim().slice(0, 120)}`); return; }
     const has = (m) => line.includes(m) || prev.includes(m);
-    if (has("carrier-keyword:") && !relative(ROOT, f).endsWith("server/customerText.ts")) { found.push(`${relative(ROOT, f)}:${i + 1}: carrier-keyword is allowed only in server/customerText.ts`); return; }
+    if (has("carrier-keyword:") && !rel.endsWith("server/customerText.ts")) { found.push(`${rel}:${i + 1}: carrier-keyword is allowed only in server/customerText.ts`); return; }
     for (const m of Object.keys(count)) if (has(m)) { count[m]++; return; }
     if (marked(line) || marked(prev)) return;
-    found.push(`${relative(ROOT, f)}:${i + 1}: ${line.trim().slice(0, 140)}`);
+    found.push(`${rel}:${i + 1}: ${line.trim().slice(0, 140)}`);
   });
 }
 

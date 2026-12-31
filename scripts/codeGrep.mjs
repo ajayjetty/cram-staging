@@ -6,6 +6,8 @@ import { join } from "node:path";
 
 const SKIP = new Set(["node_modules", "dist", ".git", "browsers"]);
 const TEXT = /\.(ts|tsx|js|mjs|cjs|jsx|json|md|sql|py|html|css)$/;
+// git grep -n always reports forward-slash paths, on every platform; Windows joins would otherwise leak backslashes.
+const slash = (p) => p.split("\\").join("/");
 
 function filesOf(dir) {
   let out = [];
@@ -16,7 +18,7 @@ function filesOf(dir) {
     const p = join(dir, n);
     const s = statSync(p);
     if (s.isDirectory()) out = out.concat(filesOf(p));
-    else if (TEXT.test(n)) out.push(p);
+    else if (TEXT.test(n)) out.push(slash(p));
   }
   return out;
 }
@@ -26,8 +28,9 @@ export function codeGrep(pattern, { E = false, F = false, w = false, dirs, exclu
   const src = F ? pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : E ? pattern.replace(/\[\[:space:\]\]/g, "\\s") : pattern;
   const re = new RegExp(w ? `(?<![A-Za-z0-9_])(?:${src})(?![A-Za-z0-9_])` : src);
   const hits = [];
+  const skipped = new Set(exclude.map(slash));
   for (const d of dirs) for (const f of filesOf(d)) {
-    if (exclude.includes(f)) continue;
+    if (skipped.has(f)) continue;
     const lines = readFileSync(f, "utf8").split("\n");
     lines.forEach((l, i) => { if (re.test(l)) hits.push(`${f}:${i + 1}:${l}`); });
   }

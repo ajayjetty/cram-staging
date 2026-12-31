@@ -18,7 +18,7 @@ const tp = await import("../server/_core/turnPayload");
 const { allModules } = await import("../server/verticals/registry");
 const { capabilitiesFor } = await import("../server/capabilities/registry");
 const fails: string[] = [];
-const src = (f: string) => readFileSync(f, "utf8");
+const src = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const re = allModules().find((m: { id: string }) => m.id === "realestate") as Record<string, unknown> | undefined;
 const caps = re ? capabilitiesFor(re as never) : [];
 const emailDoc = caps.find((c) => c.name === "email_document") as { offered?: boolean } | undefined;

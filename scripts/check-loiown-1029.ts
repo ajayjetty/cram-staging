@@ -11,7 +11,9 @@ import { readFileSync } from "node:fs";
 process.env.DOTENV_CONFIG_PATH = "/dev/null";
 const fails: string[] = [];
 // The checks moved, unchanged, to documentSendChecks.ts carriedAtYes (plan 11-03, item 2.6): both send paths take them there.
-const s = readFileSync("server/documentSendChecks.ts", "utf8").slice(readFileSync("server/documentSendChecks.ts", "utf8").indexOf("export async function carriedAtYes("));
+const read = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+const docChecks = read("server/documentSendChecks.ts");
+const s = docChecks.slice(docChecks.indexOf("export async function carriedAtYes("));
 const at = (needle: string) => s.indexOf(needle);
 const own = at("const asDraft = empty.length > 0 && await toOwnSideOnly(businessId, documentIds, contactIds);");
 const blanks = at("const blanksShown = empty.length > 0 && !asDraft;");

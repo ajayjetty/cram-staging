@@ -12,7 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 const fails: string[] = [];
-const src = (f: string) => readFileSync(f, "utf8");
+const src = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 
 const box = src("server/sandboxFiles.ts");
 if (box.indexOf("export const sandboxPathOf = (name: string): string => `${SANDBOX_INPUT}/*/${name}`;") < 0) fails.push("1: no path is made for a file in the sandbox");

@@ -57,7 +57,7 @@ const marked: string[] = [];
 // parse-only: the mark a person writes beside a site, with its reason
 const MARK = /rule4-ok:\s*(\S+\s+\S+\s+\S+.*)$/;
 for (const f of files) {
-  const src = readFileSync(f, "utf8");
+  const src = readFileSync(f, "utf8").replace(/\r\n/g, "\n");
   const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, f.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const lines = src.split("\n");
   const markOf = (n: ts.Node) => { const i = sf.getLineAndCharacterOfPosition(n.getStart()).line; return (lines[i].match(MARK) ?? (i > 0 ? lines[i - 1].match(MARK) : null))?.[1] ?? null; };

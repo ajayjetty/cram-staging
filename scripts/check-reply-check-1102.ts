@@ -51,7 +51,7 @@ expect("a near miss left out", ALL.replace(" and 1030 N Rangeford Ave are near m
 expect("a fit left out", ALL.replace("525 South Dr fit", "that is all"), [], AS_MATCH, ["left out fit: 525 south dr"]);
 
 // 4. Each place that judges labels. parse-only: our own source files' text, read by this build check only
-const src = (f: string) => readFileSync(f, "utf8");
+const src = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const has = (f: string, text: string, what: string) => { if (src(f).indexOf(text) < 0) fails.push(`${what} gives no label (${f})`); };
 const m = src("server/verticals/realestate/match.ts");
 if ((m.match(/labelVerdicts\(/g) ?? []).length < 3) fails.push("match, the shortlist and compare do not all label each listing's own verdict (match.ts labelVerdicts)");

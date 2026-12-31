@@ -17,7 +17,7 @@ import { join, relative } from "node:path";
 const ROOT = join(import.meta.dirname, "..");
 const ts = createRequire(import.meta.url)("typescript");
 const LIST = process.argv.includes("--list");
-const rel = (f) => relative(ROOT, f);
+const rel = (f) => relative(ROOT, f).split("\\").join("/");
 
 const schemaFile = join(ROOT, "drizzle/schema.ts");
 const tables = new Map();

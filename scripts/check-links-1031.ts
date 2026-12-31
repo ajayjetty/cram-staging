@@ -10,7 +10,8 @@
 import { readFileSync } from "node:fs";
 process.env.DOTENV_CONFIG_PATH = "/dev/null";
 const fails: string[] = [];
-const has = (file: string, ...bits: string[]) => { const s = readFileSync(file, "utf8"); for (const b of bits) if (s.indexOf(b) < 0) fails.push(`${file}: missing ${JSON.stringify(b.slice(0, 90))}`); };
+const read = (file: string) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+const has = (file: string, ...bits: string[]) => { const s = read(file); for (const b of bits) if (s.indexOf(b) < 0) fails.push(`${file}: missing ${JSON.stringify(b.slice(0, 90))}`); };
 has("server/_core/turnPayload.ts", "export function noteSearchWorked(id: number): void", "export function searchesWorkedThisTurn(): number[]");
 has("server/records/change.ts", 'if (kind.kind === "client_search") (await import("../_core/turnPayload")).noteSearchWorked(', "const held = figuresNotGiven(kind, patch, (args.patch as Patch | undefined)?.stated);", "function figuresNotGiven(", "(await import(\"../attachedTurn\")).hisWordsOf(said));");
 has("server/records/queryTool.ts", 'if (kind.kind === "client_search") (await import("../_core/turnPayload")).noteSearchWorked(id);');
@@ -23,7 +24,7 @@ has("drizzle/schema.ts", 'kind: varchar("kind", { length: 16 }),');
 has("drizzle/migrations/0203_party_primary_unknown.sql", 'ALTER TABLE "dealParties" ALTER COLUMN "isPrimary" DROP NOT NULL;');
 has("server/verticals/realestate/entities/dealOps.ts", 'let primary: boolean | null = typeof patch.isPrimary === "boolean" ? patch.isPrimary : null;');
 for (const [f, bad] of [["server/verticals/realestate/router.ts", "isPrimary: input.isPrimary ?? true"], ["server/verticals/realestate/deals.ts", "isPrimary: input.isPrimary ?? false"], ["server/verticals/realestate/entities/leadOps.ts", "isPrimary: !prospect"]] as const) {
-  if (readFileSync(f, "utf8").indexOf(bad) >= 0) fails.push(`${f}: still sets who is the main one by itself (${bad})`);
+  if (read(f).indexOf(bad) >= 0) fails.push(`${f}: still sets who is the main one by itself (${bad})`);
 }
 has("drizzle/migrations/0200_contact_kind.sql", 'ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "kind" varchar(16);');
 // A reads-only turn carries the link of a read that found one record, never the links of a read of many (BUILD-1031 W3, turn 15).

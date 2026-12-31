@@ -69,7 +69,7 @@ const REVIEWED: Record<string, Why> = {
 
 // 1. Every clear site of the app, listed. parse-only: our own source files' text, read by this build check only
 const files: string[] = [];
-const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (n === "node_modules" || n.startsWith(".")) continue; if (statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(n) && !/\.test\.tsx?$/.test(n)) files.push(p); } }; // parse-only: source file names
+const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (n === "node_modules" || n.startsWith(".")) continue; if (statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(n) && !/\.test\.tsx?$/.test(n)) files.push(p.split("\\").join("/")); } }; // parse-only: source file names
 walk("server");
 const seen = new Set<string>();
 for (const f of files) {

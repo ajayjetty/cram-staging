@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 process.env.DOTENV_CONFIG_PATH = "/dev/null";
 const fails: string[] = [];
-const src = (f: string) => readFileSync(f, "utf8");
+const src = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const gen = src("server/verticals/realestate/generate.ts"), loi = src("server/verticals/realestate/loiWork.ts"), notice = src("server/verticals/realestate/tenancyLetter.ts");
 const generate = await import("../server/verticals/realestate/generate") as Record<string, unknown>;
 const { markedAsBlank } = generate as { markedAsBlank: (t: string) => boolean };

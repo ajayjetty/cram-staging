@@ -29,7 +29,7 @@ const SAYS = ["Kept in Knowledge", "Filed in your Library", "From your file", "F
 const BUILDERS = /\b(coverageLineOf|fromFilesLine|keptLine|basedOnDocuments|answerBasedOn)\b/; // parse-only: the old builders' names
 const own = new Set(["server/answerFooter.ts"]);
 const files: string[] = [];
-const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (n === "node_modules" || n.startsWith(".")) continue; if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|mts|mjs)$/.test(n) && !/\.test\.tsx?$/.test(n)) files.push(p); } }; // parse-only: source file names
+const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (n === "node_modules" || n.startsWith(".")) continue; if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|mts|mjs)$/.test(n) && !/\.test\.tsx?$/.test(n)) files.push(p.split("\\").join("/")); } }; // parse-only: source file names
 for (const d of ["server", "shared", "client/src"]) walk(d);
 for (const f of files) {
   if (own.has(f)) continue;

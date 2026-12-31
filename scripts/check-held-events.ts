@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 
 const fails: string[] = [];
-const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const before = (text: string, first: string, then: string, what: string) => {
   const a = text.indexOf(first), b = text.indexOf(then);
   if (a < 0) fails.push(`${what}: ${first} is not called`);

@@ -5,7 +5,7 @@
  * text, and no screen of the app puts text into the page as HTML.
  */
 import { afterAll, describe, expect, it } from "vitest";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { newBusiness, one, rawSql, rows } from "./helpers";
 
 afterAll(async () => { await rawSql().end({ timeout: 2 }); });
@@ -30,7 +30,12 @@ describe("hostile model output", () => {
   });
 
   it("as a reply, never reaches a screen as HTML", () => {
-    const hits = execSync(`git grep -n -E "dangerouslySetInnerHTML|\\.innerHTML *=|insertAdjacentHTML|document\\.write" -- client/src || true`, { encoding: "utf8" }).trim();
+    let hits = "";
+    try {
+      hits = execFileSync("git", ["grep", "-n", "-E", "dangerouslySetInnerHTML|\\.innerHTML *=|insertAdjacentHTML|document\\.write", "--", "client/src"], { encoding: "utf8" }).trim();
+    } catch (e) {
+      if ((e as { status?: number }).status !== 1) throw e; // git grep exits 1 when nothing matches
+    }
     expect(hits).toBe("");
   });
 });
