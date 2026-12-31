@@ -27,7 +27,7 @@ import { sendAppointmentNotification, canBeReminded, rungOccasion, rungUntried }
 import { appointmentHolderOf as appointmentMessagesOf, appointmentWords } from "../appointmentHold";
 import { RUNGS, dueRung, noShowRisk, retoldOf, sentRungs, tellNow, toldOf, withTold } from "../goalActions/noShow";
 import { hasZone, safeZone } from "../timezone";
-import { briefingEmailOff, briefingWorthEmailing, buildBriefingPayload, isBriefingDue, renderBriefingEmail } from "../briefing";
+import { briefingEmailOff, briefingWorthEmailing, buildBriefingPayload, isBriefingDue, morningBriefingPushBody, renderBriefingEmail } from "../briefing";
 import { sendPush, sendPushTold } from "../push";
 import { ringPlan } from "../today";
 import { ringInChat } from "../reminderInChat";
@@ -458,18 +458,15 @@ async function processDailyBriefings(): Promise<void> {
 
         // And the phone. One notification a day, at the hour the owner already expects
         // the briefing, the only push this product sends on a schedule rather than in
-        // response to something the owner did.
-        const waiting = payload.needsYes.length;
-        const listCount = (payload.yourList ?? []).length;
-        void sendPush(biz.id, {
-          title: "Your morning briefing",
-          body: waiting
-            ? `${waiting} thing${waiting === 1 ? "" : "s"} need${waiting === 1 ? "s" : ""} your yes${listCount ? `, and ${listCount} on your list` : ""}.`
-            : listCount
-              ? `${listCount} thing${listCount === 1 ? "" : "s"} on your list today.`
-              : payload.opener.slice(0, 120),
-          data: { tab: "today" },
-        }).catch((e) => backgroundWriteFailed("morning briefing push", e));
+        // response to something the owner did. Nothing true to say, no push at all (#23).
+        const pushBody = morningBriefingPushBody(payload);
+        if (pushBody) {
+          void sendPush(biz.id, {
+            title: "Your morning briefing",
+            body: pushBody,
+            data: { tab: "today" },
+          }).catch((e) => backgroundWriteFailed("morning briefing push", e));
+        }
 
         // Stamp REGARDLESS of email success, the in-app briefing landed.
         await updateBusiness(biz.id, { lastBriefingAt: new Date() });

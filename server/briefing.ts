@@ -318,6 +318,26 @@ const esc = (s: unknown): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string)); // parse-only: HTML escaping
 
 /**
+ * The morning push notification's body (issue 23). Order: approvals waiting, then your
+ * list, then the opener. Returns null when all three are empty so the scheduler skips
+ * the push instead of sending a notification with an empty body.
+ */
+export function morningBriefingPushBody(
+  p: Pick<BriefingPayload, "needsYes" | "yourList" | "opener">,
+): string | null {
+  const waiting = p.needsYes.length;
+  const listCount = (p.yourList ?? []).length;
+  if (waiting) {
+    return `${waiting} thing${waiting === 1 ? "" : "s"} need${waiting === 1 ? "s" : ""} your yes${listCount ? `, and ${listCount} on your list` : ""}.`;
+  }
+  if (listCount) {
+    return `${listCount} thing${listCount === 1 ? "" : "s"} on your list today.`;
+  }
+  const opener = p.opener.trim();
+  return opener ? opener.slice(0, 120) : null;
+}
+
+/**
  * WORTH AN EMAIL? (Bug 132, the owner 09-30: every briefing was in his spam.) Only when
  * something needs a yes or something changed since yesterday. An empty briefing is still the
  * card in the app; it is never an email: a near-identical "all quiet" mail every morning is
