@@ -42,7 +42,7 @@ describe("Rule 1C: a space on its own building only", () => {
 });
 
 describe("Rule 1C: the upload's save puts each suite on the building at its own address", () => {
-  it.skip("a park's printed listing number over two addresses: the second suite gets its own building, none of the park's facts", async () => {
+  it("a park's printed listing number over two addresses: the second suite gets its own building, none of the park's facts", async () => {
     const { bizId } = await newBusiness("ownsave");
     const { withBusinessScope } = await import("../../server/tenant");
     const { saveDocument } = await import("../../server/verticals/realestate/uploadV2/save");
@@ -57,8 +57,9 @@ describe("Rule 1C: the upload's save puts each suite on the building at its own 
       suites: [suite("47221-47233 Granite Blvd", 12000), suite("48100 Granite Blvd", 5550)], fromFallback: [false, false], properties: [park], parserId: null, jobId: null }));
     const on = async (address: string) => one<{ building: string; buildingSf: number | null; extras: unknown; streetKey: string }>(
       `select p.address as building, p."buildingSf", p.extras, l."streetKey" from listings l join properties p on p.id = l."propertyId" where l."businessId" = $1 and l.address = $2`, [bizId, address]);
-    expect(await on("47221-47233 Granite Blvd")).toMatchObject({ building: "47221-47233 Granite Blvd", buildingSf: 901618, streetKey: "47221 47233 fremont" });
-    expect(await on("48100 Granite Blvd")).toEqual({ building: "48100 Granite Blvd", buildingSf: null, extras: null, streetKey: "48100 fremont" });
+    // The street key is the street part of the address key (numbers and street name; the town is not in it).
+    expect(await on("47221-47233 Granite Blvd")).toMatchObject({ building: "47221-47233 Granite Blvd", buildingSf: 901618, streetKey: "47221 47233 granite" });
+    expect(await on("48100 Granite Blvd")).toEqual({ building: "48100 Granite Blvd", buildingSf: null, extras: null, streetKey: "48100 granite" });
     const said = saved.flags.join("\n");
     console.log(`own building, save: ${said}`);
     expect(said).toContain("at 48100 Granite Blvd: the report lists it under the building at 47221-47233 Granite Blvd; it is on the building at its own address, and that building's facts are not put on it");

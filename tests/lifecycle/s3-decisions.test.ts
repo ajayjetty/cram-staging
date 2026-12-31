@@ -7,15 +7,22 @@
 import { describe, expect, it } from "vitest";
 import { newBusiness, rows, tool } from "./helpers";
 
-const data = (t: string) => JSON.parse(t.split("\n")[0]) as { rows?: Array<{ id: number; label: string; fields: Record<string, { value: unknown }> }>; groups?: Array<{ group: unknown; value: number }> };
+type Row = { id: number; label: string; fields: Record<string, { value: unknown }> };
+const data = (t: string): { rows?: Row[]; groups?: Array<{ group: unknown; value: number }> } => {
+  const p = JSON.parse(t.split("\n")[0]) as { data?: { rows?: Row[]; groups?: Array<{ group: unknown; value: number }> }; rows?: Row[]; groups?: Array<{ group: unknown; value: number }> };
+  // A rows read is wrapped in data by the tool result; an aggregate is the typed result itself.
+  return { rows: p.data?.rows ?? p.rows, groups: p.data?.groups ?? p.groups };
+};
 
 describe("step 3: decisions are Claude's, from rows", () => {
-  it.skip("who has gone quiet, whose plan ends soon, visits by week: each from typed conditions", async () => {
+  it("who has gone quiet, whose plan ends soon, visits by week: each from typed conditions", async () => {
     const { bizId } = await newBusiness("s3");
     const ids: Record<string, number> = {};
     for (const [name, last, ends] of [["Jo Park", "2026-06-01T10:00:00-07:00", null], ["Ana Lee", "2026-10-15T10:00:00-07:00", "2026-11-05T00:00:00-08:00"], ["Sam Cho", "2026-09-30T10:00:00-07:00", "2027-02-01T00:00:00-08:00"]] as const) {
-      await tool(bizId, "change_record", { kind: "contact", op: "add", patch: { name, stated: ["name"] } }, `add ${name}`);
-      const id = Number((await rows<{ id: number }>(`select id from customers where "businessId" = $1 and name = $2`, [bizId, name]))[0].id);
+      // A new person is added by new_client (the strict client tool); change_record needs a contact already on file.
+      const made = await tool(bizId, "new_client", { name, kind: "person", company: [], samePerson: [false] }, `add ${name}`);
+      const id = Number(made.text.match(/#(\d+)/)?.[1]);
+      expect(Number.isInteger(id), made.text).toBe(true);
       ids[name] = id;
       await rows(`update customers set "lastVisitDate" = $2, "membershipEndsAt" = $3 where id = $1`, [id, last, ends]);
     }

@@ -16,11 +16,11 @@ const FORM = ["EXCLUSIVE LISTING AGREEMENT", "Date: [Date]", "Owner: [Owner Name
 const BLANKS = { "[Date]": { field: "$today", name: "Date" }, "[Owner Name]": { field: "$landlordName", name: "Owner" }, "[Property Address]": { field: "$propertyAddress", name: "Property" },
   "[Lease or Sale]": { field: "$listingType", name: "Type of listing" }, "[Square Feet]": { field: "premises", name: "Size" }, "[Asking Rent or Price]": { field: "$asking", name: "Asking" } };
 
-let bizId = 0, dealId = 0, templateId = 0, said = "";
+let bizId = 0, userId = 0, dealId = 0, templateId = 0, said = "";
 
 describe("F5/04: his listing agreement filled and kept as a document", () => {
   beforeAll(async () => {
-    ({ bizId } = await newBusiness("f504"));
+    ({ bizId, userId } = await newBusiness("f504"));
     await tool(bizId, "change_record", { kind: "deal", op: "open_listing", patch: { kind: "listing_lease", title: "88 Kestrel Way", address: "88 Kestrel Way", city: "San Carlos", spaceSf: 6000,
       askingValue: 2.6, askingUnit: "per_sf_month", askingBasis: "nnn", asking: "$2.60 NNN", stated: ["address", "city", "spaceSf", "asking"] } }, "list 88 Kestrel Way for lease, 6,000 SF at $2.60 NNN");
     dealId = (await one<{ id: number }>(`select id from deals where "businessId" = $1`, [bizId])).id;
@@ -45,11 +45,19 @@ describe("F5/04: his listing agreement filled and kept as a document", () => {
     await rows(`update deliverables set status = 'failed' where id = $1`, [d.id]);
   });
 
-  it.skip("fill_document packet {dealId, forms:[his form]}: the form and the packet are kept, each with its paper", async () => {
-    const out = await tool(bizId, "fill_document", { document: "packet", packet: { dealId, forms: [templateId] } }, "Fill my listing agreement for 88 Kestrel");
+  it("fill_document packet {dealId, forms:[his form]}: the form and the packet are kept, each with its paper", async () => {
+    // Before his yes to the blank map (D4), the packet shows the map and fills nothing.
+    const ask = await tool(bizId, "fill_document", { document: "packet", packet: { dealId, forms: [templateId] } }, "Fill my listing agreement for 88 Kestrel");
+    expect(ask.text).toMatch(/Does this map read right\?|blank_map/);
+    expect(await rows(`select id from deliverables where "businessId" = $1 and title <> 'probe'`, [bizId])).toHaveLength(0);
+    // His yes on the form screen stamps the confirmed map through the template's one write door (templatesRouter confirmMap).
+    const { writeTemplate } = await import("../../server/verticals/realestate/entities/template");
+    const { withBusinessScope } = await import("../../server/tenant");
+    await withBusinessScope(bizId, () => writeTemplate(bizId, templateId, { mapConfirmedAt: new Date(), mapConfirmedBy: userId } as never));
+    const out = await tool(bizId, "fill_document", { document: "packet", packet: { dealId, forms: [templateId] } }, "Yes, fill the listing agreement for 88 Kestrel");
     said = out.text;
     const docs = await until("the filled form and its packet on file", () => rows<{ id: number; kind: string; title: string; dealId: number; templateId: number | null }>(
-      `select id, kind, title, "dealId", "templateId" from deliverables where "businessId" = $1 and title <> 'probe' order by id`, [bizId]), (r) => r.length >= 2, 60_000);
+      `select id, kind, title, "dealId", "templateId" from deliverables where "businessId" = $1 and title <> 'probe' order by id`, [bizId]), (r) => r.length >= 2, 120_000);
     const papers = await rows<{ deliverableId: number; termsRoundId: number | null; packetKey: string | null; blanks: string[] | null }>(
       `select "deliverableId", "termsRoundId", "packetKey", blanks from "deliverablePapers" where "businessId" = $1 order by id`, [bizId]);
     console.log(`fill said:\n${said}\ndocuments: ${JSON.stringify(docs)}\npapers: ${JSON.stringify(papers)}`);

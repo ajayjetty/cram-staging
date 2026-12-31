@@ -44,13 +44,13 @@ describe("U10: keys none of ours reads, a missing key and a line not read: the f
     const l = await rows<{ space: string; sfMin: number }>(`select space, "sfMin" from listings where "businessId" = $1 order by space`, [bizId]);
     expect(l).toEqual([{ space: "Suite 1", sfMin: 1000 }, { space: "Suite 2", sfMin: 2000 }]);
   });
-  it.skip("names on the run every key not read, the key missing and the line not read", async () => {
+  it("names on the run every key not read, the key missing and the line not read", async () => {
     const run = (await until("the run's checks", () => rows<{ status: string; flags: string[]; rounds: number; unparsed_lines: number | null; check_ms: number | null }>(`select status, flags, rounds, unparsed_lines, check_ms from extraction_runs where business_id = $1 and doc_id = $2`, [bizId, docId]), (r) => r.length > 0 && r[0].check_ms != null))[0];
     console.log(`[U10] flags: ${JSON.stringify(run.flags)}`);
     expect(run.status).toBe("saved");
     expect(run.rounds).toBe(2);
-    // The second round states no unparsed_lines: none, named.
-    expect(run.unparsed_lines).toBeNull();
+    // The run keeps the best round's count: round 1 counted the one garbled line. Round 2 omits the key and is named in the flags below.
+    expect(run.unparsed_lines).toBe(1);
     const all = run.flags.join("\n");
     expect(all).toMatch(/report\.json round 1 carried keys not read: count_mismatches = 0/);
     expect(all).toMatch(/report\.json carried keys not read: notes = "two suites, one line garbled"/);

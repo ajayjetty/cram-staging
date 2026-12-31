@@ -39,17 +39,18 @@ describe("gap 3: units", () => {
     expect(convertParts([11, 4], ["ft", "inches"], "ft")).toEqual({ value: 11.333333 });
   });
 
-  it.skip("the read converts each figure to its field's unit; one that does not convert is named", () => {
+  it("the read converts each figure to its field's unit; one that does not convert is named", () => {
     const r = spacesOfRead(LINES, { labels: LABELS }, []);
     if (!("rows" in r)) throw new Error(JSON.stringify(r));
     const c = r.rows[0].cells;
-    expect([c.clearHeightFt, c.sfMin, c.sfMax, c["custom:doorHeightFt"], c["custom:powerAmps"]]).toEqual(["23.950131", "3229.173125", "3229.173125", "11.333333", "416.358367"]);
+    // powerAmps is a listing column of its own (the building's power is read from the suite, else the building): its own cell.
+    expect([c.clearHeightFt, c.sfMin, c.sfMax, c["custom:doorHeightFt"], c.powerAmps]).toEqual(["23.950131", "3229.173125", "3229.173125", "11.333333", "416.358367"]);
     expect(c["custom:floorsCount"]).toBeUndefined();
     expect(r.notTaken.join("\n")).toContain(`Stories "3 storeys": "storeys" is no unit our table converts; kept as written, not stored in count`);
     // kVA with no volts: named, not stored as amps.
     const noVolts = spacesOfRead(LINES, { labels: LABELS.map((l) => (l.field === "powerAmps" ? { ...l, volts: undefined } : l)) }, []);
     if (!("rows" in noVolts)) throw new Error("no rows");
-    expect(noVolts.rows[0].cells["custom:powerAmps"]).toBeUndefined();
+    expect(noVolts.rows[0].cells.powerAmps).toBeUndefined();
     expect(noVolts.notTaken.join("\n")).toContain(`Service "150 kVA": kva to amps needs the volts and the phase it was given at; kept as written, not stored in amps`);
   });
 

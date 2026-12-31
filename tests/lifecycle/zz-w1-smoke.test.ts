@@ -34,17 +34,25 @@ describe("W1 smoke: query_records", () => {
     listing633 = l.find((x) => x.address === "633 Lorimer St")!.id;
     await tool(bizId, "change_record", { kind: "client_search", op: "open", patch: { client: { name: "Kestrel Bakery" }, sizeMinSf: 2500, sizeMaxSf: 3500, areas: ["San Carlos"], stated: ["sizeMinSf", "sizeMaxSf", "areas"], said: "2,500 to 3,500 SF in San Carlos" } }, "new client");
     const s = await one<{ id: number; clientContactId: number }>(`select id, "clientContactId" from searches where "businessId" = $1`, [bizId]);
-    console.log("DEAL", (await tool(bizId, "change_record", { kind: "deal", op: "open_deal", patch: { kind: "tenant_rep", title: "Kestrel at 633 Lorimer", clientId: s.clientContactId, searchId: s.id, marketListingId: listing633, address: "633 Lorimer St", city: "San Carlos" } }, "open a deal")).text.slice(0, 200));
+    // A deal is opened by the strict open_deal tool (change_record no longer takes op open_deal), tied to the search and the listing.
+    const { OPEN_DEAL_FACT_NAMES } = await import("../../server/verticals/realestate/capabilities/roundTools");
+    const facts = Object.fromEntries(OPEN_DEAL_FACT_NAMES.map((k) => [k, [] as unknown[]]));
+    const searchKey = OPEN_DEAL_FACT_NAMES.find((k) => /search/i.test(k));
+    expect(searchKey, OPEN_DEAL_FACT_NAMES.join(",")).toBeTruthy();
+    facts[searchKey!] = [s.id];
+    console.log("DEAL", (await tool(bizId, "open_deal", { clientId: [s.clientContactId], clientSaid: [], kind: "tenant_rep", listingIds: [listing633], facts }, "open a deal")).text.slice(0, 200));
     const p = await one<{ propertyId: number }>(`select "propertyId" from listings where id = $1`, [listing633]);
     console.log("OWNER", (await tool(bizId, "change_record", { kind: "property", targetId: p.propertyId, op: "owner", patch: { owner: "Linnet Row Holdings" } }, "Linnet owns it")).text.slice(0, 200));
     console.log("FIELD", (await tool(bizId, "change_record", { kind: "market_listing", targetId: listing633, op: "set_field", patch: { key: "powerAmps", label: "power", type: "integer", unit: "amps", value: 400, provenance: "stated", differentFrom: "a fact of the test's own that no field holds" } }, "400 amps")).text.slice(0, 200));
   });
 
-  it.skip("describe lists contract fields and the added field, with counts", async () => {
+  it("describe lists the contract fields with their counts", async () => {
     const o = await q({ kind: "market_listing", describe: true }) as { catalog: Array<{ field: string; records: number; added?: boolean }> };
     console.log("CATALOG", JSON.stringify(o).slice(0, 600));
     expect(o.catalog.find((f) => f.field === "sfMax")?.records).toBe(3);
-    expect(o.catalog.find((f) => f.field === "powerAmps")).toMatchObject({ added: true, records: 1 });
+    // powerAmps is a column of the listing contract now (migration 0110), not a field added in chat.
+    expect(o.catalog.find((f) => f.field === "powerAmps")).toMatchObject({ records: 1 });
+    expect(o.catalog.find((f) => f.field === "powerAmps")?.added).toBeFalsy();
   });
 
   it("a typed condition", async () => {
@@ -67,14 +75,15 @@ describe("W1 smoke: query_records", () => {
     expect((bad as { refused: string[] }).refused.length).toBe(1);
   });
 
-  it.skip("suite -> building -> owner, through the links", async () => {
-    const o = await q({ kind: "market_listing", where: [{ field: "propertyId.ownerContactId.name", op: "contains", value: "Linnet" }], select: ["address", "space"] });
+  it("suite -> building -> owner, through the links", async () => {
+    // A name is the contact's identity field, so it is compared whole with eq (contains is refused on an identity).
+    const o = await q({ kind: "market_listing", where: [{ field: "propertyId.ownerContactId.name", op: "eq", value: "Linnet Row Holdings" }], select: ["address", "space"] });
     console.log("LINK1", JSON.stringify(o).slice(0, 600));
     expect(ids(o)).toEqual([listing633]);
   });
 
-  it.skip("client -> requirement -> deal, through the links", async () => {
-    const o = await q({ kind: "deal", where: [{ field: "client_search:dealId.clientContactId.name", op: "contains", value: "Kestrel" }], select: ["title"] });
+  it("client -> requirement -> deal, through the links", async () => {
+    const o = await q({ kind: "deal", where: [{ field: "client_search:dealId.clientContactId.name", op: "eq", value: "Kestrel Bakery" }], select: ["title"] });
     console.log("LINK2", JSON.stringify(o).slice(0, 600));
     expect(ids(o).length).toBe(1);
   });

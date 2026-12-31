@@ -16,7 +16,7 @@ const reads = { since: 1, finished: false, listings: 0, line: "", usual: { low: 
 ] };
 
 describe("p2: the workspace's NOW", () => {
-  it.skip("says only this chat's work, in plain words, with its clocks", () => {
+  it("says only this chat's work, in plain words, with its clocks", () => {
     const lines = nowLines({
       thread: 7, now: T0 + 130_000, workAt: T0 + 128_000,
       turn: { since: T0 + 100_000, step: "Looking up your San Carlos listings" },
@@ -31,7 +31,8 @@ describe("p2: the workspace's NOW", () => {
       "Working on your answer: looking up your San Carlos listings, 30 s",
       "Reading Retail_Portfolio_V2.pdf: 2 min 10 s, usually about 6 min",
       "Industrial_Q3.pdf: waiting its turn",
-      "Drafting the LOI: 42 s",
+      // While one of this chat's files is read, its clock is the one clock on the panel: other work is said by its words alone.
+      "Drafting the LOI",
     ]);
     expect(lines.join("\n")).not.toContain("Another_Chat");
     expect(lines.join("\n")).not.toMatch(/—/);

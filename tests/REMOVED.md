@@ -10,84 +10,23 @@ What was done, on 2026-11-21:
 
 Rewriting the skipped tests and the removed files against the current tools is open work, and a good first contribution (TASKS.md, 39 to 41).
 
-## Skipped tests (45, in 16 files)
+## Skipped tests (8, in 5 files)
 
-**`a-dynamic.test.ts`**
-- A2 the kitchen hood is his typed field on the listing (boolean true, not text)
-- A3 a new attribute added in chat (greaseTrapInstalled) is defined once and stored typed
-- A4 an update in chat changes the value and keeps the one before on the record of changes
-- A5c the correction names the value on file before it, never "nothing"; its record of changes keeps that value 
-- A6 a search by the added field finds the listing in one call
-- A7 a search mixing a typed figure and his field finds it (parking at least 30, hood true)
-- A8 the display shows every value on file with its unit; none of them as not stated
+The 40 tests re-enabled for issue #1 were rewritten against the current tools and contracts (the strict `new_client`, `open_deal`, `save_round` tools; listings' other facts in `extras` (#93); the `jobs.threadId` column; the wrapped `data` query result). 39 of them now run and pass here; the t-d5 move-to-own-building case is fixed separately by PR #8 (issue #4). Eight skips remain on this branch:
 
-**`c-retail-report.test.ts`**
-- C4 incentives and the hood are his typed fields with units; unknown is no value, never false
-- C9 opex handed under custom is kept as the opex figure or named, never silently lost
-- C10 the next PDF's read is given the report and its text, and asked for a parser of its layout (the upload pip
+**Obsolete OLD UPLOAD PATH tests (7): removed by PR #20 / issue #5**
 
-**`d-deal.test.ts`**
-- D2 the shortlist is kept as rows tied to their listings by id, size and rent typed
-- D3 the deal is opened on the listing: client, search, listing and building all by id; the listing gets its bui
-- D4 the deal's answer names what is stored, never asks to confirm what is on file
-- D5 the five terms are each typed: 10 years, 9 months free, $200,000 TI, two 5-year options, 3% a year
-- D6 the round's answer is read back from what is stored: no term said kept that is not on file
-- D7 a settle at a new rate without the basis said again keeps the basis; the history keeps both rounds
-- D8 their lease read from a file with quotes for only some terms is taken, not refused whole
-- D9 (step 6) a round goes on the deal Claude names by id, whatever client the conversation is on
-- D10 company deals opened on our listing carry its size
+- `a-dynamic.test.ts` A2 the kitchen hood as a typed custom field (the hood is a listing extra now; covered by `u-test1-extras.test.ts`)
+- `a-dynamic.test.ts` A7 mixed search by parking and a custom hood field (extras are read by the SQL lane, not query_records)
+- `b-two-reports.test.ts` B5 the hood removed across two reports
+- `b-two-reports.test.ts` B6 the owner correction of the hood
+- `c-retail-report.test.ts` C4 incentives and the hood as typed custom fields
+- `c-retail-report.test.ts` C9 opex handed under `custom`
+- `t-gap3-units.test.ts` the save stores converted figures in custom-field columns (the upload pipeline's own test covers the save)
 
-**`f-failures.test.ts`**
-- F4 the same change asked twice is done once: one value, one line on the record of changes
-- F5 a write refused in a turn runs again in that turn once the fix it asked for is made
-- F8 concurrent updates of one listing: both fields kept; one value of a field stays current, the other in its h
-- F10 a condition with an op that is none of the read's turns the call back, naming the ops it takes
+**Left to PR #8 (issue #4)**
 
-**`p1-panel.test.ts`**
-- a running read is Reading on its own chat's panel, and on no other chat's
-- saved: the counts are read back from the stored listings
-- not saved: what was kept, never the stored reason
-- a job keeps its chat when it ends
-- the card of naming a market report follows that file's stored read
-
-**`p2-now.test.ts`**
-- says only this chat's work, in plain words, with its clocks
-
-**`s2-writes.test.ts`**
-- an offer he announces, made, read back, undone
-- a part not of its type is not taken and is said; the parts that fit are made
-
-**`s3-decisions.test.ts`**
-- who has gone quiet, whose plan ends soon, visits by week: each from typed conditions
-
-**`t-d5-own-building.test.ts`**
-- moves a suite on file to the building at its own address
-
-**`t-f5-04-listing-agreement-filed.test.ts`**
-- fill_document packet {dealId, forms:[his form]}: the form and the packet are kept, each with its paper
-
-**`t-gap2-one-fact.test.ts`**
-- a new field says which field it is, or why it is none
-
-**`t-gap3-units.test.ts`**
-- the read converts each figure to its field's unit; one that does not convert is named
-- the save stores them in the field's unit
-
-**`t-n12-tool-words.test.ts`**
-- 4120: a held change names his field's value on file
-- 4133: names the deal it is on when asked with no select
-- 4053: the result names it and what these rows do hold
-
-**`t-own-building.test.ts`**
-- a park's printed listing number over two addresses: the second suite gets its own building, none of the park's
-
-**`u-report-loose.test.ts`**
-- names on the run every key not read, the key missing and the line not read
-
-**`zz-w1-smoke.test.ts`**
-- describe lists contract fields and the added field, with counts
-- suite -> building -> owner, through the links
-- client -> requirement -> deal, through the links
+- `t-d5-own-building.test.ts` moves a suite on file to the building at its own address (the `listings_building_has_street_key` constraint fix)
 
 ## Removed files (44)
 

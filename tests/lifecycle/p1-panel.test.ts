@@ -29,8 +29,8 @@ async function readRow(documentId: number, status: string, result: Record<string
     [bizId, `Reading file ${documentId}`, status, JSON.stringify(r), error ?? null])).id;
 }
 const batchRow = async (thread: number, ids: number[], status: string) => (await one<{ id: number }>(
-  `insert into jobs ("businessId", kind, label, status, result, "startedAt") values ($1, 'document', 'Watching the reads', $2, $3::text::jsonb, now()) returning id`,
-  [bizId, status, JSON.stringify({ batch: "report_batch", thread, documentIds: ids })])).id;
+  `insert into jobs ("businessId", kind, label, status, result, "startedAt", "threadId") values ($1, 'document', 'Watching the reads', $2, $3::text::jsonb, now(), $4) returning id`,
+  [bizId, status, JSON.stringify({ batch: "report_batch", thread, documentIds: ids }), thread])).id;
 
 describe("the right panel: this chat's files, from the stored rows", () => {
   beforeAll(async () => {
@@ -39,7 +39,7 @@ describe("the right panel: this chat's files, from the stored rows", () => {
     await rows(`update "businessDocuments" set kind = 'market_export' where id = any($1)`, [Object.values(docs)]);
   });
 
-  it.skip("a running read is Reading on its own chat's panel, and on no other chat's", async () => {
+  it("a running read is Reading on its own chat's panel, and on no other chat's", async () => {
     await batchRow(5, [docs.A], "running");
     await batchRow(6, [docs.B], "done");
     await readRow(docs.A, "running", { since: Date.now() });
@@ -50,7 +50,7 @@ describe("the right panel: this chat's files, from the stored rows", () => {
     expect(six?.files.map((f) => f.fileName) ?? []).not.toContain("Report-A.pdf");
   });
 
-  it.skip("saved: the counts are read back from the stored listings", async () => {
+  it("saved: the counts are read back from the stored listings", async () => {
     const { writeFileRows } = await import("../../server/verticals/realestate/listingsTable");
     const { identityOf } = await import("../../server/verticals/realestate/listingRows");
     const r = [{ address: "410 Quarry Rd", zip: "94070", town: "San Carlos", sfMin: 2750, sfMax: 2750 }, { address: "12 Elm St", zip: "94070", town: "San Carlos", sfMin: 1200, sfMax: 1200 }];
@@ -66,7 +66,7 @@ describe("the right panel: this chat's files, from the stored rows", () => {
     expect(savedSaid(a as never)).toBe("Saved: 2 listings, 2 spaces");
   });
 
-  it.skip("not saved: what was kept, never the stored reason", async () => {
+  it("not saved: what was kept, never the stored reason", async () => {
     await batchRow(5, [docs.C, docs.D], "done");
     await readRow(docs.C, "failed", {}, "the report could not be put in Claude's sandbox: upload refused");
     await readRow(docs.D, "done", { spacesSoFar: 0 });
@@ -83,11 +83,12 @@ describe("the right panel: this chat's files, from the stored rows", () => {
     expect(five!.files.map((f) => f.fileName)).toEqual(["Report-C.pdf", "Report-D.pdf", "Report-A.pdf"]);
   });
 
-  it.skip("a job keeps its chat when it ends", async () => {
+  it("a job keeps its chat when it ends", async () => {
     const { runInBackground } = await import("../../server/jobs");
     const { withThread } = await import("../../server/_core/threadScope");
     const h = await asBiz(() => withThread(9, () => runInBackground(bizId, "document", "A small job", async () => ({ message: "done", result: { made: 1 } }))));
-    const row = await until("the job's end", () => one<{ status: string; thread: string | null; made: string | null }>(`select status, result->>'thread' as thread, result->>'made' as made from jobs where id = $1`, [h.id]), (r) => r.status === "done", 30_000);
+    // The chat a job belongs to is its own threadId column (tracker 21-25 T5), not a key in result.
+    const row = await until("the job's end", () => one<{ status: string; thread: string | null; made: string | null }>(`select status, "threadId"::text as thread, result->>'made' as made from jobs where id = $1`, [h.id]), (r) => r.status === "done", 30_000);
     expect([row.thread, row.made]).toEqual(["9", "1"]);
   });
 
@@ -108,7 +109,7 @@ describe("the right panel: this chat's files, from the stored rows", () => {
     await rows(`update jobs set status = 'done', "finishedAt" = now() where "businessId" = $1 and result->'resume'->'args'->>'documentId' = $2`, [bizId, String(docs.B)]);
   });
 
-  it.skip("the card of naming a market report follows that file's stored read", async () => {
+  it("the card of naming a market report follows that file's stored read", async () => {
     const { recordsFor } = await import("../../server/verticalModule");
     const kinds = await asBiz(() => recordsFor(bizId));
     const name = kinds.find((k) => k.kind === "upload")!.ops.name;

@@ -6,7 +6,7 @@
  * in its own turn after the fix it asked for).
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { customValues, newBusiness, one, pdf, rows, tool, until, upload, xlsx } from "./helpers";
+import { newBusiness, one, pdf, rows, tool, until, upload, xlsx } from "./helpers";
 
 vi.hoisted(() => { process.env.VITEST = ""; });
 // Put back for the next file when the pool shares one process (threads): only this file's reader call is live.
@@ -69,35 +69,45 @@ describe("F: failures and concurrency", () => {
     expect((await historyOf(bizId, first.docId)).length, "naming the same file again writes no second reading").toBe(1);
   });
 
-  it.skip("F4 the same change asked twice is done once: one value, one line on the record of changes", async () => {
+  it("F4 the same change asked twice is done once: one value, one line on the record of changes", async () => {
     const { bizId } = await newBusiness("f4");
     const { docId } = await importSheet(bizId, "one.xlsx", [["633 Lorimer St", "San Carlos", "Suite A", 3172, 4.25, "NNN", null]]);
     await until("the import", () => historyOf(bizId, docId), (r) => r.length === 1);
     const id = (await live(bizId))[0].id;
     const call = { kind: "market_listing", targetId: id, op: "set_field", patch: { key: "hoodInstalled", value: true, label: "Hood installed", type: "boolean", provenance: "stated", differentFrom: "a fact of the test's own that no field holds" } };
-    await tool(bizId, "change_record", call, "it has a hood");
-    await tool(bizId, "change_record", call, "it has a hood");
-    const vals = await rows(`select v.id from "entityAttributeValues" v join "entityAttributeDefs" d on d.id = v."defId" where v."businessId" = $1 and v."recordId" = $2 and d.key = 'hoodInstalled'`, [bizId, id]);
-    expect(vals.length).toBe(1);
+    const first = await tool(bizId, "change_record", call, "it has a hood");
+    const again = await tool(bizId, "change_record", call, "it has a hood");
+    // A listing's added fact is kept among its other facts (extras, #93): one value, and the second ask changed nothing.
+    const l = await one<{ extras: Record<string, { value: unknown }> }>(`select extras from listings where id = $1`, [id]);
+    expect(l.extras.hoodInstalled?.value, first.text).toBe(true);
+    expect(again.text).toMatch(/already (on file|held that)|nothing changed/i);
+    const lines = await rows(`select id from "recordChanges" where "businessId" = $1 and kind = 'market_listing' and "recordId" = $2 and patch ? 'extras' and patch->'extras' ? 'hoodInstalled'`, [bizId, id]);
+    expect(lines.length, `${first.text}\n${again.text}`).toBe(1);
   });
 
-  it.skip("F5 (T-9) a write refused in a turn runs again in that turn once the fix it asked for is made", async () => {
+  it("F5 (T-9) a write refused in a turn runs again in that turn once the fix it asked for is made", async () => {
     const { bizId } = await newBusiness("f5");
     const row = await one<{ id: number }>(`insert into jobs ("businessId", kind, label, status, "startedAt") values ($1, 'chat', 'a turn', 'running', now()) returning id`, [bizId]);
     const { durableSteps } = await import("../../server/turnSteps");
     // The chat's runner: change_record's result as routers.ts hands it to the step ledger (text, held, onCard; no refused flag).
-    const run = durableSteps(() => row.id, (t) => t === "query_records", (c: { tool: string; args: Record<string, unknown> }) => tool(bizId, c.tool, c.args, "Kestrel offered $3.90 on the Lorimer deal"));
-    const round = { tool: "change_record", args: { kind: "termsRound", op: "propose", patch: { dealId: 999999, authoredBy: "them", baseRate: "$3.90", baseRateValue: 3.9, baseRateUnit: "usd_per_sf_month" } } };
+    const run = durableSteps(() => row.id, (t) => t === "query_records", (c: { tool: string; args: Record<string, unknown> }) => tool(bizId, c.tool, c.args, "The Halden deal is 3,600 square feet"));
+    const round = { tool: "change_record", args: { kind: "deal", targetId: 999999, op: "update", patch: { spaceSf: 3600, stated: ["spaceSf"] } } };
     const first = await run(round);
     expect(first.text).not.toMatch(/^Done/);
-    // The fix: the deal is opened, and its #id is the one the call names (the model passes the id it was given).
-    const deal = await tool(bizId, "change_record", { kind: "deal", op: "open_deal", patch: { kind: "tenant_rep", title: "Kestrel at Lorimer" } }, "open a deal for Kestrel");
-    const dealId = (await one<{ id: number }>(`select id from deals where "businessId" = $1`, [bizId])).id;
-    const again = await run({ tool: "change_record", args: { ...round.args, patch: { ...round.args.patch, dealId } } });
+    // The fix: the client and the deal are opened, and its #id is the one the call names (the model passes the id it was given).
+    const made = await tool(bizId, "new_client", { name: "Halden Aero", kind: "company", company: [], samePerson: [false] }, "add Halden Aero");
+    const clientId = Number(made.text.match(/#(\d+)/)?.[1]);
+    expect(Number.isInteger(clientId), made.text).toBe(true);
+    const { OPEN_DEAL_FACT_NAMES } = await import("../../server/verticals/realestate/capabilities/roundTools");
+    const facts = Object.fromEntries(OPEN_DEAL_FACT_NAMES.map((k) => [k, [] as unknown[]]));
+    const deal = await tool(bizId, "open_deal", { clientId: [clientId], clientSaid: [], kind: "tenant_rep", listingIds: [], facts }, "open a deal for Halden Aero");
+    const dealId = Number(deal.text.match(/"dealId":(\d+)/)?.[1]);
+    expect(Number.isInteger(dealId), deal.text).toBe(true);
+    const again = await run({ tool: "change_record", args: { ...round.args, targetId: dealId } });
     const sameAgain = await run(round);
-    const rounds = await rows(`select id from "dealTerms" where "dealId" = $1`, [dealId]);
-    expect(rounds.length, `${deal.text}\n${again.text}`).toBe(1);
-    // The refused call itself, sent again unchanged after the fix (here its deal is still none, so it is refused again, by running: not replayed).
+    const d = await one<{ spaceSf: number | null }>(`select "spaceSf" from deals where id = $1`, [dealId]);
+    expect(Number(d.spaceSf), `${deal.text}\n${again.text}`).toBe(3600);
+    // The refused call itself, sent again unchanged after the fix (its deal #999999 is still none, so it is refused again, by running: not replayed).
     const ledger = await one<{ l: unknown }>(`select result->'ledger' l from jobs where id = $1`, [row.id]);
     const entries = (ledger.l as Array<{ status: string; refused?: boolean }>) ?? [];
     expect(entries.filter((e) => e.status === "done").some((e) => e.refused), `the refused step is saved as refused, so it is never replayed; ${sameAgain.text.slice(0, 120)}`).toBe(true);
@@ -141,7 +151,7 @@ describe("F: failures and concurrency", () => {
     expect(run[0].flags.some((f) => f.includes("listing 2") && f.includes("no address")), JSON.stringify(run[0].flags)).toBe(true);
   });
 
-  it.skip("F8 concurrent updates of one listing: both fields kept; one value of a field stays current, the other in its history", async () => {
+  it("F8 concurrent updates of one listing: both fields kept; one value of a field stays current, the other in its history", async () => {
     const { bizId } = await newBusiness("f8");
     const { docId } = await importSheet(bizId, "one.xlsx", [["633 Lorimer St", "San Carlos", "Suite A", 3172, 4.25, "NNN", null]]);
     await until("the import", () => historyOf(bizId, docId), (r) => r.length === 1);
@@ -150,12 +160,14 @@ describe("F: failures and concurrency", () => {
     await set("hoodInstalled", true, "boolean");
     const first = await set("frontageFt", 40, "number");
     const said = await Promise.all([set("hoodInstalled", false, "boolean"), set("frontageFt", 45, "number"), set("frontageFt", 50, "number")]);
-    const v = await customValues(bizId, "market_listing", id);
-    expect(v.frontageFt, [first, ...said].map((o) => o.text.slice(0, 300)).join("\n")).toBeDefined();
-    expect(v.hoodInstalled?.valueBool).toBe(false);
-    expect([45, 50]).toContain(Number(v.frontageFt?.valueNumber));
-    const current = await rows(`select v.id from "entityAttributeValues" v join "entityAttributeDefs" d on d.id = v."defId" where v."recordId" = $1 and d.key = 'frontageFt' and v.current`, [id]);
-    expect(current.length).toBe(1);
+    // The listing's other facts (extras, #93) hold both fields, untouched by the other's write; the last value of frontage is current.
+    const l = await one<{ extras: Record<string, { value: unknown }> }>(`select extras from listings where id = $1`, [id]);
+    expect(l.extras.frontageFt?.value, [first, ...said].map((o) => o.text.slice(0, 300)).join("\n")).toBeDefined();
+    expect(l.extras.hoodInstalled?.value).toBe(false);
+    expect([45, 50]).toContain(Number(l.extras.frontageFt?.value));
+    // The value before stays in the history of changes.
+    const history = await rows<{ value: string }>(`select distinct patch->'extras'->'frontageFt'->>'value' as value from "recordChanges" where "businessId" = $1 and kind = 'market_listing' and "recordId" = $2 and patch ? 'extras' and patch->'extras' ? 'frontageFt'`, [bizId, id]);
+    expect(history.map((h) => Number(h.value))).toEqual(expect.arrayContaining([45, 50]));
   });
 
   it("F9 two imports of the same space at once make one listing", async () => {
@@ -182,9 +194,9 @@ describe("F: failures and concurrency", () => {
     console.log(`[F12] 12 sheet imports on 4 accounts and 1 report read landed in ${Date.now() - t0} ms`);
   });
 
-  it.skip("F10 (AUDIT-4) a condition with an op that is none of the read's turns the call back, naming the ops it takes", async () => {
+  it("F10 (AUDIT-4) a condition with an op that is none of the read's turns the call back, naming the ops it takes", async () => {
     const { bizId } = await newBusiness("f10");
-    const out = await tool(bizId, "query_records", { kind: "market_listing", where: [{ field: "hoodInstalled", op: "equals", value: true }] }, "listings with a hood");
+    const out = await tool(bizId, "query_records", { kind: "contact", where: [{ field: "lastVisitDate", op: "equals", value: "2026-08-01" }] }, "who visited that day");
     const o = JSON.parse(out.text.split("\n")[0]) as { refused?: string[] };
     expect(o.refused?.join(" ")).toMatch(/is none of eq, ne/);
   });

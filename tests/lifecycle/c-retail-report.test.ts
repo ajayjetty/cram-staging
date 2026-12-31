@@ -196,7 +196,7 @@ describe("C: the retail report, read by the stand-in lines and saved by the app"
     expect(l.opexMonth == null ? null : Number(l.opexMonth), `the CAM of 1.45 is a typed column of the listing; result notTaken: ${named}`).toBe(1.45);
   });
 
-  it.skip("C10 the next PDF's read is given the report and its text, and asked for a parser of its layout (the upload pipeline, 10-22)", async () => {
+  it("C10 the next PDF's read is given the report and its text, and asked for a parser of its layout (the upload pipeline, 10-22)", async () => {
     const kept = await one<{ readCode: string | null }>(`select "readCode" from "businessDocuments" where id = $1`, [docId]);
     expect(kept.readCode, "no program is kept on the upload").toBeNull();
     const up = await upload(bizId, "RetailReport-Nov.pdf", await pdf(PAGES), "application/pdf");
@@ -208,7 +208,8 @@ describe("C: the retail report, read by the stand-in lines and saved by the app"
     // The pipeline's prompt (uploadV2/prompt.ts, the owner's approval 10-22): a parser for the layout, reusable by the cache.
     expect(said).toContain("write a Python parser for this document's layout");
     expect(said).toContain("It must work on another document of the same layout");
-    expect(said).toContain("THE PROGRESS RULE");
+    expect(said).toContain("THE LOOP");
+    expect(said).toContain("A ROUND THAT DOES NOT IMPROVE does not end the loop");
     expect(read.given[read.given.length - 1]).toEqual(expect.arrayContaining([`upload-${up.id}.pdf`, "RetailReport-Nov.pdf.txt"]));
   });
 });
