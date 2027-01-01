@@ -17,6 +17,7 @@
 import { dateAsSaid } from "./datePrecision";
 import type { EntityContract, Projection } from "./defineEntity";
 import { valueSaid } from "./customFields";
+import { otherFactSaid, otherFactsOf, otherKeyWords, type OtherFact } from "./otherFacts";
 import { valueAt } from "./store";
 import { NOT_STATED } from "../../shared/listTable";
 import { recordLine } from "../../shared/recordLine";
@@ -383,6 +384,9 @@ export function displayOf(c: EntityContract, p: Shownable, tz?: string): Shown {
       // The fields he added, each by its own label, its value by its own type (customFields.ts valueSaid): one column each in a
       // spreadsheet, as the contract's facts are.
       ...Object.values(p.custom ?? {}).map((r) => ({ label: r.label, value: valueSaid(r) })),
+      // The other facts kept in extras (otherFacts.ts, #93), each by its key's own words and its value as said: shown with
+      // their labels in the opened record (#25, "grease trap installed: yes", "frontage ft: 42 ft").
+      ...extraStatedFacts(c, p),
       // His fields whose cell in the file was not understood, with that cell.
       ...odd.fields.filter((x) => !Object.values(p.custom ?? {}).some((r) => (r as { label?: string }).label === x.label)).map((x) => ({ label: x.label, value: notUnderstoodSaid(x.asWritten) })),
     ],
@@ -391,6 +395,20 @@ export function displayOf(c: EntityContract, p: Shownable, tz?: string): Shown {
     notStated: ordered.filter((e) => e.value == null && c.facts[e.fact.split(".")[0]]?.kind !== "words").map((e) => e.label),
     ...(c.display?.card?.length ? { card: cardCellsOf(c, p, tz).flatMap((x, i) => (x.sort == null ? [] : [{ label: cardColumns(c)[i].label, text: x.text }])) } : {}),
   };
+}
+
+/**
+ * THE OTHER FACTS IN A RECORD'S STATED FIELDS (#25): each key of its extras (otherFacts.ts, #93) with a stored value, by
+ * its own words and its value as said ("grease trap installed: yes", "frontage ft: 42 ft"). A record with none shows
+ * nothing extra. Pure.
+ */
+function extraStatedFacts(c: EntityContract, p: Pick<Projection, "facts">): Array<{ label: string; value: string }> {
+  const f = otherFactsOf(c);
+  const raw = f ? p.facts[f] : null;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+  return Object.entries(raw as Record<string, OtherFact>)
+    .filter(([, x]) => !!x && typeof x === "object" && x.value !== null && x.value !== undefined)
+    .map(([key, x]) => ({ label: otherKeyWords(key), value: otherFactSaid(x) }));
 }
 
 /** One cell of a record's card: as said ("4,000 to 10,000 SF"), and its figure or words to sort by (null: none stated). */
