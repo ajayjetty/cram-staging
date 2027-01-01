@@ -148,9 +148,9 @@ async function notFitAsk(businessId: number, args: Record<string, unknown>, rows
   const { searchById } = await import("./scoreWork");
   const search = await searchById(businessId, Number(args.searchId));
   if (!search) return null;
-  const { matchListings } = await import("./match");
+  const { matchListingsWithFields } = await import("./match");
   const kept = new Set(listingIdsOf(args?.keepNotFit).map(Number));
-  const judged = matchListings(search, rows.map((r) => ({ id: Number(r.id), fileName: r.fileName, fields: r.fields as never })));
+  const judged = await matchListingsWithFields(businessId, search, rows.map((r) => ({ id: Number(r.id), fileName: r.fileName, fields: r.fields as never })));
   const out = judged.notFit.filter((r) => !kept.has(r.listingId));
   if (!out.length) return null;
   return resultLine({ notFit: out.map((r) => ({ listingId: r.listingId, address: r.address, ...(r.space ? { space: spaceSaid(r.space) } : {}), ...(r.reason ? { reason: r.reason } : {}) })), searchLabel: search.label }, [{ job: "survey_for_search" }, { job: "survey_for_search", args: { keepNotFit: out.map((r) => r.listingId) } }]);

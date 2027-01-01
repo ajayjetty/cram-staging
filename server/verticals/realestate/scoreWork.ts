@@ -812,7 +812,7 @@ export function tiedValueOf(f: ReadCriterion & { tie: FieldTie }, a: Record<stri
  * to a field on file. A figure or a money value is its number, a yes or no "true" or "false", a day or words as stored.
  * Throws when they cannot be read (a tied need is never scored on values that were not read).
  */
-async function withListingFields(businessId: number, options: ComparableOption[], criteria: Criterion[]): Promise<void> {
+export async function withListingFields(businessId: number, options: ComparableOption[], criteria: Criterion[]): Promise<void> {
   const reads = (criteria as ReadCriterion[]).filter((c) => c.tie).map((c) => readsOfTieField(c.tie!.field));
   // parse-only: our own read names (custom:<key>, extra:<key>)
   const keys = new Set(reads.filter((r) => r.startsWith(CUSTOM_READS)).map((r) => r.slice(CUSTOM_READS.length)));

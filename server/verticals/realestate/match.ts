@@ -39,12 +39,14 @@ import { optionOfListing, type ListingFields } from "./listingsTable";
 import { LEASE_BASIS_OF_READ, type LeaseBasis, type ReadBasis } from "./entities/vocabularies";
 import { costLines, costRowOf, cheapestFirst, type CostRow } from "./spaceCosts";
 import { labelJudgment } from "../../_core/judgmentLabels";
-import { CONFIRMING_SOURCES, FEATURE_FAMILY, FEATURE_SOURCED, SOURCE_SAID } from "./entities/marketListing";
+import { CONFIRMING_SOURCES, CUSTOM_READS, EXTRA_READS, FEATURE_FAMILY, FEATURE_SOURCED, SOURCE_SAID } from "./entities/marketListing";
 /** The kept group of spaces whose size fits with only the rent not on file, as he reads it (the owner's T3 line, 10-31). */
 const RENT_NOT_ON_FILE = "rent not on file, check with the broker";
 /** A space as a reply names it: its address and suite. */
 const placeOf = (r: { address: string; space: string | null }) => `${r.address}${r.space ? `, ${spaceSaid(r.space)}` : ""}`;
-import { leaseThroughOf, readingOfSearch, searchById, spaceSaid, tiedValueOf, typedOf } from "./scoreWork";
+import { leaseThroughOf, readingOfSearch, searchById, spaceSaid, tiedValueOf, typedOf, withListingFields } from "./scoreWork";
+import { daysFromNow } from "./moveIn";
+import { zoneOf } from "./zone";
 import type { ListCard } from "../../../shared/cards";
 
 /**
@@ -104,6 +106,8 @@ type CompareResult = {
 };
 
 export type Listing = { id: number; fileName: string; fields: ListingFields };
+/** The values a tied need reads that are not typed columns (custom:<key>, extra:<key>), by listing #id. */
+type TiedAttributes = Map<number, Record<string, number | string | null>>;
 
 const sf = (n: number) => `${Math.round(n).toLocaleString("en-US")} SF`;
 const money = (n: number) => `$${n.toFixed(2)}`;
@@ -139,7 +143,7 @@ function onFileOf(f: ListingFields, attrs: readonly string[]): string[] {
   });
 }
 
-function judge(c: ReadCriterion, l: Listing, needBasis: LeaseBasis | null): Judged {
+function judge(c: ReadCriterion, l: Listing, needBasis: LeaseBasis | null, today: Date, tied?: Record<string, number | string | null>): Judged {
   const f = l.fields;
   const must = !!c.mustHave;
   const base = { need: c.label, must, attribute: c.attribute };
@@ -177,11 +181,13 @@ function judge(c: ReadCriterion, l: Listing, needBasis: LeaseBasis | null): Judg
   }
   // The rest as the client page and the shortlist judge them (verdictFor), on the listing as the comparison engine reads it.
   const option = optionOfListing({ id: String(l.id), fileName: l.fileName, fields: f });
+  if (tied) option.attributes = { ...option.attributes, ...tied };
   const p = propertyFrom(option, { town: f.town ?? null, zip: f.zip ?? null });
   // A NEED TIED TO A FIELD OF HIS LISTINGS (FieldTie), resolved by the ranking's one resolver (scoreWork.ts tiedValueOf): met when it
-  // gives the need's own label, not stated when it gives none, else missed with the value it gives (0211: a sublease ending before the day).
+  // gives the need's own label (or, for a figure or a count of days, meets the bar its own direction sets), not stated when it gives
+  // none, else missed with the value it gives (0211: a sublease ending before the day).
   if (c.tie) {
-    const got = tiedValueOf(c as ReadCriterion & { tie: NonNullable<ReadCriterion["tie"]> }, option.attributes, new Date());
+    const got = tiedValueOf(c as ReadCriterion & { tie: NonNullable<ReadCriterion["tie"]> }, option.attributes, today);
     const wanted = tieSaid(c.tie, c.label);
     // A sublease's end is kept as the first day of the month the file names (marketListing.ts subleaseEndsOn): said as that month.
     const endSaid = () => monthSaid(dayOf(f.subleaseEndsOn)!);
@@ -190,6 +196,14 @@ function judge(c: ReadCriterion, l: Listing, needBasis: LeaseBasis | null): Judg
     if (got == null && c.tie.test === "lease_through" && leaseThroughOf(c.tie, f.leaseKind, f.subleaseEndsOn).state === "within")
       return { ...base, status: "unverified", kind: "soft", onFile: true, reason: `sublease through ${endSaid()}, its day not on file against ${tieDaySaid(c.tie)}: check with the broker` };
     if (got == null) return { ...base, status: "unverified", kind: "soft", reason: `${c.label} not on file` };
+    // at_least, at_most and within_days give a figure or a count of days (tiedValueOf): met against the bar in its direction, as the
+    // ranking judges it (clientPage.ts verdictFor); the figure itself is met.
+    if (typeof got === "number") {
+      const bar = typeof c.required === "number" ? c.required : typeof c.tie.number === "number" ? c.tie.number : null;
+      const met = bar != null && (c.direction === "higher" ? got >= bar : c.direction === "lower" ? got <= bar : false);
+      if (bar != null && (c.direction === "higher" || c.direction === "lower"))
+        return { ...base, status: met ? "met" : "unmet", kind: "soft", reason: `${String(got)}${wanted ? `, ${met ? "" : "not "}${wanted}` : ""}` };
+    }
     if (got === c.label) return { ...base, status: "met", kind: "soft", reason: c.tie.test === "lease_through" ? (f.leaseKind === "direct" ? "a direct lease" : `sublease through ${endSaid()}`) : wanted || c.label };
     const through = c.tie.test === "lease_through" && f.subleaseEndsOn != null ? `sublease through ${endSaid()}, before ${tieDaySaid(c.tie)}` : null;
     return { ...base, status: "unmet", kind: "soft", reason: through ?? `${String(got)}${wanted ? `, not ${wanted}` : ""}` };
@@ -256,8 +270,8 @@ function verdictOf(judged: Judged[]): { verdict: MatchVerdict; reason: string | 
 const NEAR_MISS_NEEDS = new Set<string>(["rentPerSf", "sizeSf", "availableBy"]);
 
 /** Each need of one listing judged. Pure. */
-function judgeOne(criteria: ReadCriterion[], needBasis: LeaseBasis | null, l: Listing, usesUntyped: string[]): Judged[] {
-  const judged = criteria.map((c) => judge(c, l, needBasis));
+function judgeOne(criteria: ReadCriterion[], needBasis: LeaseBasis | null, l: Listing, usesUntyped: string[], today: Date, tied?: Record<string, number | string | null>): Judged[] {
+  const judged = criteria.map((c) => judge(c, l, needBasis, today, tied));
   // A USE SAID WITH NO KINDS OF SPACE TYPED ON THE SEARCH: the need is there, and nothing typed can judge it, so it is unknown on
   // every listing (never guessed from the words on either side).
   if (usesUntyped.length) {
@@ -332,14 +346,19 @@ function byNotOnFile(rows: MatchRow[], leave: string | undefined): Array<{ notOn
   return Array.from(parts.values()).sort((a, b) => a.notOnFile.length - b.notOnFile.length);
 }
 
-/** The listings against a search's reading, grouped. Pure. */
-export function matchListings(search: { id: number; label: string; typed?: import("./entities").RequirementFacts }, listings: Listing[]): MatchResult {
+/**
+ * The listings against a search's reading, grouped. Pure; `tied` is the fields a tied need reads, by listing #id, and `today` is
+ * today on the business's own calendar as a UTC midnight (moveIn.ts daysFromNow), which a "within days" need counts from; without
+ * it the UTC day is used. matchListingsWithFields loads both.
+ */
+export function matchListings(search: { id: number; label: string; typed?: import("./entities").RequirementFacts }, listings: Listing[], tied?: TiedAttributes, today?: Date): MatchResult {
   const reading = readingOfSearch(search);
   const criteria = reading.criteria as ReadCriterion[];
   const needBasis = typedOf(search).rent?.basis ?? null;
   const typedUse = criteria.some((c) => c.attribute === USE_KINDS_READ);
   const usesUntyped = typedUse ? [] : (reading.uses ?? []);
-  const rows = listings.map((l) => matchOne(judgeOne(criteria, needBasis, l, usesUntyped), l));
+  const day = today ?? new Date(new Date().toISOString().slice(0, 10));
+  const rows = listings.map((l) => matchOne(judgeOne(criteria, needBasis, l, usesUntyped, day, tied?.get(l.id)), l));
   const rentLow = (r: MatchRow) => listings.find((l) => l.id === r.listingId)?.fields.rentMonthMin ?? Infinity;
   const fit = rows.filter((r) => r.verdict === "fit").sort((a, b) => rentLow(a) - rentLow(b) || a.listingId - b.listingId);
   const notOnFile = rows.filter((r) => r.verdict === "not_on_file").sort((a, b) => rentLow(a) - rentLow(b) || a.listingId - b.listingId);
@@ -402,6 +421,37 @@ export function matchCardOf(result: MatchResult, day: string): ListCard {
 
 /** A search by its #id (open or archived), or null when it is not on file. */
 const searchOf = (businessId: number, searchId: number) => searchById(businessId, searchId);
+
+/**
+ * THE FIELDS A TIED NEED READS THAT ARE NOT TYPED COLUMNS (custom:<key>, extra:<key>), from the stored listings by #id: the user's
+ * own fields and the other facts kept in extras, put on each listing's attributes by scoreWork.ts withListingFields. Throws when
+ * they cannot be read (a tied need is never judged on values that were not read).
+ */
+async function tiedAttributes(businessId: number, search: { id: number; label: string; typed?: import("./entities").RequirementFacts }, listings: Listing[]): Promise<TiedAttributes> {
+  const out: TiedAttributes = new Map();
+  const criteria = (readingOfSearch(search).criteria as ReadCriterion[]).filter((c) => c.tie);
+  if (!criteria.length || !listings.length) return out;
+  const options = listings.map((l) => optionOfListing({ id: String(l.id), fileName: l.fileName, fields: l.fields }));
+  await withListingFields(businessId, options, criteria);
+  for (const o of options) {
+    const attrs: Record<string, number | string | null> = {};
+    for (const [k, v] of Object.entries(o.attributes)) if (k.startsWith(CUSTOM_READS) || k.startsWith(EXTRA_READS)) attrs[k] = v;
+    if (Object.keys(attrs).length) out.set(Number(o.listingId), attrs);
+  }
+  return out;
+}
+
+/**
+ * The listings judged against a search's reading, with the fields a tied need reads loaded from the stored listings: the one path
+ * every caller takes (matchFor, judgedOf, verdictsNow, compare and surveyWork.ts). matchListings stays pure over what it is given.
+ */
+export async function matchListingsWithFields(businessId: number, search: { id: number; label: string; typed?: import("./entities").RequirementFacts }, listings: Listing[]): Promise<MatchResult> {
+  const tied = await tiedAttributes(businessId, search, listings);
+  // A within_days need counts from today on the business's own calendar, as the ranking does (resolveOptions): only then is its zone read.
+  const needsDay = (readingOfSearch(search).criteria as ReadCriterion[]).some((c) => c.tie?.test === "within_days");
+  const today = needsDay ? daysFromNow(0, "day", new Date(), await zoneOf(businessId)) : undefined;
+  return matchListings(search, listings, tied, today);
+}
 
 /**
  * EVERY LISTING JUDGED CARRIES ITS OWN VERDICT AS A LABEL (the owner's PLAN 11-02 step 5: "a claim is checked against that listing's own
@@ -494,7 +544,7 @@ export async function matchFor(businessId: number, input: MatchInput): Promise<M
   const found = await listingsFound(businessId, {}, input.inFiles?.length ? { inFiles: input.inFiles } : {});
   if ("refused" in found) return found;
   const listings: Listing[] = found.rows.map((p) => ({ id: p.id, fileName: String(p.facts.lastFileName ?? ""), fields: readingOf(p.facts, undefined) as ListingFields }));
-  return matchListings(search, listings);
+  return matchListingsWithFields(businessId, search, listings);
 }
 
 /**
@@ -555,7 +605,7 @@ export function compareCardOf(result: CompareResult, day: string): ListCard {
 export async function judgedOf(businessId: number, searchId: number, listings: Listing[]): Promise<Map<number, MatchRow> | null> {
   const search = await searchOf(businessId, searchId);
   if (!search) return null;
-  const m = matchListings(search, listings);
+  const m = await matchListingsWithFields(businessId, search, listings);
   return new Map([...m.fit, ...m.notOnFile, ...m.sizeFitsNoRent, ...m.nearMiss, ...m.notFit].map((r) => [r.listingId, r]));
 }
 
@@ -570,7 +620,7 @@ export async function verdictsNow(businessId: number, searchId: number, listingI
   const { listingsOfIds } = await import("./listingSearch");
   const { rows, unknown } = await listingsOfIds(businessId, listingIds.map(String));
   const listings: Listing[] = rows.map((r) => ({ id: Number(r.id), fileName: r.fileName, fields: r.fields }));
-  const matched = matchListings(search, listings);
+  const matched = await matchListingsWithFields(businessId, search, listings);
   const byId = new Map([...matched.fit, ...matched.notOnFile, ...matched.sizeFitsNoRent, ...matched.nearMiss, ...matched.notFit].map((r) => [r.listingId, r]));
   return [...verdictLines(listings.map((l) => byId.get(l.id)!)), ...(unknown.length ? [`Not among the listings on file: ${unknown.map((u) => `#${u}`).join(", ")}.`] : [])];
 }
@@ -588,7 +638,7 @@ export async function compare(businessId: number, input: CompareInput): Promise<
   const { rows, unknown } = await listingsOfIds(businessId, ids.map(String));
   const costs = rows.map((r) => costRowOf(Number(r.id), r.fields as never));
   const listings: Listing[] = rows.map((r) => ({ id: Number(r.id), fileName: r.fileName, fields: r.fields }));
-  const matched = search ? matchListings(search, listings) : null;
+  const matched = search ? await matchListingsWithFields(businessId, search, listings) : null;
   const byId = matched ? new Map([...matched.fit, ...matched.notOnFile, ...matched.sizeFitsNoRent, ...matched.nearMiss, ...matched.notFit].map((r) => [r.listingId, r])) : null;
   const verdicts = byId ? listings.map((l) => byId.get(l.id)!) : null;
   // Each one's verdict against the search, as labels (the owner's general rule, 10-31), as match labels them.
